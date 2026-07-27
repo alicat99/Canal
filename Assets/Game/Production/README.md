@@ -1,0 +1,58 @@
+# 재고와 생산
+
+## 1. 기능 검증 방법
+
+EditMode에서 `Canel.Game.Production.Tests`를 실행한다.
+
+- 범용 재고가 총 용량을 넘지 않고 실제 추가·제거 수량을 반환하는지 검증한다.
+- 입력이 없는 채굴 조합법이 지정 tick 뒤 자원을 생산하는지 검증한다.
+- 제련 조합법이 구리 원석과 석탄을 소비하고 제련된 구리를 생산하는지 검증한다.
+- 재고가 부족하거나 결과물을 저장할 공간이 없을 때 입력을 소비하지 않고
+  대기하는지 검증한다.
+
+Scene 구성은 필요하지 않다. `ProductionSystem`은 고정 tick을 직접 받아 실행되는
+순수 C# 시뮬레이션이다. 에셋 저작을 확인하려면 Project 창의 Create 메뉴에서
+`Canel/Production/Item`, `Recipe`, `Building`을 순서대로 생성하고 참조를
+연결한다.
+
+## 2. 기능 사용법
+
+아이템과 조합법, 생산 건물 정의를 만든 뒤 건물 인스턴스를
+`ProductionSystem`에 등록한다.
+
+```csharp
+var copper = new DefinitionId("copper_ore");
+var recipe = new RecipeDefinition(
+    "copper_mining",
+    10,
+    Array.Empty<ItemAmount>(),
+    new[] { new ItemAmount(copper, 1) });
+var definition = new ProductionBuildingDefinition("copper_mine", 100, recipe);
+var mine = new ProductionBuilding("mine-1", definition);
+var production = new ProductionSystem(new[] { mine });
+```
+
+Unity 에셋을 사용할 때는 `ItemDefinitionAsset`, `RecipeDefinitionAsset`,
+`ProductionBuildingDefinitionAsset` 순서로 참조를 구성하고
+`ToDefinition()`으로 시뮬레이션 정의를 생성한다.
+
+## 3. 코드 구조와 책임
+
+| 파일 | 책임 |
+|---|---|
+| `ItemAmount.cs` | 아이템 ID와 수량 값 |
+| `ItemDefinition.cs` | 아이템 런타임 정의 |
+| `RecipeDefinition.cs` | 입력·출력과 생산 시간 정의 |
+| `ProductionBuildingDefinition.cs` | 생산 건물의 재고 용량과 조합법 정의 |
+| `Inventory.cs` | 아이템별 수량과 총 용량 소유 |
+| `ProductionBuilding.cs` | 단일 생산 사이클 상태 소유 |
+| `ProductionSystem.cs` | 등록된 생산 건물을 고정 tick 순서로 실행 |
+| `ItemDefinitionAsset.cs` | 아이템 저작 에셋 |
+| `RecipeDefinitionAsset.cs` | 조합법 저작 에셋 |
+| `ProductionBuildingDefinitionAsset.cs` | 생산 건물 저작 에셋 |
+| `Tests/InventoryTests.cs` | 재고 용량과 전송 수량 검증 |
+| `Tests/ProductionSystemTests.cs` | 채굴, 제련과 대기 조건 검증 |
+
+채굴과 제련은 별도 조건문으로 구분하지 않는다. 입력·출력 정의의 차이만으로
+같은 생산 흐름을 사용한다. 이 기능은 `Canel.Game.Simulation`의 정의 ID와 tick
+계약에만 의존한다.

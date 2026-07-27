@@ -1,0 +1,16 @@
+{
+  "name": "Canel.Game.Production",
+  "rootNamespace": "Canel.Game.Production",
+  "references": [
+    "Canel.Game.Simulation"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
