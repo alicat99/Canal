@@ -1,0 +1,16 @@
+{
+  "name": "Canel.Game.GridMap",
+  "rootNamespace": "Canel.Game.GridMap",
+  "references": [
+    "Canel.Game.Simulation"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
