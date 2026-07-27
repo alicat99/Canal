@@ -1,0 +1,20 @@
+{
+  "name": "Canel.Game.Logistics",
+  "rootNamespace": "Canel.Game.Logistics",
+  "references": [
+    "Canel.Game.GridMap",
+    "Canel.Game.Production",
+    "Canel.Game.Routes",
+    "Canel.Game.Simulation",
+    "Canel.Game.Traffic"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

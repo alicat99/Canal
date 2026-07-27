@@ -1,0 +1,26 @@
+{
+  "name": "Canel.Game.Logistics.Tests",
+  "rootNamespace": "Canel.Game.Logistics.Tests",
+  "references": [
+    "Canel.Game.GridMap",
+    "Canel.Game.Logistics",
+    "Canel.Game.Production",
+    "Canel.Game.Routes",
+    "Canel.Game.Simulation",
+    "Canel.Game.Traffic"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
