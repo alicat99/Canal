@@ -1,0 +1,21 @@
+{
+  "name": "Canel.Game.Throughput",
+  "rootNamespace": "Canel.Game.Throughput",
+  "references": [
+    "Canel.Game.GridMap",
+    "Canel.Game.Logistics",
+    "Canel.Game.Production",
+    "Canel.Game.Routes",
+    "Canel.Game.Simulation",
+    "Canel.Game.Traffic"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

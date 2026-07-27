@@ -1,0 +1,21 @@
+{
+  "name": "Canel.Game.Throughput.Tests",
+  "rootNamespace": "Canel.Game.Throughput.Tests",
+  "references": [
+    "Canel.Game.Throughput"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
