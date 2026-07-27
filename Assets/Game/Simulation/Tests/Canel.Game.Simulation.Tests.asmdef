@@ -1,0 +1,21 @@
+{
+  "name": "Canel.Game.Simulation.Tests",
+  "rootNamespace": "Canel.Game.Simulation.Tests",
+  "references": [
+    "Canel.Game.Simulation"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
