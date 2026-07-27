@@ -1,0 +1,25 @@
+{
+  "name": "Canel.Game.Commands.Tests",
+  "rootNamespace": "Canel.Game.Commands.Tests",
+  "references": [
+    "Canel.Game.Commands",
+    "Canel.Game.GridMap",
+    "Canel.Game.Production",
+    "Canel.Game.Routes",
+    "Canel.Game.Simulation"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
