@@ -1,0 +1,23 @@
+{
+  "name": "Canel.Game.Exports.Tests",
+  "rootNamespace": "Canel.Game.Exports.Tests",
+  "references": [
+    "Canel.Game.Exports",
+    "Canel.Game.Production",
+    "Canel.Game.Simulation"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

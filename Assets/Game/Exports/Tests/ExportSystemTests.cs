@@ -1,0 +1,96 @@
+using Canel.Game.Production;
+using Canel.Game.Simulation;
+using NUnit.Framework;
+
+namespace Canel.Game.Exports.Tests
+{
+    public sealed class ExportSystemTests
+    {
+        static readonly DefinitionId Copper = new DefinitionId("copper_ore");
+        static readonly DefinitionId RefinedCopper = new DefinitionId("refined_copper");
+
+        [Test]
+        public void CompleteOrder_ConsumesAllRequirementsAndSucceeds()
+        {
+            var inventory = new Inventory(100);
+            inventory.Add(Copper, 10);
+            var exports = System(
+                inventory,
+                Order("copper", 5, new ItemAmount(Copper, 10)));
+
+            exports.Tick(1);
+
+            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Succeeded));
+            Assert.That(exports.CompletedOrderCount, Is.EqualTo(1));
+            Assert.That(inventory.GetQuantity(Copper), Is.Zero);
+        }
+
+        [Test]
+        public void PartialInventory_IsNotConsumed()
+        {
+            var inventory = new Inventory(100);
+            inventory.Add(Copper, 9);
+            var exports = System(
+                inventory,
+                Order("copper", 5, new ItemAmount(Copper, 10)));
+
+            exports.Tick(1);
+
+            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Running));
+            Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(9));
+            Assert.That(exports.RemainingTicks, Is.EqualTo(4));
+        }
+
+        [Test]
+        public void TimeLimitExpires_FailsCampaign()
+        {
+            var inventory = new Inventory(100);
+            var exports = System(
+                inventory,
+                Order("copper", 2, new ItemAmount(Copper, 1)));
+
+            exports.Tick(1);
+            exports.Tick(2);
+
+            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Failed));
+        }
+
+        [Test]
+        public void CompletedOrder_AdvancesToHigherDataDrivenDemand()
+        {
+            var inventory = new Inventory(100);
+            inventory.Add(Copper, 5);
+            var first = Order("raw", 5, new ItemAmount(Copper, 5));
+            var second = Order(
+                "refined",
+                10,
+                new ItemAmount(Copper, 10),
+                new ItemAmount(RefinedCopper, 4));
+            var exports = System(inventory, first, second);
+
+            exports.Tick(1);
+
+            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Running));
+            Assert.That(exports.CurrentOrder, Is.SameAs(second));
+            Assert.That(exports.CurrentOrder.Requirements[0].Amount, Is.EqualTo(10));
+            Assert.That(exports.RemainingTicks, Is.EqualTo(10));
+        }
+
+        static ExportSystem System(
+            Inventory inventory,
+            params ExportOrderDefinition[] orders)
+        {
+            return new ExportSystem(
+                new ExportCampaignDefinition("prototype", orders),
+                inventory);
+        }
+
+        static ExportOrderDefinition Order(
+            string id,
+            int time_limit,
+            params ItemAmount[] requirements)
+        {
+            return new ExportOrderDefinition(id, time_limit, requirements);
+        }
+    }
+}

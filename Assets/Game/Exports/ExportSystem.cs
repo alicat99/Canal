@@ -1,0 +1,71 @@
+using Canel.Game.Production;
+using Canel.Game.Simulation;
+
+namespace Canel.Game.Exports
+{
+    public sealed class ExportSystem : ISimulationSystem
+    {
+        readonly ExportCampaignDefinition campaign;
+        readonly Inventory export_inventory;
+
+        public ExportSystem(
+            ExportCampaignDefinition campaign,
+            Inventory export_inventory)
+        {
+            this.campaign = campaign;
+            this.export_inventory = export_inventory;
+            RemainingTicks = CurrentOrder.TimeLimitTicks;
+        }
+
+        public ExportCampaignStatus Status { get; private set; }
+        public int CurrentOrderIndex { get; private set; }
+        public int RemainingTicks { get; private set; }
+        public int CompletedOrderCount { get; private set; }
+        public ExportOrderDefinition CurrentOrder => campaign.Orders[CurrentOrderIndex];
+
+        public void Tick(long tick)
+        {
+            if (Status != ExportCampaignStatus.Running)
+                return;
+
+            if (CanFulfillCurrentOrder())
+            {
+                FulfillCurrentOrder();
+                return;
+            }
+
+            RemainingTicks--;
+
+            if (RemainingTicks == 0)
+                Status = ExportCampaignStatus.Failed;
+        }
+
+        bool CanFulfillCurrentOrder()
+        {
+            foreach (var requirement in CurrentOrder.Requirements)
+            {
+                if (export_inventory.GetQuantity(requirement.ItemId) < requirement.Amount)
+                    return false;
+            }
+
+            return true;
+        }
+
+        void FulfillCurrentOrder()
+        {
+            foreach (var requirement in CurrentOrder.Requirements)
+                export_inventory.Remove(requirement.ItemId, requirement.Amount);
+
+            CompletedOrderCount++;
+
+            if (CompletedOrderCount == campaign.Orders.Count)
+            {
+                Status = ExportCampaignStatus.Succeeded;
+                return;
+            }
+
+            CurrentOrderIndex++;
+            RemainingTicks = CurrentOrder.TimeLimitTicks;
+        }
+    }
+}

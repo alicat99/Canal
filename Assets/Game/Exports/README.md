@@ -1,0 +1,47 @@
+# 수출 진행
+
+## 1. 기능 검증 방법
+
+EditMode에서 `Canel.Game.Exports.Tests`를 실행한다.
+
+- 현재 주문의 모든 요구량을 만족하면 재고를 차감하고 마지막 주문에서 캠페인이
+  성공하는지 검증한다.
+- 일부 재고만 있을 때 선차감하지 않고 제한 시간이 감소하는지 검증한다.
+- 제한 tick이 끝나면 실패 상태가 되는지 검증한다.
+- 주문 완료 뒤 더 큰 요구량과 새 아이템을 가진 다음 데이터 단계로 진행하는지
+  검증한다.
+
+Scene은 필요하지 않다. `ExportSystem`을 생산·항구·교통 시스템 뒤에 등록하면
+해당 tick에 수출항에 도착한 재고까지 주문 판정에 사용한다.
+
+## 2. 기능 사용법
+
+주문 정의를 캠페인 순서대로 구성하고 수출항의 공용 재고를 전달한다.
+
+```csharp
+var order = new ExportOrderDefinition(
+    "first_copper",
+    600,
+    new[] { new ItemAmount(copper_id, 50) });
+var campaign = new ExportCampaignDefinition("prototype", new[] { order });
+var exports = new ExportSystem(campaign, export_port_inventory);
+```
+
+Unity 저작 환경에서는 `Canel/Exports/Order` 에셋을 만든 뒤
+`Canel/Exports/Campaign` 에셋의 순서에 배치한다. `Status`, `CurrentOrder`,
+`RemainingTicks`와 `CompletedOrderCount`를 UI에서 읽는다.
+
+## 3. 코드 구조와 책임
+
+| 파일 | 책임 |
+|---|---|
+| `ExportOrderDefinition.cs` | 제한 시간과 아이템 요구량 정의 |
+| `ExportCampaignDefinition.cs` | 단계별 수출 주문 순서 정의 |
+| `ExportCampaignStatus.cs` | 진행, 성공과 실패 상태 |
+| `ExportSystem.cs` | 요구량 판정, 재고 차감, 시간 제한과 단계 진행 |
+| `ExportOrderDefinitionAsset.cs` | 수출 주문 저작 에셋 |
+| `ExportCampaignDefinitionAsset.cs` | 수출 캠페인 저작 에셋 |
+| `Tests/ExportSystemTests.cs` | 완료, 부분 재고, 실패와 수요 증가 검증 |
+
+의존 방향은 `Exports → Production/Simulation`이다. 수출항은 별도 아이템
+저장소를 구현하지 않고 생산·선박·창고와 같은 `Inventory`를 사용한다.
