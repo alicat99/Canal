@@ -1,0 +1,50 @@
+# 호선과 선박 이동
+
+## 1. 기능 검증 방법
+
+EditMode에서 `Canel.Game.Routes.Tests`를 실행한다.
+
+- 직선 타일열이 양 끝점을 한 번씩만 방문하는 왕복 경로로 변환되는지 검증한다.
+- 같은 타일이 경로에 반복되어도 서로 다른 경로 인덱스로 보존되는지 검증한다.
+- 폐쇄 경로의 마지막 타일 다음에 첫 타일로 순환하는지 검증한다.
+- 소수 단위 속도가 여러 tick에 걸쳐 누적되고 선박 적재량이 정의에서 생성되는지
+  검증한다.
+
+이 단계의 이동은 Scene 없이 검증한다. 교통 점유와 병목 속도는
+`Canel.Game.Traffic` 기능에서 이동 전에 계산한다.
+
+## 2. 기능 사용법
+
+폐쇄 루프는 방문 순서대로 타일을 직접 지정한다. 직선 경로는 편도 타일을
+`RoutePath.CreateRoundTrip`에 전달한다.
+
+```csharp
+var tiles = RoutePath.CreateRoundTrip(outbound_tiles);
+var route = new RouteDefinition("copper_branch", "구리 지선", tiles);
+var vessel_type = new VesselDefinition("barge", 0.5f, 50);
+var vessel = new VesselState("barge-1", vessel_type, route);
+var movement = new VesselMovementSystem(new[] { vessel });
+```
+
+`VesselState.Position`과 `NextPosition`은 경로 인덱스에서 계산한다. 화물은 생산
+기능과 같은 `Inventory`를 사용한다. Unity 저작 환경에서는
+`RouteDefinitionAsset`과 `VesselDefinitionAsset`을 만든 뒤 `ToDefinition()`으로
+순수 시뮬레이션 정의를 생성한다.
+
+## 3. 코드 구조와 책임
+
+| 파일 | 책임 |
+|---|---|
+| `RoutePath.cs` | 편도 타일열을 직선 왕복 경로로 변환 |
+| `RouteDefinition.cs` | 이름과 반복 가능한 순환 타일열 정의 |
+| `VesselDefinition.cs` | 선박 속도와 적재 용량 정의 |
+| `VesselState.cs` | 경로 인덱스, 이동 진행도와 화물 상태 소유 |
+| `VesselMovementSystem.cs` | 등록된 선박의 고정 tick 이동 실행 |
+| `RouteDefinitionAsset.cs` | 호선 타일열 저작 에셋 |
+| `VesselDefinitionAsset.cs` | 선박 종류 저작 에셋 |
+| `Tests/RoutePathTests.cs` | 왕복 경로와 반복 타일 검증 |
+| `Tests/VesselMovementTests.cs` | 순환 및 소수 속도 이동 검증 |
+
+`Canel.Game.Routes`는 격자 좌표, 공용 재고와 시뮬레이션 tick 계약을 사용한다.
+Unity 표현 계층에는 의존하지 않으며 호선의 타일열 자체가 선박의 정확한 진행
+방향을 결정한다.
