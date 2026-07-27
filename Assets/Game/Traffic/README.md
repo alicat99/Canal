@@ -1,0 +1,44 @@
+# 교통 병목
+
+## 1. 기능 검증 방법
+
+EditMode에서 `Canel.Game.Traffic.Tests`를 실행한다.
+
+- 정박 선박이 움직이지 않고 해당 정박 타일로 진입하려는 선박을 막는지 검증한다.
+- 같은 방향의 빠른 뒤 선박이 느린 앞 선박 속도에 맞춰 추종하는지 검증한다.
+- 서로 반대 방향으로 같은 구간을 통과하는 선박이 0.2배 속도를 사용하는지
+  검증한다.
+- 합류 타일의 승인 방향이 호출마다 라운드 로빈으로 교대하는지 검증한다.
+
+Scene 없이 `GridMapState`, `VesselState`와 `TrafficSystem`만으로 실행한다. 매 tick
+뒤 `GridMapState.GetVessel`로 실제 점유 결과를 확인할 수 있다.
+
+## 2. 기능 사용법
+
+교통 시스템은 선박 이동을 직접 소유하므로 교통을 적용할 때
+`VesselMovementSystem`을 같은 시뮬레이션에 함께 등록하지 않는다.
+
+```csharp
+var docking = new DockingRegistry();
+var merges = new MergeRoundRobin();
+var traffic = new TrafficSystem(map, vessels, docking, merges);
+var clock = new SimulationClock(0.1f, new ISimulationSystem[] { traffic });
+```
+
+선박이 항구 작업을 시작할 때 `DockingRegistry.Dock`을 호출하고 작업이 끝나면
+`Undock`한다. 화면 표시에서는 `TrafficSystem.GetStatus`와
+`GetSpeedMultiplier`를 사용한다.
+
+## 3. 코드 구조와 책임
+
+| 파일 | 책임 |
+|---|---|
+| `TrafficStatus.cs` | 이동, 추종, 감속과 대기 상태 구분 |
+| `DockingRegistry.cs` | 정박 선박과 정박 타일의 배타적 점유 상태 소유 |
+| `MergeRoundRobin.cs` | 합류 타일별 마지막 승인 방향과 다음 방향 선택 |
+| `TrafficSystem.cs` | 추종·교행·합류·점유 결정을 계산하고 선박 이동 실행 |
+| `Tests/TrafficSystemTests.cs` | 필수 교통 병목 규칙 검증 |
+
+의존 방향은 `Traffic → Routes/GridMap/Simulation`이다. 교통 상태는 선박이나
+Unity 표현 객체에 저장하지 않고 `TrafficSystem`이 소유하며, 계산이 끝난 뒤
+격자 맵의 선박 점유 레이어를 갱신한다.

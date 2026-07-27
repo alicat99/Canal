@@ -24,8 +24,14 @@ namespace Canel.Game.Routes
         public Inventory Cargo { get; }
         public RouteDefinition Route { get; private set; }
         public int RouteIndex { get; private set; }
+        public float TravelProgress => travel_progress;
         public GridPosition Position => Route.Tiles[RouteIndex];
         public GridPosition NextPosition => Route.Tiles[(RouteIndex + 1) % Route.Tiles.Count];
+
+        public bool WillEnterNextTile(float speed_multiplier = 1f)
+        {
+            return travel_progress + Definition.TilesPerTick * speed_multiplier >= 1f;
+        }
 
         public int Advance(float speed_multiplier = 1f)
         {

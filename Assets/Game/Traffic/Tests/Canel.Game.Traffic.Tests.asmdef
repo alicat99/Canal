@@ -1,0 +1,23 @@
+{
+  "name": "Canel.Game.Traffic.Tests",
+  "rootNamespace": "Canel.Game.Traffic.Tests",
+  "references": [
+    "Canel.Game.GridMap",
+    "Canel.Game.Routes",
+    "Canel.Game.Traffic"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

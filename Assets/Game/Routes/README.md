@@ -29,7 +29,8 @@ var movement = new VesselMovementSystem(new[] { vessel });
 `VesselState.Position`과 `NextPosition`은 경로 인덱스에서 계산한다. 화물은 생산
 기능과 같은 `Inventory`를 사용한다. Unity 저작 환경에서는
 `RouteDefinitionAsset`과 `VesselDefinitionAsset`을 만든 뒤 `ToDefinition()`으로
-순수 시뮬레이션 정의를 생성한다.
+순수 시뮬레이션 정의를 생성한다. 교통 시스템은 `WillEnterNextTile`로 다음
+타일 진입 여부를 판단한 뒤 승인된 속도 배율을 `Advance`에 전달한다.
 
 ## 3. 코드 구조와 책임
 
