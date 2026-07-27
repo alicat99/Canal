@@ -1,0 +1,191 @@
+using System.Collections.Generic;
+using System.Text;
+using Canel.Game.Exports;
+using Canel.Game.GridMap;
+using Canel.Game.Routes;
+using Canel.Game.Simulation;
+using Canel.Game.Traffic;
+using UnityEngine;
+
+namespace Canel.Game.Prototype
+{
+    public sealed class PrototypeFeedbackView : MonoBehaviour
+    {
+        const float CellSize = 28f;
+        const float MapX = 330f;
+        const float MapY = 70f;
+
+        static readonly Color[] RouteColors =
+        {
+            new Color(0.95f, 0.35f, 0.35f),
+            new Color(0.85f, 0.4f, 0.95f),
+            new Color(0.95f, 0.75f, 0.2f),
+            new Color(0.2f, 0.95f, 0.65f)
+        };
+
+        PrototypeWorld world;
+        SimulationRunner runner;
+        bool fast_mode;
+
+        public void Initialize(PrototypeWorld world, SimulationRunner runner)
+        {
+            this.world = world;
+            this.runner = runner;
+        }
+
+        void OnGUI()
+        {
+            DrawExportStatus();
+            DrawMap();
+            DrawRoutes();
+            DrawVessels();
+            GUI.backgroundColor = Color.white;
+            GUI.color = Color.white;
+        }
+
+        void DrawExportStatus()
+        {
+            GUILayout.BeginArea(new Rect(MapX, 8f, 650f, 58f));
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(ExportText());
+
+            if (GUILayout.Button(runner.Clock.IsPaused ? "계속" : "일시정지"))
+                runner.SetPaused(!runner.Clock.IsPaused);
+
+            if (GUILayout.Button(fast_mode ? "1배속" : "4배속"))
+            {
+                fast_mode = !fast_mode;
+                runner.SetFastMode(fast_mode);
+            }
+
+            GUILayout.EndHorizontal();
+            GUILayout.EndArea();
+        }
+
+        void DrawMap()
+        {
+            foreach (var position in world.Map.Positions)
+            {
+                GUI.backgroundColor = SurfaceColor(world.Map.GetSurface(position));
+                GUI.Box(TileRect(position), BuildingLabel(position));
+            }
+        }
+
+        void DrawRoutes()
+        {
+            for (var route_index = 0; route_index < world.Routes.Count; route_index++)
+            {
+                GUI.backgroundColor = RouteColors[route_index % RouteColors.Length];
+
+                foreach (var tile in world.Routes[route_index].Tiles)
+                    GUI.Box(Inset(TileRect(tile), 5f), string.Empty);
+            }
+        }
+
+        void DrawVessels()
+        {
+            foreach (var vessel in world.Vessels)
+            {
+                var status = world.Traffic.GetStatus(vessel.InstanceId);
+                GUI.backgroundColor = VesselColor(status);
+                GUI.color = Color.black;
+                GUI.Box(
+                    Inset(TileRect(vessel.Position), 2f),
+                    $"{ShortName(vessel)}\n{vessel.Cargo.Total}");
+            }
+        }
+
+        string ExportText()
+        {
+            var exports = world.Exports;
+
+            if (exports.Status == ExportCampaignStatus.Succeeded)
+                return "수출 성공 — 모든 주문 완료";
+
+            if (exports.Status == ExportCampaignStatus.Failed)
+                return "수출 실패 — 제한 시간 초과";
+
+            var requirements = new StringBuilder();
+
+            foreach (var requirement in exports.CurrentOrder.Requirements)
+            {
+                if (requirements.Length > 0)
+                    requirements.Append(", ");
+
+                requirements.Append(requirement.ItemId);
+                requirements.Append(' ');
+                requirements.Append(requirement.Amount);
+            }
+
+            return $"수출 {exports.CurrentOrderIndex + 1}/3 | {requirements}"
+                + $" | 남은 tick {exports.RemainingTicks}";
+        }
+
+        string BuildingLabel(GridPosition position)
+        {
+            var building = world.Map.GetBuilding(position);
+
+            if (building != null)
+                return "B";
+
+            if (world.Map.GetResource(position).HasValue)
+                return "R";
+
+            return string.Empty;
+        }
+
+        static Rect TileRect(GridPosition position)
+        {
+            return new Rect(
+                MapX + position.X * CellSize,
+                MapY + (PrototypeMapFactory.Height - 1 - position.Y) * CellSize,
+                CellSize,
+                CellSize);
+        }
+
+        static Rect Inset(Rect rect, float inset)
+        {
+            return new Rect(
+                rect.x + inset,
+                rect.y + inset,
+                rect.width - inset * 2f,
+                rect.height - inset * 2f);
+        }
+
+        static string ShortName(VesselState vessel)
+        {
+            return vessel.Route.DisplayName.Substring(0, 1);
+        }
+
+        static Color SurfaceColor(SurfaceType surface)
+        {
+            switch (surface)
+            {
+                case SurfaceType.Water:
+                    return new Color(0.25f, 0.6f, 0.95f);
+                case SurfaceType.Sea:
+                    return new Color(0.1f, 0.3f, 0.7f);
+                default:
+                    return new Color(0.35f, 0.65f, 0.3f);
+            }
+        }
+
+        static Color VesselColor(TrafficStatus status)
+        {
+            switch (status)
+            {
+                case TrafficStatus.Following:
+                    return Color.yellow;
+                case TrafficStatus.OpposingTraffic:
+                    return Color.red;
+                case TrafficStatus.WaitingForMerge:
+                case TrafficStatus.WaitingForOccupancy:
+                    return new Color(1f, 0.45f, 0.1f);
+                case TrafficStatus.Docked:
+                    return Color.gray;
+                default:
+                    return Color.white;
+            }
+        }
+    }
+}

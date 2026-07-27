@@ -35,7 +35,8 @@ var copper = items[new DefinitionId("copper")];
 
 Unity Scene에서는 `SimulationRunner.Initialize`에 시스템 목록을 전달한다. Runner는
 `Time.unscaledDeltaTime`만 시뮬레이션 계층으로 전달하므로 Unity의 `timeScale`과
-독립적으로 일시정지와 배속을 제어한다.
+독립적으로 일시정지와 배속을 제어한다. 다른 컴포넌트의 `Awake`에서 먼저
+`Initialize`해도 Runner의 기본 빈 시스템 초기화가 해당 구성을 덮어쓰지 않는다.
 
 ## 3. 코드 구조와 책임
 

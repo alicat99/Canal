@@ -26,6 +26,12 @@ namespace Canel.Game.Traffic
             this.vessels = vessels;
             this.docking = docking;
             this.merge_round_robin = merge_round_robin;
+
+            foreach (var vessel in vessels)
+            {
+                statuses[vessel.InstanceId] = TrafficStatus.Moving;
+                speed_multipliers[vessel.InstanceId] = 1f;
+            }
         }
 
         public TrafficStatus GetStatus(string vessel_id)

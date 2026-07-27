@@ -31,7 +31,8 @@ namespace Canel.Game.Simulation
 
         void Awake()
         {
-            Initialize(Array.Empty<ISimulationSystem>());
+            if (clock == null)
+                Initialize(Array.Empty<ISimulationSystem>());
         }
 
         void Update()
