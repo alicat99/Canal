@@ -52,12 +52,20 @@ namespace Canel.Game.PrototypeUI
 
         void Update()
         {
-            if (state.Mode == PrototypeUiMode.Basic)
-                return;
-
             var mouse = Mouse.current;
 
             if (mouse == null || !mouse.leftButton.wasPressedThisFrame)
+                return;
+
+            var pointer = mouse.position.ReadValue();
+
+            if (export_goal_card.IsExpanded
+                && !export_goal_card.ContainsScreenPoint(pointer))
+            {
+                export_goal_card.Collapse();
+            }
+
+            if (state.Mode == PrototypeUiMode.Basic)
                 return;
 
             if (EventSystem.current != null
@@ -66,7 +74,6 @@ namespace Canel.Game.PrototypeUI
                 return;
             }
 
-            var pointer = mouse.position.ReadValue();
             var world_position = world_camera.ScreenToWorldPoint(pointer);
 
             if (!world_view.TryWorldToGrid(world_position, out var tile))

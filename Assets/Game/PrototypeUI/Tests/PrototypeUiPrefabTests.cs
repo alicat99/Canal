@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using Canel.Game.Commands;
 using Canel.Game.GridMap;
 using Canel.Game.Logistics;
 using Canel.Game.Production;
+using Canel.Game.Simulation;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -139,8 +141,8 @@ namespace Canel.Game.PrototypeUI.Tests
         {
             var hud = LoadPrefab("PrototypeHud");
             var card = hud.transform.Find("Export Goal Card");
-            var pause = card.Find("Pause");
-            var time_progress = card.Find("Time Progress");
+            var pause = card.Find("Time Group/Pause");
+            var time_progress = card.Find("Time Group/Time Progress");
             var requirements = (RectTransform)card.Find("Requirements");
             var mode_rail = hud.transform.Find("Mode Rail");
             var route_panel = hud.transform.Find("Route Panel");
@@ -154,10 +156,12 @@ namespace Canel.Game.PrototypeUI.Tests
 
             Assert.That(card_rect.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
             Assert.That(card_rect.anchorMax, Is.EqualTo(new Vector2(0f, 1f)));
-            Assert.That(card_rect.sizeDelta, Is.EqualTo(new Vector2(390f, 270f)));
+            Assert.That(card_rect.sizeDelta, Is.EqualTo(new Vector2(390f, 342f)));
             Assert.That(card.Find("Title"), Is.Null);
             Assert.That(card.Find("Order Subtitle"), Is.Not.Null);
             Assert.That(card.Find("Order Badge"), Is.Not.Null);
+            Assert.That(card.Find("Expand Requirements"), Is.Not.Null);
+            Assert.That(card.Find("Time Group"), Is.Not.Null);
             Assert.That(requirements.pivot, Is.EqualTo(new Vector2(0f, 1f)));
             Assert.That(PrefabUtility.IsAnyPrefabInstanceRoot(card.gameObject), Is.True);
             Assert.That(PrefabUtility.IsAnyPrefabInstanceRoot(pause.gameObject), Is.True);
@@ -165,7 +169,8 @@ namespace Canel.Game.PrototypeUI.Tests
                 PrefabUtility.IsAnyPrefabInstanceRoot(time_progress.gameObject),
                 Is.True);
             Assert.That(mode_rail.GetComponent<ModeRailView>(), Is.Not.Null);
-            Assert.That(hud.transform.Find("Mode Caption"), Is.Not.Null);
+            Assert.That(hud.transform.Find("Mode Caption"), Is.Null);
+            Assert.That(card.GetSiblingIndex(), Is.GreaterThan(mode_rail.GetSiblingIndex()));
             Assert.That(route_panel.GetComponent<RoutePanelView>(), Is.Not.Null);
             Assert.That(route_rect.anchorMin, Is.EqualTo(new Vector2(1f, 0f)));
             Assert.That(route_rect.anchorMax, Is.EqualTo(new Vector2(1f, 1f)));
@@ -199,6 +204,47 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 build_panel.GetComponent<UiAnimatedVisibility>(),
                 Is.Not.Null);
+        }
+
+        [Test]
+        public void ExportGoalCardLayout_CollapsesToThreeAndExpandsDownward()
+        {
+            var collapsed = ExportGoalCardLayout.Calculate(5, false);
+            var expanded = ExportGoalCardLayout.Calculate(5, true);
+
+            Assert.That(collapsed.VisibleRequirementCount, Is.EqualTo(3));
+            Assert.That(expanded.VisibleRequirementCount, Is.EqualTo(5));
+            Assert.That(collapsed.CanExpand, Is.True);
+            Assert.That(expanded.CardHeight, Is.GreaterThan(collapsed.CardHeight));
+            Assert.That(expanded.CardHeight, Is.GreaterThan(410f));
+        }
+
+        [Test]
+        public void ExportRequirements_OrderByAscendingCompletionThenId()
+        {
+            var copper = new DefinitionId("copper");
+            var coal = new DefinitionId("coal");
+            var refined = new DefinitionId("refined");
+            var requirements = new[]
+            {
+                new ItemAmount(copper, 10),
+                new ItemAmount(coal, 10),
+                new ItemAmount(refined, 4)
+            };
+            var quantities = new Dictionary<DefinitionId, int>
+            {
+                [copper] = 5,
+                [coal] = 2,
+                [refined] = 2
+            };
+
+            var ordered = ExportRequirementOrdering.ByCompletion(
+                requirements,
+                item_id => quantities[item_id]);
+
+            Assert.That(ordered[0].ItemId, Is.EqualTo(coal));
+            Assert.That(ordered[1].ItemId, Is.EqualTo(copper));
+            Assert.That(ordered[2].ItemId, Is.EqualTo(refined));
         }
 
         [Test]

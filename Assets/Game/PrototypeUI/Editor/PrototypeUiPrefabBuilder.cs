@@ -31,7 +31,7 @@ namespace Canel.Game.PrototypeUI.Editor
             + "경로 타일 클릭 중첩 반복 선택 건물 맵 배치 목록 또는 신규 추가 "
             + "선택하세요 대분류 고른 뒤 진행 방향 반전 저장 취소 사용 최소 최대 "
             + "자원 생산 물류 일반 수로 순서대로 직전 인접 이미 포함 시작점 완료 "
-            + "화물 규칙을 편집합니다 왕복 순환 신규 배속 남은 실패 성공 "
+            + "화물 규칙을 편집합니다 왕복 순환 신규 배속 남은 실패 성공 전체 접기 "
             + "의 를 할 르 업";
 
         static TMP_FontAsset font_asset;
@@ -568,7 +568,7 @@ namespace Canel.Game.PrototypeUI.Editor
             AnchorTopLeft(
                 (RectTransform)card.transform,
                 new Vector2(18f, -18f),
-                new Vector2(390f, 270f));
+                new Vector2(390f, 342f));
 
             var order_name = CreateText(
                 "Order Name",
@@ -624,20 +624,35 @@ namespace Canel.Game.PrototypeUI.Editor
             AnchorTopLeft(
                 requirements_rect,
                 new Vector2(16f, -68f),
-                new Vector2(358f, 94f));
+                new Vector2(358f, 137f));
 
-            var time_separator = CreateUiObject("Time Separator", card.transform);
+            var expansion_button = CreateButton(
+                button_prefab,
+                card.transform,
+                "Expand Requirements",
+                "전체",
+                new Vector2(284f, -213f),
+                new Vector2(90f, 28f));
+
+            var time_group = CreateUiObject("Time Group", card.transform);
+            var time_group_rect = (RectTransform)time_group.transform;
+            AnchorTopLeft(
+                time_group_rect,
+                new Vector2(0f, -229f),
+                new Vector2(390f, 113f));
+
+            var time_separator = CreateUiObject("Time Separator", time_group.transform);
             var time_separator_image = time_separator.AddComponent<Image>();
             time_separator_image.color = PrototypeUiPalette.Line;
             time_separator_image.raycastTarget = false;
             AnchorTopLeft(
                 (RectTransform)time_separator.transform,
-                new Vector2(16f, -165f),
+                new Vector2(16f, 0f),
                 new Vector2(358f, 1f));
 
             var time_label = CreateText(
                 "Time Label",
-                card.transform,
+                time_group.transform,
                 "제한 시간",
                 13,
                 FontStyles.Bold,
@@ -645,12 +660,12 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.MutedInk);
             AnchorTopLeft(
                 time_label.rectTransform,
-                new Vector2(16f, -173f),
+                new Vector2(16f, -8f),
                 new Vector2(76f, 24f));
 
             var remaining_time = CreateText(
                 "Remaining Time",
-                card.transform,
+                time_group.transform,
                 "00:30",
                 13,
                 FontStyles.Bold,
@@ -658,30 +673,32 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Color(0.6f, 0.44f, 0.15f));
             AnchorTopRight(
                 remaining_time.rectTransform,
-                new Vector2(-16f, -173f),
+                new Vector2(-16f, -8f),
                 new Vector2(64f, 24f));
 
-            var time_progress_object = InstantiatePrefab(progress_prefab, card.transform);
+            var time_progress_object = InstantiatePrefab(
+                progress_prefab,
+                time_group.transform);
             time_progress_object.name = "Time Progress";
             AnchorTopLeft(
                 (RectTransform)time_progress_object.transform,
-                new Vector2(92f, -181f),
+                new Vector2(92f, -16f),
                 new Vector2(210f, 8f));
             time_progress_object.transform.Find("Fill").GetComponent<Image>().color =
                 new Color(0.86f, 0.55f, 0.36f);
 
-            var separator = CreateUiObject("Control Separator", card.transform);
+            var separator = CreateUiObject("Control Separator", time_group.transform);
             var separator_image = separator.AddComponent<Image>();
             separator_image.color = PrototypeUiPalette.Line;
             separator_image.raycastTarget = false;
             AnchorTopLeft(
                 (RectTransform)separator.transform,
-                new Vector2(16f, -207f),
+                new Vector2(16f, -42f),
                 new Vector2(358f, 1f));
 
             var control_label = CreateText(
                 "Control Label",
-                card.transform,
+                time_group.transform,
                 "시간 제어",
                 11,
                 FontStyles.Normal,
@@ -689,29 +706,29 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.MutedInk);
             AnchorTopLeft(
                 control_label.rectTransform,
-                new Vector2(16f, -222f),
+                new Vector2(16f, -57f),
                 new Vector2(100f, 32f));
 
             var pause_button = CreateButton(
                 button_prefab,
-                card.transform,
+                time_group.transform,
                 "Pause",
                 "II",
-                new Vector2(234f, -222f),
+                new Vector2(234f, -57f),
                 new Vector2(44f, 34f));
             var play_button = CreateButton(
                 button_prefab,
-                card.transform,
+                time_group.transform,
                 "Play",
                 ">",
-                new Vector2(286f, -222f),
+                new Vector2(286f, -57f),
                 new Vector2(44f, 34f));
             var fast_button = CreateButton(
                 button_prefab,
-                card.transform,
+                time_group.transform,
                 "Fast",
                 "x4",
-                new Vector2(338f, -222f),
+                new Vector2(338f, -57f),
                 new Vector2(36f, 34f));
 
             var card_view = card.AddComponent<ExportGoalCardView>();
@@ -722,6 +739,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 card_view,
                 "requirement_prefab",
                 requirement_prefab.GetComponent<ExportRequirementRowView>());
+            SetReference(card_view, "expansion_button", expansion_button);
+            SetReference(card_view, "time_group", time_group_rect);
             SetReference(
                 card_view,
                 "time_progress",
@@ -732,6 +751,7 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(card_view, "fast_button", fast_button);
 
             var mode_rail = BuildModeRail(panel_prefab, button_prefab, root.transform);
+            card.transform.SetSiblingIndex(mode_rail.transform.GetSiblingIndex() + 1);
             var route_panel = BuildRoutePanel(
                 panel_prefab,
                 button_prefab,
@@ -809,54 +829,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(8f, -152f),
                 new Vector2(70f, 64f));
 
-            var caption = CreateUiObject("Mode Caption", parent);
-            var caption_image = caption.AddComponent<Image>();
-            caption_image.color = new Color(
-                PrototypeUiPalette.Surface.r,
-                PrototypeUiPalette.Surface.g,
-                PrototypeUiPalette.Surface.b,
-                0.94f);
-            caption_image.raycastTarget = false;
-            ApplyRounded(caption_image, 7f);
-            var caption_rect = (RectTransform)caption.transform;
-            caption_rect.anchorMin = new Vector2(0f, 0.5f);
-            caption_rect.anchorMax = new Vector2(0f, 0.5f);
-            caption_rect.pivot = new Vector2(0f, 0.5f);
-            caption_rect.anchoredPosition = new Vector2(118f, 0f);
-            caption_rect.sizeDelta = new Vector2(224f, 58f);
-
-            var caption_title = CreateText(
-                "Title",
-                caption.transform,
-                "기본 모드",
-                13,
-                FontStyles.Bold,
-                TextAlignmentOptions.MidlineLeft,
-                PrototypeUiPalette.Ink);
-            AnchorTopLeft(
-                caption_title.rectTransform,
-                new Vector2(12f, -8f),
-                new Vector2(200f, 22f));
-
-            var caption_detail = CreateText(
-                "Detail",
-                caption.transform,
-                "호선 색상 숨김 / 운영 상태 확인",
-                11,
-                FontStyles.Normal,
-                TextAlignmentOptions.MidlineLeft,
-                PrototypeUiPalette.MutedInk);
-            AnchorTopLeft(
-                caption_detail.rectTransform,
-                new Vector2(12f, -30f),
-                new Vector2(200f, 19f));
-
             var view = panel.AddComponent<ModeRailView>();
             SetReference(view, "basic_button", basic);
             SetReference(view, "routes_button", routes);
             SetReference(view, "build_button", build);
-            SetReference(view, "caption_title", caption_title);
-            SetReference(view, "caption_detail", caption_detail);
             return view;
         }
 

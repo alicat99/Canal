@@ -15,6 +15,16 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 `x4` 버튼은 각각 시뮬레이션 정지, 일반 속도와 빠른 속도를 선택한다. UI 위에서
 우클릭 드래그나 휠을 조작해도 맵 카메라는 움직이지 않아야 한다.
 
+수출 품목은 달성률이 낮은 순서로 실시간 정렬되어야 하며 같은 달성률이면
+아이템 ID 순서를 사용한다. 기본 상태에서는 세 품목까지만 표시한다. 품목이
+넷 이상이면 `전체` 버튼이 나타나고, 누르면 카드가 아래로 확장되어 모든
+품목을 표시하면서 모드 선택 버튼을 덮어야 한다. 펼친 카드 밖의 다른 UI나
+맵을 클릭하면 다시 접혀야 한다. 달성률 순서가 바뀔 때는 기존 행이 순간이동하지
+않고 새 위치로 부드럽게 이동해야 한다.
+
+카드 안에서 주문명·설명과 품목 목록은 위쪽 수출 목표 그룹으로 모이고,
+구분선 아래의 제한 시간 막대와 시간 제어 버튼은 별도 그룹으로 보여야 한다.
+
 모든 텍스트가 `Cafe24PROSlimFit SDF` TMP 폰트 에셋을 사용하고, 기존
 `UnityEngine.UI.Text`가 남아 있지 않아야 한다. 패널과 버튼은
 `Art/RoundedRectangle.png`를 사용하는 `Sliced` Image여야 하며 크기를 바꿔도
@@ -119,8 +129,10 @@ application.Execute(
 | `UiInputFieldView.cs` | 공통 검색 입력 필드 접근 |
 | `UiProgressBar.cs` | 0~1 진행률과 값 변경 애니메이션 |
 | `UiAnimatedVisibility.cs` | 패널의 페이드·슬라이드·스케일 전환 |
+| `ExportGoalCardLayout.cs` | 품목 수와 펼침 상태에 따른 카드 높이·그룹 위치 계산 |
+| `ExportRequirementOrdering.cs` | 수출 품목을 달성률과 ID로 안정적으로 정렬 |
 | `ExportRequirementRowView.cs` | 아이템별 현재량, 목표량과 진행률 표현 |
-| `ExportGoalCardView.cs` | 수출 상태 읽기와 시간 제어 버튼 연결 |
+| `ExportGoalCardView.cs` | 수출 상태, 접힘·펼침, 행 이동 애니메이션과 시간 제어 |
 | `PrototypeUiState.cs` | 현재 UI 모드와 선택 호선 상태 및 이벤트 |
 | `ModeRailView.cs` | 기본·호선·건설 모드 전환 |
 | `RouteColorProvider.cs` | 호선 ID별 안정적인 표시 색 결정 |
