@@ -51,6 +51,8 @@ clock.Advance(frame_seconds);
 비율과 직교 카메라 크기를 사용해 이동 범위를 매 프레임 제한한다.
 Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosition`과
 `TryWorldToGrid`를 사용해 고정 셀 크기와 화면 좌표를 변환한다.
+건설 Command가 성공한 뒤 `PrototypeWorldView.RefreshBuildings()`를 호출하면
+맵 점유 상태를 기준으로 건물 GameObject만 다시 생성한다.
 
 ## 3. 코드 구조와 책임
 
@@ -59,7 +61,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `PrototypeWorld.cs` | 통합 시뮬레이션의 공개 상태, 표시 정의·항구 호출과 시스템 묶음 |
 | `PrototypeWorldFactory.cs` | 고정 맵 콘텐츠, 생산·호선·창고·수출 구성 연결 |
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
-| `PrototypeWorldView.cs` | 맵과 선박 상태를 실제 GameObject로 생성·갱신 |
+| `PrototypeWorldView.cs` | 맵·건물·선박 상태를 실제 GameObject로 생성·갱신 |
 | `PrototypeMapCameraController.cs` | 우클릭 패닝, 휠 줌과 맵 경계 제한 |
 | `PrototypeFeedbackView.cs` | 현재 Scene에서 제거된 이전 IMGUI 피드백 구현 |
 | `Tests/PrototypeWorldTests.cs` | 통합 수출, 월드 생성과 카메라 경계 검증 |

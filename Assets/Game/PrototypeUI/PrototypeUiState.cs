@@ -1,4 +1,5 @@
 using System;
+using Canel.Game.Commands;
 using Canel.Game.Routes;
 
 namespace Canel.Game.PrototypeUI
@@ -7,11 +8,13 @@ namespace Canel.Game.PrototypeUI
     {
         public PrototypeUiMode Mode { get; private set; }
         public RouteDefinition SelectedRoute { get; private set; }
+        public BuildingPlacementDefinition SelectedBuilding { get; private set; }
 
         public event Action<PrototypeUiMode> ModeChanged;
         public event Action<RouteDefinition> RouteSelected;
         public event Action RoutesChanged;
         public event Action CargoRulesChanged;
+        public event Action<BuildingPlacementDefinition> BuildingSelected;
 
         public void SetMode(PrototypeUiMode mode)
         {
@@ -23,6 +26,9 @@ namespace Canel.Game.PrototypeUI
             if (mode != PrototypeUiMode.Routes)
                 SelectRoute(null);
 
+            if (mode != PrototypeUiMode.Build)
+                SelectBuilding(null);
+
             ModeChanged?.Invoke(mode);
         }
 
@@ -33,6 +39,15 @@ namespace Canel.Game.PrototypeUI
 
             SelectedRoute = route;
             RouteSelected?.Invoke(route);
+        }
+
+        public void SelectBuilding(BuildingPlacementDefinition definition)
+        {
+            if (ReferenceEquals(SelectedBuilding, definition))
+                return;
+
+            SelectedBuilding = definition;
+            BuildingSelected?.Invoke(definition);
         }
 
         public void NotifyRoutesChanged()

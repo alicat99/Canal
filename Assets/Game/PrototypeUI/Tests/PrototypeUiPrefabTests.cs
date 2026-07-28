@@ -1,3 +1,5 @@
+using Canel.Game.Commands;
+using Canel.Game.GridMap;
 using Canel.Game.Logistics;
 using Canel.Game.Production;
 using NUnit.Framework;
@@ -68,6 +70,30 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void BuildingCard_BindsCatalogDefinition()
+        {
+            var instance = Object.Instantiate(LoadPrefab("BuildingCard"));
+            var card = instance.GetComponent<BuildingCardView>();
+            var definition = new BuildingPlacementDefinition(
+                "warehouse",
+                "창고",
+                BuildingCategory.Logistics,
+                2,
+                1,
+                SurfaceType.Land);
+
+            card.Bind(definition, PrototypeUiPalette.Teal, true, _ => { });
+
+            Assert.That(card.Definition, Is.SameAs(definition));
+            Assert.That(
+                instance.transform.Find("Building Name").GetComponent<Text>().text,
+                Is.EqualTo("창고"));
+            Assert.That(instance.GetComponent<UiButtonView>(), Is.Not.Null);
+
+            Object.DestroyImmediate(instance);
+        }
+
+        [Test]
         public void HudPrefab_UsesTopLeftCardAndCommonNestedPrefabs()
         {
             var hud = LoadPrefab("PrototypeHud");
@@ -79,6 +105,7 @@ namespace Canel.Game.PrototypeUI.Tests
             var route_panel = hud.transform.Find("Route Panel");
             var stop_panel = hud.transform.Find("Route Stop Panel");
             var cargo_modal = hud.transform.Find("Cargo Rule Modal");
+            var build_panel = hud.transform.Find("Build Panel");
             var card_rect = (RectTransform)card;
 
             Assert.That(card_rect.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
@@ -100,6 +127,7 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 cargo_modal.GetComponent<CargoRuleModalView>(),
                 Is.Not.Null);
+            Assert.That(build_panel.GetComponent<BuildPanelView>(), Is.Not.Null);
         }
 
         [Test]

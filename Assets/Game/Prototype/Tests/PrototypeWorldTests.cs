@@ -1,4 +1,5 @@
 using Canel.Game.Exports;
+using Canel.Game.Commands;
 using Canel.Game.GridMap;
 using Canel.Game.Simulation;
 using NUnit.Framework;
@@ -110,6 +111,28 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(
                 view.TryWorldToGrid(new Vector3(-1f, 0f), out _),
                 Is.False);
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void WorldView_RefreshesPlacedBuildingVisuals()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var root = new GameObject("World View Building Test");
+            var view = root.AddComponent<PrototypeWorldView>();
+            view.Initialize(world);
+            var initial_count = view.BuildingObjectCount;
+
+            var result = world.Application.Execute(
+                new BuildBuildingCommand(
+                    "warehouse-1",
+                    "warehouse",
+                    new GridPosition(20, 10)));
+            view.RefreshBuildings();
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(view.BuildingObjectCount, Is.EqualTo(initial_count + 2));
 
             Object.DestroyImmediate(root);
         }

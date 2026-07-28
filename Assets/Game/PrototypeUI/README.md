@@ -31,6 +31,12 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 팝업이 열린다. 품목별 적재·하역, 최소량과 최대량을 바꾼 뒤 `저장`을 누르면
 `SetCargoRulesCommand` 검증을 거쳐 해당 항구 호출에 반영되어야 한다.
 
+건설 모드에서는 오른쪽 패널에 `자원`, `생산`, `물류` 대분류 탭과 해당
+건물 카드가 2열 그리드로 표시되어야 한다. 건물을 선택하고 빈 육지 타일을
+클릭하면 `BuildBuildingCommand`를 통해 맵 점유와 건물 오브젝트가 함께
+추가되어야 한다. 수로나 기존 건물, 지형 위에 배치하면 상태 문구에 실패
+이유가 표시되고 맵은 바뀌지 않아야 한다.
+
 Game 뷰의 종횡비를 16:9, 16:10, 4:3으로 바꾸어도 카드는 왼쪽 위 여백을
 유지하고 잘리지 않아야 한다. Canvas는 1920×1080 기준,
 `Scale With Screen Size / Match 0.5`로 너비와 높이 변화에 균형 있게 대응한다.
@@ -68,6 +74,14 @@ progress_bar.SetProgress(current / (float)required);
 application.Execute(new SetCargoRulesCommand(port_call_id, cargo_rules));
 ```
 
+`BuildPanelView`는 `GameState.BuildingDefinitions`의 표시 이름과 대분류를
+읽어 카드를 만들며 배치는 동일한 애플리케이션 API를 사용한다.
+
+```csharp
+application.Execute(
+    new BuildBuildingCommand(instance_id, building_definition_id, tile));
+```
+
 프리팹이나 Scene 구성을 바꿀 때는 `PrototypeUiPrefabBuilder`를 수정한 뒤
 메뉴를 다시 실행한다. 생성된 prefab과 Scene 변경도 소스 관리 대상이다.
 
@@ -93,12 +107,17 @@ application.Execute(new SetCargoRulesCommand(port_call_id, cargo_rules));
 | `RouteStopPanelView.cs` | 선택 호선의 항구 순서와 경로 반전 조작 |
 | `CargoRuleEditorRowView.cs` | 품목별 적재·하역 및 최소·최대 입력 편집 |
 | `CargoRuleModalView.cs` | 항구 호출의 화물 규칙 편집과 Command 실행 |
+| `BuildingCardView.cs` | 건물 카탈로그 카드의 이름, 크기와 선택 상태 표시 |
+| `BuildPanelView.cs` | 건물 대분류 탭, 카드 그리드와 Command 배치 |
 | `PrototypeHudController.cs` | Prototype 월드, HUD와 맵 클릭 입력 연결 |
 | `Editor/PrototypeUiPrefabBuilder.cs` | 공통·전용 프리팹 생성과 Scene 설치 |
 | `Tests/PrototypeUiPrefabTests.cs` | prefab 재사용 구조와 해상도 대응 설정 검증 |
 | `Tests/RouteUiStateTests.cs` | 모드 상태와 중첩 호선 순환 검증 |
 
-의존 방향은 `PrototypeUI → Prototype/Exports/Production/Simulation`이다.
+의존 방향은
+`PrototypeUI → Prototype/Commands/Exports/GridMap/Logistics/Production/Routes/Simulation`
+이다.
 시뮬레이션 기능은 UI를 참조하지 않는다. 현재 구현 범위는 수출 카드, 모드
-레일, 호선 목록·검색·추가, 항구 순서와 화물 규칙 편집이며, 건설 패널은 같은
-Canvas와 공통 프리팹 위에 순차 추가한다.
+레일, 호선 목록·검색·추가, 항구 순서와 화물 규칙 편집, 건설 대분류와 배치다.
+현재 건설 결과는 맵 점유와 월드 오브젝트까지 반영하며 생산·물류 런타임
+시스템 인스턴스 생성은 아직 건설 Command의 책임 범위에 포함하지 않는다.

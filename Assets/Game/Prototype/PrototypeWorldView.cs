@@ -26,11 +26,13 @@ namespace Canel.Game.Prototype
 
         PrototypeWorld world;
         Transform visual_root;
+        Transform building_root;
 
         public Bounds WorldBounds { get; private set; }
         public Vector2 FocusPoint { get; private set; }
         public float CellSize => cell_size;
         public int SurfaceObjectCount { get; private set; }
+        public int BuildingObjectCount { get; private set; }
         public int VesselObjectCount => vessel_visuals.Count;
 
         public void Initialize(PrototypeWorld prototype_world)
@@ -40,6 +42,7 @@ namespace Canel.Game.Prototype
 
             BuildSurfaces();
             BuildDetails();
+            RefreshBuildings();
             BuildVessels();
 
             WorldBounds = new Bounds(
@@ -96,6 +99,37 @@ namespace Canel.Game.Prototype
             return GridToWorld(position);
         }
 
+        public void RefreshBuildings()
+        {
+            if (building_root != null)
+            {
+                if (Application.isPlaying)
+                    Destroy(building_root.gameObject);
+                else
+                    DestroyImmediate(building_root.gameObject);
+            }
+
+            building_root = CreateRoot("Buildings");
+            BuildingObjectCount = 0;
+
+            foreach (var position in world.Map.Positions)
+            {
+                var building = world.Map.GetBuilding(position);
+
+                if (building == null)
+                    continue;
+
+                CreateSpriteObject(
+                    $"Building {building}",
+                    building_root,
+                    GridToWorld(position),
+                    new Vector3(0.76f, 0.66f, 1f) * cell_size,
+                    building_color,
+                    3);
+                BuildingObjectCount++;
+            }
+        }
+
         void BuildSurfaces()
         {
             var surface_root = CreateRoot("Surfaces");
@@ -144,18 +178,6 @@ namespace Canel.Game.Prototype
                     marker.localRotation = Quaternion.Euler(0f, 0f, 45f);
                 }
 
-                var building = world.Map.GetBuilding(position);
-
-                if (building != null)
-                {
-                    CreateSpriteObject(
-                        $"Building {building}",
-                        detail_root,
-                        GridToWorld(position),
-                        new Vector3(0.76f, 0.66f, 1f) * cell_size,
-                        building_color,
-                        3);
-                }
             }
         }
 

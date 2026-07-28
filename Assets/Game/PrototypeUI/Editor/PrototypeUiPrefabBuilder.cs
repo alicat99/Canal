@@ -29,6 +29,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var cargo_rule_prefab = BuildCargoRulePrefab(
                 button_prefab,
                 input_field_prefab);
+            var building_card_prefab = BuildBuildingCardPrefab(button_prefab);
             var hud_prefab = BuildHudPrefab(
                 panel_prefab,
                 button_prefab,
@@ -37,7 +38,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 requirement_prefab,
                 route_row_prefab,
                 port_stop_prefab,
-                cargo_rule_prefab);
+                cargo_rule_prefab,
+                building_card_prefab);
 
             InstallScene(hud_prefab);
             AssetDatabase.SaveAssets();
@@ -410,6 +412,54 @@ namespace Canel.Game.PrototypeUI.Editor
             return SavePrefab(root, "CargoRuleEditorRow.prefab");
         }
 
+        static GameObject BuildBuildingCardPrefab(GameObject button_prefab)
+        {
+            var root = InstantiatePrefab(button_prefab, null);
+            root.name = "Building Card";
+            SetRect(root, Vector2.zero, new Vector2(144f, 96f));
+            root.transform.Find("Label").gameObject.SetActive(false);
+
+            var category = CreateUiObject("Category Color", root.transform);
+            var category_image = category.AddComponent<Image>();
+            category_image.color = PrototypeUiPalette.Gold;
+            category_image.raycastTarget = false;
+            SetRect(category, new Vector2(-66f, 0f), new Vector2(8f, 72f));
+
+            var building_name = CreateText(
+                "Building Name",
+                root.transform,
+                "건물",
+                16,
+                FontStyle.Bold,
+                TextAnchor.MiddleLeft,
+                PrototypeUiPalette.Ink);
+            SetRect(
+                building_name.gameObject,
+                new Vector2(8f, 14f),
+                new Vector2(108f, 28f));
+
+            var footprint = CreateText(
+                "Footprint",
+                root.transform,
+                "1×1 · 육지",
+                12,
+                FontStyle.Normal,
+                TextAnchor.MiddleLeft,
+                PrototypeUiPalette.MutedInk);
+            SetRect(
+                footprint.gameObject,
+                new Vector2(8f, -17f),
+                new Vector2(108f, 22f));
+
+            var view = root.AddComponent<BuildingCardView>();
+            SetReference(view, "button", root.GetComponent<UiButtonView>());
+            SetReference(view, "category_color", category_image);
+            SetReference(view, "building_name", building_name);
+            SetReference(view, "footprint", footprint);
+
+            return SavePrefab(root, "BuildingCard.prefab");
+        }
+
         static GameObject BuildHudPrefab(
             GameObject panel_prefab,
             GameObject button_prefab,
@@ -418,7 +468,8 @@ namespace Canel.Game.PrototypeUI.Editor
             GameObject requirement_prefab,
             GameObject route_row_prefab,
             GameObject port_stop_prefab,
-            GameObject cargo_rule_prefab)
+            GameObject cargo_rule_prefab,
+            GameObject building_card_prefab)
         {
             var root = CreateUiObject("Prototype HUD", null);
             Stretch((RectTransform)root.transform, Vector2.zero, Vector2.one);
@@ -570,6 +621,11 @@ namespace Canel.Game.PrototypeUI.Editor
                 input_field_prefab,
                 route_row_prefab,
                 root.transform);
+            var build_panel = BuildBuildPanel(
+                panel_prefab,
+                button_prefab,
+                building_card_prefab,
+                root.transform);
             var cargo_modal = BuildCargoModal(
                 panel_prefab,
                 button_prefab,
@@ -595,6 +651,7 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(controller, "route_overlay", route_overlay);
             SetReference(controller, "route_stop_panel", route_stop_panel);
             SetReference(controller, "cargo_rule_modal", cargo_modal);
+            SetReference(controller, "build_panel", build_panel);
 
             return SavePrefab(root, "PrototypeHud.prefab");
         }
@@ -916,6 +973,105 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(view, "draft_status", status);
             SetReference(view, "finish_button", finish);
             SetReference(view, "cancel_button", cancel);
+            return view;
+        }
+
+        static BuildPanelView BuildBuildPanel(
+            GameObject panel_prefab,
+            GameObject button_prefab,
+            GameObject building_card_prefab,
+            Transform parent)
+        {
+            var panel = InstantiatePrefab(panel_prefab, parent);
+            panel.name = "Build Panel";
+            var panel_rect = (RectTransform)panel.transform;
+            panel_rect.anchorMin = new Vector2(1f, 0f);
+            panel_rect.anchorMax = Vector2.one;
+            panel_rect.pivot = new Vector2(1f, 0.5f);
+            panel_rect.anchoredPosition = new Vector2(-24f, 0f);
+            panel_rect.sizeDelta = new Vector2(344f, -48f);
+
+            var title = CreateText(
+                "Title",
+                panel.transform,
+                "건설",
+                22,
+                FontStyle.Bold,
+                TextAnchor.MiddleLeft,
+                PrototypeUiPalette.Ink);
+            AnchorTopLeft(
+                title.rectTransform,
+                new Vector2(18f, -16f),
+                new Vector2(120f, 32f));
+
+            var resource = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Resource Tab",
+                "자원",
+                new Vector2(18f, -62f),
+                new Vector2(96f, 40f));
+            var production = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Production Tab",
+                "생산",
+                new Vector2(124f, -62f),
+                new Vector2(96f, 40f));
+            var logistics = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Logistics Tab",
+                "물류",
+                new Vector2(230f, -62f),
+                new Vector2(96f, 40f));
+
+            var hint = CreateText(
+                "Hint",
+                panel.transform,
+                "건물을 선택한 뒤 맵 타일을 클릭하세요.",
+                12,
+                FontStyle.Normal,
+                TextAnchor.MiddleLeft,
+                PrototypeUiPalette.MutedInk);
+            AnchorTopLeft(
+                hint.rectTransform,
+                new Vector2(20f, -112f),
+                new Vector2(304f, 24f));
+
+            var grid = CreateUiObject("Building Grid", panel.transform);
+            var grid_rect = (RectTransform)grid.transform;
+            grid_rect.anchorMin = new Vector2(0f, 0f);
+            grid_rect.anchorMax = Vector2.one;
+            grid_rect.pivot = new Vector2(0f, 1f);
+            grid_rect.offsetMin = new Vector2(24f, 78f);
+            grid_rect.offsetMax = new Vector2(-24f, -148f);
+
+            var status = CreateText(
+                "Status",
+                panel.transform,
+                "건물을 선택하세요.",
+                12,
+                FontStyle.Normal,
+                TextAnchor.UpperLeft,
+                PrototypeUiPalette.Coral);
+            var status_rect = status.rectTransform;
+            status_rect.anchorMin = new Vector2(0f, 0f);
+            status_rect.anchorMax = new Vector2(1f, 0f);
+            status_rect.pivot = new Vector2(0.5f, 0f);
+            status_rect.anchoredPosition = new Vector2(0f, 18f);
+            status_rect.sizeDelta = new Vector2(-40f, 48f);
+
+            var view = panel.AddComponent<BuildPanelView>();
+            SetReference(view, "resource_tab", resource);
+            SetReference(view, "production_tab", production);
+            SetReference(view, "logistics_tab", logistics);
+            SetReference(view, "building_grid", grid_rect);
+            SetReference(
+                view,
+                "building_card_prefab",
+                building_card_prefab.GetComponent<BuildingCardView>());
+            SetReference(view, "status", status);
             return view;
         }
 

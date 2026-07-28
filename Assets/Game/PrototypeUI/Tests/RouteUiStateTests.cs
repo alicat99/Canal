@@ -1,3 +1,4 @@
+using Canel.Game.Commands;
 using Canel.Game.GridMap;
 using Canel.Game.Routes;
 using NUnit.Framework;
@@ -41,6 +42,25 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 RouteColorProvider.Get(route.Id),
                 Is.EqualTo(RouteColorProvider.Get(route.Id)));
+        }
+
+        [Test]
+        public void LeavingBuildMode_ClearsSelectedBuilding()
+        {
+            var state = new PrototypeUiState();
+            var building = new BuildingPlacementDefinition(
+                "mine",
+                "채굴장",
+                BuildingCategory.Resource,
+                1,
+                1,
+                SurfaceType.Land);
+            state.SetMode(PrototypeUiMode.Build);
+            state.SelectBuilding(building);
+
+            state.SetMode(PrototypeUiMode.Basic);
+
+            Assert.That(state.SelectedBuilding, Is.Null);
         }
 
         static RouteDefinition Route(string id, params GridPosition[] tiles)
