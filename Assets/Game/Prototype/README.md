@@ -36,7 +36,10 @@ Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 
 `x4`로 배속하면 한 프레임에 여러 tick이 실행되어도 선박이 각 tick에서 승인된
 이동량을 같은 시뮬레이션 시간 동안 순서대로 소비해야 한다. 직선에서 멈춤 없이
 일정하게 이동하고 90도 모서리는 반지름 `0.28 tile`의 원호와 접선 방향으로
-회전해야 한다. 왕복 경로 끝의 180도 전환은 원호 없이 즉시 방향을 뒤집는다.
+회전해야 한다. 표현 계층은 한 tick의 미래 이동 구간을 보간 버퍼로 유지해
+tick과 프레임 경계가 어긋나도 잠시 멈추지 않아야 한다. 왕복 경로 끝의 180도
+전환은 반환점 전후 `0.35 tile`에서 감속해 정지한 뒤 반대 방향으로 가속하며,
+정지 시점에 원호 없이 방향을 뒤집는다.
 
 검증된 Game 뷰는
 `Validation/prototype-world-gameobjects.png`에 기록되어 있다. 문맥별 굴곡
@@ -94,8 +97,8 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
 | `PrototypeWorldView.cs` | 맵·건물과 tick별 선박 이동 경로를 실제 GameObject로 표현 |
 | `RouteColorProvider.cs` | 월드와 UI가 공유하는 호선 ID별 안정적인 표시 색 결정 |
-| `RoundedRoutePath.cs` | 격자 경로를 직선·90도 원호·즉시 180도 전환 구간으로 변환 |
-| `VesselMotionPath.cs` | tick 이동량을 고정 시간 구간으로 소비하고 원호 경로 자세 계산 |
+| `RoundedRoutePath.cs` | 격자 경로를 직선·90도 원호·가속도 기반 180도 전환 구간으로 변환 |
+| `VesselMotionPath.cs` | tick 이동량을 보간 버퍼가 있는 고정 시간 구간으로 소비하고 경로 자세 계산 |
 | `VesselAppearance.cs` | 둥근 선체 Sprite 생성, `0.1` 외곽선과 교행 점멸 색 결정 |
 | `PrototypeMapCameraController.cs` | 우클릭 패닝, 휠 줌과 맵 경계 제한 |
 | `Water/WaterCornerRadiusPolicy.cs` | 3×3 단순 굴곡 판정과 볼록 모서리의 두 단계 반지름 결정 |

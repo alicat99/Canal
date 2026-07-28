@@ -6,6 +6,7 @@ namespace Canel.Game.Prototype
     sealed class RoundedRoutePath
     {
         const float MinimumLength = 0.0001f;
+        const float ReversalAccelerationRange = 0.35f;
 
         readonly RouteSegment[] segments;
 
@@ -62,11 +63,15 @@ namespace Canel.Game.Prototype
 
             var incoming_direction = incoming / incoming_length;
             var outgoing_direction = outgoing / outgoing_length;
+            var dot = Vector2.Dot(
+                incoming_direction,
+                outgoing_direction);
             var cross = Cross(incoming_direction, outgoing_direction);
 
-            if (Mathf.Abs(Vector2.Dot(
-                    incoming_direction,
-                    outgoing_direction)) > 0.001f
+            if (dot < -0.999f)
+                return Corner.Sharp(current, true);
+
+            if (Mathf.Abs(dot) > 0.001f
                 || Mathf.Abs(cross) < 0.999f)
             {
                 return Corner.Sharp(current);
@@ -134,9 +139,10 @@ namespace Canel.Game.Prototype
                 StartAngle = start_angle;
                 SweepAngle = sweep_angle;
                 IsRounded = true;
+                IsReversal = false;
             }
 
-            Corner(Vector2 position)
+            Corner(Vector2 position, bool is_reversal)
             {
                 Entry = position;
                 Exit = position;
@@ -145,6 +151,7 @@ namespace Canel.Game.Prototype
                 StartAngle = 0f;
                 SweepAngle = 0f;
                 IsRounded = false;
+                IsReversal = is_reversal;
             }
 
             public Vector2 Entry { get; }
@@ -154,10 +161,13 @@ namespace Canel.Game.Prototype
             public float StartAngle { get; }
             public float SweepAngle { get; }
             public bool IsRounded { get; }
+            public bool IsReversal { get; }
 
-            public static Corner Sharp(Vector2 position)
+            public static Corner Sharp(
+                Vector2 position,
+                bool is_reversal = false)
             {
-                return new Corner(position);
+                return new Corner(position, is_reversal);
             }
         }
 
@@ -165,9 +175,14 @@ namespace Canel.Game.Prototype
         {
             readonly List<PathElement> elements = new(3);
             readonly float length;
+            readonly bool starts_at_reversal;
+            readonly bool ends_at_reversal;
 
             public RouteSegment(Corner start, Corner end)
             {
+                starts_at_reversal = start.IsReversal;
+                ends_at_reversal = end.IsReversal;
+
                 if (start.IsRounded)
                     elements.Add(PathElement.Arc(start, 0.5f, 1f));
 
@@ -186,7 +201,7 @@ namespace Canel.Game.Prototype
 
             public RoutePose Sample(float progress)
             {
-                var remaining = Mathf.Clamp01(progress) * length;
+                var remaining = RemapProgress(progress) * length;
 
                 foreach (var element in elements)
                 {
@@ -198,6 +213,37 @@ namespace Canel.Game.Prototype
 
                 var last = elements[elements.Count - 1];
                 return last.Sample(last.Length);
+            }
+
+            float RemapProgress(float progress)
+            {
+                var remapped = Mathf.Clamp01(progress);
+
+                if (starts_at_reversal
+                    && remapped < ReversalAccelerationRange)
+                {
+                    var ratio =
+                        remapped / ReversalAccelerationRange;
+                    remapped = ReversalAccelerationRange
+                        * (-ratio * ratio * ratio
+                            + 2f * ratio * ratio);
+                }
+
+                if (ends_at_reversal
+                    && remapped > 1f - ReversalAccelerationRange)
+                {
+                    var start = 1f - ReversalAccelerationRange;
+                    var ratio =
+                        (remapped - start)
+                        / ReversalAccelerationRange;
+                    remapped = start
+                        + ReversalAccelerationRange
+                        * (ratio
+                            + ratio * ratio
+                            - ratio * ratio * ratio);
+                }
+
+                return remapped;
             }
         }
 

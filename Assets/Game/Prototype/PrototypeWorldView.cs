@@ -20,6 +20,7 @@ namespace Canel.Game.Prototype
         [SerializeField] Color building_color = new(0.91f, 0.77f, 0.42f);
 
         const float VesselCornerRadius = 0.28f;
+        const int VesselInterpolationDelayTicks = 1;
 
         static Sprite white_sprite;
 
@@ -295,7 +296,8 @@ namespace Canel.Game.Prototype
                 vessel.RouteIndex,
                 vessel.TravelProgress,
                 vessel.TotalTravelDistance,
-                VesselCornerRadius * cell_size);
+                VesselCornerRadius * cell_size,
+                VesselInterpolationDelayTicks);
         }
 
         Transform CreateRoot(string name)
