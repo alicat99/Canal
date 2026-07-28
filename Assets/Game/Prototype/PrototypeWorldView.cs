@@ -3,6 +3,7 @@ using Canel.Game.GridMap;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
 using Canel.Game.Traffic;
+using Canel.Game.Prototype.Water;
 using UnityEngine;
 
 namespace Canel.Game.Prototype
@@ -29,11 +30,15 @@ namespace Canel.Game.Prototype
         SimulationRunner runner;
         Transform visual_root;
         Transform building_root;
+        WaterSurfaceRenderer water_surface;
 
         public Bounds WorldBounds { get; private set; }
         public Vector2 FocusPoint { get; private set; }
         public float CellSize => cell_size;
         public int SurfaceObjectCount { get; private set; }
+        public int LandObjectCount { get; private set; }
+        public int WaterTileCount =>
+            water_surface == null ? 0 : water_surface.WaterTileCount;
         public int BuildingObjectCount { get; private set; }
         public int VesselObjectCount => vessel_visuals.Count;
 
@@ -164,19 +169,33 @@ namespace Canel.Game.Prototype
         void BuildSurfaces()
         {
             var surface_root = CreateRoot("Surfaces");
-            var tile_scale = Vector3.one * cell_size * (1f - tile_gap);
+            var map_center = new Vector3(
+                (world.Map.Width - 1) * cell_size * 0.5f,
+                (world.Map.Height - 1) * cell_size * 0.5f,
+                0f);
+            var map_size = new Vector3(
+                world.Map.Width * cell_size,
+                world.Map.Height * cell_size,
+                1f);
 
-            foreach (var position in world.Map.Positions)
-            {
-                CreateSpriteObject(
-                    $"Tile {position.X},{position.Y}",
-                    surface_root,
-                    GridToWorld(position),
-                    tile_scale,
-                    SurfaceColor(position),
-                    0);
-                SurfaceObjectCount++;
-            }
+            CreateSpriteObject(
+                "Land",
+                surface_root,
+                map_center,
+                map_size,
+                land_color,
+                0);
+            LandObjectCount = 1;
+
+            var water_object = new GameObject(
+                "Water Surface",
+                typeof(Grid),
+                typeof(WaterSurfaceRenderer));
+            water_object.transform.SetParent(surface_root, false);
+            water_surface =
+                water_object.GetComponent<WaterSurfaceRenderer>();
+            water_surface.Initialize(world.Map, cell_size);
+            SurfaceObjectCount = 2;
         }
 
         void BuildDetails()
@@ -278,21 +297,6 @@ namespace Canel.Game.Prototype
         Vector3 GridToWorld(GridPosition position)
         {
             return new Vector3(position.X * cell_size, position.Y * cell_size, 0f);
-        }
-
-        Color SurfaceColor(GridPosition position)
-        {
-            switch (world.Map.GetSurface(position))
-            {
-                case SurfaceType.Water:
-                    return water_color;
-                case SurfaceType.Sea:
-                    return sea_color;
-                default:
-                    return (position.X + position.Y) % 2 == 0
-                        ? land_color
-                        : alternate_land_color;
-            }
         }
 
         static Vector2 CalculateRouteFocus(IReadOnlyList<RouteDefinition> routes)

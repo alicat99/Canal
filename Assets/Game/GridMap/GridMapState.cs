@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Canel.Game.Simulation;
 
@@ -24,6 +25,7 @@ namespace Canel.Game.GridMap
 
         public int Width { get; }
         public int Height { get; }
+        public event Action<GridPosition, SurfaceType> SurfaceChanged;
 
         public IEnumerable<GridPosition> Positions
         {
@@ -42,7 +44,11 @@ namespace Canel.Game.GridMap
 
         public void SetSurface(GridPosition position, SurfaceType surface)
         {
+            if (surfaces[position.X, position.Y] == surface)
+                return;
+
             surfaces[position.X, position.Y] = surface;
+            SurfaceChanged?.Invoke(position, surface);
         }
 
         public DefinitionId? GetResource(GridPosition position)

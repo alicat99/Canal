@@ -2,8 +2,10 @@ using Canel.Game.Exports;
 using Canel.Game.Commands;
 using Canel.Game.GridMap;
 using Canel.Game.Simulation;
+using Canel.Game.Prototype.Water;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace Canel.Game.Prototype.Tests
 {
@@ -66,22 +68,85 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
-        public void WorldView_CreatesMapAndVesselGameObjects()
+        public void WorldView_CreatesUnifiedLandWaterAndVesselObjects()
         {
             var root = new GameObject("World View Test");
             var view = root.AddComponent<PrototypeWorldView>();
 
             view.Initialize(PrototypeWorldFactory.Create());
 
-            Assert.That(
-                view.SurfaceObjectCount,
-                Is.EqualTo(PrototypeMapFactory.Width * PrototypeMapFactory.Height));
+            Assert.That(view.SurfaceObjectCount, Is.EqualTo(2));
+            Assert.That(view.LandObjectCount, Is.EqualTo(1));
+            Assert.That(view.WaterTileCount, Is.EqualTo(101));
             Assert.That(view.VesselObjectCount, Is.EqualTo(7));
             Assert.That(
                 root.GetComponentsInChildren<SpriteRenderer>().Length,
-                Is.GreaterThan(view.SurfaceObjectCount));
+                Is.LessThan(PrototypeMapFactory.Width));
+            Assert.That(
+                root.GetComponentsInChildren<TilemapRenderer>().Length,
+                Is.EqualTo(1));
             Assert.That(view.WorldBounds.size.x, Is.EqualTo(PrototypeMapFactory.Width));
             Assert.That(view.WorldBounds.size.y, Is.EqualTo(PrototypeMapFactory.Height));
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void WaterSurface_TracksMapChangesAndExtendsSeaPastBounds()
+        {
+            var map = PrototypeMapFactory.Create();
+            var root = new GameObject(
+                "Water Surface Test",
+                typeof(Grid),
+                typeof(WaterSurfaceRenderer));
+            var surface = root.GetComponent<WaterSurfaceRenderer>();
+            surface.Initialize(map, 1f);
+            var initial_count = surface.WaterTileCount;
+
+            Assert.That(
+                surface.Tilemap.HasTile(new Vector3Int(0, -1, 0)),
+                Is.True);
+
+            var added_position = new GridPosition(20, 10);
+            map.SetSurface(added_position, SurfaceType.Water);
+
+            Assert.That(surface.WaterTileCount, Is.EqualTo(initial_count + 1));
+            Assert.That(
+                surface.Tilemap.HasTile(new Vector3Int(20, 10, 0)),
+                Is.True);
+
+            map.SetSurface(added_position, SurfaceType.Land);
+
+            Assert.That(surface.WaterTileCount, Is.EqualTo(initial_count));
+            Assert.That(
+                surface.Tilemap.HasTile(new Vector3Int(20, 10, 0)),
+                Is.False);
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void WorldView_PlacesWaterAboveOneMapSizedLandSprite()
+        {
+            var root = new GameObject("Layered Surface Test");
+            var view = root.AddComponent<PrototypeWorldView>();
+            view.Initialize(PrototypeWorldFactory.Create());
+
+            var land = root.transform.Find("World/Surfaces/Land")
+                .GetComponent<SpriteRenderer>();
+            var water = root.GetComponentInChildren<TilemapRenderer>();
+
+            Assert.That(
+                land.transform.localScale.x,
+                Is.EqualTo(PrototypeMapFactory.Width));
+            Assert.That(
+                land.transform.localScale.y,
+                Is.EqualTo(PrototypeMapFactory.Height));
+            Assert.That(land.sortingOrder, Is.EqualTo(0));
+            Assert.That(water.sortingOrder, Is.EqualTo(1));
+            Assert.That(
+                water.sharedMaterial.shader.name,
+                Is.EqualTo("Canel/Prototype/Water Surface"));
 
             Object.DestroyImmediate(root);
         }

@@ -23,6 +23,7 @@ namespace Canel.Game.Prototype.Water.Editor
         const int MaskCount = 256;
         const float ChannelRadius = 0.46f;
         const float SdfRange = 0.5f;
+        const float DistanceInfinity = 1e20f;
 
         static readonly Vector2Int[] NeighborOffsets =
         {
@@ -108,14 +109,45 @@ namespace Canel.Game.Prototype.Water.Editor
             byte mask)
         {
             var occupied = BuildOccupancy(mask);
+            var margin =
+                Mathf.CeilToInt(SdfRange * TileResolution) + Padding + 2;
+            var field_size = TileResolution + margin * 2;
+            var water_mask = new bool[field_size * field_size];
+
+            for (var y = 0; y < field_size; y++)
+            for (var x = 0; x < field_size; x++)
+            {
+                var point = new Vector2(
+                    (x - margin + 0.5f) / TileResolution,
+                    (y - margin + 0.5f) / TileResolution);
+                water_mask[y * field_size + x] =
+                    EvaluateWaterDistance(point, occupied) >= 0f;
+            }
+
+            var distance_to_water =
+                SquaredDistanceTransform(water_mask, field_size);
+            var land_mask = new bool[water_mask.Length];
+
+            for (var index = 0; index < water_mask.Length; index++)
+                land_mask[index] = !water_mask[index];
+
+            var distance_to_land =
+                SquaredDistanceTransform(land_mask, field_size);
 
             for (var pixel_y = 0; pixel_y < slot_size; pixel_y++)
             for (var pixel_x = 0; pixel_x < slot_size; pixel_x++)
             {
-                var point = new Vector2(
-                    (pixel_x - Padding + 0.5f) / TileResolution,
-                    (pixel_y - Padding + 0.5f) / TileResolution);
-                var distance = EvaluateWaterDistance(point, occupied);
+                var field_x = margin - Padding + pixel_x;
+                var field_y = margin - Padding + pixel_y;
+                var field_index = field_y * field_size + field_x;
+                var is_water = water_mask[field_index];
+                var squared_distance = is_water
+                    ? distance_to_land[field_index]
+                    : distance_to_water[field_index];
+                var pixel_distance =
+                    Mathf.Sqrt(squared_distance) - 0.5f;
+                var distance = (is_water ? pixel_distance : -pixel_distance)
+                    / TileResolution;
                 var encoded = Mathf.Clamp01(
                     0.5f + Mathf.Clamp(distance, -SdfRange, SdfRange)
                     / (2f * SdfRange));
@@ -125,6 +157,160 @@ namespace Canel.Game.Prototype.Water.Editor
                     + origin_x + pixel_x] =
                     new Color32(channel, channel, channel, 255);
             }
+        }
+
+        static float[] SquaredDistanceTransform(
+            bool[] features,
+            int size)
+        {
+            var has_feature = false;
+
+            foreach (var feature in features)
+            {
+                if (!feature)
+                    continue;
+
+                has_feature = true;
+                break;
+            }
+
+            var result = new float[features.Length];
+
+            if (!has_feature)
+            {
+                for (var index = 0; index < result.Length; index++)
+                    result[index] = DistanceInfinity;
+
+                return result;
+            }
+
+            var intermediate = new float[features.Length];
+            var source = new float[size];
+            var destination = new float[size];
+            var envelope_indices = new int[size];
+            var envelope_ranges = new float[size + 1];
+
+            for (var x = 0; x < size; x++)
+            {
+                for (var y = 0; y < size; y++)
+                {
+                    source[y] = features[y * size + x]
+                        ? 0f
+                        : DistanceInfinity;
+                }
+
+                DistanceTransform1D(
+                    source,
+                    destination,
+                    envelope_indices,
+                    envelope_ranges,
+                    size);
+
+                for (var y = 0; y < size; y++)
+                    intermediate[y * size + x] = destination[y];
+            }
+
+            for (var y = 0; y < size; y++)
+            {
+                for (var x = 0; x < size; x++)
+                    source[x] = intermediate[y * size + x];
+
+                DistanceTransform1D(
+                    source,
+                    destination,
+                    envelope_indices,
+                    envelope_ranges,
+                    size);
+
+                for (var x = 0; x < size; x++)
+                    result[y * size + x] = destination[x];
+            }
+
+            return result;
+        }
+
+        static void DistanceTransform1D(
+            float[] source,
+            float[] destination,
+            int[] envelope_indices,
+            float[] envelope_ranges,
+            int length)
+        {
+            var first_feature = -1;
+
+            for (var index = 0; index < length; index++)
+            {
+                if (source[index] >= DistanceInfinity * 0.5f)
+                    continue;
+
+                first_feature = index;
+                break;
+            }
+
+            if (first_feature < 0)
+            {
+                for (var index = 0; index < length; index++)
+                    destination[index] = DistanceInfinity;
+
+                return;
+            }
+
+            var envelope_count = 0;
+            envelope_indices[0] = first_feature;
+            envelope_ranges[0] = float.NegativeInfinity;
+            envelope_ranges[1] = float.PositiveInfinity;
+
+            for (var candidate = first_feature + 1;
+                 candidate < length;
+                 candidate++)
+            {
+                if (source[candidate] >= DistanceInfinity * 0.5f)
+                    continue;
+
+                var intersection = Intersection(
+                    source,
+                    candidate,
+                    envelope_indices[envelope_count]);
+
+                while (intersection <= envelope_ranges[envelope_count])
+                {
+                    envelope_count--;
+                    intersection = Intersection(
+                        source,
+                        candidate,
+                        envelope_indices[envelope_count]);
+                }
+
+                envelope_count++;
+                envelope_indices[envelope_count] = candidate;
+                envelope_ranges[envelope_count] = intersection;
+                envelope_ranges[envelope_count + 1] =
+                    float.PositiveInfinity;
+            }
+
+            envelope_count = 0;
+
+            for (var position = 0; position < length; position++)
+            {
+                while (envelope_ranges[envelope_count + 1] < position)
+                    envelope_count++;
+
+                var feature = envelope_indices[envelope_count];
+                var offset = position - feature;
+                destination[position] =
+                    offset * offset + source[feature];
+            }
+        }
+
+        static float Intersection(
+            float[] source,
+            int first,
+            int second)
+        {
+            return (
+                source[first] + first * first
+                - source[second] - second * second)
+                / (2f * first - 2f * second);
         }
 
         static bool[,] BuildOccupancy(byte mask)
