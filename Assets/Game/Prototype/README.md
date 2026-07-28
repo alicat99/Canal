@@ -13,9 +13,10 @@
 
 Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 두 행은
 넓은 바다이고 수출항은 바다와 내륙 수로 사이에 놓인다. 육지, 수로, 바다,
-자원, 지형, 건물과 선박이 서로 다른 색과 크기로 구분되어야 한다. 선박 색상은
-밝은색 이동, 노란색 추종, 빨간색 반대 방향 감속, 주황색 대기, 회색 정박을
-뜻한다.
+자원, 지형, 건물과 선박이 서로 다른 색과 크기로 구분되어야 한다. 선박은
+두께 `0.1`의 검은 외곽선을 가진 둥근 사각형이며 내부 색은 배정된 호선 색을
+따른다. `OpposingTraffic`으로 교행 감속 중일 때만 호선 색과 주황색이 초당
+3회 교대해 깜빡여야 한다.
 
 수역은 거대한 육지 Sprite 위의 SDF Tilemap으로 표시된다. 3×3 이웃이 다른
 수역 없이 직교하는 두 팔만 가진 단순 90도 굴곡이면 바깥쪽 볼록한 수변만
@@ -31,14 +32,17 @@ Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 
 한다. `EventSystem`이 UI 위 포인터를 감지하는 동안에는 패닝과 줌 입력을
 처리하지 않는다.
 
-`x4`로 배속하면 한 프레임에 여러 tick이 실행되어도 선박이 각 tick의 타일을
-순서대로 지나가야 한다. 경로 모서리를 대각선으로 건너뛰거나 최종 위치를 향해
-뒤늦게 따라가면 안 된다.
+`x4`로 배속하면 한 프레임에 여러 tick이 실행되어도 선박이 각 tick에서 승인된
+이동량을 같은 시뮬레이션 시간 동안 순서대로 소비해야 한다. 직선에서 멈춤 없이
+일정하게 이동하고 90도 모서리는 반지름 `0.28 tile`의 원호와 접선 방향으로
+회전해야 한다. 왕복 경로 끝의 180도 전환은 원호 없이 즉시 방향을 뒤집는다.
 
 검증된 Game 뷰는
 `Validation/prototype-world-gameobjects.png`에 기록되어 있다. 문맥별 굴곡
 반지름 확대 화면은 `Validation/water-sdf-convex-elbow-radius.png`에 기록되어
-있다.
+있다. 호선색 선체와 교행 실험선의 전체 화면은
+`Validation/vessel-motion-passing.png`, 교행 중 두 선박이 주황색으로 점멸한
+프레임은 `Validation/vessel-passing-flash.png`에 기록되어 있다.
 
 자동 검증은 EditMode의 `Canel.Game.Prototype.Tests`를 실행한다. 최대 1,500
 tick 동안 생산·항구·교통·수출을 통합 실행해 세 수출 주문을 모두 완료하는지
@@ -71,7 +75,9 @@ clock.Advance(frame_seconds);
 `FocusPoint`를 전달해 초기화한다. `PrototypeMapCameraController`는 현재 화면
 비율과 직교 카메라 크기를 사용해 이동 범위를 매 프레임 제한한다.
 `PrototypeWorldView.Initialize(world, runner)`에 Runner를 전달하면 tick마다
-선박 위치가 웨이포인트로 기록되어 배속 중에도 경로 순서를 보존한다.
+선박의 누적 승인 이동량이 시간 구간으로 기록되어 배속 중에도 속력과 경로
+순서를 보존한다. 호선 ID별 색은 `RouteColorProvider.Get(route.Id)`로 얻으며
+월드 선박과 호선 UI가 같은 색상표를 사용한다.
 Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosition`과
 `TryWorldToGrid`를 사용해 고정 셀 크기와 화면 좌표를 변환한다.
 건설 Command가 성공한 뒤 `PrototypeWorldView.RefreshBuildings()`를 호출하면
@@ -86,7 +92,10 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `PrototypeWorldFactory.cs` | 고정 맵 콘텐츠, 생산·호선·창고·수출 구성 연결 |
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
 | `PrototypeWorldView.cs` | 맵·건물과 tick별 선박 이동 경로를 실제 GameObject로 표현 |
-| `VesselMotionPath.cs` | 다중 tick 선박 위치를 순서대로 소비하는 표현용 웨이포인트 큐 |
+| `RouteColorProvider.cs` | 월드와 UI가 공유하는 호선 ID별 안정적인 표시 색 결정 |
+| `RoundedRoutePath.cs` | 격자 경로를 직선·90도 원호·즉시 180도 전환 구간으로 변환 |
+| `VesselMotionPath.cs` | tick 이동량을 고정 시간 구간으로 소비하고 원호 경로 자세 계산 |
+| `VesselAppearance.cs` | 둥근 선체 Sprite 생성, `0.1` 외곽선과 교행 점멸 색 결정 |
 | `PrototypeMapCameraController.cs` | 우클릭 패닝, 휠 줌과 맵 경계 제한 |
 | `Water/WaterCornerRadiusPolicy.cs` | 3×3 단순 굴곡 판정과 볼록 모서리의 두 단계 반지름 결정 |
 | `Water/WaterSdfTileSet.cs` | 기본 512개와 볼록 굴곡 변형 4개를 패킹한 SDF Sprite 설정 소유 |
@@ -98,7 +107,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `PrototypeCommandPanel.cs` | Command API를 호출하는 이전 IMGUI 검증 패널 |
 | `PrototypeFeedbackView.cs` | 현재 Scene에서 제거된 이전 IMGUI 피드백 구현 |
 | `Tests/PrototypeWorldTests.cs` | 통합 수출, 월드 생성과 카메라 경계 검증 |
-| `Tests/VesselMotionPathTests.cs` | 다중 tick 경로의 모서리 순서와 중복 위치 제거 검증 |
+| `Tests/VesselMotionPathTests.cs` | 일정 속력 구간, 원호 회전, 180도 전환과 교행 점멸 검증 |
 | `Tests/WaterSdfTileTests.cs` | SDF atlas 구성, 8방향 마스크와 적응형 반지름 정책 검증 |
 
 `PrototypeWorldFactory`의 콘텐츠 수치만 프로토타입 범위다. 생산, 재고, 호선,

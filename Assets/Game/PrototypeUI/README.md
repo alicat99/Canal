@@ -139,7 +139,6 @@ application.Execute(
 | `ExportGoalCardView.cs` | 수출 상태, 접힘·펼침, 행 이동 애니메이션과 시간 제어 |
 | `PrototypeUiState.cs` | 현재 UI 모드와 선택 호선 상태 및 이벤트 |
 | `ModeRailView.cs` | 기본·호선·건설 모드 전환 |
-| `RouteColorProvider.cs` | 호선 ID별 안정적인 표시 색 결정 |
 | `RouteTileSelection.cs` | 중첩 타일의 호선 선택 순환 |
 | `RouteListRowView.cs` | 호선 색, 이름, 선박 수와 항구 수 행 표시 |
 | `RoutePanelView.cs` | 검색 목록, 호선 초안과 Command 실행 |
@@ -158,6 +157,7 @@ application.Execute(
 의존 방향은
 `PrototypeUI → Prototype/Commands/Exports/GridMap/Logistics/Production/Routes/Simulation`
 이다.
+호선 색은 `Prototype.RouteColorProvider`를 사용해 월드의 선박 색과 일치시킨다.
 시뮬레이션 기능은 UI를 참조하지 않는다. 현재 구현 범위는 수출 카드, 모드
 레일, 호선 목록·검색·추가, 항구 순서와 화물 규칙 편집, 건설 대분류와 배치다.
 현재 건설 결과는 맵 점유와 월드 오브젝트까지 반영하며 생산·물류 런타임

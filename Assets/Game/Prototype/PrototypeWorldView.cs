@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Canel.Game.GridMap;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
-using Canel.Game.Traffic;
 using Canel.Game.Prototype.Water;
 using UnityEngine;
 
@@ -19,8 +18,8 @@ namespace Canel.Game.Prototype
         [SerializeField] Color resource_color = new(0.9f, 0.44f, 0.32f);
         [SerializeField] Color terrain_color = new(0.43f, 0.42f, 0.34f);
         [SerializeField] Color building_color = new(0.91f, 0.77f, 0.42f);
-        [SerializeField] Color vessel_color = new(0.97f, 0.94f, 0.83f);
-        [SerializeField, Min(0.1f)] float vessel_move_speed = 7f;
+
+        const float VesselCornerRadius = 0.28f;
 
         static Sprite white_sprite;
 
@@ -78,15 +77,15 @@ namespace Canel.Game.Prototype
 
         void LateUpdate()
         {
-            CaptureVesselTargets();
-            var speed_multiplier = runner == null ? 1f : runner.Clock.Speed;
-            var movement_distance =
-                vessel_move_speed * speed_multiplier * Time.unscaledDeltaTime;
+            var simulation_seconds =
+                runner == null || runner.Clock.IsPaused
+                    ? 0f
+                    : Time.unscaledDeltaTime * runner.Clock.Speed;
 
             foreach (var vessel in world.Vessels)
             {
                 var visual = vessel_visuals[vessel.InstanceId];
-                visual.Motion.Advance(movement_distance);
+                visual.Motion.Advance(simulation_seconds);
 
                 if (visual.Motion.Direction.sqrMagnitude > 0.001f)
                 {
@@ -97,7 +96,10 @@ namespace Canel.Game.Prototype
                 }
 
                 visual.Root.localPosition = visual.Motion.Position;
-                visual.Hull.color = VesselColor(world.Traffic.GetStatus(vessel.InstanceId));
+                visual.Fill.color = VesselAppearance.ResolveFillColor(
+                    RouteColorProvider.Get(vessel.Route.Id),
+                    world.Traffic.GetStatus(vessel.InstanceId),
+                    Time.unscaledTime);
             }
         }
 
@@ -110,8 +112,20 @@ namespace Canel.Game.Prototype
         {
             foreach (var vessel in world.Vessels)
             {
-                vessel_visuals[vessel.InstanceId].Motion.Enqueue(
-                    GridToWorld(vessel.Position));
+                var visual = vessel_visuals[vessel.InstanceId];
+
+                if (!visual.RouteId.Equals(vessel.Route.Id)
+                    || vessel.TotalTravelDistance
+                    < visual.Motion.LastEnqueuedDistance)
+                {
+                    visual.ResetMotion(
+                        vessel.Route.Id,
+                        CreateVesselMotion(vessel));
+                }
+
+                visual.Motion.Enqueue(
+                    vessel.TotalTravelDistance,
+                    runner.Clock.TickSeconds);
             }
         }
 
@@ -239,30 +253,49 @@ namespace Canel.Game.Prototype
             {
                 var root = new GameObject($"Vessel {vessel.InstanceId}").transform;
                 root.SetParent(vessel_root, false);
-                root.localPosition = GridToWorld(vessel.Position);
+                var motion = CreateVesselMotion(vessel);
+                root.localPosition = motion.Position;
 
-                var hull = CreateSpriteObject(
-                    "Hull",
+                CreateSpriteObject(
+                    "Outline",
                     root,
                     Vector3.zero,
-                    new Vector3(0.68f, 0.34f, 1f) * cell_size,
-                    vessel_color,
-                    5).GetComponent<SpriteRenderer>();
-                CreateSpriteObject(
-                    "Cabin",
+                    new Vector3(cell_size, cell_size, 1f),
+                    Color.black,
+                    5,
+                    VesselAppearance.OutlineSprite);
+                var fill = CreateSpriteObject(
+                    "Fill",
                     root,
-                    new Vector3(-0.08f, 0f),
-                    new Vector3(0.2f, 0.2f, 1f) * cell_size,
-                    sea_color,
-                    6);
+                    Vector3.zero,
+                    new Vector3(cell_size, cell_size, 1f),
+                    RouteColorProvider.Get(vessel.Route.Id),
+                    6,
+                    VesselAppearance.FillSprite).GetComponent<SpriteRenderer>();
 
                 vessel_visuals.Add(
                     vessel.InstanceId,
                     new VesselVisual(
                         root,
-                        hull,
-                        new VesselMotionPath(root.localPosition)));
+                        fill,
+                        vessel.Route.Id,
+                        motion));
             }
+        }
+
+        VesselMotionPath CreateVesselMotion(VesselState vessel)
+        {
+            var points = new Vector3[vessel.Route.Tiles.Count];
+
+            for (var index = 0; index < points.Length; index++)
+                points[index] = GridToWorld(vessel.Route.Tiles[index]);
+
+            return new VesselMotionPath(
+                points,
+                vessel.RouteIndex,
+                vessel.TravelProgress,
+                vessel.TotalTravelDistance,
+                VesselCornerRadius * cell_size);
         }
 
         Transform CreateRoot(string name)
@@ -278,7 +311,8 @@ namespace Canel.Game.Prototype
             Vector3 local_position,
             Vector3 local_scale,
             Color color,
-            int sorting_order)
+            int sorting_order,
+            Sprite sprite = null)
         {
             var visual = new GameObject(name, typeof(SpriteRenderer));
             var visual_transform = visual.transform;
@@ -287,7 +321,7 @@ namespace Canel.Game.Prototype
             visual_transform.localScale = local_scale;
 
             var sprite_renderer = visual.GetComponent<SpriteRenderer>();
-            sprite_renderer.sprite = WhiteSprite;
+            sprite_renderer.sprite = sprite != null ? sprite : WhiteSprite;
             sprite_renderer.color = color;
             sprite_renderer.sortingOrder = sorting_order;
 
@@ -313,24 +347,6 @@ namespace Canel.Game.Prototype
             }
 
             return (minimum + maximum) * 0.5f;
-        }
-
-        Color VesselColor(TrafficStatus status)
-        {
-            switch (status)
-            {
-                case TrafficStatus.Following:
-                    return new Color(0.91f, 0.77f, 0.42f);
-                case TrafficStatus.OpposingTraffic:
-                    return resource_color;
-                case TrafficStatus.WaitingForMerge:
-                case TrafficStatus.WaitingForOccupancy:
-                    return new Color(0.88f, 0.56f, 0.34f);
-                case TrafficStatus.Docked:
-                    return new Color(0.56f, 0.58f, 0.52f);
-                default:
-                    return vessel_color;
-            }
         }
 
         static Sprite WhiteSprite
@@ -365,17 +381,29 @@ namespace Canel.Game.Prototype
         {
             public VesselVisual(
                 Transform root,
-                SpriteRenderer hull,
+                SpriteRenderer fill,
+                DefinitionId route_id,
                 VesselMotionPath motion)
             {
                 Root = root;
-                Hull = hull;
+                Fill = fill;
+                RouteId = route_id;
                 Motion = motion;
             }
 
             public Transform Root { get; }
-            public SpriteRenderer Hull { get; }
-            public VesselMotionPath Motion { get; }
+            public SpriteRenderer Fill { get; }
+            public DefinitionId RouteId { get; private set; }
+            public VesselMotionPath Motion { get; private set; }
+
+            public void ResetMotion(
+                DefinitionId route_id,
+                VesselMotionPath motion)
+            {
+                RouteId = route_id;
+                Motion = motion;
+                Root.localPosition = motion.Position;
+            }
         }
     }
 }

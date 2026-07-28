@@ -455,8 +455,6 @@ MonoBehaviour:
   resource_color: {r: 0.9, g: 0.44, b: 0.32, a: 1}
   terrain_color: {r: 0.43, g: 0.42, b: 0.34, a: 1}
   building_color: {r: 0.91, g: 0.77, b: 0.42, a: 1}
-  vessel_color: {r: 0.97, g: 0.94, b: 0.83, a: 1}
-  vessel_move_speed: 7
 --- !u!1 &1114598256
 GameObject:
   m_ObjectHideFlags: 0

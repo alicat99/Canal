@@ -1,5 +1,6 @@
 using Canel.Game.Commands;
 using Canel.Game.GridMap;
+using Canel.Game.Prototype;
 using Canel.Game.Routes;
 using NUnit.Framework;
 

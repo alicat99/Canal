@@ -1,0 +1,299 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Canel.Game.Prototype
+{
+    sealed class RoundedRoutePath
+    {
+        const float MinimumLength = 0.0001f;
+
+        readonly RouteSegment[] segments;
+
+        public RoundedRoutePath(
+            IReadOnlyList<Vector3> points,
+            float corner_radius)
+        {
+            var corners = new Corner[points.Count];
+
+            for (var index = 0; index < points.Count; index++)
+                corners[index] = CreateCorner(points, index, corner_radius);
+
+            segments = new RouteSegment[points.Count];
+
+            for (var index = 0; index < points.Count; index++)
+            {
+                var next_index = (index + 1) % points.Count;
+                segments[index] = new RouteSegment(
+                    corners[index],
+                    corners[next_index]);
+            }
+        }
+
+        public RoutePose Sample(float route_distance)
+        {
+            var segment_number = Mathf.FloorToInt(route_distance);
+            var segment_index =
+                ((segment_number % segments.Length) + segments.Length)
+                % segments.Length;
+            var progress = route_distance - segment_number;
+
+            return segments[segment_index].Sample(progress);
+        }
+
+        static Corner CreateCorner(
+            IReadOnlyList<Vector3> points,
+            int index,
+            float requested_radius)
+        {
+            var previous = ToVector2(
+                points[(index - 1 + points.Count) % points.Count]);
+            var current = ToVector2(points[index]);
+            var next = ToVector2(points[(index + 1) % points.Count]);
+            var incoming = current - previous;
+            var outgoing = next - current;
+            var incoming_length = incoming.magnitude;
+            var outgoing_length = outgoing.magnitude;
+
+            if (incoming_length <= MinimumLength
+                || outgoing_length <= MinimumLength)
+            {
+                return Corner.Sharp(current);
+            }
+
+            var incoming_direction = incoming / incoming_length;
+            var outgoing_direction = outgoing / outgoing_length;
+            var cross = Cross(incoming_direction, outgoing_direction);
+
+            if (Mathf.Abs(Vector2.Dot(
+                    incoming_direction,
+                    outgoing_direction)) > 0.001f
+                || Mathf.Abs(cross) < 0.999f)
+            {
+                return Corner.Sharp(current);
+            }
+
+            var radius = Mathf.Min(
+                requested_radius,
+                incoming_length * 0.45f,
+                outgoing_length * 0.45f);
+            var entry = current - incoming_direction * radius;
+            var exit = current + outgoing_direction * radius;
+            var center =
+                current
+                - incoming_direction * radius
+                + outgoing_direction * radius;
+            var start_angle = Mathf.Atan2(
+                entry.y - center.y,
+                entry.x - center.x) * Mathf.Rad2Deg;
+
+            return new Corner(
+                entry,
+                exit,
+                center,
+                radius,
+                start_angle,
+                Mathf.Sign(cross) * 90f);
+        }
+
+        static Vector2 ToVector2(Vector3 point)
+        {
+            return new Vector2(point.x, point.y);
+        }
+
+        static float Cross(Vector2 first, Vector2 second)
+        {
+            return first.x * second.y - first.y * second.x;
+        }
+
+        public readonly struct RoutePose
+        {
+            public RoutePose(Vector2 position, Vector2 direction)
+            {
+                Position = new Vector3(position.x, position.y);
+                Direction = new Vector3(direction.x, direction.y);
+            }
+
+            public Vector3 Position { get; }
+            public Vector3 Direction { get; }
+        }
+
+        readonly struct Corner
+        {
+            public Corner(
+                Vector2 entry,
+                Vector2 exit,
+                Vector2 center,
+                float radius,
+                float start_angle,
+                float sweep_angle)
+            {
+                Entry = entry;
+                Exit = exit;
+                Center = center;
+                Radius = radius;
+                StartAngle = start_angle;
+                SweepAngle = sweep_angle;
+                IsRounded = true;
+            }
+
+            Corner(Vector2 position)
+            {
+                Entry = position;
+                Exit = position;
+                Center = position;
+                Radius = 0f;
+                StartAngle = 0f;
+                SweepAngle = 0f;
+                IsRounded = false;
+            }
+
+            public Vector2 Entry { get; }
+            public Vector2 Exit { get; }
+            public Vector2 Center { get; }
+            public float Radius { get; }
+            public float StartAngle { get; }
+            public float SweepAngle { get; }
+            public bool IsRounded { get; }
+
+            public static Corner Sharp(Vector2 position)
+            {
+                return new Corner(position);
+            }
+        }
+
+        sealed class RouteSegment
+        {
+            readonly List<PathElement> elements = new(3);
+            readonly float length;
+
+            public RouteSegment(Corner start, Corner end)
+            {
+                if (start.IsRounded)
+                    elements.Add(PathElement.Arc(start, 0.5f, 1f));
+
+                if ((end.Entry - start.Exit).sqrMagnitude
+                    > MinimumLength * MinimumLength)
+                {
+                    elements.Add(PathElement.Line(start.Exit, end.Entry));
+                }
+
+                if (end.IsRounded)
+                    elements.Add(PathElement.Arc(end, 0f, 0.5f));
+
+                foreach (var element in elements)
+                    length += element.Length;
+            }
+
+            public RoutePose Sample(float progress)
+            {
+                var remaining = Mathf.Clamp01(progress) * length;
+
+                foreach (var element in elements)
+                {
+                    if (remaining <= element.Length)
+                        return element.Sample(remaining);
+
+                    remaining -= element.Length;
+                }
+
+                var last = elements[elements.Count - 1];
+                return last.Sample(last.Length);
+            }
+        }
+
+        readonly struct PathElement
+        {
+            PathElement(
+                Vector2 start,
+                Vector2 end,
+                Vector2 center,
+                float radius,
+                float start_angle,
+                float sweep_angle,
+                bool is_arc)
+            {
+                Start = start;
+                End = end;
+                Center = center;
+                Radius = radius;
+                StartAngle = start_angle;
+                SweepAngle = sweep_angle;
+                IsArc = is_arc;
+                Length = is_arc
+                    ? Mathf.Abs(sweep_angle) * Mathf.Deg2Rad * radius
+                    : Vector2.Distance(start, end);
+            }
+
+            Vector2 Start { get; }
+            Vector2 End { get; }
+            Vector2 Center { get; }
+            float Radius { get; }
+            float StartAngle { get; }
+            float SweepAngle { get; }
+            bool IsArc { get; }
+            public float Length { get; }
+
+            public static PathElement Line(Vector2 start, Vector2 end)
+            {
+                return new PathElement(
+                    start,
+                    end,
+                    default,
+                    0f,
+                    0f,
+                    0f,
+                    false);
+            }
+
+            public static PathElement Arc(
+                Corner corner,
+                float start_progress,
+                float end_progress)
+            {
+                var start_angle =
+                    corner.StartAngle
+                    + corner.SweepAngle * start_progress;
+                var sweep_angle =
+                    corner.SweepAngle
+                    * (end_progress - start_progress);
+
+                return new PathElement(
+                    default,
+                    default,
+                    corner.Center,
+                    corner.Radius,
+                    start_angle,
+                    sweep_angle,
+                    true);
+            }
+
+            public RoutePose Sample(float distance)
+            {
+                var progress = Length <= MinimumLength
+                    ? 1f
+                    : Mathf.Clamp01(distance / Length);
+
+                if (!IsArc)
+                {
+                    var line_direction = (End - Start).normalized;
+                    return new RoutePose(
+                        Vector2.Lerp(Start, End, progress),
+                        line_direction);
+                }
+
+                var angle =
+                    (StartAngle + SweepAngle * progress)
+                    * Mathf.Deg2Rad;
+                var radial = new Vector2(
+                    Mathf.Cos(angle),
+                    Mathf.Sin(angle));
+                var arc_direction = new Vector2(-radial.y, radial.x)
+                    * Mathf.Sign(SweepAngle);
+
+                return new RoutePose(
+                    Center + radial * Radius,
+                    arc_direction);
+            }
+        }
+    }
+}

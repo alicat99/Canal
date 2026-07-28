@@ -77,10 +77,11 @@ namespace Canel.Game.Prototype.Tests
         [Test]
         public void WorldView_CreatesUnifiedLandWaterAndVesselObjects()
         {
+            var world = PrototypeWorldFactory.Create();
             var root = new GameObject("World View Test");
             var view = root.AddComponent<PrototypeWorldView>();
 
-            view.Initialize(PrototypeWorldFactory.Create());
+            view.Initialize(world);
 
             Assert.That(view.SurfaceObjectCount, Is.EqualTo(2));
             Assert.That(view.LandObjectCount, Is.EqualTo(1));
@@ -94,6 +95,25 @@ namespace Canel.Game.Prototype.Tests
                 Is.EqualTo(1));
             Assert.That(view.WorldBounds.size.x, Is.EqualTo(PrototypeMapFactory.Width));
             Assert.That(view.WorldBounds.size.y, Is.EqualTo(PrototypeMapFactory.Height));
+
+            var vessel = root.transform.Find(
+                "World/Vessels/Vessel copper-a-1");
+            var outline = vessel.Find("Outline").GetComponent<SpriteRenderer>();
+            var fill = vessel.Find("Fill").GetComponent<SpriteRenderer>();
+
+            Assert.That(outline.color, Is.EqualTo(Color.black));
+            Assert.That(
+                fill.color,
+                Is.EqualTo(RouteColorProvider.Get(world.Vessels[0].Route.Id)));
+            Assert.That(
+                (outline.sprite.bounds.size.x - fill.sprite.bounds.size.x) * 0.5f,
+                Is.EqualTo(VesselAppearance.OutlineThickness).Within(0.001f));
+            Assert.That(
+                (outline.sprite.bounds.size.y - fill.sprite.bounds.size.y) * 0.5f,
+                Is.EqualTo(VesselAppearance.OutlineThickness).Within(0.001f));
+            Assert.That(
+                outline.sprite.texture.GetPixel(0, 0).a,
+                Is.LessThan(0.01f));
 
             Object.DestroyImmediate(root);
         }
