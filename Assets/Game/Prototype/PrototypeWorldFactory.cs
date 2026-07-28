@@ -303,8 +303,9 @@ namespace Canel.Game.Prototype
 
         static void SeedShowcaseExportInventory(Inventory export_inventory)
         {
-            foreach (var requirement in ShowcaseRequirements)
+            for (var i = 3; i < ShowcaseRequirements.Length; i++)
             {
+                var requirement = ShowcaseRequirements[i];
                 export_inventory.Add(
                     requirement.ItemId,
                     requirement.Amount / 2);

@@ -35,7 +35,7 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
-        public void PrototypeWorld_StartsWithEightHalfFilledExportItems()
+        public void PrototypeWorld_StartsWithThreeEmptyAndFiveHalfFilledItems()
         {
             var world = PrototypeWorldFactory.Create();
             var order = world.Exports.CurrentOrder;
@@ -43,8 +43,17 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(world.Items.Count, Is.EqualTo(8));
             Assert.That(order.Requirements.Count, Is.EqualTo(8));
 
-            foreach (var requirement in order.Requirements)
+            for (var i = 0; i < 3; i++)
             {
+                Assert.That(
+                    world.Exports.GetQuantity(order.Requirements[i].ItemId),
+                    Is.Zero,
+                    order.Requirements[i].ItemId.Value);
+            }
+
+            for (var i = 3; i < order.Requirements.Count; i++)
+            {
+                var requirement = order.Requirements[i];
                 Assert.That(
                     world.Exports.GetQuantity(requirement.ItemId),
                     Is.EqualTo(requirement.Amount / 2),
