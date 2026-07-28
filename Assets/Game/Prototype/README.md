@@ -28,7 +28,9 @@ Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 
 
 자동 검증은 EditMode의 `Canel.Game.Prototype.Tests`를 실행한다. 최대 1,500
 tick 동안 생산·항구·교통·수출을 통합 실행해 세 수출 주문을 모두 완료하는지
-검증한다. 전체 기능 회귀 검증은 모든 EditMode 테스트를 실행한다.
+검증한다. 고정 맵에 중앙 루프, 구리 2지선, 석탄 1지선, 자원과 해안 수출항이
+포함되는지도 함께 검증한다. 전체 기능 회귀 검증은 모든 EditMode 테스트를
+실행한다.
 
 ## 2. 기능 사용법
 
@@ -41,6 +43,9 @@ var world = PrototypeWorldFactory.Create();
 var clock = new SimulationClock(0.1f, world.Systems);
 clock.Advance(frame_seconds);
 ```
+
+프로토타입의 고정 위상만 필요하면 `PrototypeMapFactory.Create()`를 사용한다.
+반환한 맵은 호출자마다 독립된 상태다.
 
 `PrototypeWorld`에서 맵, 아이템 표시 정의, 호선, 선박, 호선별 항구 호출,
 교통 상태, 수출 상태, `GameApplication`을 읽을 수 있다. 상태 변경은
@@ -59,10 +64,13 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | 파일 | 책임 |
 |---|---|
 | `PrototypeWorld.cs` | 통합 시뮬레이션의 공개 상태, 표시 정의·항구 호출과 시스템 묶음 |
+| `PrototypeMapFactory.cs` | 최소 재미 검증용 고정 맵 위상 구성 |
 | `PrototypeWorldFactory.cs` | 고정 맵 콘텐츠, 생산·호선·창고·수출 구성 연결 |
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
 | `PrototypeWorldView.cs` | 맵·건물·선박 상태를 실제 GameObject로 생성·갱신 |
 | `PrototypeMapCameraController.cs` | 우클릭 패닝, 휠 줌과 맵 경계 제한 |
+| `GridMapGizmo.cs` | 고정 맵을 Scene 뷰에서 확인하는 보조 도구 |
+| `PrototypeCommandPanel.cs` | Command API를 호출하는 이전 IMGUI 검증 패널 |
 | `PrototypeFeedbackView.cs` | 현재 Scene에서 제거된 이전 IMGUI 피드백 구현 |
 | `Tests/PrototypeWorldTests.cs` | 통합 수출, 월드 생성과 카메라 경계 검증 |
 

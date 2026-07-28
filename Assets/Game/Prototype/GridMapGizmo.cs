@@ -1,6 +1,7 @@
+using Canel.Game.GridMap;
 using UnityEngine;
 
-namespace Canel.Game.GridMap
+namespace Canel.Game.Prototype
 {
     public sealed class GridMapGizmo : MonoBehaviour
     {

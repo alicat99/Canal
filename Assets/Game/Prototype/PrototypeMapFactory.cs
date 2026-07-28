@@ -1,6 +1,7 @@
+using Canel.Game.GridMap;
 using Canel.Game.Simulation;
 
-namespace Canel.Game.GridMap
+namespace Canel.Game.Prototype
 {
     public static class PrototypeMapFactory
     {

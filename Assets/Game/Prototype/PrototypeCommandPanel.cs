@@ -1,8 +1,9 @@
 using System.Collections.Generic;
+using Canel.Game.Commands;
 using Canel.Game.GridMap;
 using UnityEngine;
 
-namespace Canel.Game.Commands
+namespace Canel.Game.Prototype
 {
     public sealed class PrototypeCommandPanel : MonoBehaviour
     {

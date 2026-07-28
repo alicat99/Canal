@@ -34,6 +34,38 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
+        public void PrototypeMap_ContainsLoopBranchesAndResources()
+        {
+            var map = PrototypeMapFactory.Create();
+
+            Assert.That(map.Width, Is.EqualTo(36));
+            Assert.That(map.Height, Is.EqualTo(24));
+            Assert.That(map.IsNavigable(new GridPosition(4, 3)), Is.True);
+            Assert.That(map.IsNavigable(new GridPosition(10, 7)), Is.True);
+            Assert.That(map.IsNavigable(new GridPosition(1, 4)), Is.True);
+            Assert.That(map.IsNavigable(new GridPosition(1, 6)), Is.True);
+            Assert.That(map.IsNavigable(new GridPosition(13, 5)), Is.True);
+            Assert.That(
+                map.GetResource(new GridPosition(0, 4)).Value.Value,
+                Is.EqualTo("copper_ore"));
+            Assert.That(
+                map.GetResource(new GridPosition(14, 5)).Value.Value,
+                Is.EqualTo("coal"));
+            Assert.That(
+                map.GetBuilding(new GridPosition(7, 2)),
+                Is.EqualTo("export_port"));
+            Assert.That(
+                map.GetSurface(new GridPosition(0, 0)),
+                Is.EqualTo(SurfaceType.Sea));
+            Assert.That(
+                map.GetSurface(new GridPosition(35, 1)),
+                Is.EqualTo(SurfaceType.Sea));
+            Assert.That(
+                map.GetSurface(new GridPosition(7, 2)),
+                Is.EqualTo(SurfaceType.Land));
+        }
+
+        [Test]
         public void WorldView_CreatesMapAndVesselGameObjects()
         {
             var root = new GameObject("World View Test");

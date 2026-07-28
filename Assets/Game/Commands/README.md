@@ -13,11 +13,6 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 - 건물 크기·표면·점유 조건과 호선의 수로 조건이 잘못된 입력을 거부하는지
   검증한다.
 
-Scene에서 확인하려면 `PrototypeCommandPanel`을 빈 `GameObject`에 추가하고
-`Initialize`로 `GameApplication`을 전달한다. Play Mode 좌측 패널에서 좌표를
-입력해 경로 타일을 추가하고 호선 저장, 선박 배정, 건물 건설 버튼을 실행한다.
-결과 문구가 패널 아래에 표시되어야 한다.
-
 건물 배치 정의는 Create 메뉴의 `Canel/Commands/Building Placement`으로 저작할
 수 있으며 표시 이름, 대분류, 크기와 허용 표면을 설정한 뒤 `ToDefinition()`으로
 `GameState`에 등록한다. UI는 `GameState.BuildingDefinitions`의 읽기 전용
@@ -58,8 +53,7 @@ var result = application.Execute(
 | `AssignVesselCommand.cs` | 선박 호선 배정 |
 | `BuildBuildingCommand.cs` | 건물 배치 검증과 점유 반영 |
 | `SetCargoRulesCommand.cs` | 항구 화물 규칙 검증·교체 |
-| `PrototypeCommandPanel.cs` | Command API를 호출하는 최소 플레이어 UI |
 | `Tests/GameCommandTests.cs` | 공개 Command 경로와 입력 검증 |
 
-의존 방향은 `Commands → GridMap/Routes/Simulation`이다. 패널은 도메인 객체를
-직접 수정하지 않으며 Command 결과만 표시한다.
+의존 방향은 `Commands → GridMap/Routes/Simulation`이다. 표현 계층은
+`GameApplication.Execute`만 호출하며 도메인 객체를 직접 수정하지 않는다.
