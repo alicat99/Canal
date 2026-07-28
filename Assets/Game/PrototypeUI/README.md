@@ -38,6 +38,11 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 호선 색이 보이지 않아야 한다. 호선 모드에서는 실제 호선 타일이 각 호선의
 고유 색으로 표시되고 오른쪽에 검색 가능한 호선 목록이 나타나야 한다. 같은
 타일에 여러 호선이 있으면 그 타일을 반복 클릭해 선택 호선을 순환한다.
+호선 경로는 수로 폭의 `0.7`인 흰 외곽선과 호선색 단일 리본으로 표시되고,
+선박과 같은 반지름 `0.28 tile`의 원호로 모서리를 통과해야 한다. 한 호선이
+같은 타일 간 경로를 양방향으로 지날 때는 직선과 원호 모두에 두께 `0.1`의
+흰 중앙선이 이어져야 한다. 중복되지 않은 구간에는 이동 방향을 향한 폭
+`0.3`의 정삼각형이 수로 폭 `0.6` 간격으로 표시되어야 한다.
 
 오른쪽 위 `+ 호선`을 누른 뒤 일반 수로 타일을 인접 순서로 선택하고 `완료`를
 누르면 `SetRouteCommand` 검증을 거쳐 새 호선이 목록과 오버레이에 추가되어야
@@ -103,6 +108,12 @@ Sprite를 사용한다. 빌더의 `ApplyRounded`가 모든 Image를 `Sliced`로 
 직접 수정하지 않고 `GameApplication.Execute(new SetRouteCommand(...))`를
 사용한다.
 
+`RouteOverlayView`는 각 호선을 `RoutePathGraphic`으로 만들고 카메라의 현재
+화면 좌표를 Canvas 로컬 좌표로 전달한다. `RoutePathGraphic`은 선박과 같은
+`RoundedRoutePath`의 공개 선·원호 요소로 외곽선, 호선색 리본, 중첩 중앙선과
+방향 정삼각형 메시를 생성한다. `RoutePathTopology`는 방향을 무시한 동일
+타일 간 이동 횟수로 중첩 구간을 판정한다.
+
 `RouteStopPanelView`도 같은 선택 상태를 구독해 선택 호선의 항구 호출을
 순서대로 표시한다. `CargoRuleModalView`는 각 품목을
 `CargoRuleEditorRow.prefab`으로 만들고 저장 시 아래처럼 Command를 실행한다.
@@ -142,7 +153,9 @@ application.Execute(
 | `RouteTileSelection.cs` | 중첩 타일의 호선 선택 순환 |
 | `RouteListRowView.cs` | 호선 색, 이름, 선박 수와 항구 수 행 표시 |
 | `RoutePanelView.cs` | 검색 목록, 호선 초안과 Command 실행 |
-| `RouteOverlayView.cs` | 카메라를 추적하는 호선 타일 색 오버레이 |
+| `RoutePathTopology.cs` | 반복된 타일 간 이동을 중첩 구간으로 판정 |
+| `RoutePathGraphic.cs` | 공유 경로 기하로 외곽선·호선색·중앙선·방향 삼각형 Canvas 메시 생성 |
+| `RouteOverlayView.cs` | 카메라를 추적하며 호선별 경로 그래픽과 초안 타일 갱신 |
 | `PortStopButtonView.cs` | 항구 순서 버튼의 이름과 화물 규칙 요약 표시 |
 | `RouteStopPanelView.cs` | 선택 호선의 항구 순서와 경로 반전 조작 |
 | `CargoRuleEditorRowView.cs` | 품목별 적재·하역 및 최소·최대 입력 편집 |

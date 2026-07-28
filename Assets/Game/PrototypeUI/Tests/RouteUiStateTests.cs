@@ -46,6 +46,54 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void RoutePathTopology_MarksRepeatedEdgesAsOverlapping()
+        {
+            var topology = new RoutePathTopology(new[]
+            {
+                new GridPosition(0, 0),
+                new GridPosition(1, 0),
+                new GridPosition(2, 0),
+                new GridPosition(1, 0)
+            });
+
+            for (var index = 0; index < topology.SegmentCount; index++)
+                Assert.That(topology.IsOverlapping(index), Is.True);
+        }
+
+        [Test]
+        public void RoutePathTopology_LeavesUniqueEdgesOneWay()
+        {
+            var topology = new RoutePathTopology(new[]
+            {
+                new GridPosition(0, 0),
+                new GridPosition(1, 0),
+                new GridPosition(1, 1),
+                new GridPosition(0, 1)
+            });
+
+            for (var index = 0; index < topology.SegmentCount; index++)
+                Assert.That(topology.IsOverlapping(index), Is.False);
+        }
+
+        [Test]
+        public void RoutePathGraphic_UsesApprovedCanalRatios()
+        {
+            Assert.That(RoutePathGraphic.RouteWidthRatio, Is.EqualTo(0.7f));
+            Assert.That(
+                RoutePathGraphic.OverlapLineWidthRatio,
+                Is.EqualTo(0.1f));
+            Assert.That(
+                RoutePathGraphic.TriangleWidthRatio,
+                Is.EqualTo(0.3f));
+            Assert.That(
+                RoutePathGraphic.TriangleSpacingRatio,
+                Is.EqualTo(0.6f));
+            Assert.That(
+                RoutePathGraphic.CornerRadiusRatio,
+                Is.EqualTo(0.28f));
+        }
+
+        [Test]
         public void LeavingBuildMode_ClearsSelectedBuilding()
         {
             var state = new PrototypeUiState();

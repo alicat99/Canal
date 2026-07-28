@@ -11,8 +11,8 @@ namespace Canel.Game.PrototypeUI
     {
         [SerializeField] RectTransform overlay_root;
 
-        readonly List<OverlayTile> route_tiles = new();
-        readonly List<OverlayTile> draft_tiles = new();
+        readonly List<RouteVisual> route_visuals = new();
+        readonly List<DraftTile> draft_tiles = new();
         readonly RouteTileSelection tile_selection = new();
 
         PrototypeWorld world;
@@ -42,60 +42,23 @@ namespace Canel.Game.PrototypeUI
 
         public void RebuildRoutes()
         {
-            Clear(route_tiles);
-
-            var route_positions = new Dictionary<GridPosition, List<RouteDefinition>>();
+            ClearRoutes();
 
             foreach (var route in world.GameState.Routes)
-            {
-                var unique_tiles = new HashSet<GridPosition>(route.Tiles);
-
-                foreach (var tile in unique_tiles)
-                {
-                    if (!route_positions.TryGetValue(tile, out var routes))
-                    {
-                        routes = new List<RouteDefinition>();
-                        route_positions.Add(tile, routes);
-                    }
-
-                    routes.Add(route);
-                }
-            }
-
-            foreach (var pair in route_positions)
-            {
-                pair.Value.Sort((left, right) =>
-                    string.CompareOrdinal(left.Id.Value, right.Id.Value));
-
-                for (var i = 0; i < pair.Value.Count; i++)
-                {
-                    var route = pair.Value[i];
-                    route_tiles.Add(CreateTile(
-                        $"Route {route.Id.Value} {pair.Key.X},{pair.Key.Y}",
-                        pair.Key,
-                        RouteColorProvider.Get(route.Id),
-                        i,
-                        pair.Value.Count,
-                        route));
-                }
-            }
+                route_visuals.Add(CreateRoute(route));
 
             OnRouteSelected(state.SelectedRoute);
         }
 
         public void SetDraft(IReadOnlyList<GridPosition> tiles)
         {
-            Clear(draft_tiles);
+            ClearDraft();
 
-            for (var i = 0; i < tiles.Count; i++)
+            for (var index = 0; index < tiles.Count; index++)
             {
-                draft_tiles.Add(CreateTile(
-                    $"Draft {i}",
-                    tiles[i],
-                    PrototypeUiPalette.Gold,
-                    0,
-                    1,
-                    null));
+                draft_tiles.Add(CreateDraftTile(
+                    $"Draft {index}",
+                    tiles[index]));
             }
         }
 
@@ -120,8 +83,9 @@ namespace Canel.Game.PrototypeUI
             if (!overlay_root.gameObject.activeSelf)
                 return;
 
-            UpdatePositions(route_tiles);
-            UpdatePositions(draft_tiles);
+            var cell_width = GetCellWidth();
+            UpdateRoutes(cell_width);
+            UpdateDraft(cell_width);
         }
 
         void OnModeChanged(PrototypeUiMode mode)
@@ -131,22 +95,46 @@ namespace Canel.Game.PrototypeUI
 
         void OnRouteSelected(RouteDefinition route)
         {
-            foreach (var tile in route_tiles)
+            foreach (var visual in route_visuals)
             {
-                var selected = route != null && tile.Route.Id.Equals(route.Id);
-                var color = tile.Image.color;
-                color.a = route == null || selected ? 0.78f : 0.32f;
-                tile.Image.color = color;
+                var selected =
+                    route != null && visual.Route.Id.Equals(route.Id);
+                visual.Emphasis = route == null
+                    ? 0.82f
+                    : selected ? 1f : 0.18f;
+
+                if (selected)
+                    visual.Rect.SetAsLastSibling();
             }
         }
 
-        OverlayTile CreateTile(
+        RouteVisual CreateRoute(RouteDefinition route)
+        {
+            var route_object = new GameObject(
+                $"Route {route.Id.Value}",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(RoutePathGraphic));
+            var rect = (RectTransform)route_object.transform;
+            rect.SetParent(overlay_root, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            var graphic = route_object.GetComponent<RoutePathGraphic>();
+            graphic.raycastTarget = false;
+
+            return new RouteVisual(
+                rect,
+                graphic,
+                route,
+                new RoutePathTopology(route.Tiles));
+        }
+
+        DraftTile CreateDraftTile(
             string name,
-            GridPosition position,
-            Color color,
-            int lane_index,
-            int lane_count,
-            RouteDefinition route)
+            GridPosition position)
         {
             var tile_object = new GameObject(
                 name,
@@ -160,31 +148,59 @@ namespace Canel.Game.PrototypeUI
             rect.pivot = new Vector2(0.5f, 0.5f);
 
             var image = tile_object.GetComponent<Image>();
+            var color = PrototypeUiPalette.Gold;
             color.a = 0.78f;
             image.color = color;
             image.raycastTarget = false;
 
-            return new OverlayTile(
-                rect,
-                image,
-                position,
-                lane_index,
-                lane_count,
-                route);
+            return new DraftTile(rect, position);
         }
 
-        void UpdatePositions(IReadOnlyList<OverlayTile> tiles)
+        float GetCellWidth()
         {
-            var scale = canvas.scaleFactor;
-            var cell_pixels = Vector2.Distance(
-                world_camera.WorldToScreenPoint(
-                    world_view.GridToWorldPosition(new GridPosition(0, 0))),
-                world_camera.WorldToScreenPoint(
-                    world_view.GridToWorldPosition(new GridPosition(1, 0))));
-            var lane_width = cell_pixels * 0.68f / scale;
-            var height = cell_pixels * 0.68f / scale;
+            var first = world_camera.WorldToScreenPoint(
+                world_view.GridToWorldPosition(new GridPosition(0, 0)));
+            var second = world_camera.WorldToScreenPoint(
+                world_view.GridToWorldPosition(new GridPosition(1, 0)));
+            return Vector2.Distance(first, second) / canvas.scaleFactor;
+        }
 
-            foreach (var tile in tiles)
+        void UpdateRoutes(float cell_width)
+        {
+            foreach (var visual in route_visuals)
+            {
+                visual.Points.Clear();
+
+                foreach (var tile in visual.Route.Tiles)
+                {
+                    var screen = world_camera.WorldToScreenPoint(
+                        world_view.GridToWorldPosition(tile));
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                        overlay_root,
+                        screen,
+                        null,
+                        out var local);
+                    visual.Points.Add(local);
+                }
+
+                var color = RouteColorProvider.Get(visual.Route.Id);
+                color = Color.Lerp(
+                    PrototypeUiPalette.Surface,
+                    color,
+                    visual.Emphasis);
+                visual.Graphic.SetPath(
+                    visual.Points,
+                    visual.Topology,
+                    cell_width,
+                    color);
+            }
+        }
+
+        void UpdateDraft(float cell_width)
+        {
+            var size = Vector2.one * cell_width * 0.68f;
+
+            foreach (var tile in draft_tiles)
             {
                 var screen = world_camera.WorldToScreenPoint(
                     world_view.GridToWorldPosition(tile.Position));
@@ -193,45 +209,62 @@ namespace Canel.Game.PrototypeUI
                     screen,
                     null,
                     out var local);
-                var offset =
-                    (tile.LaneIndex - (tile.LaneCount - 1) * 0.5f) * lane_width;
-                tile.Rect.anchoredPosition = local + new Vector2(offset, 0f);
-                tile.Rect.sizeDelta = new Vector2(lane_width, height);
+                tile.Rect.anchoredPosition = local;
+                tile.Rect.sizeDelta = size;
+                tile.Rect.SetAsLastSibling();
             }
         }
 
-        static void Clear(List<OverlayTile> tiles)
+        void ClearRoutes()
         {
-            foreach (var tile in tiles)
-                Destroy(tile.Rect.gameObject);
+            foreach (var visual in route_visuals)
+                Destroy(visual.Rect.gameObject);
 
-            tiles.Clear();
+            route_visuals.Clear();
         }
 
-        sealed class OverlayTile
+        void ClearDraft()
         {
-            public OverlayTile(
+            foreach (var tile in draft_tiles)
+                Destroy(tile.Rect.gameObject);
+
+            draft_tiles.Clear();
+        }
+
+        sealed class RouteVisual
+        {
+            public RouteVisual(
                 RectTransform rect,
-                Image image,
-                GridPosition position,
-                int lane_index,
-                int lane_count,
-                RouteDefinition route)
+                RoutePathGraphic graphic,
+                RouteDefinition route,
+                RoutePathTopology topology)
             {
                 Rect = rect;
-                Image = image;
-                Position = position;
-                LaneIndex = lane_index;
-                LaneCount = lane_count;
+                Graphic = graphic;
                 Route = route;
+                Topology = topology;
             }
 
             public RectTransform Rect { get; }
-            public Image Image { get; }
-            public GridPosition Position { get; }
-            public int LaneIndex { get; }
-            public int LaneCount { get; }
+            public RoutePathGraphic Graphic { get; }
             public RouteDefinition Route { get; }
+            public RoutePathTopology Topology { get; }
+            public List<Vector2> Points { get; } = new();
+            public float Emphasis { get; set; }
+        }
+
+        sealed class DraftTile
+        {
+            public DraftTile(
+                RectTransform rect,
+                GridPosition position)
+            {
+                Rect = rect;
+                Position = position;
+            }
+
+            public RectTransform Rect { get; }
+            public GridPosition Position { get; }
         }
     }
 }
