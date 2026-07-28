@@ -14,8 +14,8 @@ namespace Canel.Game.Prototype.Water
             ElbowStart + WaterCornerRadiusPolicy.ElbowOrientationCount;
 
         [SerializeField] Texture2D atlas;
-        [SerializeField, Min(1)] int tile_resolution = 64;
-        [SerializeField, Min(0)] int padding = 4;
+        [SerializeField, Min(1)] int tile_resolution = 128;
+        [SerializeField, Min(0)] int padding = 8;
         [SerializeField, Min(1)] int columns = 16;
         [SerializeField, Min(0.01f)] float sdf_range = 0.5f;
         [SerializeField, Range(0f, 0.5f)] float corner_radius = 0.5f;

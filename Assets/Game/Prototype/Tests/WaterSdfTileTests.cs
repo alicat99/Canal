@@ -16,8 +16,10 @@ namespace Canel.Game.Prototype.Tests
 
             Assert.That(tile_set, Is.Not.Null);
             Assert.That(tile_set.Atlas, Is.Not.Null);
-            Assert.That(tile_set.Atlas.width, Is.EqualTo(1152));
-            Assert.That(tile_set.Atlas.height, Is.EqualTo(2376));
+            Assert.That(tile_set.TileResolution, Is.EqualTo(128));
+            Assert.That(tile_set.Padding, Is.EqualTo(8));
+            Assert.That(tile_set.Atlas.width, Is.EqualTo(2304));
+            Assert.That(tile_set.Atlas.height, Is.EqualTo(4752));
             Assert.That(tile_set.Atlas.mipmapCount, Is.EqualTo(1));
             Assert.That(tile_set.Atlas.filterMode, Is.EqualTo(FilterMode.Bilinear));
             Assert.That(tile_set.CornerRadius, Is.EqualTo(0.5f));

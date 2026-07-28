@@ -19,8 +19,8 @@ namespace Canel.Game.Prototype.Water.Editor
 
         const string ShaderPath =
             "Assets/Game/Prototype/Water/Shaders/WaterSurface.shader";
-        const int TileResolution = 64;
-        const int Padding = 4;
+        const int TileResolution = 128;
+        const int Padding = 8;
         const int Columns = 16;
         const int NeighborMaskCount = 256;
         const float SdfRange = 0.5f;
@@ -561,7 +561,7 @@ namespace Canel.Game.Prototype.Water.Editor
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.npotScale = TextureImporterNPOTScale.None;
-            importer.maxTextureSize = 4096;
+            importer.maxTextureSize = 8192;
             importer.isReadable = false;
             importer.SaveAndReimport();
         }
