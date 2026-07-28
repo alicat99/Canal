@@ -7,7 +7,8 @@ namespace Canel.Game.Prototype.Water
         menuName = "Canel/Prototype/Water SDF Tile Set")]
     public sealed class WaterSdfTileSet : ScriptableObject
     {
-        const int MaskCount = 256;
+        const int NeighborMaskCount = 256;
+        const int SpriteCount = NeighborMaskCount * 2;
 
         [SerializeField] Texture2D atlas;
         [SerializeField, Min(1)] int tile_resolution = 64;
@@ -25,10 +26,25 @@ namespace Canel.Game.Prototype.Water
 
         public Sprite GetSprite(byte neighbor_mask)
         {
-            if (sprites == null || sprites.Length != MaskCount)
+            return GetWaterSprite(neighbor_mask);
+        }
+
+        public Sprite GetWaterSprite(byte neighbor_mask)
+        {
+            return GetSpriteAt(neighbor_mask);
+        }
+
+        public Sprite GetLandSprite(byte neighbor_mask)
+        {
+            return GetSpriteAt(NeighborMaskCount + neighbor_mask);
+        }
+
+        Sprite GetSpriteAt(int index)
+        {
+            if (sprites == null || sprites.Length != SpriteCount)
                 CreateSprites();
 
-            return sprites[neighbor_mask];
+            return sprites[index];
         }
 
         public void Configure(
@@ -59,12 +75,12 @@ namespace Canel.Game.Prototype.Water
                 return;
 
             var slot_size = tile_resolution + padding * 2;
-            sprites = new Sprite[MaskCount];
+            sprites = new Sprite[SpriteCount];
 
-            for (var mask = 0; mask < MaskCount; mask++)
+            for (var index = 0; index < SpriteCount; index++)
             {
-                var column = mask % columns;
-                var row = mask / columns;
+                var column = index % columns;
+                var row = index / columns;
                 var rect = new Rect(
                     column * slot_size + padding,
                     row * slot_size + padding,
@@ -79,9 +95,13 @@ namespace Canel.Game.Prototype.Water
                     SpriteMeshType.FullRect,
                     Vector4.zero,
                     false);
-                sprite.name = $"Water SDF {mask:D3}";
+                var center = index < NeighborMaskCount
+                    ? "Water"
+                    : "Land";
+                var mask = index % NeighborMaskCount;
+                sprite.name = $"{center} SDF {mask:D3}";
                 sprite.hideFlags = HideFlags.HideAndDontSave;
-                sprites[mask] = sprite;
+                sprites[index] = sprite;
             }
         }
 

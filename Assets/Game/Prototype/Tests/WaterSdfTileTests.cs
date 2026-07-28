@@ -17,7 +17,7 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(tile_set, Is.Not.Null);
             Assert.That(tile_set.Atlas, Is.Not.Null);
             Assert.That(tile_set.Atlas.width, Is.EqualTo(1152));
-            Assert.That(tile_set.Atlas.height, Is.EqualTo(1152));
+            Assert.That(tile_set.Atlas.height, Is.EqualTo(2304));
             Assert.That(tile_set.Atlas.mipmapCount, Is.EqualTo(1));
             Assert.That(tile_set.Atlas.filterMode, Is.EqualTo(FilterMode.Bilinear));
 
@@ -26,9 +26,12 @@ namespace Canel.Game.Prototype.Tests
                 var sprite = tile_set.GetSprite((byte)mask);
                 Assert.That(sprite, Is.Not.Null, $"Mask {mask}");
                 texture_rects.Add(sprite.textureRect);
+                var land_sprite = tile_set.GetLandSprite((byte)mask);
+                Assert.That(land_sprite, Is.Not.Null, $"Land mask {mask}");
+                texture_rects.Add(land_sprite.textureRect);
             }
 
-            Assert.That(texture_rects, Has.Count.EqualTo(256));
+            Assert.That(texture_rects, Has.Count.EqualTo(512));
         }
 
         [Test]
@@ -51,6 +54,35 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(
                 tilemap.GetSprite(Vector3Int.zero),
                 Is.SameAs(tile.TileSet.GetSprite(expected_mask)));
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void LandTile_UsesOnlyActualWaterTilesForItsMask()
+        {
+            var water_tile = Resources.Load<WaterSdfTile>("WaterSdfTile");
+            var land_tile =
+                Resources.Load<WaterSdfLandTile>("WaterSdfLandTile");
+            var root = new GameObject("Land Tile Test", typeof(Grid));
+            var tilemap_object = new GameObject(
+                "Tilemap",
+                typeof(Tilemap),
+                typeof(TilemapRenderer));
+            tilemap_object.transform.SetParent(root.transform, false);
+            var tilemap = tilemap_object.GetComponent<Tilemap>();
+
+            tilemap.SetTile(Vector3Int.zero, land_tile);
+            tilemap.SetTile(new Vector3Int(1, 0, 0), water_tile);
+            tilemap.SetTile(new Vector3Int(1, -1, 0), water_tile);
+            tilemap.SetTile(new Vector3Int(0, -1, 0), water_tile);
+            tilemap.SetTile(new Vector3Int(-1, 0, 0), land_tile);
+
+            var expected_mask =
+                (byte)((1 << 2) | (1 << 3) | (1 << 4));
+            Assert.That(
+                tilemap.GetSprite(Vector3Int.zero),
+                Is.SameAs(land_tile.TileSet.GetLandSprite(expected_mask)));
 
             Object.DestroyImmediate(root);
         }

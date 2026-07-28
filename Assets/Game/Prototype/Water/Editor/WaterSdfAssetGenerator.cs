@@ -12,6 +12,8 @@ namespace Canel.Game.Prototype.Water.Editor
             "Assets/Game/Prototype/Water/Resources/WaterSdfTileSet.asset";
         public const string TilePath =
             "Assets/Game/Prototype/Water/Resources/WaterSdfTile.asset";
+        public const string LandTilePath =
+            "Assets/Game/Prototype/Water/Resources/WaterSdfLandTile.asset";
         public const string MaterialPath =
             "Assets/Game/Prototype/Water/Resources/WaterSurfaceMaterial.mat";
 
@@ -20,10 +22,12 @@ namespace Canel.Game.Prototype.Water.Editor
         const int TileResolution = 64;
         const int Padding = 4;
         const int Columns = 16;
-        const int MaskCount = 256;
-        const float ChannelRadius = 0.46f;
+        const int NeighborMaskCount = 256;
+        const int MaskCount = NeighborMaskCount * 2;
         const float SdfRange = 0.5f;
         const float DistanceInfinity = 1e20f;
+        const int SmoothingBoxRadius = 10;
+        const int SmoothingPassCount = 2;
 
         static readonly Vector2Int[] NeighborOffsets =
         {
@@ -64,6 +68,10 @@ namespace Canel.Game.Prototype.Water.Editor
             tile.Configure(tile_set);
             EditorUtility.SetDirty(tile);
 
+            var land_tile = LoadOrCreate<WaterSdfLandTile>(LandTilePath);
+            land_tile.Configure(tile_set);
+            EditorUtility.SetDirty(land_tile);
+
             CreateOrUpdateMaterial();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -91,7 +99,8 @@ namespace Canel.Game.Prototype.Water.Editor
                     column * slot_size,
                     row * slot_size,
                     slot_size,
-                    (byte)mask);
+                    (byte)(mask % NeighborMaskCount),
+                    mask < NeighborMaskCount);
             }
 
             atlas.SetPixels32(pixels);
@@ -106,13 +115,17 @@ namespace Canel.Game.Prototype.Water.Editor
             int origin_x,
             int origin_y,
             int slot_size,
-            byte mask)
+            byte mask,
+            bool center_is_water)
         {
-            var occupied = BuildOccupancy(mask);
+            var occupied = BuildOccupancy(mask, center_is_water);
             var margin =
-                Mathf.CeilToInt(SdfRange * TileResolution) + Padding + 2;
+                Mathf.CeilToInt(SdfRange * TileResolution)
+                + Padding
+                + SmoothingBoxRadius * SmoothingPassCount
+                + 2;
             var field_size = TileResolution + margin * 2;
-            var water_mask = new bool[field_size * field_size];
+            var raw_water = new float[field_size * field_size];
 
             for (var y = 0; y < field_size; y++)
             for (var x = 0; x < field_size; x++)
@@ -120,9 +133,19 @@ namespace Canel.Game.Prototype.Water.Editor
                 var point = new Vector2(
                     (x - margin + 0.5f) / TileResolution,
                     (y - margin + 0.5f) / TileResolution);
-                water_mask[y * field_size + x] =
-                    EvaluateWaterDistance(point, occupied) >= 0f;
+                raw_water[y * field_size + x] =
+                    IsOccupied(point, occupied) ? 1f : 0f;
             }
+
+            var smoothed_water = Smooth(
+                raw_water,
+                field_size,
+                SmoothingBoxRadius,
+                SmoothingPassCount);
+            var water_mask = new bool[raw_water.Length];
+
+            for (var index = 0; index < water_mask.Length; index++)
+                water_mask[index] = smoothed_water[index] >= 0.5f;
 
             var distance_to_water =
                 SquaredDistanceTransform(water_mask, field_size);
@@ -313,10 +336,12 @@ namespace Canel.Game.Prototype.Water.Editor
                 / (2f * first - 2f * second);
         }
 
-        static bool[,] BuildOccupancy(byte mask)
+        static bool[,] BuildOccupancy(
+            byte mask,
+            bool center_is_water)
         {
             var occupied = new bool[3, 3];
-            occupied[1, 1] = true;
+            occupied[1, 1] = center_is_water;
 
             for (var index = 0; index < NeighborOffsets.Length; index++)
             {
@@ -330,89 +355,111 @@ namespace Canel.Game.Prototype.Water.Editor
             return occupied;
         }
 
-        static float EvaluateWaterDistance(Vector2 point, bool[,] occupied)
+        static bool IsOccupied(Vector2 point, bool[,] occupied)
         {
-            var distance = -SdfRange;
+            var cell_x = Mathf.FloorToInt(point.x);
+            var cell_y = Mathf.FloorToInt(point.y);
 
-            for (var y = 0; y < 3; y++)
-            for (var x = 0; x < 3; x++)
+            if (cell_x < -1
+                || cell_x > 1
+                || cell_y < -1
+                || cell_y > 1)
             {
-                if (!occupied[x, y])
-                    continue;
+                return false;
+            }
 
-                var center = new Vector2(x - 0.5f, y - 0.5f);
-                distance = Mathf.Max(
-                    distance,
-                    ChannelRadius - Vector2.Distance(point, center));
+            return occupied[cell_x + 1, cell_y + 1];
+        }
 
-                if (x < 2 && occupied[x + 1, y])
+        static float[] Smooth(
+            float[] source,
+            int size,
+            int radius,
+            int pass_count)
+        {
+            var current = source;
+            var horizontal = new float[source.Length];
+            var vertical = new float[source.Length];
+
+            for (var pass = 0; pass < pass_count; pass++)
+            {
+                BoxBlurHorizontal(current, horizontal, size, radius);
+                BoxBlurVertical(horizontal, vertical, size, radius);
+
+                if (pass < pass_count - 1)
                 {
-                    distance = Mathf.Max(
-                        distance,
-                        CapsuleDistance(
-                            point,
-                            center,
-                            center + Vector2.right));
-                }
-
-                if (y < 2 && occupied[x, y + 1])
-                {
-                    distance = Mathf.Max(
-                        distance,
-                        CapsuleDistance(
-                            point,
-                            center,
-                            center + Vector2.up));
-                }
-
-                if (x < 2
-                    && y < 2
-                    && occupied[x + 1, y]
-                    && occupied[x, y + 1]
-                    && occupied[x + 1, y + 1])
-                {
-                    var face_center = center + Vector2.one * 0.5f;
-                    distance = Mathf.Max(
-                        distance,
-                        BoxDistance(
-                            point,
-                            face_center,
-                            Vector2.one * 0.5f));
+                    current = vertical;
+                    vertical = new float[source.Length];
                 }
             }
 
-            return distance;
+            return vertical;
         }
 
-        static float CapsuleDistance(
-            Vector2 point,
-            Vector2 start,
-            Vector2 end)
+        static void BoxBlurHorizontal(
+            float[] source,
+            float[] destination,
+            int size,
+            int radius)
         {
-            var segment = end - start;
-            var projection = Mathf.Clamp01(
-                Vector2.Dot(point - start, segment)
-                / segment.sqrMagnitude);
-            var nearest = start + segment * projection;
-            return ChannelRadius - Vector2.Distance(point, nearest);
+            var window_size = radius * 2 + 1;
+
+            for (var y = 0; y < size; y++)
+            {
+                var sum = 0f;
+
+                for (var x = -radius; x <= radius; x++)
+                {
+                    if (x >= 0 && x < size)
+                        sum += source[y * size + x];
+                }
+
+                for (var x = 0; x < size; x++)
+                {
+                    destination[y * size + x] = sum / window_size;
+                    var leaving = x - radius;
+                    var entering = x + radius + 1;
+
+                    if (leaving >= 0)
+                        sum -= source[y * size + leaving];
+
+                    if (entering < size)
+                        sum += source[y * size + entering];
+                }
+            }
         }
 
-        static float BoxDistance(
-            Vector2 point,
-            Vector2 center,
-            Vector2 half_size)
+        static void BoxBlurVertical(
+            float[] source,
+            float[] destination,
+            int size,
+            int radius)
         {
-            var offset = new Vector2(
-                Mathf.Abs(point.x - center.x),
-                Mathf.Abs(point.y - center.y)) - half_size;
-            var outside = new Vector2(
-                Mathf.Max(offset.x, 0f),
-                Mathf.Max(offset.y, 0f));
-            var signed_outside = outside.magnitude;
-            var signed_inside = Mathf.Min(
-                Mathf.Max(offset.x, offset.y),
-                0f);
-            return -(signed_outside + signed_inside);
+            var window_size = radius * 2 + 1;
+
+            for (var x = 0; x < size; x++)
+            {
+                var sum = 0f;
+
+                for (var y = -radius; y <= radius; y++)
+                {
+                    if (y >= 0 && y < size)
+                        sum += source[y * size + x];
+                }
+
+                for (var y = 0; y < size; y++)
+                {
+                    destination[y * size + x] = sum / window_size;
+                    var leaving = y - radius;
+                    var entering = y + radius + 1;
+
+                    if (leaving >= 0)
+                        sum -= source[leaving * size + x];
+
+                    if (entering < size)
+                        sum += source[entering * size + x];
+                }
+            }
         }
 
         static void ConfigureAtlasImporter()
@@ -427,7 +474,7 @@ namespace Canel.Game.Prototype.Water.Editor
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.npotScale = TextureImporterNPOTScale.None;
-            importer.maxTextureSize = 2048;
+            importer.maxTextureSize = 4096;
             importer.isReadable = false;
             importer.SaveAndReimport();
         }
