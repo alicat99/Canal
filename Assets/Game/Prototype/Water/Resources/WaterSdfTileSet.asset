@@ -17,3 +17,4 @@ MonoBehaviour:
   padding: 4
   columns: 16
   sdf_range: 0.5
+  corner_radius: 0.5

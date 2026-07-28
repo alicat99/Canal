@@ -20,6 +20,7 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(tile_set.Atlas.height, Is.EqualTo(2304));
             Assert.That(tile_set.Atlas.mipmapCount, Is.EqualTo(1));
             Assert.That(tile_set.Atlas.filterMode, Is.EqualTo(FilterMode.Bilinear));
+            Assert.That(tile_set.CornerRadius, Is.EqualTo(0.5f));
 
             for (var mask = 0; mask < 256; mask++)
             {

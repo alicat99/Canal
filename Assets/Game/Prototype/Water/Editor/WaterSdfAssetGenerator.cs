@@ -25,9 +25,11 @@ namespace Canel.Game.Prototype.Water.Editor
         const int NeighborMaskCount = 256;
         const int MaskCount = NeighborMaskCount * 2;
         const float SdfRange = 0.5f;
+        const float CornerRadius = 0.5f;
         const float DistanceInfinity = 1e20f;
-        const int SmoothingBoxRadius = 10;
         const int SmoothingPassCount = 2;
+        static readonly int SmoothingBoxRadius = Mathf.CeilToInt(
+            CornerRadius * TileResolution / SmoothingPassCount);
 
         static readonly Vector2Int[] NeighborOffsets =
         {
@@ -61,7 +63,8 @@ namespace Canel.Game.Prototype.Water.Editor
                 TileResolution,
                 Padding,
                 Columns,
-                SdfRange);
+                SdfRange,
+                CornerRadius);
             EditorUtility.SetDirty(tile_set);
 
             var tile = LoadOrCreate<WaterSdfTile>(TilePath);
