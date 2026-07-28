@@ -21,7 +21,7 @@ namespace Canel.Game.Prototype.Water.Editor
             "Assets/Game/Prototype/Water/Shaders/WaterSurface.shader";
         const int TileResolution = 64;
         const int Padding = 4;
-        const int Columns = 32;
+        const int Columns = 16;
         const int NeighborMaskCount = 256;
         const float SdfRange = 0.5f;
         const float DistanceInfinity = 1e20f;
@@ -100,51 +100,12 @@ namespace Canel.Game.Prototype.Water.Editor
                     false);
             }
 
-            WriteConcaveVariants(pixels, atlas.width, slot_size, true);
-            WriteConcaveVariants(pixels, atlas.width, slot_size, false);
             WriteElbowVariants(pixels, atlas.width, slot_size);
 
             atlas.SetPixels32(pixels);
             atlas.Apply(false, false);
             File.WriteAllBytes(AtlasPath, atlas.EncodeToPNG());
             Object.DestroyImmediate(atlas);
-        }
-
-        static void WriteConcaveVariants(
-            Color32[] atlas_pixels,
-            int atlas_width,
-            int slot_size,
-            bool center_is_water)
-        {
-            for (var corner = 0;
-                 corner < WaterCornerRadiusPolicy.ElbowOrientationCount;
-                 corner++)
-            for (var mask = 0; mask < NeighborMaskCount; mask++)
-            {
-                if (!WaterCornerRadiusPolicy.IsConcaveWaterCorner(
-                        center_is_water,
-                        (byte)mask,
-                        (WaterTileCorner)corner))
-                {
-                    continue;
-                }
-
-                var index = center_is_water
-                    ? WaterSdfTileSet.GetWaterConcaveSpriteIndex(
-                        (byte)mask,
-                        (WaterTileCorner)corner)
-                    : WaterSdfTileSet.GetLandConcaveSpriteIndex(
-                        (byte)mask,
-                        (WaterTileCorner)corner);
-                WriteSlot(
-                    atlas_pixels,
-                    atlas_width,
-                    slot_size,
-                    index,
-                    (byte)mask,
-                    center_is_water,
-                    (WaterTileCorner)corner);
-            }
         }
 
         static void WriteElbowVariants(
@@ -164,8 +125,6 @@ namespace Canel.Game.Prototype.Water.Editor
                     WaterSdfTileSet.GetElbowWaterSpriteIndex(orientation),
                     WaterCornerRadiusPolicy.GetSimpleElbowMask(orientation),
                     true,
-                    WaterCornerRadiusPolicy.GetElbowInnerCorner(
-                        orientation),
                     WaterCornerRadiusPolicy.GetElbowOuterCorner(
                         orientation));
             }
@@ -178,8 +137,7 @@ namespace Canel.Game.Prototype.Water.Editor
             int index,
             byte mask,
             bool center_is_water,
-            WaterTileCorner? first_extended_corner = null,
-            WaterTileCorner? second_extended_corner = null)
+            WaterTileCorner? extended_corner = null)
         {
             var column = index % Columns;
             var row = index / Columns;
@@ -191,8 +149,7 @@ namespace Canel.Game.Prototype.Water.Editor
                 slot_size,
                 mask,
                 center_is_water,
-                first_extended_corner,
-                second_extended_corner);
+                extended_corner);
         }
 
         static void WriteMask(
@@ -203,8 +160,7 @@ namespace Canel.Game.Prototype.Water.Editor
             int slot_size,
             byte mask,
             bool center_is_water,
-            WaterTileCorner? first_extended_corner,
-            WaterTileCorner? second_extended_corner)
+            WaterTileCorner? extended_corner)
         {
             var occupied = BuildOccupancy(mask, center_is_water);
             var margin =
@@ -239,12 +195,11 @@ namespace Canel.Game.Prototype.Water.Editor
                 var point = new Vector2(
                     (field_x - margin + 0.5f) / TileResolution,
                     (field_y - margin + 0.5f) / TileResolution);
-                water_mask[index] = TryEvaluateExtendedCorners(
+                water_mask[index] = TryEvaluateExtendedCorner(
                     point,
                     center_is_water,
                     mask,
-                    first_extended_corner,
-                    second_extended_corner,
+                    extended_corner,
                     out var extended_is_water)
                     ? extended_is_water
                     : base_water[index] >= 0.5f;
@@ -461,36 +416,22 @@ namespace Canel.Game.Prototype.Water.Editor
             return occupied;
         }
 
-        static bool TryEvaluateExtendedCorners(
+        static bool TryEvaluateExtendedCorner(
             Vector2 point,
             bool center_is_water,
             byte neighbor_mask,
-            WaterTileCorner? first_corner,
-            WaterTileCorner? second_corner,
+            WaterTileCorner? corner,
             out bool is_water)
         {
-            var first_water = false;
-            var first = first_corner.HasValue
+            is_water = false;
+            return corner.HasValue
                 && WaterCornerRadiusPolicy.TryEvaluateRoundedCorner(
                     center_is_water,
                     neighbor_mask,
-                    first_corner.Value,
+                    corner.Value,
                     point,
                     WaterCornerRadiusPolicy.ExtendedRadius,
-                    out first_water);
-            var second_water = false;
-            var second = second_corner.HasValue
-                && WaterCornerRadiusPolicy.TryEvaluateRoundedCorner(
-                    center_is_water,
-                    neighbor_mask,
-                    second_corner.Value,
-                    point,
-                    WaterCornerRadiusPolicy.ExtendedRadius,
-                    out second_water);
-
-            is_water = first && first_water
-                || second && second_water;
-            return first || second;
+                    out is_water);
         }
 
         static int BoxRadius(float corner_radius)

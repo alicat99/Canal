@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 565be58b024e7a645ae258c59af778d6
+guid: 92cfe3b598712b541869c947798c8531
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6203336761750301460
-    second: water-sdf-context-elbow-radius_0
+      213: 4154646257016325553
+    second: water-sdf-convex-elbow-radius_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,7 +113,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: water-sdf-context-elbow-radius_0
+      name: water-sdf-convex-elbow-radius_0
       rect:
         serializedVersion: 2
         x: 0
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ce450c5f41259e9a0800000000000000
-      internalID: -6203336761750301460
+      spriteID: 1b54ddc22c448a930800000000000000
+      internalID: 4154646257016325553
       vertices: []
       indices: 
       edges: []
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      water-sdf-context-elbow-radius_0: -6203336761750301460
+      water-sdf-convex-elbow-radius_0: 4154646257016325553
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

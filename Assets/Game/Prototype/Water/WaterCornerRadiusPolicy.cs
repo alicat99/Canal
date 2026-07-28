@@ -82,69 +82,6 @@ namespace Canel.Game.Prototype.Water
             }
         }
 
-        public static byte GetInnerLandNeighborMask(
-            WaterElbowOrientation orientation)
-        {
-            switch (orientation)
-            {
-                case WaterElbowOrientation.NorthEast:
-                    return (1 << 4) | (1 << 5) | (1 << 6);
-                case WaterElbowOrientation.SouthEast:
-                    return (1 << 6) | (1 << 7) | (1 << 0);
-                case WaterElbowOrientation.SouthWest:
-                    return (1 << 0) | (1 << 1) | (1 << 2);
-                default:
-                    return (1 << 2) | (1 << 3) | (1 << 4);
-            }
-        }
-
-        public static Vector2Int GetElbowArmOffset(
-            WaterElbowOrientation orientation,
-            int arm_index)
-        {
-            switch (orientation)
-            {
-                case WaterElbowOrientation.NorthEast:
-                    return arm_index == 0
-                        ? Vector2Int.up
-                        : Vector2Int.right;
-                case WaterElbowOrientation.SouthEast:
-                    return arm_index == 0
-                        ? Vector2Int.right
-                        : Vector2Int.down;
-                case WaterElbowOrientation.SouthWest:
-                    return arm_index == 0
-                        ? Vector2Int.down
-                        : Vector2Int.left;
-                default:
-                    return arm_index == 0
-                        ? Vector2Int.left
-                        : Vector2Int.up;
-            }
-        }
-
-        public static Vector2Int GetElbowInnerLandOffset(
-            WaterElbowOrientation orientation)
-        {
-            switch (orientation)
-            {
-                case WaterElbowOrientation.NorthEast:
-                    return Vector2Int.one;
-                case WaterElbowOrientation.SouthEast:
-                    return new Vector2Int(1, -1);
-                case WaterElbowOrientation.SouthWest:
-                    return -Vector2Int.one;
-                default:
-                    return new Vector2Int(-1, 1);
-            }
-        }
-
-        public static WaterTileCorner GetElbowInnerCorner(
-            WaterElbowOrientation orientation)
-        {
-            return (WaterTileCorner)orientation;
-        }
-
         public static WaterTileCorner GetElbowOuterCorner(
             WaterElbowOrientation orientation)
         {
@@ -159,28 +96,6 @@ namespace Canel.Game.Prototype.Water
                 default:
                     return WaterTileCorner.SouthEast;
             }
-        }
-
-        public static WaterTileCorner GetParticipantInnerCorner(
-            WaterElbowOrientation orientation,
-            Vector2Int participant_offset)
-        {
-            var vertex = GetCornerVertex(
-                GetElbowInnerCorner(orientation));
-            var local_vertex = new Vector2Int(
-                Mathf.RoundToInt(vertex.x) - participant_offset.x,
-                Mathf.RoundToInt(vertex.y) - participant_offset.y);
-
-            if (local_vertex == Vector2Int.one)
-                return WaterTileCorner.NorthEast;
-
-            if (local_vertex == Vector2Int.right)
-                return WaterTileCorner.SouthEast;
-
-            if (local_vertex == Vector2Int.zero)
-                return WaterTileCorner.SouthWest;
-
-            return WaterTileCorner.NorthWest;
         }
 
         public static bool HasConcaveWaterCorner(

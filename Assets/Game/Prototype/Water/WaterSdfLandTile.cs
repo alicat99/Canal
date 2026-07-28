@@ -27,23 +27,12 @@ namespace Canel.Game.Prototype.Water
             ITilemap tilemap,
             ref TileData tile_data)
         {
-            Sprite sprite = null;
-
-            if (tile_set != null)
-            {
-                var mask =
+            var sprite = tile_set == null
+                ? null
+                : tile_set.GetLandSprite(
                     WaterSdfTileUtility.CalculateNeighborMask(
                         position,
-                        tilemap);
-                sprite =
-                    WaterSdfTileUtility.TryGetElbowInnerLandCorner(
-                        position,
-                        tilemap,
-                        out var corner)
-                        ? tile_set.GetLandConcaveSprite(mask, corner)
-                        : tile_set.GetLandSprite(mask);
-            }
-
+                        tilemap));
             WaterSdfTileUtility.Apply(sprite, ref tile_data);
         }
     }

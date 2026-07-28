@@ -42,13 +42,6 @@ namespace Canel.Game.Prototype.Water
                 {
                     sprite = tile_set.GetElbowWaterSprite(orientation);
                 }
-                else if (WaterSdfTileUtility.TryGetElbowArmCorner(
-                             position,
-                             tilemap,
-                             out var corner))
-                {
-                    sprite = tile_set.GetWaterConcaveSprite(mask, corner);
-                }
                 else
                 {
                     sprite = tile_set.GetWaterSprite(mask);
@@ -65,8 +58,8 @@ namespace Canel.Game.Prototype.Water
             Vector3Int position,
             ITilemap tilemap)
         {
-            for (var y = -2; y <= 2; y++)
-            for (var x = -2; x <= 2; x++)
+            for (var y = -1; y <= 1; y++)
+            for (var x = -1; x <= 1; x++)
                 tilemap.RefreshTile(position + new Vector3Int(x, y, 0));
         }
 
@@ -93,117 +86,6 @@ namespace Canel.Game.Prototype.Water
             }
 
             return mask;
-        }
-
-        public static bool TryGetElbowArmCorner(
-            Vector3Int position,
-            ITilemap tilemap,
-            out WaterTileCorner corner)
-        {
-            var found = false;
-            corner = default;
-
-            for (var orientation_index = 0;
-                 orientation_index
-                 < WaterCornerRadiusPolicy.ElbowOrientationCount;
-                 orientation_index++)
-            for (var arm_index = 0; arm_index < 2; arm_index++)
-            {
-                var orientation =
-                    (WaterElbowOrientation)orientation_index;
-                var arm_offset =
-                    WaterCornerRadiusPolicy.GetElbowArmOffset(
-                        orientation,
-                        arm_index);
-                var center = position - new Vector3Int(
-                    arm_offset.x,
-                    arm_offset.y,
-                    0);
-
-                if (!IsSimpleElbowCenter(
-                        center,
-                        tilemap,
-                        orientation))
-                {
-                    continue;
-                }
-
-                if (found)
-                {
-                    corner = default;
-                    return false;
-                }
-
-                found = true;
-                corner =
-                    WaterCornerRadiusPolicy.GetParticipantInnerCorner(
-                        orientation,
-                        arm_offset);
-            }
-
-            return found;
-        }
-
-        public static bool TryGetElbowInnerLandCorner(
-            Vector3Int position,
-            ITilemap tilemap,
-            out WaterTileCorner corner)
-        {
-            var found = false;
-            corner = default;
-
-            for (var orientation_index = 0;
-                 orientation_index
-                 < WaterCornerRadiusPolicy.ElbowOrientationCount;
-                 orientation_index++)
-            {
-                var orientation =
-                    (WaterElbowOrientation)orientation_index;
-                var land_offset =
-                    WaterCornerRadiusPolicy.GetElbowInnerLandOffset(
-                        orientation);
-                var center = position - new Vector3Int(
-                    land_offset.x,
-                    land_offset.y,
-                    0);
-
-                if (!IsSimpleElbowCenter(
-                        center,
-                        tilemap,
-                        orientation))
-                {
-                    continue;
-                }
-
-                if (found)
-                {
-                    corner = default;
-                    return false;
-                }
-
-                found = true;
-                corner =
-                    WaterCornerRadiusPolicy.GetParticipantInnerCorner(
-                        orientation,
-                        land_offset);
-            }
-
-            return found;
-        }
-
-        static bool IsSimpleElbowCenter(
-            Vector3Int position,
-            ITilemap tilemap,
-            WaterElbowOrientation expected_orientation)
-        {
-            if (tilemap.GetTile(position) is not WaterSdfTile)
-                return false;
-
-            var mask = CalculateNeighborMask(position, tilemap);
-            return WaterCornerRadiusPolicy.TryGetSimpleElbow(
-                    mask,
-                    out var orientation)
-                && orientation == expected_orientation;
         }
 
         public static void Apply(Sprite sprite, ref TileData tile_data)

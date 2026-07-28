@@ -16,7 +16,7 @@ namespace Canel.Game.Prototype.Tests
 
             Assert.That(tile_set, Is.Not.Null);
             Assert.That(tile_set.Atlas, Is.Not.Null);
-            Assert.That(tile_set.Atlas.width, Is.EqualTo(2304));
+            Assert.That(tile_set.Atlas.width, Is.EqualTo(1152));
             Assert.That(tile_set.Atlas.height, Is.EqualTo(2376));
             Assert.That(tile_set.Atlas.mipmapCount, Is.EqualTo(1));
             Assert.That(tile_set.Atlas.filterMode, Is.EqualTo(FilterMode.Bilinear));
@@ -31,34 +31,6 @@ namespace Canel.Game.Prototype.Tests
                 var land_sprite = tile_set.GetLandSprite((byte)mask);
                 Assert.That(land_sprite, Is.Not.Null, $"Land mask {mask}");
                 texture_rects.Add(land_sprite.textureRect);
-            }
-
-            for (var corner = 0;
-                 corner < WaterCornerRadiusPolicy.ElbowOrientationCount;
-                 corner++)
-            for (var mask = 0; mask < 256; mask++)
-            {
-                if (WaterCornerRadiusPolicy.IsConcaveWaterCorner(
-                        true,
-                        (byte)mask,
-                        (WaterTileCorner)corner))
-                {
-                    texture_rects.Add(
-                        tile_set.GetWaterConcaveSprite(
-                            (byte)mask,
-                            (WaterTileCorner)corner).textureRect);
-                }
-
-                if (WaterCornerRadiusPolicy.IsConcaveWaterCorner(
-                        false,
-                        (byte)mask,
-                        (WaterTileCorner)corner))
-                {
-                    texture_rects.Add(
-                        tile_set.GetLandConcaveSprite(
-                            (byte)mask,
-                            (WaterTileCorner)corner).textureRect);
-                }
             }
 
             for (var orientation = 0;
@@ -104,22 +76,9 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
-        public void ExtendedElbow_UsesExactInnerAndOuterRadius()
+        public void ExtendedElbow_UsesExactOuterRadius()
         {
-            var inner_land_mask =
-                (byte)((1 << 2) | (1 << 3) | (1 << 4));
             var elbow_mask = (byte)((1 << 0) | (1 << 6));
-
-            Assert.That(
-                WaterCornerRadiusPolicy.TryEvaluateRoundedCorner(
-                    false,
-                    inner_land_mask,
-                    WaterTileCorner.SouthEast,
-                    new Vector2(0.4f, 0.01f),
-                    WaterCornerRadiusPolicy.ExtendedRadius,
-                    out var is_water),
-                Is.True);
-            Assert.That(is_water, Is.True);
 
             Assert.That(
                 WaterCornerRadiusPolicy.TryEvaluateRoundedCorner(
@@ -128,13 +87,13 @@ namespace Canel.Game.Prototype.Tests
                     WaterTileCorner.SouthEast,
                     new Vector2(0.6f, 0.05f),
                     WaterCornerRadiusPolicy.ExtendedRadius,
-                    out is_water),
+                    out var is_water),
                 Is.True);
             Assert.That(is_water, Is.False);
         }
 
         [Test]
-        public void Tilemap_ExtendsSimpleElbowAsOneMatchedShape()
+        public void Tilemap_ExtendsOnlySimpleElbowOuterCorner()
         {
             var water_tile =
                 Resources.Load<WaterSdfTile>("WaterSdfTile");
@@ -164,21 +123,18 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(
                 tilemap.GetSprite(Vector3Int.up),
                 Is.SameAs(
-                    water_tile.TileSet.GetWaterConcaveSprite(
-                        (byte)((1 << 4) | (1 << 5)),
-                        WaterTileCorner.SouthWest)));
+                    water_tile.TileSet.GetWaterSprite(
+                        (byte)((1 << 4) | (1 << 5)))));
             Assert.That(
                 tilemap.GetSprite(Vector3Int.left),
                 Is.SameAs(
-                    water_tile.TileSet.GetWaterConcaveSprite(
-                        (byte)((1 << 1) | (1 << 2)),
-                        WaterTileCorner.NorthEast)));
+                    water_tile.TileSet.GetWaterSprite(
+                        (byte)((1 << 1) | (1 << 2)))));
             Assert.That(
                 tilemap.GetSprite(new Vector3Int(-1, 1, 0)),
                 Is.SameAs(
-                    land_tile.TileSet.GetLandConcaveSprite(
-                        (byte)((1 << 2) | (1 << 3) | (1 << 4)),
-                        WaterTileCorner.SouthEast)));
+                    land_tile.TileSet.GetLandSprite(
+                        (byte)((1 << 2) | (1 << 3) | (1 << 4)))));
 
             Object.DestroyImmediate(root);
         }
