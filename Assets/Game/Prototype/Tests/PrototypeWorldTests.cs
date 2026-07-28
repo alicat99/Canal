@@ -14,9 +14,11 @@ namespace Canel.Game.Prototype.Tests
         {
             var world = PrototypeWorldFactory.Create();
             var clock = new SimulationClock(1f, world.Systems);
+            var time_limit = world.Exports.CurrentOrder.TimeLimitTicks;
 
             for (var tick = 0;
-                 tick < 1500 && world.Exports.Status == ExportCampaignStatus.Running;
+                 tick <= time_limit
+                    && world.Exports.Status == ExportCampaignStatus.Running;
                  tick++)
             {
                 clock.Advance(1f);
@@ -42,6 +44,10 @@ namespace Canel.Game.Prototype.Tests
 
             Assert.That(world.Items.Count, Is.EqualTo(8));
             Assert.That(order.Requirements.Count, Is.EqualTo(8));
+            Assert.That(order.TimeLimitTicks, Is.EqualTo(6000));
+            Assert.That(order.Requirements[0].Amount, Is.EqualTo(160));
+            Assert.That(order.Requirements[1].Amount, Is.EqualTo(120));
+            Assert.That(order.Requirements[2].Amount, Is.EqualTo(80));
 
             for (var i = 0; i < 3; i++)
             {

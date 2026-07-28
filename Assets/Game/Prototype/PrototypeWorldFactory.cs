@@ -23,9 +23,9 @@ namespace Canel.Game.Prototype
 
         static readonly ItemAmount[] ShowcaseRequirements =
         {
-            new ItemAmount(Copper, 16),
-            new ItemAmount(Coal, 12),
-            new ItemAmount(RefinedCopper, 8),
+            new ItemAmount(Copper, 160),
+            new ItemAmount(Coal, 120),
+            new ItemAmount(RefinedCopper, 80),
             new ItemAmount(Timber, 10),
             new ItemAmount(Grain, 14),
             new ItemAmount(Salt, 6),
@@ -263,7 +263,7 @@ namespace Canel.Game.Prototype
                     new ExportOrderDefinition(
                         "showcase_export",
                         "복합 수출 목표",
-                        600,
+                        6000,
                         ShowcaseRequirements),
                     new ExportOrderDefinition(
                         "first_refined",
