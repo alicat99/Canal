@@ -1,0 +1,18 @@
+{
+  "name": "Canel.Game.Prototype.Water.Editor",
+  "rootNamespace": "Canel.Game.Prototype.Water.Editor",
+  "references": [
+    "Canel.Game.Prototype"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
