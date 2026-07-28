@@ -15,7 +15,7 @@ MonoBehaviour:
   atlas: {fileID: 2800000, guid: ec84332380bf2764787401d4729c4741, type: 3}
   tile_resolution: 64
   padding: 4
-  columns: 16
+  columns: 32
   sdf_range: 0.5
   corner_radius: 0.5
   extended_corner_radius: 0.8

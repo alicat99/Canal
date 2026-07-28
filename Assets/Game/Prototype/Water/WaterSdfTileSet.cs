@@ -8,7 +8,21 @@ namespace Canel.Game.Prototype.Water
     public sealed class WaterSdfTileSet : ScriptableObject
     {
         const int NeighborMaskCount = 256;
-        const int SpriteCount = NeighborMaskCount * 2;
+        const int BaseSpriteCount = NeighborMaskCount * 2;
+        const int WaterConcaveVariantCount = 384;
+        const int LandConcaveVariantCount = 128;
+        const int WaterConcaveStart = BaseSpriteCount;
+        const int LandConcaveStart =
+            WaterConcaveStart + WaterConcaveVariantCount;
+        const int ElbowStart =
+            LandConcaveStart + LandConcaveVariantCount;
+        public const int SpriteCount =
+            ElbowStart + WaterCornerRadiusPolicy.ElbowOrientationCount;
+
+        static readonly int[,] WaterConcaveSpriteIndices =
+            BuildConcaveSpriteIndices(true, WaterConcaveStart);
+        static readonly int[,] LandConcaveSpriteIndices =
+            BuildConcaveSpriteIndices(false, LandConcaveStart);
 
         [SerializeField] Texture2D atlas;
         [SerializeField, Min(1)] int tile_resolution = 64;
@@ -42,6 +56,60 @@ namespace Canel.Game.Prototype.Water
         public Sprite GetLandSprite(byte neighbor_mask)
         {
             return GetSpriteAt(NeighborMaskCount + neighbor_mask);
+        }
+
+        public Sprite GetWaterConcaveSprite(
+            byte neighbor_mask,
+            WaterTileCorner corner)
+        {
+            var index = WaterConcaveSpriteIndices[
+                (int)corner,
+                neighbor_mask];
+            return index < 0
+                ? GetWaterSprite(neighbor_mask)
+                : GetSpriteAt(index);
+        }
+
+        public Sprite GetLandConcaveSprite(
+            byte neighbor_mask,
+            WaterTileCorner corner)
+        {
+            var index = LandConcaveSpriteIndices[
+                (int)corner,
+                neighbor_mask];
+            return index < 0
+                ? GetLandSprite(neighbor_mask)
+                : GetSpriteAt(index);
+        }
+
+        public Sprite GetElbowWaterSprite(
+            WaterElbowOrientation orientation)
+        {
+            return GetSpriteAt(ElbowStart + (int)orientation);
+        }
+
+        public static int GetWaterConcaveSpriteIndex(
+            byte neighbor_mask,
+            WaterTileCorner corner)
+        {
+            return WaterConcaveSpriteIndices[
+                (int)corner,
+                neighbor_mask];
+        }
+
+        public static int GetLandConcaveSpriteIndex(
+            byte neighbor_mask,
+            WaterTileCorner corner)
+        {
+            return LandConcaveSpriteIndices[
+                (int)corner,
+                neighbor_mask];
+        }
+
+        public static int GetElbowWaterSpriteIndex(
+            WaterElbowOrientation orientation)
+        {
+            return ElbowStart + (int)orientation;
         }
 
         Sprite GetSpriteAt(int index)
@@ -104,14 +172,63 @@ namespace Canel.Game.Prototype.Water
                     SpriteMeshType.FullRect,
                     Vector4.zero,
                     false);
-                var center = index < NeighborMaskCount
-                    ? "Water"
-                    : "Land";
-                var mask = index % NeighborMaskCount;
-                sprite.name = $"{center} SDF {mask:D3}";
+                sprite.name = GetSpriteName(index);
                 sprite.hideFlags = HideFlags.HideAndDontSave;
                 sprites[index] = sprite;
             }
+        }
+
+        static int[,] BuildConcaveSpriteIndices(
+            bool center_is_water,
+            int first_index)
+        {
+            var indices = new int[
+                WaterCornerRadiusPolicy.ElbowOrientationCount,
+                NeighborMaskCount];
+
+            for (var corner = 0;
+                 corner < WaterCornerRadiusPolicy.ElbowOrientationCount;
+                 corner++)
+            for (var mask = 0; mask < NeighborMaskCount; mask++)
+                indices[corner, mask] = -1;
+
+            var index = first_index;
+
+            for (var corner = 0;
+                 corner < WaterCornerRadiusPolicy.ElbowOrientationCount;
+                 corner++)
+            for (var mask = 0; mask < NeighborMaskCount; mask++)
+            {
+                if (!WaterCornerRadiusPolicy.IsConcaveWaterCorner(
+                        center_is_water,
+                        (byte)mask,
+                        (WaterTileCorner)corner))
+                {
+                    continue;
+                }
+
+                indices[corner, mask] = index;
+                index++;
+            }
+
+            return indices;
+        }
+
+        static string GetSpriteName(int index)
+        {
+            if (index < NeighborMaskCount)
+                return $"Water SDF {index:D3}";
+
+            if (index < BaseSpriteCount)
+                return $"Land SDF {index - NeighborMaskCount:D3}";
+
+            if (index < LandConcaveStart)
+                return $"Water Concave SDF {index - WaterConcaveStart:D3}";
+
+            if (index < ElbowStart)
+                return $"Land Concave SDF {index - LandConcaveStart:D3}";
+
+            return $"Elbow SDF {index - ElbowStart:D3}";
         }
 
         void ReleaseSprites()

@@ -21,9 +21,8 @@ namespace Canel.Game.Prototype.Water.Editor
             "Assets/Game/Prototype/Water/Shaders/WaterSurface.shader";
         const int TileResolution = 64;
         const int Padding = 4;
-        const int Columns = 16;
+        const int Columns = 32;
         const int NeighborMaskCount = 256;
-        const int MaskCount = NeighborMaskCount * 2;
         const float SdfRange = 0.5f;
         const float DistanceInfinity = 1e20f;
         const int SmoothingPassCount = 2;
@@ -73,7 +72,8 @@ namespace Canel.Game.Prototype.Water.Editor
         static void GenerateAtlas()
         {
             var slot_size = TileResolution + Padding * 2;
-            var rows = Mathf.CeilToInt((float)MaskCount / Columns);
+            var rows = Mathf.CeilToInt(
+                (float)WaterSdfTileSet.SpriteCount / Columns);
             var atlas = new Texture2D(
                 slot_size * Columns,
                 slot_size * rows,
@@ -82,24 +82,117 @@ namespace Canel.Game.Prototype.Water.Editor
                 true);
             var pixels = new Color32[atlas.width * atlas.height];
 
-            for (var mask = 0; mask < MaskCount; mask++)
+            for (var mask = 0; mask < NeighborMaskCount; mask++)
             {
-                var column = mask % Columns;
-                var row = mask / Columns;
-                WriteMask(
+                WriteSlot(
                     pixels,
                     atlas.width,
-                    column * slot_size,
-                    row * slot_size,
                     slot_size,
-                    (byte)(mask % NeighborMaskCount),
-                    mask < NeighborMaskCount);
+                    mask,
+                    (byte)mask,
+                    true);
+                WriteSlot(
+                    pixels,
+                    atlas.width,
+                    slot_size,
+                    NeighborMaskCount + mask,
+                    (byte)mask,
+                    false);
             }
+
+            WriteConcaveVariants(pixels, atlas.width, slot_size, true);
+            WriteConcaveVariants(pixels, atlas.width, slot_size, false);
+            WriteElbowVariants(pixels, atlas.width, slot_size);
 
             atlas.SetPixels32(pixels);
             atlas.Apply(false, false);
             File.WriteAllBytes(AtlasPath, atlas.EncodeToPNG());
             Object.DestroyImmediate(atlas);
+        }
+
+        static void WriteConcaveVariants(
+            Color32[] atlas_pixels,
+            int atlas_width,
+            int slot_size,
+            bool center_is_water)
+        {
+            for (var corner = 0;
+                 corner < WaterCornerRadiusPolicy.ElbowOrientationCount;
+                 corner++)
+            for (var mask = 0; mask < NeighborMaskCount; mask++)
+            {
+                if (!WaterCornerRadiusPolicy.IsConcaveWaterCorner(
+                        center_is_water,
+                        (byte)mask,
+                        (WaterTileCorner)corner))
+                {
+                    continue;
+                }
+
+                var index = center_is_water
+                    ? WaterSdfTileSet.GetWaterConcaveSpriteIndex(
+                        (byte)mask,
+                        (WaterTileCorner)corner)
+                    : WaterSdfTileSet.GetLandConcaveSpriteIndex(
+                        (byte)mask,
+                        (WaterTileCorner)corner);
+                WriteSlot(
+                    atlas_pixels,
+                    atlas_width,
+                    slot_size,
+                    index,
+                    (byte)mask,
+                    center_is_water,
+                    (WaterTileCorner)corner);
+            }
+        }
+
+        static void WriteElbowVariants(
+            Color32[] atlas_pixels,
+            int atlas_width,
+            int slot_size)
+        {
+            for (var index = 0;
+                 index < WaterCornerRadiusPolicy.ElbowOrientationCount;
+                 index++)
+            {
+                var orientation = (WaterElbowOrientation)index;
+                WriteSlot(
+                    atlas_pixels,
+                    atlas_width,
+                    slot_size,
+                    WaterSdfTileSet.GetElbowWaterSpriteIndex(orientation),
+                    WaterCornerRadiusPolicy.GetSimpleElbowMask(orientation),
+                    true,
+                    WaterCornerRadiusPolicy.GetElbowInnerCorner(
+                        orientation),
+                    WaterCornerRadiusPolicy.GetElbowOuterCorner(
+                        orientation));
+            }
+        }
+
+        static void WriteSlot(
+            Color32[] atlas_pixels,
+            int atlas_width,
+            int slot_size,
+            int index,
+            byte mask,
+            bool center_is_water,
+            WaterTileCorner? first_extended_corner = null,
+            WaterTileCorner? second_extended_corner = null)
+        {
+            var column = index % Columns;
+            var row = index / Columns;
+            WriteMask(
+                atlas_pixels,
+                atlas_width,
+                column * slot_size,
+                row * slot_size,
+                slot_size,
+                mask,
+                center_is_water,
+                first_extended_corner,
+                second_extended_corner);
         }
 
         static void WriteMask(
@@ -109,7 +202,9 @@ namespace Canel.Game.Prototype.Water.Editor
             int origin_y,
             int slot_size,
             byte mask,
-            bool center_is_water)
+            bool center_is_water,
+            WaterTileCorner? first_extended_corner,
+            WaterTileCorner? second_extended_corner)
         {
             var occupied = BuildOccupancy(mask, center_is_water);
             var margin =
@@ -144,10 +239,12 @@ namespace Canel.Game.Prototype.Water.Editor
                 var point = new Vector2(
                     (field_x - margin + 0.5f) / TileResolution,
                     (field_y - margin + 0.5f) / TileResolution);
-                water_mask[index] = TryEvaluateExtendedCorner(
+                water_mask[index] = TryEvaluateExtendedCorners(
                     point,
                     center_is_water,
                     mask,
+                    first_extended_corner,
+                    second_extended_corner,
                     out var extended_is_water)
                     ? extended_is_water
                     : base_water[index] >= 0.5f;
@@ -364,49 +461,36 @@ namespace Canel.Game.Prototype.Water.Editor
             return occupied;
         }
 
-        static bool TryEvaluateExtendedCorner(
+        static bool TryEvaluateExtendedCorners(
             Vector2 point,
             bool center_is_water,
             byte neighbor_mask,
+            WaterTileCorner? first_corner,
+            WaterTileCorner? second_corner,
             out bool is_water)
         {
-            var north_east =
-                WaterCornerRadiusPolicy.TryEvaluateExtendedCorner(
+            var first_water = false;
+            var first = first_corner.HasValue
+                && WaterCornerRadiusPolicy.TryEvaluateRoundedCorner(
                     center_is_water,
                     neighbor_mask,
-                    WaterTileCorner.NorthEast,
+                    first_corner.Value,
                     point,
-                    out var north_east_water);
-            var south_east =
-                WaterCornerRadiusPolicy.TryEvaluateExtendedCorner(
+                    WaterCornerRadiusPolicy.ExtendedRadius,
+                    out first_water);
+            var second_water = false;
+            var second = second_corner.HasValue
+                && WaterCornerRadiusPolicy.TryEvaluateRoundedCorner(
                     center_is_water,
                     neighbor_mask,
-                    WaterTileCorner.SouthEast,
+                    second_corner.Value,
                     point,
-                    out var south_east_water);
-            var south_west =
-                WaterCornerRadiusPolicy.TryEvaluateExtendedCorner(
-                    center_is_water,
-                    neighbor_mask,
-                    WaterTileCorner.SouthWest,
-                    point,
-                    out var south_west_water);
-            var north_west =
-                WaterCornerRadiusPolicy.TryEvaluateExtendedCorner(
-                    center_is_water,
-                    neighbor_mask,
-                    WaterTileCorner.NorthWest,
-                    point,
-                    out var north_west_water);
+                    WaterCornerRadiusPolicy.ExtendedRadius,
+                    out second_water);
 
-            is_water = north_east && north_east_water
-                || south_east && south_east_water
-                || south_west && south_west_water
-                || north_west && north_west_water;
-            return north_east
-                || south_east
-                || south_west
-                || north_west;
+            is_water = first && first_water
+                || second && second_water;
+            return first || second;
         }
 
         static int BoxRadius(float corner_radius)

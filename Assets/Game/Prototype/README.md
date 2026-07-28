@@ -17,10 +17,11 @@ Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 
 밝은색 이동, 노란색 추종, 빨간색 반대 방향 감속, 주황색 대기, 회색 정박을
 뜻한다.
 
-수역은 거대한 육지 Sprite 위의 SDF Tilemap으로 표시된다. 하나의 꼭짓점을
-공유하는 네 셀 중 정확히 세 셀이 수역이면 해당 오목한 수변의 반지름이
-타일 너비의 `0.8`까지 확장되어야 한다. 한 셀짜리 끝부분과 두 대 두로 갈리는
-모호한 연결은 이웃 타일을 침범하지 않도록 `0.5`를 유지해야 한다. 생성 에셋을
+수역은 거대한 육지 Sprite 위의 SDF Tilemap으로 표시된다. 3×3 이웃이 다른
+수역 없이 직교하는 두 팔만 가진 단순 90도 굴곡이면 안쪽 오목한 수변과
+바깥쪽 볼록한 수변을 한 쌍으로 판정해 반지름 `0.8` 변형을 사용해야 한다.
+세 방향 이상으로 연결되거나 대각선 수역이 섞인 패턴, 한 셀짜리 끝부분과
+두 대 두로 갈리는 모호한 연결은 `0.5` 기본 타일을 유지해야 한다. 생성 에셋을
 갱신하려면 `Canel > Prototype > Regenerate Water SDF Assets`를 실행한다.
 
 마우스 오른쪽 버튼을 누른 채 드래그하면 맵이 패닝되고 휠을 굴리면 줌이
@@ -34,7 +35,9 @@ Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 
 뒤늦게 따라가면 안 된다.
 
 검증된 Game 뷰는
-`Validation/prototype-world-gameobjects.png`에 기록되어 있다.
+`Validation/prototype-world-gameobjects.png`에 기록되어 있다. 문맥별 굴곡
+반지름 확대 화면은 `Validation/water-sdf-context-elbow-radius.png`에 기록되어
+있다.
 
 자동 검증은 EditMode의 `Canel.Game.Prototype.Tests`를 실행한다. 최대 1,500
 tick 동안 생산·항구·교통·수출을 통합 실행해 세 수출 주문을 모두 완료하는지
@@ -82,12 +85,12 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `PrototypeWorldView.cs` | 맵·건물과 tick별 선박 이동 경로를 실제 GameObject로 표현 |
 | `VesselMotionPath.cs` | 다중 tick 선박 위치를 순서대로 소비하는 표현용 웨이포인트 큐 |
 | `PrototypeMapCameraController.cs` | 우클릭 패닝, 휠 줌과 맵 경계 제한 |
-| `Water/WaterCornerRadiusPolicy.cs` | 수변 꼭짓점별 `0.8` 확장 가능 여부와 `0.5` 기본 반지름 결정 |
-| `Water/WaterSdfTileSet.cs` | 512개 SDF Sprite와 두 단계 반지름 설정 소유 |
-| `Water/WaterSdfTile.cs` | 수역 중심 셀의 8방향 이웃 마스크를 SDF Sprite로 변환 |
-| `Water/WaterSdfLandTile.cs` | 육지 중심 셀에 필요한 오목한 수역 모서리 표현 |
+| `Water/WaterCornerRadiusPolicy.cs` | 3×3 단순 굴곡 판정, 참여 타일 역할과 두 단계 반지름 결정 |
+| `Water/WaterSdfTileSet.cs` | 기본 512개와 굴곡 문맥 변형을 패킹한 SDF Sprite 설정 소유 |
+| `Water/WaterSdfTile.cs` | 8방향 마스크와 인접 굴곡 역할을 문맥별 SDF Sprite로 변환 |
+| `Water/WaterSdfLandTile.cs` | 육지 중심 셀의 기본·굴곡 전용 오목 수역 모서리 선택 |
 | `Water/WaterSurfaceRenderer.cs` | 시뮬레이션 지형을 육지 Sprite와 수역 Tilemap 표현으로 연결 |
-| `Water/Editor/WaterSdfAssetGenerator.cs` | 반지름 정책을 적용한 512개 SDF atlas와 Tile 에셋 생성 |
+| `Water/Editor/WaterSdfAssetGenerator.cs` | 기본 512개와 필요한 문맥 변형만 패킹한 SDF atlas와 Tile 에셋 생성 |
 | `GridMapGizmo.cs` | 고정 맵을 Scene 뷰에서 확인하는 보조 도구 |
 | `PrototypeCommandPanel.cs` | Command API를 호출하는 이전 IMGUI 검증 패널 |
 | `PrototypeFeedbackView.cs` | 현재 Scene에서 제거된 이전 IMGUI 피드백 구현 |

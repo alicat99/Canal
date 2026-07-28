@@ -228,7 +228,7 @@ namespace Canel.Game.Prototype.Water
             if (map.GetSurface(position) != SurfaceType.Land)
                 return false;
 
-            return WaterCornerRadiusPolicy.HasExtendedCorner(
+            return WaterCornerRadiusPolicy.HasConcaveWaterCorner(
                 false,
                 BuildNeighborMask(position));
         }
