@@ -10,11 +10,25 @@ namespace Canel.Game.Logistics
             string instance_id,
             GridPosition origin,
             WarehouseDefinition definition)
+            : this(instance_id, instance_id, origin, definition)
+        {
+        }
+
+        public WarehouseState(
+            string instance_id,
+            string display_name,
+            GridPosition origin,
+            WarehouseDefinition definition)
         {
             InstanceId = instance_id;
             Definition = definition;
             Inventory = new Inventory(definition.InventoryCapacity);
-            Ports = CreatePorts(instance_id, origin, definition.PortOffsets, Inventory);
+            Ports = CreatePorts(
+                instance_id,
+                display_name,
+                origin,
+                definition.PortOffsets,
+                Inventory);
         }
 
         public string InstanceId { get; }
@@ -24,6 +38,7 @@ namespace Canel.Game.Logistics
 
         static IReadOnlyList<PortState> CreatePorts(
             string warehouse_id,
+            string display_name,
             GridPosition origin,
             IReadOnlyList<GridPosition> offsets,
             Inventory inventory)
@@ -35,7 +50,11 @@ namespace Canel.Game.Logistics
                 var tile = new GridPosition(
                     origin.X + offsets[i].X,
                     origin.Y + offsets[i].Y);
-                ports[i] = new PortState($"{warehouse_id}-port-{i}", tile, inventory);
+                ports[i] = new PortState(
+                    $"{warehouse_id}-port-{i}",
+                    $"{display_name} {i + 1}",
+                    tile,
+                    inventory);
             }
 
             return ports;

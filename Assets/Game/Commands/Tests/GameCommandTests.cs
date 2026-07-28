@@ -1,5 +1,8 @@
 using Canel.Game.GridMap;
+using Canel.Game.Logistics;
+using Canel.Game.Production;
 using Canel.Game.Routes;
+using Canel.Game.Simulation;
 using NUnit.Framework;
 
 namespace Canel.Game.Commands.Tests
@@ -119,6 +122,95 @@ namespace Canel.Game.Commands.Tests
                     }));
 
             Assert.That(result.Succeeded, Is.False);
+        }
+
+        [Test]
+        public void SetCargoRules_UsesRegisteredPortCall()
+        {
+            var copper = new DefinitionId("copper");
+            var map = WaterMap(2, 1);
+            var route = Route(
+                "route",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0)
+                });
+            var call = new RoutePortCall(
+                route,
+                new PortState(
+                    "port",
+                    new GridPosition(0, 0),
+                    new Inventory(100)),
+                new CargoRule[0]);
+            var state = new GameState(
+                map,
+                new BuildingPlacementDefinition[0],
+                new[] { route },
+                new VesselState[0],
+                new[] { call });
+            var application = new GameApplication(state);
+            var rules = new[]
+            {
+                new CargoRule(copper, CargoOperation.Load, 3, 8)
+            };
+
+            var result = application.Execute(
+                new SetCargoRulesCommand(route.Id, call.Port.InstanceId, rules));
+
+            Assert.That(result.Succeeded, Is.True);
+            Assert.That(call.CargoRules, Is.SameAs(rules));
+        }
+
+        [Test]
+        public void SetCargoRules_RejectsInvalidMinimumAndDuplicateItem()
+        {
+            var copper = new DefinitionId("copper");
+            var map = WaterMap(2, 1);
+            var route = Route(
+                "route",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0)
+                });
+            var initial_rules = new[]
+            {
+                new CargoRule(copper, CargoOperation.Load, 1, 5)
+            };
+            var call = new RoutePortCall(
+                route,
+                new PortState(
+                    "port",
+                    new GridPosition(0, 0),
+                    new Inventory(100)),
+                initial_rules);
+            var state = new GameState(
+                map,
+                new BuildingPlacementDefinition[0],
+                new[] { route },
+                new VesselState[0],
+                new[] { call });
+            var application = new GameApplication(state);
+
+            var invalid_range = application.Execute(
+                new SetCargoRulesCommand(
+                    route.Id,
+                    call.Port.InstanceId,
+                    new[] { new CargoRule(copper, CargoOperation.Load, 8, 3) }));
+            var duplicate = application.Execute(
+                new SetCargoRulesCommand(
+                    route.Id,
+                    call.Port.InstanceId,
+                    new[]
+                    {
+                        new CargoRule(copper, CargoOperation.Load, 0, 3),
+                        new CargoRule(copper, CargoOperation.Unload, 0, 3)
+                    }));
+
+            Assert.That(invalid_range.Succeeded, Is.False);
+            Assert.That(duplicate.Succeeded, Is.False);
+            Assert.That(call.CargoRules, Is.SameAs(initial_rules));
         }
 
         static GameApplication Application(

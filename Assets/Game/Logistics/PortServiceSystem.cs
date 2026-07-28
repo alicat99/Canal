@@ -37,7 +37,7 @@ namespace Canel.Game.Logistics
 
             foreach (var port_call in port_calls)
             {
-                if (port_call.Route != vessel.Route
+                if (!port_call.Route.Id.Equals(vessel.Route.Id)
                     || !port_call.Port.DockingTile.Equals(vessel.Position))
                     continue;
 

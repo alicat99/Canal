@@ -3,6 +3,7 @@
   "rootNamespace": "Canel.Game.Commands",
   "references": [
     "Canel.Game.GridMap",
+    "Canel.Game.Logistics",
     "Canel.Game.Routes",
     "Canel.Game.Simulation"
   ],

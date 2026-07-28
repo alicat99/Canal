@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Canel.Game.GridMap;
+using Canel.Game.Logistics;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
 
@@ -12,12 +13,28 @@ namespace Canel.Game.Commands
         readonly Dictionary<DefinitionId, RouteDefinition> routes = new();
         readonly Dictionary<string, VesselState> vessels = new();
         readonly List<PlacedBuilding> buildings = new();
+        readonly List<RoutePortCall> port_calls = new();
 
         public GameState(
             GridMapState map,
             IEnumerable<BuildingPlacementDefinition> building_definitions,
             IEnumerable<RouteDefinition> routes,
             IEnumerable<VesselState> vessels)
+            : this(
+                map,
+                building_definitions,
+                routes,
+                vessels,
+                new RoutePortCall[0])
+        {
+        }
+
+        public GameState(
+            GridMapState map,
+            IEnumerable<BuildingPlacementDefinition> building_definitions,
+            IEnumerable<RouteDefinition> routes,
+            IEnumerable<VesselState> vessels,
+            IEnumerable<RoutePortCall> port_calls)
         {
             Map = map;
 
@@ -29,12 +46,15 @@ namespace Canel.Game.Commands
 
             foreach (var vessel in vessels)
                 this.vessels.Add(vessel.InstanceId, vessel);
+
+            this.port_calls.AddRange(port_calls);
         }
 
         public GridMapState Map { get; }
         public IReadOnlyCollection<RouteDefinition> Routes => routes.Values;
         public IReadOnlyCollection<VesselState> Vessels => vessels.Values;
         public IReadOnlyList<PlacedBuilding> Buildings => buildings;
+        public IReadOnlyList<RoutePortCall> PortCalls => port_calls;
 
         public bool TryGetBuildingDefinition(
             DefinitionId id,
@@ -51,6 +71,25 @@ namespace Canel.Game.Commands
         public bool TryGetVessel(string id, out VesselState vessel)
         {
             return vessels.TryGetValue(id, out vessel);
+        }
+
+        public bool TryGetPortCall(
+            DefinitionId route_id,
+            string port_id,
+            out RoutePortCall port_call)
+        {
+            foreach (var candidate in port_calls)
+            {
+                if (candidate.Route.Id.Equals(route_id)
+                    && candidate.Port.InstanceId == port_id)
+                {
+                    port_call = candidate;
+                    return true;
+                }
+            }
+
+            port_call = null;
+            return false;
         }
 
         public void SetRoute(RouteDefinition route)

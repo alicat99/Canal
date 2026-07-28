@@ -8,6 +8,8 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
   사용하는지 검증한다.
 - 선박 배정과 건물 건설이 모두 `GameApplication.Execute` 경로를 사용하는지
   검증한다.
+- 등록된 호선·항구의 화물 규칙을 교체하고 잘못된 최소·최대량이나 중복
+  아이템 규칙을 거부하는지 검증한다.
 - 건물 크기·표면·점유 조건과 호선의 수로 조건이 잘못된 입력을 거부하는지
   검증한다.
 
@@ -35,6 +37,8 @@ var result = application.Execute(
 - `SetRouteCommand`: 수로 위의 인접한 폐쇄 타일열을 생성하거나 갱신한다.
 - `AssignVesselCommand`: 선박을 호선의 가장 가까운 타일 인덱스에 배정한다.
 - `BuildBuildingCommand`: 데이터 정의의 크기와 허용 표면에 따라 건설한다.
+- `SetCargoRulesCommand`: 호선과 항구 ID로 호출을 찾아 아이템별 적재·하역
+  최소·최대량을 검증하고 교체한다.
 
 ## 3. 코드 구조와 책임
 
@@ -50,6 +54,7 @@ var result = application.Execute(
 | `SetRouteCommand.cs` | 호선 검증·생성·수정 |
 | `AssignVesselCommand.cs` | 선박 호선 배정 |
 | `BuildBuildingCommand.cs` | 건물 배치 검증과 점유 반영 |
+| `SetCargoRulesCommand.cs` | 항구 화물 규칙 검증·교체 |
 | `PrototypeCommandPanel.cs` | Command API를 호출하는 최소 플레이어 UI |
 | `Tests/GameCommandTests.cs` | 공개 Command 경로와 입력 검증 |
 

@@ -52,13 +52,15 @@ namespace Canel.Game.Prototype
                 map,
                 CreateBuildingDefinitions(),
                 routes,
-                vessels);
+                vessels,
+                port_calls);
 
             return new PrototypeWorld(
                 map,
                 routes,
                 vessels,
                 items,
+                port_calls,
                 systems,
                 traffic,
                 exports,
@@ -83,16 +85,19 @@ namespace Canel.Game.Prototype
             {
                 CreateWarehouse(
                     "copper-warehouse-a",
+                    "구리 창고 A",
                     new GridPosition(3, 4),
                     new GridPosition(0, 0),
                     new GridPosition(1, 0)),
                 CreateWarehouse(
                     "copper-warehouse-b",
+                    "구리 창고 B",
                     new GridPosition(3, 6),
                     new GridPosition(0, 0),
                     new GridPosition(1, 0)),
                 CreateWarehouse(
                     "coal-warehouse",
+                    "석탄 창고",
                     new GridPosition(11, 5),
                     new GridPosition(0, 0),
                     new GridPosition(-1, 0))
@@ -171,17 +176,29 @@ namespace Canel.Game.Prototype
             {
                 new RoutePortCall(
                     routes[0],
-                    new PortState("copper-mine-a-port", new GridPosition(1, 4), production[0].Inventory),
+                    new PortState(
+                        "copper-mine-a-port",
+                        "구리 광산 A",
+                        new GridPosition(1, 4),
+                        production[0].Inventory),
                     branch_load),
                 new RoutePortCall(routes[0], warehouses[0].Ports[0], branch_unload_copper),
                 new RoutePortCall(
                     routes[1],
-                    new PortState("copper-mine-b-port", new GridPosition(1, 6), production[1].Inventory),
+                    new PortState(
+                        "copper-mine-b-port",
+                        "구리 광산 B",
+                        new GridPosition(1, 6),
+                        production[1].Inventory),
                     branch_load),
                 new RoutePortCall(routes[1], warehouses[1].Ports[0], branch_unload_copper),
                 new RoutePortCall(
                     routes[2],
-                    new PortState("coal-mine-port", new GridPosition(13, 5), production[2].Inventory),
+                    new PortState(
+                        "coal-mine-port",
+                        "석탄 광산",
+                        new GridPosition(13, 5),
+                        production[2].Inventory),
                     coal_load),
                 new RoutePortCall(routes[2], warehouses[2].Ports[0], branch_unload_coal),
                 new RoutePortCall(routes[3], warehouses[0].Ports[1], loop_load_copper),
@@ -192,7 +209,11 @@ namespace Canel.Game.Prototype
                     new[] { new CargoRule(Coal, CargoOperation.Load, 3, 6) }),
                 new RoutePortCall(
                     routes[3],
-                    new PortState("smelter-port", new GridPosition(7, 7), production[3].Inventory),
+                    new PortState(
+                        "smelter-port",
+                        "구리 제련소",
+                        new GridPosition(7, 7),
+                        production[3].Inventory),
                     new[]
                     {
                         new CargoRule(Copper, CargoOperation.Unload, 3, 6),
@@ -201,7 +222,11 @@ namespace Canel.Game.Prototype
                     }),
                 new RoutePortCall(
                     routes[3],
-                    new PortState("export-port", new GridPosition(7, 3), export_inventory),
+                    new PortState(
+                        "export-port",
+                        "수출항",
+                        new GridPosition(7, 3),
+                        export_inventory),
                     new[]
                     {
                         new CargoRule(Copper, CargoOperation.Unload, 0, 6),
@@ -299,11 +324,13 @@ namespace Canel.Game.Prototype
 
         static WarehouseState CreateWarehouse(
             string id,
+            string display_name,
             GridPosition origin,
             params GridPosition[] offsets)
         {
             return new WarehouseState(
                 id,
+                display_name,
                 origin,
                 new WarehouseDefinition("warehouse", 1000, offsets));
         }

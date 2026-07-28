@@ -9,6 +9,8 @@ EditMode에서 `Canel.Game.Logistics.Tests`를 실행한다.
 - 하역이 선박에 남길 최소 잔량 아래로 내려가지 않는지 검증한다.
 - 한 창고의 여러 항구가 동일한 재고 인스턴스를 공유하는지 검증한다.
 - 항구 서비스가 한 tick 동안 정박시키고 다음 tick에 해제하는지 검증한다.
+- 호선 정의가 갱신되어 객체가 교체되어도 같은 정의 ID의 항구 호출을 계속
+  서비스하는지 검증한다.
 
 Scene은 필요하지 않다. 통합 실행에서는 `PortServiceSystem`을
 `TrafficSystem`보다 먼저 고정 tick 시스템 목록에 등록한다.
@@ -34,6 +36,10 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 `MinimumOnVessel`까지만 비운다. 공급·수요 또는 저장 공간이 부족해도 조건을
 맞출 때까지 기다리지 않는다.
 
+`PortState.DisplayName`은 UI에 표시할 항구 이름이다. 화물 규칙 편집은
+`RoutePortCall.SetCargoRules`를 직접 호출하지 않고
+`SetCargoRulesCommand`를 `GameApplication`에 전달한다.
+
 ## 3. 코드 구조와 책임
 
 | 파일 | 책임 |
@@ -41,10 +47,10 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 | `CargoOperation.cs` | 적재와 하역 방향 구분 |
 | `CargoRule.cs` | 아이템별 선박 최소·최대 잔량 조건 |
 | `CargoTransfer.cs` | 항구와 선박 재고 사이의 실제 전송량 계산 |
-| `PortState.cs` | 정박 타일과 서비스 재고 참조 |
+| `PortState.cs` | 표시 이름, 정박 타일과 서비스 재고 참조 |
 | `WarehouseDefinition.cs` | 창고 용량과 항구 오프셋 정의 |
 | `WarehouseState.cs` | 공유 재고와 다중 항구 상태 생성 |
-| `RoutePortCall.cs` | 호선별 항구와 화물 규칙 연결 |
+| `RoutePortCall.cs` | 호선별 항구와 교체 가능한 화물 규칙 연결 |
 | `PortServiceSystem.cs` | 정박 수명과 항구 화물 작업 실행 |
 | `WarehouseDefinitionAsset.cs` | 창고 종류 저작 에셋 |
 | `Tests/CargoTransferTests.cs` | 최소·최대 및 부족 조건 검증 |

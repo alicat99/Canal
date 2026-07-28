@@ -67,5 +67,46 @@ namespace Canel.Game.Logistics.Tests
 
             Assert.That(docking.IsDocked(vessel.InstanceId), Is.False);
         }
+
+        [Test]
+        public void PortService_MatchesUpdatedRouteByDefinitionId()
+        {
+            var tile = new GridPosition(0, 0);
+            var original_route = new RouteDefinition(
+                "route",
+                "Original",
+                new[] { tile, new GridPosition(1, 0) });
+            var updated_route = new RouteDefinition(
+                "route",
+                "Updated",
+                new[] { tile, new GridPosition(0, 1) });
+            var vessel = new VesselState(
+                "vessel-1",
+                new VesselDefinition("barge", 1f, 50),
+                updated_route);
+            var port = new PortState("port-1", tile, new Inventory(100));
+            port.Inventory.Add(Copper, 10);
+            var service = new PortServiceSystem(
+                new[] { vessel },
+                new[]
+                {
+                    new RoutePortCall(
+                        original_route,
+                        port,
+                        new[]
+                        {
+                            new CargoRule(
+                                Copper,
+                                CargoOperation.Load,
+                                0,
+                                10)
+                        })
+                },
+                new DockingRegistry());
+
+            service.Tick(1);
+
+            Assert.That(vessel.Cargo.GetQuantity(Copper), Is.EqualTo(10));
+        }
     }
 }

@@ -1,0 +1,48 @@
+using System.Collections.Generic;
+using Canel.Game.Logistics;
+using Canel.Game.Simulation;
+
+namespace Canel.Game.Commands
+{
+    public sealed class SetCargoRulesCommand : IGameCommand
+    {
+        readonly DefinitionId route_id;
+        readonly string port_id;
+        readonly IReadOnlyList<CargoRule> cargo_rules;
+
+        public SetCargoRulesCommand(
+            DefinitionId route_id,
+            string port_id,
+            IReadOnlyList<CargoRule> cargo_rules)
+        {
+            this.route_id = route_id;
+            this.port_id = port_id;
+            this.cargo_rules = cargo_rules;
+        }
+
+        public CommandResult Execute(GameState state)
+        {
+            if (!state.TryGetPortCall(route_id, port_id, out var port_call))
+                return new CommandResult(false, "호선의 항구 호출을 찾을 수 없습니다.");
+
+            var items = new HashSet<DefinitionId>();
+
+            foreach (var rule in cargo_rules)
+            {
+                if (rule.MinimumOnVessel < 0
+                    || rule.MaximumOnVessel < rule.MinimumOnVessel)
+                {
+                    return new CommandResult(
+                        false,
+                        "화물 최소량은 0 이상이고 최대량 이하여야 합니다.");
+                }
+
+                if (!items.Add(rule.ItemId))
+                    return new CommandResult(false, "아이템별 화물 규칙은 하나만 설정할 수 있습니다.");
+            }
+
+            port_call.SetCargoRules(cargo_rules);
+            return new CommandResult(true, "화물 규칙을 저장했습니다.");
+        }
+    }
+}
