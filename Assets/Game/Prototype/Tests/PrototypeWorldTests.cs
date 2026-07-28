@@ -47,5 +47,46 @@ namespace Canel.Game.Prototype.Tests
 
             Object.DestroyImmediate(root);
         }
+
+        [Test]
+        public void CameraBounds_LimitZoomToMap()
+        {
+            var bounds = new Bounds(
+                new Vector3(17.5f, 11.5f),
+                new Vector3(36f, 24f));
+
+            var maximum_size =
+                PrototypeMapCameraController.CalculateMaximumOrthographicSize(
+                    bounds,
+                    16f / 9f,
+                    0.85f);
+
+            Assert.That(maximum_size, Is.EqualTo(8.60625f).Within(0.001f));
+        }
+
+        [Test]
+        public void CameraBounds_ClampViewportInsideMap()
+        {
+            var bounds = new Bounds(
+                new Vector3(17.5f, 11.5f),
+                new Vector3(36f, 24f));
+            const float orthographic_size = 5f;
+            const float aspect = 16f / 9f;
+
+            var clamped = PrototypeMapCameraController.ClampPosition(
+                bounds,
+                orthographic_size,
+                aspect,
+                new Vector3(-100f, 100f, -10f));
+            var horizontal_extent = orthographic_size * aspect;
+
+            Assert.That(
+                clamped.x - horizontal_extent,
+                Is.EqualTo(bounds.min.x).Within(0.001f));
+            Assert.That(
+                clamped.y + orthographic_size,
+                Is.EqualTo(bounds.max.y).Within(0.001f));
+            Assert.That(clamped.z, Is.EqualTo(-10f));
+        }
     }
 }

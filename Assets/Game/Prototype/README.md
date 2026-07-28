@@ -8,6 +8,7 @@
 - `Main Camera`와 `Directional Light`
 - `Prototype` GameObject
 - `SimulationRunner`, `PrototypeBootstrap`, `PrototypeWorldView`
+- `Main Camera`의 `PrototypeMapCameraController`
 - `SimulationSettings` 에셋이 연결된 `SimulationRunner`
 
 Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 두 행은
@@ -16,7 +17,13 @@ Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 
 밝은색 이동, 노란색 추종, 빨간색 반대 방향 감속, 주황색 대기, 회색 정박을
 뜻한다.
 
-검증된 Game 뷰는 `Validation/prototype-playmode-verified.png`에 기록되어 있다.
+마우스 오른쪽 버튼을 누른 채 드래그하면 맵이 패닝되고 휠을 굴리면 줌이
+변경된다. 최대 축소 상태에서도 맵 전체가 한 화면에 들어오지 않아야 한다.
+어느 방향으로 이동하거나 화면 비율이 바뀌어도 카메라 배경이 드러나지 않아야
+한다.
+
+검증된 Game 뷰는
+`Validation/prototype-world-gameobjects.png`에 기록되어 있다.
 
 자동 검증은 EditMode의 `Canel.Game.Prototype.Tests`를 실행한다. 최대 1,500
 tick 동안 생산·항구·교통·수출을 통합 실행해 세 수출 주문을 모두 완료하는지
@@ -38,6 +45,10 @@ clock.Advance(frame_seconds);
 `GameApplication`을 읽을 수 있다. 상태 변경은 `world.Application.Execute`로만
 수행한다.
 
+카메라는 `PrototypeBootstrap`이 `PrototypeWorldView.WorldBounds`와
+`FocusPoint`를 전달해 초기화한다. `PrototypeMapCameraController`는 현재 화면
+비율과 직교 카메라 크기를 사용해 이동 범위를 매 프레임 제한한다.
+
 ## 3. 코드 구조와 책임
 
 | 파일 | 책임 |
@@ -46,8 +57,9 @@ clock.Advance(frame_seconds);
 | `PrototypeWorldFactory.cs` | 고정 맵 콘텐츠, 생산·호선·창고·수출 구성 연결 |
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
 | `PrototypeWorldView.cs` | 맵과 선박 상태를 실제 GameObject로 생성·갱신 |
-| `PrototypeFeedbackView.cs` | 호선, 화물, 교통 상태와 수출 현황 표시 |
-| `Tests/PrototypeWorldTests.cs` | 통합 수출과 실제 월드 GameObject 생성 검증 |
+| `PrototypeMapCameraController.cs` | 우클릭 패닝, 휠 줌과 맵 경계 제한 |
+| `PrototypeFeedbackView.cs` | 현재 Scene에서 제거된 이전 IMGUI 피드백 구현 |
+| `Tests/PrototypeWorldTests.cs` | 통합 수출, 월드 생성과 카메라 경계 검증 |
 
 `PrototypeWorldFactory`의 콘텐츠 수치만 프로토타입 범위다. 생산, 재고, 호선,
 교통, 창고, Command와 수출 규칙은 각 정식 기능 어셈블리의 구현을 그대로

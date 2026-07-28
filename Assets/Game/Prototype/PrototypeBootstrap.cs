@@ -11,7 +11,12 @@ namespace Canel.Game.Prototype
         {
             World = PrototypeWorldFactory.Create();
             GetComponent<SimulationRunner>().Initialize(World.Systems);
-            GetComponent<PrototypeWorldView>().Initialize(World);
+
+            var world_view = GetComponent<PrototypeWorldView>();
+            world_view.Initialize(World);
+            Camera.main.GetComponent<PrototypeMapCameraController>().Initialize(
+                world_view.WorldBounds,
+                world_view.FocusPoint);
         }
     }
 }
