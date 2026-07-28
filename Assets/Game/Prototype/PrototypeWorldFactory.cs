@@ -15,23 +15,6 @@ namespace Canel.Game.Prototype
         static readonly DefinitionId Copper = new DefinitionId("copper_ore");
         static readonly DefinitionId Coal = new DefinitionId("coal");
         static readonly DefinitionId RefinedCopper = new DefinitionId("refined_copper");
-        static readonly DefinitionId Timber = new DefinitionId("timber");
-        static readonly DefinitionId Grain = new DefinitionId("grain");
-        static readonly DefinitionId Salt = new DefinitionId("salt");
-        static readonly DefinitionId Stone = new DefinitionId("stone");
-        static readonly DefinitionId Tools = new DefinitionId("tools");
-
-        static readonly ItemAmount[] ShowcaseRequirements =
-        {
-            new ItemAmount(Copper, 160),
-            new ItemAmount(Coal, 120),
-            new ItemAmount(RefinedCopper, 80),
-            new ItemAmount(Timber, 10),
-            new ItemAmount(Grain, 14),
-            new ItemAmount(Salt, 6),
-            new ItemAmount(Stone, 12),
-            new ItemAmount(Tools, 8)
-        };
 
         public static PrototypeWorld Create()
         {
@@ -45,7 +28,6 @@ namespace Canel.Game.Prototype
             var vessels = CreateVessels(routes);
             var docking = new DockingRegistry();
             var export_inventory = new Inventory(2000);
-            SeedShowcaseExportInventory(export_inventory);
             var port_calls = CreatePortCalls(
                 production_buildings,
                 warehouses,
@@ -248,7 +230,6 @@ namespace Canel.Game.Prototype
                     new[]
                     {
                         new CargoRule(Copper, CargoOperation.Unload, 0, 6),
-                        new CargoRule(Coal, CargoOperation.Unload, 3, 6),
                         new CargoRule(RefinedCopper, CargoOperation.Unload, 0, 6)
                     })
             };
@@ -261,10 +242,10 @@ namespace Canel.Game.Prototype
                 new[]
                 {
                     new ExportOrderDefinition(
-                        "showcase_export",
-                        "복합 수출 목표",
-                        6000,
-                        ShowcaseRequirements),
+                        "raw_copper",
+                        "원료 구리",
+                        300,
+                        new[] { new ItemAmount(Copper, 8) }),
                     new ExportOrderDefinition(
                         "first_refined",
                         "첫 제련 구리",
@@ -292,24 +273,8 @@ namespace Canel.Game.Prototype
             {
                 new ItemDefinition("copper_ore", "구리 원석"),
                 new ItemDefinition("coal", "석탄"),
-                new ItemDefinition("refined_copper", "제련 구리"),
-                new ItemDefinition("timber", "목재"),
-                new ItemDefinition("grain", "곡물"),
-                new ItemDefinition("salt", "소금"),
-                new ItemDefinition("stone", "석재"),
-                new ItemDefinition("tools", "공구")
+                new ItemDefinition("refined_copper", "제련 구리")
             };
-        }
-
-        static void SeedShowcaseExportInventory(Inventory export_inventory)
-        {
-            for (var i = 3; i < ShowcaseRequirements.Length; i++)
-            {
-                var requirement = ShowcaseRequirements[i];
-                export_inventory.Add(
-                    requirement.ItemId,
-                    requirement.Amount / 2);
-            }
         }
 
         static IReadOnlyList<BuildingPlacementDefinition> CreateBuildingDefinitions()
