@@ -15,6 +15,7 @@ namespace Canel.Game.Prototype
         const float MapX = 330f;
         const float MapY = 70f;
 
+        static readonly Color BorderColor = new(0.05f, 0.08f, 0.12f);
         static readonly Color[] RouteColors =
         {
             new Color(0.95f, 0.35f, 0.35f),
@@ -25,6 +26,8 @@ namespace Canel.Game.Prototype
 
         PrototypeWorld world;
         SimulationRunner runner;
+        GUIStyle map_label_style;
+        GUIStyle vessel_label_style;
         bool fast_mode;
 
         public void Initialize(PrototypeWorld world, SimulationRunner runner)
@@ -35,12 +38,11 @@ namespace Canel.Game.Prototype
 
         void OnGUI()
         {
+            EnsureStyles();
             DrawExportStatus();
             DrawMap();
             DrawRoutes();
             DrawVessels();
-            GUI.backgroundColor = Color.white;
-            GUI.color = Color.white;
         }
 
         void DrawExportStatus()
@@ -66,8 +68,14 @@ namespace Canel.Game.Prototype
         {
             foreach (var position in world.Map.Positions)
             {
-                GUI.backgroundColor = SurfaceColor(world.Map.GetSurface(position));
-                GUI.Box(TileRect(position), BuildingLabel(position));
+                var rect = TileRect(position);
+                DrawRect(rect, BorderColor);
+                DrawRect(Inset(rect, 1f), SurfaceColor(world.Map.GetSurface(position)));
+
+                var label = BuildingLabel(position);
+
+                if (label.Length > 0)
+                    GUI.Label(rect, label, map_label_style);
             }
         }
 
@@ -75,10 +83,10 @@ namespace Canel.Game.Prototype
         {
             for (var route_index = 0; route_index < world.Routes.Count; route_index++)
             {
-                GUI.backgroundColor = RouteColors[route_index % RouteColors.Length];
+                var color = RouteColors[route_index % RouteColors.Length];
 
                 foreach (var tile in world.Routes[route_index].Tiles)
-                    GUI.Box(Inset(TileRect(tile), 5f), string.Empty);
+                    DrawRect(Inset(TileRect(tile), 5f), color);
             }
         }
 
@@ -87,12 +95,31 @@ namespace Canel.Game.Prototype
             foreach (var vessel in world.Vessels)
             {
                 var status = world.Traffic.GetStatus(vessel.InstanceId);
-                GUI.backgroundColor = VesselColor(status);
-                GUI.color = Color.black;
-                GUI.Box(
-                    Inset(TileRect(vessel.Position), 2f),
-                    $"{ShortName(vessel)}\n{vessel.Cargo.Total}");
+                var rect = Inset(TileRect(vessel.Position), 2f);
+                DrawRect(rect, BorderColor);
+                DrawRect(Inset(rect, 1f), VesselColor(status));
+                GUI.Label(
+                    rect,
+                    $"{ShortName(vessel)}\n{vessel.Cargo.Total}",
+                    vessel_label_style);
             }
+        }
+
+        void EnsureStyles()
+        {
+            if (map_label_style != null)
+                return;
+
+            map_label_style = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontStyle = FontStyle.Bold
+            };
+            map_label_style.normal.textColor = Color.white;
+
+            vessel_label_style = new GUIStyle(map_label_style);
+            vessel_label_style.fontSize = 10;
+            vessel_label_style.normal.textColor = Color.black;
         }
 
         string ExportText()
@@ -150,6 +177,19 @@ namespace Canel.Game.Prototype
                 rect.y + inset,
                 rect.width - inset * 2f,
                 rect.height - inset * 2f);
+        }
+
+        static void DrawRect(Rect rect, Color color)
+        {
+            GUI.DrawTexture(
+                rect,
+                Texture2D.whiteTexture,
+                ScaleMode.StretchToFill,
+                true,
+                0f,
+                color,
+                0f,
+                0f);
         }
 
         static string ShortName(VesselState vessel)
