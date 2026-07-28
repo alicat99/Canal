@@ -319,17 +319,17 @@ namespace Canel.Game.Prototype
         {
             var tiles = new List<GridPosition>();
 
-            for (var x = 4; x <= 10; x++)
-                tiles.Add(new GridPosition(x, 3));
+            for (var y = 3; y <= 7; y++)
+                tiles.Add(new GridPosition(4, y));
 
-            for (var y = 4; y <= 7; y++)
-                tiles.Add(new GridPosition(10, y));
-
-            for (var x = 9; x >= 4; x--)
+            for (var x = 5; x <= 10; x++)
                 tiles.Add(new GridPosition(x, 7));
 
-            for (var y = 6; y >= 4; y--)
-                tiles.Add(new GridPosition(4, y));
+            for (var y = 6; y >= 3; y--)
+                tiles.Add(new GridPosition(10, y));
+
+            for (var x = 9; x >= 5; x--)
+                tiles.Add(new GridPosition(x, 3));
 
             return tiles;
         }
