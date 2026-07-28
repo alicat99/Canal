@@ -86,6 +86,8 @@ clock.Advance(frame_seconds);
 월드 선박과 호선 UI가 같은 색상표를 사용한다.
 Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosition`과
 `TryWorldToGrid`를 사용해 고정 셀 크기와 화면 좌표를 변환한다.
+`RoundedRoutePath.Segments`와 각 구간의 `Elements`는 선박과 호선 경로 UI가
+동일한 직선·원호 기하를 사용하기 위한 읽기 전용 공개 API다.
 건설 Command가 성공한 뒤 `PrototypeWorldView.RefreshBuildings()`를 호출하면
 맵 점유 상태를 기준으로 건물 GameObject만 다시 생성한다.
 
@@ -99,7 +101,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
 | `PrototypeWorldView.cs` | 맵·건물과 tick별 선박 이동 경로를 실제 GameObject로 표현 |
 | `RouteColorProvider.cs` | 월드와 UI가 공유하는 호선 ID별 안정적인 표시 색 결정 |
-| `RoundedRoutePath.cs` | 격자 경로를 누적 실제 길이 기반 직선·90도 원호·가속도 기반 180도 전환 구간으로 변환 |
+| `RoundedRoutePath.cs` | 격자 경로를 공유 가능한 직선·90도 원호 요소와 가속도 기반 180도 전환 구간으로 변환 |
 | `VesselMotionPath.cs` | tick 이동량을 보간 버퍼가 있는 고정 시간 구간으로 소비하고 경로 자세 계산 |
 | `VesselAppearance.cs` | 둥근 선체 Sprite 생성, `0.1` 외곽선과 교행 점멸 색 결정 |
 | `PrototypeMapCameraController.cs` | 우클릭 패닝, 휠 줌과 맵 경계 제한 |

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Canel.Game.Prototype
 {
-    sealed class RoundedRoutePath
+    public sealed class RoundedRoutePath
     {
         const float MinimumLength = 0.0001f;
         const float ReversalAccelerationRange = 0.35f;
@@ -11,6 +11,9 @@ namespace Canel.Game.Prototype
         readonly RouteSegment[] segments;
         readonly float[] segment_start_distances;
         readonly float total_length;
+
+        public IReadOnlyList<RouteSegment> Segments => segments;
+        public float TotalLength => total_length;
 
         public RoundedRoutePath(
             IReadOnlyList<Vector3> points,
@@ -165,7 +168,7 @@ namespace Canel.Game.Prototype
             public Vector3 Direction { get; }
         }
 
-        readonly struct Corner
+        internal readonly struct Corner
         {
             public Corner(
                 Vector2 entry,
@@ -214,14 +217,14 @@ namespace Canel.Game.Prototype
             }
         }
 
-        sealed class RouteSegment
+        public sealed class RouteSegment
         {
             readonly List<PathElement> elements = new(3);
             readonly float length;
             readonly bool starts_at_reversal;
             readonly bool ends_at_reversal;
 
-            public RouteSegment(Corner start, Corner end)
+            internal RouteSegment(Corner start, Corner end)
             {
                 starts_at_reversal = start.IsReversal;
                 ends_at_reversal = end.IsReversal;
@@ -243,6 +246,7 @@ namespace Canel.Game.Prototype
             }
 
             public float Length => length;
+            public IReadOnlyList<PathElement> Elements => elements;
 
             public RoutePose Sample(float progress)
             {
@@ -292,7 +296,7 @@ namespace Canel.Game.Prototype
             }
         }
 
-        readonly struct PathElement
+        public readonly struct PathElement
         {
             PathElement(
                 Vector2 start,
@@ -315,16 +319,16 @@ namespace Canel.Game.Prototype
                     : Vector2.Distance(start, end);
             }
 
-            Vector2 Start { get; }
-            Vector2 End { get; }
-            Vector2 Center { get; }
-            float Radius { get; }
-            float StartAngle { get; }
-            float SweepAngle { get; }
-            bool IsArc { get; }
+            public Vector2 Start { get; }
+            public Vector2 End { get; }
+            public Vector2 Center { get; }
+            public float Radius { get; }
+            public float StartAngle { get; }
+            public float SweepAngle { get; }
+            public bool IsArc { get; }
             public float Length { get; }
 
-            public static PathElement Line(Vector2 start, Vector2 end)
+            internal static PathElement Line(Vector2 start, Vector2 end)
             {
                 return new PathElement(
                     start,
@@ -336,7 +340,7 @@ namespace Canel.Game.Prototype
                     false);
             }
 
-            public static PathElement Arc(
+            internal static PathElement Arc(
                 Corner corner,
                 float start_progress,
                 float end_progress)

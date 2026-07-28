@@ -58,6 +58,34 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
+        public void RoundedRoutePath_ExposesSharedLineAndArcGeometry()
+        {
+            var path = new RoundedRoutePath(
+                new[]
+                {
+                    new Vector3(0f, 0f),
+                    new Vector3(1f, 0f),
+                    new Vector3(1f, 1f),
+                    new Vector3(0f, 1f)
+                },
+                0.28f);
+
+            Assert.That(path.Segments.Count, Is.EqualTo(4));
+            Assert.That(path.TotalLength, Is.GreaterThan(0f));
+
+            foreach (var segment in path.Segments)
+            {
+                var has_arc = false;
+
+                foreach (var element in segment.Elements)
+                    has_arc |= element.IsArc;
+
+                Assert.That(segment.Elements.Count, Is.GreaterThan(0));
+                Assert.That(has_arc, Is.True);
+            }
+        }
+
+        [Test]
         public void Reversal_ChangesDirectionImmediatelyWithoutArc()
         {
             var motion = ReversingMotion();
