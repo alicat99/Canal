@@ -183,7 +183,10 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.Not.Null);
             Assert.That(stop_rect.anchorMin, Is.EqualTo(new Vector2(0f, 0f)));
             Assert.That(stop_rect.anchorMax, Is.EqualTo(new Vector2(1f, 0f)));
-            Assert.That(stop_rect.sizeDelta.x, Is.EqualTo(-392f));
+            Assert.That(
+                stop_rect.anchoredPosition,
+                Is.EqualTo(new Vector2(-184f, 24f)));
+            Assert.That(stop_rect.sizeDelta.x, Is.EqualTo(-416f));
             Assert.That(
                 cargo_modal.GetComponent<CargoRuleModalView>(),
                 Is.Not.Null);
@@ -196,6 +199,34 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 build_panel.GetComponent<UiAnimatedVisibility>(),
                 Is.Not.Null);
+        }
+
+        [Test]
+        public void HudPrimaryPanels_ShareRoundedCornerStyle()
+        {
+            var hud = LoadPrefab("PrototypeHud");
+            var panel_image = LoadPrefab("UiPanel").GetComponent<Image>();
+            var panels = new[]
+            {
+                hud.transform.Find("Export Goal Card"),
+                hud.transform.Find("Mode Rail"),
+                hud.transform.Find("Route Panel"),
+                hud.transform.Find("Route Stop Panel"),
+                hud.transform.Find("Cargo Rule Modal/Modal Panel"),
+                hud.transform.Find("Build Panel")
+            };
+
+            foreach (var panel in panels)
+            {
+                var image = panel.GetComponent<Image>();
+
+                Assert.That(image.sprite, Is.SameAs(panel_image.sprite), panel.name);
+                Assert.That(image.type, Is.EqualTo(panel_image.type), panel.name);
+                Assert.That(
+                    image.pixelsPerUnitMultiplier,
+                    Is.EqualTo(panel_image.pixelsPerUnitMultiplier),
+                    panel.name);
+            }
         }
 
         [Test]

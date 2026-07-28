@@ -966,8 +966,8 @@ namespace Canel.Game.PrototypeUI.Editor
             panel_rect.anchorMin = new Vector2(0f, 0f);
             panel_rect.anchorMax = new Vector2(1f, 0f);
             panel_rect.pivot = new Vector2(0.5f, 0f);
-            panel_rect.anchoredPosition = new Vector2(-196f, 0f);
-            panel_rect.sizeDelta = new Vector2(-392f, 178f);
+            panel_rect.anchoredPosition = new Vector2(-184f, 24f);
+            panel_rect.sizeDelta = new Vector2(-416f, 178f);
 
             var swatch = CreateUiObject("Route Color", panel.transform);
             var swatch_image = swatch.AddComponent<Image>();
