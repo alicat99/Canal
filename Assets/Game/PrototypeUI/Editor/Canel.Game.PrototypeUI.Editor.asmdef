@@ -1,0 +1,20 @@
+{
+  "name": "Canel.Game.PrototypeUI.Editor",
+  "rootNamespace": "Canel.Game.PrototypeUI.Editor",
+  "references": [
+    "Canel.Game.PrototypeUI",
+    "Unity.InputSystem",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

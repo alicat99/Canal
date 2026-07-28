@@ -10,7 +10,8 @@
     "Canel.Game.Routes",
     "Canel.Game.Simulation",
     "Canel.Game.Traffic",
-    "Unity.InputSystem"
+    "Unity.InputSystem",
+    "UnityEngine.UI"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

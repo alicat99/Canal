@@ -1,0 +1,22 @@
+{
+  "name": "Canel.Game.PrototypeUI.Tests",
+  "rootNamespace": "Canel.Game.PrototypeUI.Tests",
+  "references": [
+    "Canel.Game.PrototypeUI",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

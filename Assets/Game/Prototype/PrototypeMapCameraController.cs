@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace Canel.Game.Prototype
@@ -44,13 +45,20 @@ namespace Canel.Game.Prototype
             if (mouse == null)
                 return;
 
-            if (mouse.rightButton.isPressed)
-                Pan(mouse.delta.ReadValue());
+            var pointer_over_ui =
+                EventSystem.current != null
+                && EventSystem.current.IsPointerOverGameObject();
 
-            var scroll = mouse.scroll.ReadValue().y;
+            if (!pointer_over_ui)
+            {
+                if (mouse.rightButton.isPressed)
+                    Pan(mouse.delta.ReadValue());
 
-            if (!Mathf.Approximately(scroll, 0f))
-                Zoom(scroll);
+                var scroll = mouse.scroll.ReadValue().y;
+
+                if (!Mathf.Approximately(scroll, 0f))
+                    Zoom(scroll);
+            }
 
             transform.position = ClampPosition(
                 map_bounds,
