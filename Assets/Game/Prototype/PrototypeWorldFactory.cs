@@ -123,15 +123,21 @@ namespace Canel.Game.Prototype
                 new RouteDefinition(
                     "central_loop",
                     "중앙 단방향 순환",
-                    CentralLoopTiles())
+                    CentralLoopTiles()),
+                new RouteDefinition(
+                    "passing_demo",
+                    "교행 실험선",
+                    RoutePath.CreateRoundTrip(
+                        HorizontalTiles(12, 18, 9)))
             };
         }
 
         static IReadOnlyList<VesselState> CreateVessels(
             IReadOnlyList<RouteDefinition> routes)
         {
-            var branch_type = new VesselDefinition("branch_barge", 0.5f, 12);
-            var loop_type = new VesselDefinition("loop_barge", 0.5f, 18);
+            var branch_type = new VesselDefinition("branch_barge", 0.25f, 12);
+            var loop_type = new VesselDefinition("loop_barge", 0.25f, 18);
+            var passing_type = new VesselDefinition("passing_barge", 0.25f, 0);
 
             return new[]
             {
@@ -141,7 +147,9 @@ namespace Canel.Game.Prototype
                 new VesselState("loop-1", loop_type, routes[3], 0),
                 new VesselState("loop-2", loop_type, routes[3], 5),
                 new VesselState("loop-3", loop_type, routes[3], 11),
-                new VesselState("loop-4", loop_type, routes[3], 16)
+                new VesselState("loop-4", loop_type, routes[3], 16),
+                new VesselState("passing-east", passing_type, routes[4], 3),
+                new VesselState("passing-west", passing_type, routes[4], 8)
             };
         }
 

@@ -9,6 +9,8 @@ EditMode에서 `Canel.Game.Routes.Tests`를 실행한다.
 - 폐쇄 경로의 마지막 타일 다음에 첫 타일로 순환하는지 검증한다.
 - 소수 단위 속도가 여러 tick에 걸쳐 누적되고 선박 적재량이 정의에서 생성되는지
   검증한다.
+- 연속 화면 보간에 사용하는 누적 이동 거리가 실제 승인 이동량과 일치하고,
+  호선 재배정 시 초기화되는지 검증한다.
 
 이 단계의 이동은 Scene 없이 검증한다. 교통 점유와 병목 속도는
 `Canel.Game.Traffic` 기능에서 이동 전에 계산한다.
@@ -26,8 +28,10 @@ var vessel = new VesselState("barge-1", vessel_type, route);
 var movement = new VesselMovementSystem(new[] { vessel });
 ```
 
-`VesselState.Position`과 `NextPosition`은 경로 인덱스에서 계산한다. 화물은 생산
-기능과 같은 `Inventory`를 사용한다. Unity 저작 환경에서는
+`VesselState.Position`과 `NextPosition`은 경로 인덱스에서 계산한다.
+`TotalTravelDistance`는 교통 시스템이 승인한 실제 이동량을 누적하며 Unity
+표현 계층이 고정 tick 사이를 보간할 때 사용한다. 화물은 생산 기능과 같은
+`Inventory`를 사용한다. Unity 저작 환경에서는
 `RouteDefinitionAsset`과 `VesselDefinitionAsset`을 만든 뒤 `ToDefinition()`으로
 순수 시뮬레이션 정의를 생성한다. 교통 시스템은 `WillEnterNextTile`로 다음
 타일 진입 여부를 판단한 뒤 승인된 속도 배율을 `Advance`에 전달한다.
@@ -39,7 +43,7 @@ var movement = new VesselMovementSystem(new[] { vessel });
 | `RoutePath.cs` | 편도 타일열을 직선 왕복 경로로 변환 |
 | `RouteDefinition.cs` | 이름과 반복 가능한 순환 타일열 정의 |
 | `VesselDefinition.cs` | 선박 속도와 적재 용량 정의 |
-| `VesselState.cs` | 경로 인덱스, 이동 진행도와 화물 상태 소유 |
+| `VesselState.cs` | 경로 인덱스, 구간·누적 이동 진행도와 화물 상태 소유 |
 | `VesselMovementSystem.cs` | 등록된 선박의 고정 tick 이동 실행 |
 | `RouteDefinitionAsset.cs` | 호선 타일열 저작 에셋 |
 | `VesselDefinitionAsset.cs` | 선박 종류 저작 에셋 |

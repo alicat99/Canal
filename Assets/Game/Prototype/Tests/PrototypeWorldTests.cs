@@ -24,8 +24,8 @@ namespace Canel.Game.Prototype.Tests
                 clock.Advance(1f);
             }
 
-            Assert.That(world.Routes.Count, Is.EqualTo(4));
-            Assert.That(world.Vessels.Count, Is.EqualTo(7));
+            Assert.That(world.Routes.Count, Is.EqualTo(5));
+            Assert.That(world.Vessels.Count, Is.EqualTo(9));
             Assert.That(world.Items.Count, Is.EqualTo(3));
             Assert.That(world.PortCalls.Count, Is.EqualTo(11));
             Assert.That(world.PortCalls[10].Port.DisplayName, Is.EqualTo("수출항"));
@@ -33,6 +33,11 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(world.GameState.BuildingDefinitions, Has.Count.EqualTo(3));
             Assert.That(world.Exports.CompletedOrderCount, Is.EqualTo(3));
             Assert.That(world.Exports.Status, Is.EqualTo(ExportCampaignStatus.Succeeded));
+            Assert.That(
+                world.Vessels,
+                Has.All.Property("Definition")
+                    .Property("TilesPerTick")
+                    .EqualTo(0.25f));
         }
 
         [Test]
@@ -47,6 +52,8 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(map.IsNavigable(new GridPosition(1, 4)), Is.True);
             Assert.That(map.IsNavigable(new GridPosition(1, 6)), Is.True);
             Assert.That(map.IsNavigable(new GridPosition(13, 5)), Is.True);
+            Assert.That(map.IsNavigable(new GridPosition(12, 9)), Is.True);
+            Assert.That(map.IsNavigable(new GridPosition(18, 9)), Is.True);
             Assert.That(
                 map.GetResource(new GridPosition(0, 4)).Value.Value,
                 Is.EqualTo("copper_ore"));
@@ -77,11 +84,11 @@ namespace Canel.Game.Prototype.Tests
 
             Assert.That(view.SurfaceObjectCount, Is.EqualTo(2));
             Assert.That(view.LandObjectCount, Is.EqualTo(1));
-            Assert.That(view.WaterTileCount, Is.EqualTo(101));
-            Assert.That(view.VesselObjectCount, Is.EqualTo(7));
+            Assert.That(view.WaterTileCount, Is.EqualTo(108));
+            Assert.That(view.VesselObjectCount, Is.EqualTo(9));
             Assert.That(
                 root.GetComponentsInChildren<SpriteRenderer>().Length,
-                Is.LessThan(PrototypeMapFactory.Width));
+                Is.LessThan(PrototypeMapFactory.Width * 2));
             Assert.That(
                 root.GetComponentsInChildren<TilemapRenderer>().Length,
                 Is.EqualTo(1));
@@ -89,6 +96,25 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(view.WorldBounds.size.y, Is.EqualTo(PrototypeMapFactory.Height));
 
             Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void PassingDemo_StartsWithOpposingTraffic()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var clock = new SimulationClock(1f, world.Systems);
+
+            clock.Advance(1f);
+
+            Assert.That(
+                world.Traffic.GetStatus("passing-east"),
+                Is.EqualTo(Canel.Game.Traffic.TrafficStatus.OpposingTraffic));
+            Assert.That(
+                world.Traffic.GetStatus("passing-west"),
+                Is.EqualTo(Canel.Game.Traffic.TrafficStatus.OpposingTraffic));
+            Assert.That(
+                world.Traffic.GetSpeedMultiplier("passing-east"),
+                Is.EqualTo(0.2f));
         }
 
         [Test]

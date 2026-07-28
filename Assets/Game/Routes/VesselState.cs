@@ -25,6 +25,7 @@ namespace Canel.Game.Routes
         public RouteDefinition Route { get; private set; }
         public int RouteIndex { get; private set; }
         public float TravelProgress => travel_progress;
+        public float TotalTravelDistance { get; private set; }
         public GridPosition Position => Route.Tiles[RouteIndex];
         public GridPosition NextPosition => Route.Tiles[(RouteIndex + 1) % Route.Tiles.Count];
 
@@ -35,7 +36,10 @@ namespace Canel.Game.Routes
 
         public int Advance(float speed_multiplier = 1f)
         {
-            travel_progress += Definition.TilesPerTick * speed_multiplier;
+            var travel_distance =
+                Definition.TilesPerTick * speed_multiplier;
+            travel_progress += travel_distance;
+            TotalTravelDistance += travel_distance;
             var moved_tiles = 0;
 
             while (travel_progress >= 1f)
@@ -53,6 +57,7 @@ namespace Canel.Game.Routes
             Route = route;
             RouteIndex = route_index;
             travel_progress = 0f;
+            TotalTravelDistance = 0f;
         }
     }
 }

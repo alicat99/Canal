@@ -9,7 +9,8 @@
     "Canel.Game.Production",
     "Canel.Game.Prototype",
     "Canel.Game.Routes",
-    "Canel.Game.Simulation"
+    "Canel.Game.Simulation",
+    "Canel.Game.Traffic"
   ],
   "includePlatforms": [
     "Editor"
