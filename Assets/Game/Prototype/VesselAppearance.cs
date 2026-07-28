@@ -7,7 +7,7 @@ namespace Canel.Game.Prototype
     {
         public const float OutlineThickness = 0.1f;
         public const float Width = 0.72f;
-        public const float Height = 0.76f;
+        public const float Height = Width * 0.75f;
 
         const float OuterRadius = 0.15f;
         const float PixelsPerUnit = 200f;

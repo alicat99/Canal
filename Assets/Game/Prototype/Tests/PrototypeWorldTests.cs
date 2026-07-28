@@ -106,8 +106,9 @@ namespace Canel.Game.Prototype.Tests
                 fill.color,
                 Is.EqualTo(RouteColorProvider.Get(world.Vessels[0].Route.Id)));
             Assert.That(
-                outline.sprite.bounds.size.y,
-                Is.EqualTo(0.76f).Within(0.001f));
+                outline.sprite.bounds.size.y
+                / outline.sprite.bounds.size.x,
+                Is.EqualTo(0.75f).Within(0.001f));
             Assert.That(
                 (outline.sprite.bounds.size.x - fill.sprite.bounds.size.x) * 0.5f,
                 Is.EqualTo(VesselAppearance.OutlineThickness).Within(0.001f));
