@@ -29,6 +29,7 @@ namespace Canel.Game.Prototype
 
         public Bounds WorldBounds { get; private set; }
         public Vector2 FocusPoint { get; private set; }
+        public float CellSize => cell_size;
         public int SurfaceObjectCount { get; private set; }
         public int VesselObjectCount => vessel_visuals.Count;
 
@@ -73,6 +74,26 @@ namespace Canel.Game.Prototype
                     vessel_move_speed * Time.deltaTime);
                 visual.Hull.color = VesselColor(world.Traffic.GetStatus(vessel.InstanceId));
             }
+        }
+
+        public bool TryWorldToGrid(Vector3 world_position, out GridPosition position)
+        {
+            var x = Mathf.RoundToInt(world_position.x / cell_size);
+            var y = Mathf.RoundToInt(world_position.y / cell_size);
+
+            if (x < 0 || x >= world.Map.Width || y < 0 || y >= world.Map.Height)
+            {
+                position = default;
+                return false;
+            }
+
+            position = new GridPosition(x, y);
+            return true;
+        }
+
+        public Vector3 GridToWorldPosition(GridPosition position)
+        {
+            return GridToWorld(position);
         }
 
         void BuildSurfaces()

@@ -49,6 +49,8 @@ clock.Advance(frame_seconds);
 카메라는 `PrototypeBootstrap`이 `PrototypeWorldView.WorldBounds`와
 `FocusPoint`를 전달해 초기화한다. `PrototypeMapCameraController`는 현재 화면
 비율과 직교 카메라 크기를 사용해 이동 범위를 매 프레임 제한한다.
+Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosition`과
+`TryWorldToGrid`를 사용해 고정 셀 크기와 화면 좌표를 변환한다.
 
 ## 3. 코드 구조와 책임
 

@@ -2,7 +2,10 @@
   "name": "Canel.Game.PrototypeUI.Tests",
   "rootNamespace": "Canel.Game.PrototypeUI.Tests",
   "references": [
+    "Canel.Game.GridMap",
     "Canel.Game.PrototypeUI",
+    "Canel.Game.Routes",
+    "Canel.Game.Simulation",
     "UnityEngine.UI"
   ],
   "includePlatforms": [

@@ -22,12 +22,16 @@ namespace Canel.Game.PrototypeUI.Editor
             var panel_prefab = BuildPanelPrefab();
             var button_prefab = BuildButtonPrefab();
             var progress_prefab = BuildProgressPrefab();
+            var input_field_prefab = BuildInputFieldPrefab();
             var requirement_prefab = BuildRequirementPrefab(progress_prefab);
+            var route_row_prefab = BuildRouteRowPrefab(button_prefab);
             var hud_prefab = BuildHudPrefab(
                 panel_prefab,
                 button_prefab,
                 progress_prefab,
-                requirement_prefab);
+                input_field_prefab,
+                requirement_prefab,
+                route_row_prefab);
 
             InstallScene(hud_prefab);
             AssetDatabase.SaveAssets();
@@ -119,6 +123,55 @@ namespace Canel.Game.PrototypeUI.Editor
             return SavePrefab(root, "UiProgressBar.prefab");
         }
 
+        static GameObject BuildInputFieldPrefab()
+        {
+            var root = CreateUiObject("UI Input Field", null);
+            SetRect(root, Vector2.zero, new Vector2(240f, 40f));
+
+            var background = root.AddComponent<Image>();
+            background.color = PrototypeUiPalette.Cream;
+
+            var input = root.AddComponent<InputField>();
+            input.targetGraphic = background;
+            input.lineType = InputField.LineType.SingleLine;
+
+            var placeholder = CreateText(
+                "Placeholder",
+                root.transform,
+                "검색",
+                14,
+                FontStyle.Normal,
+                TextAnchor.MiddleLeft,
+                new Color(
+                    PrototypeUiPalette.MutedInk.r,
+                    PrototypeUiPalette.MutedInk.g,
+                    PrototypeUiPalette.MutedInk.b,
+                    0.65f));
+            Stretch(placeholder.rectTransform, Vector2.zero, Vector2.one);
+            placeholder.rectTransform.offsetMin = new Vector2(12f, 2f);
+            placeholder.rectTransform.offsetMax = new Vector2(-12f, -2f);
+
+            var text = CreateText(
+                "Text",
+                root.transform,
+                string.Empty,
+                14,
+                FontStyle.Normal,
+                TextAnchor.MiddleLeft,
+                PrototypeUiPalette.Ink);
+            Stretch(text.rectTransform, Vector2.zero, Vector2.one);
+            text.rectTransform.offsetMin = new Vector2(12f, 2f);
+            text.rectTransform.offsetMax = new Vector2(-12f, -2f);
+
+            input.textComponent = text;
+            input.placeholder = placeholder;
+
+            var view = root.AddComponent<UiInputFieldView>();
+            SetReference(view, "input_field", input);
+
+            return SavePrefab(root, "UiInputField.prefab");
+        }
+
         static GameObject BuildRequirementPrefab(GameObject progress_prefab)
         {
             var root = CreateUiObject("Export Requirement Row", null);
@@ -161,14 +214,78 @@ namespace Canel.Game.PrototypeUI.Editor
             return SavePrefab(root, "ExportRequirementRow.prefab");
         }
 
+        static GameObject BuildRouteRowPrefab(GameObject button_prefab)
+        {
+            var root = InstantiatePrefab(button_prefab, null);
+            root.name = "Route List Row";
+            SetRect(root, Vector2.zero, new Vector2(296f, 50f));
+
+            root.transform.Find("Label").gameObject.SetActive(false);
+
+            var swatch = CreateUiObject("Color", root.transform);
+            var swatch_image = swatch.AddComponent<Image>();
+            swatch_image.color = PrototypeUiPalette.Teal;
+            swatch_image.raycastTarget = false;
+            SetRect(swatch, new Vector2(-128f, 0f), new Vector2(10f, 30f));
+
+            var route_name = CreateText(
+                "Route Name",
+                root.transform,
+                "호선",
+                15,
+                FontStyle.Bold,
+                TextAnchor.MiddleLeft,
+                PrototypeUiPalette.Ink);
+            SetRect(
+                route_name.gameObject,
+                new Vector2(-48f, 7f),
+                new Vector2(138f, 22f));
+
+            var vessel_count = CreateText(
+                "Vessel Count",
+                root.transform,
+                "선박 0",
+                12,
+                FontStyle.Normal,
+                TextAnchor.MiddleLeft,
+                PrototypeUiPalette.MutedInk);
+            SetRect(
+                vessel_count.gameObject,
+                new Vector2(-48f, -12f),
+                new Vector2(138f, 18f));
+
+            var arrow = CreateText(
+                "Arrow",
+                root.transform,
+                "›",
+                22,
+                FontStyle.Bold,
+                TextAnchor.MiddleCenter,
+                PrototypeUiPalette.MutedInk);
+            SetRect(arrow.gameObject, new Vector2(128f, 0f), new Vector2(24f, 30f));
+
+            var row = root.AddComponent<RouteListRowView>();
+            SetReference(row, "button", root.GetComponent<UiButtonView>());
+            SetReference(row, "color_swatch", swatch_image);
+            SetReference(row, "route_name", route_name);
+            SetReference(row, "vessel_count", vessel_count);
+
+            return SavePrefab(root, "RouteListRow.prefab");
+        }
+
         static GameObject BuildHudPrefab(
             GameObject panel_prefab,
             GameObject button_prefab,
             GameObject progress_prefab,
-            GameObject requirement_prefab)
+            GameObject input_field_prefab,
+            GameObject requirement_prefab,
+            GameObject route_row_prefab)
         {
             var root = CreateUiObject("Prototype HUD", null);
             Stretch((RectTransform)root.transform, Vector2.zero, Vector2.one);
+
+            var overlay_root = CreateUiObject("Route Overlay", root.transform);
+            Stretch((RectTransform)overlay_root.transform, Vector2.zero, Vector2.one);
 
             var card = InstantiatePrefab(panel_prefab, root.transform);
             card.name = "Export Goal Card";
@@ -307,10 +424,176 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(card_view, "play_button", play_button);
             SetReference(card_view, "fast_button", fast_button);
 
+            var mode_rail = BuildModeRail(panel_prefab, button_prefab, root.transform);
+            var route_panel = BuildRoutePanel(
+                panel_prefab,
+                button_prefab,
+                input_field_prefab,
+                route_row_prefab,
+                root.transform);
+            var route_overlay = root.AddComponent<RouteOverlayView>();
+            SetReference(
+                route_overlay,
+                "overlay_root",
+                (RectTransform)overlay_root.transform);
+
             var controller = root.AddComponent<PrototypeHudController>();
             SetReference(controller, "export_goal_card", card_view);
+            SetReference(controller, "mode_rail", mode_rail);
+            SetReference(controller, "route_panel", route_panel);
+            SetReference(controller, "route_overlay", route_overlay);
 
             return SavePrefab(root, "PrototypeHud.prefab");
+        }
+
+        static ModeRailView BuildModeRail(
+            GameObject panel_prefab,
+            GameObject button_prefab,
+            Transform parent)
+        {
+            var panel = InstantiatePrefab(panel_prefab, parent);
+            panel.name = "Mode Rail";
+            var panel_rect = (RectTransform)panel.transform;
+            panel_rect.anchorMin = new Vector2(0f, 0.5f);
+            panel_rect.anchorMax = new Vector2(0f, 0.5f);
+            panel_rect.pivot = new Vector2(0f, 0.5f);
+            panel_rect.anchoredPosition = new Vector2(24f, 0f);
+            panel_rect.sizeDelta = new Vector2(102f, 194f);
+
+            var basic = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Basic Mode",
+                "기본",
+                new Vector2(12f, -12f),
+                new Vector2(78f, 50f));
+            var routes = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Routes Mode",
+                "호선",
+                new Vector2(12f, -72f),
+                new Vector2(78f, 50f));
+            var build = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Build Mode",
+                "건설",
+                new Vector2(12f, -132f),
+                new Vector2(78f, 50f));
+
+            var view = panel.AddComponent<ModeRailView>();
+            SetReference(view, "basic_button", basic);
+            SetReference(view, "routes_button", routes);
+            SetReference(view, "build_button", build);
+            return view;
+        }
+
+        static RoutePanelView BuildRoutePanel(
+            GameObject panel_prefab,
+            GameObject button_prefab,
+            GameObject input_field_prefab,
+            GameObject route_row_prefab,
+            Transform parent)
+        {
+            var panel = InstantiatePrefab(panel_prefab, parent);
+            panel.name = "Route Panel";
+            var panel_rect = (RectTransform)panel.transform;
+            panel_rect.anchorMin = new Vector2(1f, 0f);
+            panel_rect.anchorMax = Vector2.one;
+            panel_rect.pivot = new Vector2(1f, 0.5f);
+            panel_rect.anchoredPosition = new Vector2(-24f, 0f);
+            panel_rect.sizeDelta = new Vector2(344f, -48f);
+
+            var title = CreateText(
+                "Title",
+                panel.transform,
+                "호선",
+                22,
+                FontStyle.Bold,
+                TextAnchor.MiddleLeft,
+                PrototypeUiPalette.Ink);
+            AnchorTopLeft(
+                title.rectTransform,
+                new Vector2(18f, -16f),
+                new Vector2(120f, 32f));
+
+            var add = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Add Route",
+                "+ 호선",
+                new Vector2(238f, -14f),
+                new Vector2(88f, 38f));
+
+            var input = InstantiatePrefab(input_field_prefab, panel.transform);
+            input.name = "Route Search";
+            AnchorTopLeft(
+                (RectTransform)input.transform,
+                new Vector2(18f, -62f),
+                new Vector2(308f, 40f));
+            var input_field = input.GetComponent<UiInputFieldView>().InputField;
+            ((Text)input_field.placeholder).text = "호선 검색";
+
+            var list_root = CreateUiObject("Route List", panel.transform);
+            var list_rect = (RectTransform)list_root.transform;
+            list_rect.anchorMin = new Vector2(0f, 0f);
+            list_rect.anchorMax = Vector2.one;
+            list_rect.pivot = new Vector2(0.5f, 1f);
+            list_rect.offsetMin = new Vector2(24f, 126f);
+            list_rect.offsetMax = new Vector2(-24f, -116f);
+
+            var draft = CreateUiObject("Route Draft Controls", panel.transform);
+            var draft_image = draft.AddComponent<Image>();
+            draft_image.color = PrototypeUiPalette.Cream;
+            var draft_rect = (RectTransform)draft.transform;
+            draft_rect.anchorMin = new Vector2(0f, 0f);
+            draft_rect.anchorMax = new Vector2(1f, 0f);
+            draft_rect.pivot = new Vector2(0.5f, 0f);
+            draft_rect.anchoredPosition = new Vector2(0f, 16f);
+            draft_rect.sizeDelta = new Vector2(-32f, 100f);
+
+            var status = CreateText(
+                "Status",
+                draft.transform,
+                "수로 타일을 순서대로 클릭하세요.",
+                12,
+                FontStyle.Normal,
+                TextAnchor.MiddleLeft,
+                PrototypeUiPalette.MutedInk);
+            AnchorTopLeft(
+                status.rectTransform,
+                new Vector2(10f, -8f),
+                new Vector2(290f, 28f));
+
+            var finish = CreateButton(
+                button_prefab,
+                draft.transform,
+                "Finish",
+                "완료",
+                new Vector2(10f, -48f),
+                new Vector2(140f, 38f));
+            var cancel = CreateButton(
+                button_prefab,
+                draft.transform,
+                "Cancel",
+                "취소",
+                new Vector2(158f, -48f),
+                new Vector2(140f, 38f));
+
+            var view = panel.AddComponent<RoutePanelView>();
+            SetReference(view, "search_field", input_field);
+            SetReference(view, "route_list_root", list_rect);
+            SetReference(
+                view,
+                "route_row_prefab",
+                route_row_prefab.GetComponent<RouteListRowView>());
+            SetReference(view, "add_button", add);
+            SetReference(view, "draft_controls", draft);
+            SetReference(view, "draft_status", status);
+            SetReference(view, "finish_button", finish);
+            SetReference(view, "cancel_button", cancel);
+            return view;
         }
 
         static UiButtonView CreateButton(
@@ -337,16 +620,18 @@ namespace Canel.Game.PrototypeUI.Editor
             if (scene.path != ScenePath)
                 scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
-            DestroyRoot(scene, "Game UI");
-            DestroyRoot(scene, "EventSystem");
+            var canvas_object = FindRoot(scene, "Game UI");
 
-            var canvas_object = new GameObject(
-                "Game UI",
-                typeof(RectTransform),
-                typeof(Canvas),
-                typeof(CanvasScaler),
-                typeof(GraphicRaycaster));
-            SceneManager.MoveGameObjectToScene(canvas_object, scene);
+            if (canvas_object == null)
+            {
+                canvas_object = new GameObject(
+                    "Game UI",
+                    typeof(RectTransform),
+                    typeof(Canvas),
+                    typeof(CanvasScaler),
+                    typeof(GraphicRaycaster));
+                SceneManager.MoveGameObjectToScene(canvas_object, scene);
+            }
 
             var canvas = canvas_object.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -358,27 +643,42 @@ namespace Canel.Game.PrototypeUI.Editor
             scaler.matchWidthOrHeight = 0.5f;
             scaler.referencePixelsPerUnit = 100f;
 
-            var hud_instance = InstantiatePrefab(hud_prefab, canvas_object.transform);
-            hud_instance.name = "Prototype HUD";
-            Stretch((RectTransform)hud_instance.transform, Vector2.zero, Vector2.one);
+            var hud_transform = canvas_object.transform.Find("Prototype HUD");
 
-            var event_system = new GameObject(
-                "EventSystem",
-                typeof(EventSystem),
-                typeof(InputSystemUIInputModule));
-            SceneManager.MoveGameObjectToScene(event_system, scene);
+            if (hud_transform == null)
+            {
+                var hud_instance = InstantiatePrefab(
+                    hud_prefab,
+                    canvas_object.transform);
+                hud_instance.name = "Prototype HUD";
+                Stretch(
+                    (RectTransform)hud_instance.transform,
+                    Vector2.zero,
+                    Vector2.one);
+            }
+
+            if (FindRoot(scene, "EventSystem") == null)
+            {
+                var event_system = new GameObject(
+                    "EventSystem",
+                    typeof(EventSystem),
+                    typeof(InputSystemUIInputModule));
+                SceneManager.MoveGameObjectToScene(event_system, scene);
+            }
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
 
-        static void DestroyRoot(Scene scene, string name)
+        static GameObject FindRoot(Scene scene, string name)
         {
             foreach (var root in scene.GetRootGameObjects())
             {
                 if (root.name == name)
-                    Object.DestroyImmediate(root);
+                    return root;
             }
+
+            return null;
         }
 
         static GameObject SavePrefab(GameObject root, string file_name)

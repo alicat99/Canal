@@ -90,5 +90,25 @@ namespace Canel.Game.Prototype.Tests
                 Is.EqualTo(bounds.max.y).Within(0.001f));
             Assert.That(clamped.z, Is.EqualTo(-10f));
         }
+
+        [Test]
+        public void WorldView_ConvertsWorldPointToGridTile()
+        {
+            var root = new GameObject("World View Conversion Test");
+            var view = root.AddComponent<PrototypeWorldView>();
+            view.Initialize(PrototypeWorldFactory.Create());
+
+            var converted = view.TryWorldToGrid(
+                new Vector3(4.49f, 6.51f),
+                out var position);
+
+            Assert.That(converted, Is.True);
+            Assert.That(position, Is.EqualTo(new GridPosition(4, 7)));
+            Assert.That(
+                view.TryWorldToGrid(new Vector3(-1f, 0f), out _),
+                Is.False);
+
+            Object.DestroyImmediate(root);
+        }
     }
 }

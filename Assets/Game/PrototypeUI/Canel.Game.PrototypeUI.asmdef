@@ -2,10 +2,14 @@
   "name": "Canel.Game.PrototypeUI",
   "rootNamespace": "Canel.Game.PrototypeUI",
   "references": [
+    "Canel.Game.Commands",
     "Canel.Game.Exports",
+    "Canel.Game.GridMap",
     "Canel.Game.Production",
     "Canel.Game.Prototype",
+    "Canel.Game.Routes",
     "Canel.Game.Simulation",
+    "Unity.InputSystem",
     "UnityEngine.UI"
   ],
   "includePlatforms": [],

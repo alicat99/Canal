@@ -1,19 +1,77 @@
 using Canel.Game.Prototype;
 using Canel.Game.Simulation;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 namespace Canel.Game.PrototypeUI
 {
     public sealed class PrototypeHudController : MonoBehaviour
     {
         [SerializeField] ExportGoalCardView export_goal_card;
+        [SerializeField] ModeRailView mode_rail;
+        [SerializeField] RoutePanelView route_panel;
+        [SerializeField] RouteOverlayView route_overlay;
+
+        PrototypeUiState state;
+        PrototypeWorld world;
+        PrototypeWorldView world_view;
+        Camera world_camera;
 
         void Start()
         {
             var bootstrap = FindFirstObjectByType<PrototypeBootstrap>();
             var runner = bootstrap.GetComponent<SimulationRunner>();
 
-            export_goal_card.Initialize(bootstrap.World, runner);
+            world = bootstrap.World;
+            world_view = bootstrap.GetComponent<PrototypeWorldView>();
+            world_camera = Camera.main;
+            state = new PrototypeUiState();
+
+            export_goal_card.Initialize(world, runner);
+            mode_rail.Initialize(state);
+            route_panel.Initialize(world, state);
+            route_overlay.Initialize(world, world_view, state);
+            route_panel.RoutesChanged += route_overlay.RebuildRoutes;
+            route_panel.DraftChanged += route_overlay.SetDraft;
+            PrototypeUiFont.ApplyTo(gameObject);
+        }
+
+        void OnDestroy()
+        {
+            if (route_panel == null || route_overlay == null)
+                return;
+
+            route_panel.RoutesChanged -= route_overlay.RebuildRoutes;
+            route_panel.DraftChanged -= route_overlay.SetDraft;
+        }
+
+        void Update()
+        {
+            if (state.Mode != PrototypeUiMode.Routes)
+                return;
+
+            var mouse = Mouse.current;
+
+            if (mouse == null || !mouse.leftButton.wasPressedThisFrame)
+                return;
+
+            if (EventSystem.current != null
+                && EventSystem.current.IsPointerOverGameObject())
+            {
+                return;
+            }
+
+            var pointer = mouse.position.ReadValue();
+            var world_position = world_camera.ScreenToWorldPoint(pointer);
+
+            if (!world_view.TryWorldToGrid(world_position, out var tile))
+                return;
+
+            if (route_panel.IsCreating)
+                route_panel.AddDraftTile(tile);
+            else
+                route_overlay.SelectAt(tile);
         }
     }
 }

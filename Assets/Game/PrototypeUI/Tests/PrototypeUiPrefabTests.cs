@@ -17,11 +17,13 @@ namespace Canel.Game.PrototypeUI.Tests
         {
             var button = LoadPrefab("UiButton");
             var progress = LoadPrefab("UiProgressBar");
+            var input = LoadPrefab("UiInputField");
 
             Assert.That(button.GetComponent<UiButtonView>(), Is.Not.Null);
             Assert.That(button.GetComponent<Button>(), Is.Not.Null);
             Assert.That(progress.GetComponent<UiProgressBar>(), Is.Not.Null);
             Assert.That(progress.transform.Find("Fill"), Is.Not.Null);
+            Assert.That(input.GetComponent<UiInputFieldView>(), Is.Not.Null);
         }
 
         [Test]
@@ -47,6 +49,8 @@ namespace Canel.Game.PrototypeUI.Tests
             var pause = card.Find("Pause");
             var time_progress = card.Find("Time Progress");
             var requirements = (RectTransform)card.Find("Requirements");
+            var mode_rail = hud.transform.Find("Mode Rail");
+            var route_panel = hud.transform.Find("Route Panel");
             var card_rect = (RectTransform)card;
 
             Assert.That(card_rect.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
@@ -57,6 +61,11 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 PrefabUtility.IsAnyPrefabInstanceRoot(time_progress.gameObject),
                 Is.True);
+            Assert.That(mode_rail.GetComponent<ModeRailView>(), Is.Not.Null);
+            Assert.That(route_panel.GetComponent<RoutePanelView>(), Is.Not.Null);
+            Assert.That(
+                route_panel.Find("Route Search").GetComponent<UiInputFieldView>(),
+                Is.Not.Null);
         }
 
         [Test]

@@ -15,13 +15,23 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 `4×` 버튼은 각각 시뮬레이션 정지, 일반 속도와 빠른 속도를 선택한다. UI 위에서
 우클릭 드래그나 휠을 조작해도 맵 카메라는 움직이지 않아야 한다.
 
+왼쪽 중앙의 `기본`, `호선`, `건설` 버튼으로 모드를 바꾼다. 기본 모드에서는
+호선 색이 보이지 않아야 한다. 호선 모드에서는 실제 호선 타일이 각 호선의
+고유 색으로 표시되고 오른쪽에 검색 가능한 호선 목록이 나타나야 한다. 같은
+타일에 여러 호선이 있으면 그 타일을 반복 클릭해 선택 호선을 순환한다.
+
+오른쪽 위 `+ 호선`을 누른 뒤 일반 수로 타일을 인접 순서로 선택하고 `완료`를
+누르면 `SetRouteCommand` 검증을 거쳐 새 호선이 목록과 오버레이에 추가되어야
+한다. 시작점과 끝점이 인접하지 않거나 일반 수로가 아닌 타일을 선택하면 상태
+문구로 이유를 표시하고 상태는 변경하지 않는다.
+
 Game 뷰의 종횡비를 16:9, 16:10, 4:3으로 바꾸어도 카드는 왼쪽 위 여백을
 유지하고 잘리지 않아야 한다. Canvas는 1920×1080 기준,
 `Scale With Screen Size / Match 0.5`로 너비와 높이 변화에 균형 있게 대응한다.
 
 자동 검증은 EditMode의 `Canel.Game.PrototypeUI.Tests`를 실행한다. 공통 프리팹
-구성, 진행 막대 범위, HUD의 중첩 프리팹과 앵커, Scene의 Canvas 설정을
-검증한다.
+구성, 진행 막대 범위, HUD의 중첩 프리팹과 앵커, Scene의 Canvas 설정, 모드
+전환과 중첩 호선 선택 순환을 검증한다.
 
 ## 2. 기능 사용법
 
@@ -38,6 +48,12 @@ progress_bar.SetProgress(current / (float)required);
 `SimulationRunner`를 찾아 수출 카드를 초기화한다. 카드는 수출 시스템의
 읽기 전용 API만 조회하며, 시간 제어는 Runner의 공개 API를 사용한다.
 
+`PrototypeUiState`가 현재 모드와 선택 호선을 소유한다. `ModeRailView`,
+`RoutePanelView`, `RouteOverlayView`는 이 상태의 이벤트를 구독하므로 각
+패널이 서로를 직접 제어하지 않는다. 호선 생성은 UI가 시뮬레이션 컬렉션을
+직접 수정하지 않고 `GameApplication.Execute(new SetRouteCommand(...))`를
+사용한다.
+
 프리팹이나 Scene 구성을 바꿀 때는 `PrototypeUiPrefabBuilder`를 수정한 뒤
 메뉴를 다시 실행한다. 생성된 prefab과 Scene 변경도 소스 관리 대상이다.
 
@@ -48,14 +64,23 @@ progress_bar.SetProgress(current / (float)required);
 | `PrototypeUiPalette.cs` | 시안 2의 공통 라이트 컬러 팔레트 |
 | `PrototypeUiFont.cs` | 런타임 한글 동적 폰트를 모든 UGUI Text에 적용 |
 | `UiButtonView.cs` | 공통 버튼 라벨과 선택 상태 표현 |
+| `UiInputFieldView.cs` | 공통 검색 입력 필드 접근 |
 | `UiProgressBar.cs` | 0~1 진행률 표현 |
 | `ExportRequirementRowView.cs` | 아이템별 현재량, 목표량과 진행률 표현 |
 | `ExportGoalCardView.cs` | 수출 상태 읽기와 시간 제어 버튼 연결 |
-| `PrototypeHudController.cs` | Prototype 월드와 HUD 초기화 연결 |
+| `PrototypeUiState.cs` | 현재 UI 모드와 선택 호선 상태 및 이벤트 |
+| `ModeRailView.cs` | 기본·호선·건설 모드 전환 |
+| `RouteColorProvider.cs` | 호선 ID별 안정적인 표시 색 결정 |
+| `RouteTileSelection.cs` | 중첩 타일의 호선 선택 순환 |
+| `RouteListRowView.cs` | 호선 색, 이름과 선박 수 행 표시 |
+| `RoutePanelView.cs` | 검색 목록, 호선 초안과 Command 실행 |
+| `RouteOverlayView.cs` | 카메라를 추적하는 호선 타일 색 오버레이 |
+| `PrototypeHudController.cs` | Prototype 월드, HUD와 맵 클릭 입력 연결 |
 | `Editor/PrototypeUiPrefabBuilder.cs` | 공통·전용 프리팹 생성과 Scene 설치 |
 | `Tests/PrototypeUiPrefabTests.cs` | prefab 재사용 구조와 해상도 대응 설정 검증 |
+| `Tests/RouteUiStateTests.cs` | 모드 상태와 중첩 호선 순환 검증 |
 
 의존 방향은 `PrototypeUI → Prototype/Exports/Production/Simulation`이다.
-시뮬레이션 기능은 UI를 참조하지 않는다. 현재 구현 범위는 수출 카드와 공통
-UGUI 기반이며, 모드 레일과 호선·건설 패널은 같은 Canvas와 공통 프리팹 위에
-순차 추가한다.
+시뮬레이션 기능은 UI를 참조하지 않는다. 현재 구현 범위는 수출 카드, 모드
+레일과 호선 목록·검색·추가이며, 항구 순서와 건설 패널은 같은 Canvas와 공통
+프리팹 위에 순차 추가한다.
