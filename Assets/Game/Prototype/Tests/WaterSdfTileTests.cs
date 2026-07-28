@@ -63,6 +63,33 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
+        public void ExtendedCorner_UsesExactRadiusForLShapedWater()
+        {
+            var concave_mask =
+                (byte)((1 << 2) | (1 << 3) | (1 << 4));
+
+            Assert.That(
+                WaterCornerRadiusPolicy.TryEvaluateExtendedCorner(
+                    false,
+                    concave_mask,
+                    WaterTileCorner.SouthEast,
+                    new Vector2(0.4f, 0.01f),
+                    out var is_water),
+                Is.True);
+            Assert.That(is_water, Is.True);
+
+            Assert.That(
+                WaterCornerRadiusPolicy.TryEvaluateExtendedCorner(
+                    false,
+                    concave_mask,
+                    WaterTileCorner.SouthEast,
+                    new Vector2(0.2f, 0.01f),
+                    out is_water),
+                Is.True);
+            Assert.That(is_water, Is.False);
+        }
+
+        [Test]
         public void Tile_UsesClockwiseEightNeighborMask()
         {
             var tile = Resources.Load<WaterSdfTile>("WaterSdfTile");

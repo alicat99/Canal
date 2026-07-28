@@ -29,8 +29,8 @@ namespace Canel.Game.Prototype.Water.Editor
         const int SmoothingPassCount = 2;
         static readonly int BaseSmoothingBoxRadius = BoxRadius(
             WaterCornerRadiusPolicy.BaseRadius);
-        static readonly int ExtendedSmoothingBoxRadius = BoxRadius(
-            WaterCornerRadiusPolicy.ExtendedRadius);
+        static readonly int ExtendedCornerPixelRadius = Mathf.CeilToInt(
+            WaterCornerRadiusPolicy.ExtendedRadius * TileResolution);
 
         [MenuItem("Canel/Prototype/Regenerate Water SDF Assets")]
         public static void Generate()
@@ -115,7 +115,7 @@ namespace Canel.Game.Prototype.Water.Editor
             var margin =
                 Mathf.CeilToInt(SdfRange * TileResolution)
                 + Padding
-                + ExtendedSmoothingBoxRadius * SmoothingPassCount
+                + ExtendedCornerPixelRadius
                 + 2;
             var field_size = TileResolution + margin * 2;
             var raw_water = new float[field_size * field_size];
@@ -135,11 +135,6 @@ namespace Canel.Game.Prototype.Water.Editor
                 field_size,
                 BaseSmoothingBoxRadius,
                 SmoothingPassCount);
-            var extended_water = Smooth(
-                raw_water,
-                field_size,
-                ExtendedSmoothingBoxRadius,
-                SmoothingPassCount);
             var water_mask = new bool[raw_water.Length];
 
             for (var index = 0; index < water_mask.Length; index++)
@@ -149,13 +144,13 @@ namespace Canel.Game.Prototype.Water.Editor
                 var point = new Vector2(
                     (field_x - margin + 0.5f) / TileResolution,
                     (field_y - margin + 0.5f) / TileResolution);
-                var density = UsesExtendedRadius(
+                water_mask[index] = TryEvaluateExtendedCorner(
                     point,
                     center_is_water,
-                    mask)
-                    ? extended_water[index]
-                    : base_water[index];
-                water_mask[index] = density >= 0.5f;
+                    mask,
+                    out var extended_is_water)
+                    ? extended_is_water
+                    : base_water[index] >= 0.5f;
             }
 
             var distance_to_water =
@@ -369,51 +364,49 @@ namespace Canel.Game.Prototype.Water.Editor
             return occupied;
         }
 
-        static bool UsesExtendedRadius(
-            Vector2 point,
-            bool center_is_water,
-            byte neighbor_mask)
-        {
-            return IsInsideExtendedCorner(
-                    point,
-                    center_is_water,
-                    neighbor_mask,
-                    WaterTileCorner.NorthEast,
-                    new Vector2(1f, 1f))
-                || IsInsideExtendedCorner(
-                    point,
-                    center_is_water,
-                    neighbor_mask,
-                    WaterTileCorner.SouthEast,
-                    new Vector2(1f, 0f))
-                || IsInsideExtendedCorner(
-                    point,
-                    center_is_water,
-                    neighbor_mask,
-                    WaterTileCorner.SouthWest,
-                    Vector2.zero)
-                || IsInsideExtendedCorner(
-                    point,
-                    center_is_water,
-                    neighbor_mask,
-                    WaterTileCorner.NorthWest,
-                    new Vector2(0f, 1f));
-        }
-
-        static bool IsInsideExtendedCorner(
+        static bool TryEvaluateExtendedCorner(
             Vector2 point,
             bool center_is_water,
             byte neighbor_mask,
-            WaterTileCorner corner,
-            Vector2 vertex)
+            out bool is_water)
         {
-            return WaterCornerRadiusPolicy.CanUseExtendedRadius(
+            var north_east =
+                WaterCornerRadiusPolicy.TryEvaluateExtendedCorner(
                     center_is_water,
                     neighbor_mask,
-                    corner)
-                && (point - vertex).sqrMagnitude
-                <= WaterCornerRadiusPolicy.ExtendedRadius
-                * WaterCornerRadiusPolicy.ExtendedRadius;
+                    WaterTileCorner.NorthEast,
+                    point,
+                    out var north_east_water);
+            var south_east =
+                WaterCornerRadiusPolicy.TryEvaluateExtendedCorner(
+                    center_is_water,
+                    neighbor_mask,
+                    WaterTileCorner.SouthEast,
+                    point,
+                    out var south_east_water);
+            var south_west =
+                WaterCornerRadiusPolicy.TryEvaluateExtendedCorner(
+                    center_is_water,
+                    neighbor_mask,
+                    WaterTileCorner.SouthWest,
+                    point,
+                    out var south_west_water);
+            var north_west =
+                WaterCornerRadiusPolicy.TryEvaluateExtendedCorner(
+                    center_is_water,
+                    neighbor_mask,
+                    WaterTileCorner.NorthWest,
+                    point,
+                    out var north_west_water);
+
+            is_water = north_east && north_east_water
+                || south_east && south_east_water
+                || south_west && south_west_water
+                || north_west && north_west_water;
+            return north_east
+                || south_east
+                || south_west
+                || north_west;
         }
 
         static int BoxRadius(float corner_radius)
