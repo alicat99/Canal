@@ -10,7 +10,7 @@ namespace Canel.Game.Prototype.Tests
     public sealed class PrototypeWorldTests
     {
         [Test]
-        public void IntegratedWorld_CompletesExportCampaign()
+        public void IntegratedWorld_KeepsShowcaseOrderUntilExpectedFailure()
         {
             var world = PrototypeWorldFactory.Create();
             var clock = new SimulationClock(1f, world.Systems);
@@ -24,29 +24,32 @@ namespace Canel.Game.Prototype.Tests
 
             Assert.That(world.Routes.Count, Is.EqualTo(4));
             Assert.That(world.Vessels.Count, Is.EqualTo(7));
-            Assert.That(world.Items.Count, Is.EqualTo(10));
+            Assert.That(world.Items.Count, Is.EqualTo(8));
             Assert.That(world.PortCalls.Count, Is.EqualTo(11));
             Assert.That(world.PortCalls[10].Port.DisplayName, Is.EqualTo("수출항"));
             Assert.That(world.Items[2].DisplayName, Is.EqualTo("제련 구리"));
             Assert.That(world.GameState.BuildingDefinitions, Has.Count.EqualTo(3));
-            Assert.That(world.Exports.CompletedOrderCount, Is.EqualTo(3));
-            Assert.That(world.Exports.Status, Is.EqualTo(ExportCampaignStatus.Succeeded));
+            Assert.That(world.Exports.CompletedOrderCount, Is.Zero);
+            Assert.That(world.Exports.RemainingTicks, Is.Zero);
+            Assert.That(world.Exports.Status, Is.EqualTo(ExportCampaignStatus.Failed));
         }
 
         [Test]
-        public void PrototypeWorld_StartsWithTenItemExportShowcase()
+        public void PrototypeWorld_StartsWithEightHalfFilledExportItems()
         {
             var world = PrototypeWorldFactory.Create();
             var order = world.Exports.CurrentOrder;
 
-            Assert.That(world.Items.Count, Is.EqualTo(10));
-            Assert.That(order.Requirements.Count, Is.EqualTo(10));
-            Assert.That(
-                world.Exports.GetQuantity(new DefinitionId("timber")),
-                Is.EqualTo(5));
-            Assert.That(
-                world.Exports.GetQuantity(new DefinitionId("pottery")),
-                Is.EqualTo(2));
+            Assert.That(world.Items.Count, Is.EqualTo(8));
+            Assert.That(order.Requirements.Count, Is.EqualTo(8));
+
+            foreach (var requirement in order.Requirements)
+            {
+                Assert.That(
+                    world.Exports.GetQuantity(requirement.ItemId),
+                    Is.EqualTo(requirement.Amount / 2),
+                    requirement.ItemId.Value);
+            }
         }
 
         [Test]

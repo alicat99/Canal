@@ -20,21 +20,17 @@ namespace Canel.Game.Prototype
         static readonly DefinitionId Salt = new DefinitionId("salt");
         static readonly DefinitionId Stone = new DefinitionId("stone");
         static readonly DefinitionId Tools = new DefinitionId("tools");
-        static readonly DefinitionId Textiles = new DefinitionId("textiles");
-        static readonly DefinitionId Pottery = new DefinitionId("pottery");
 
         static readonly ItemAmount[] ShowcaseRequirements =
         {
-            new ItemAmount(Copper, 8),
-            new ItemAmount(Coal, 6),
-            new ItemAmount(RefinedCopper, 4),
-            new ItemAmount(Timber, 5),
-            new ItemAmount(Grain, 7),
-            new ItemAmount(Salt, 3),
-            new ItemAmount(Stone, 6),
-            new ItemAmount(Tools, 4),
-            new ItemAmount(Textiles, 8),
-            new ItemAmount(Pottery, 2)
+            new ItemAmount(Copper, 16),
+            new ItemAmount(Coal, 12),
+            new ItemAmount(RefinedCopper, 8),
+            new ItemAmount(Timber, 10),
+            new ItemAmount(Grain, 14),
+            new ItemAmount(Salt, 6),
+            new ItemAmount(Stone, 12),
+            new ItemAmount(Tools, 8)
         };
 
         public static PrototypeWorld Create()
@@ -301,18 +297,17 @@ namespace Canel.Game.Prototype
                 new ItemDefinition("grain", "곡물"),
                 new ItemDefinition("salt", "소금"),
                 new ItemDefinition("stone", "석재"),
-                new ItemDefinition("tools", "공구"),
-                new ItemDefinition("textiles", "직물"),
-                new ItemDefinition("pottery", "도자기")
+                new ItemDefinition("tools", "공구")
             };
         }
 
         static void SeedShowcaseExportInventory(Inventory export_inventory)
         {
-            for (var i = 3; i < ShowcaseRequirements.Length; i++)
+            foreach (var requirement in ShowcaseRequirements)
             {
-                var requirement = ShowcaseRequirements[i];
-                export_inventory.Add(requirement.ItemId, requirement.Amount);
+                export_inventory.Add(
+                    requirement.ItemId,
+                    requirement.Amount / 2);
             }
         }
 
