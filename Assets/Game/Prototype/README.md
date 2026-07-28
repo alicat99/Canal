@@ -23,6 +23,12 @@ Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 
 한다. `EventSystem`이 UI 위 포인터를 감지하는 동안에는 패닝과 줌 입력을
 처리하지 않는다.
 
+첫 번째 `복합 수출 목표`는 UI 확장 검증을 위해 임시로 열 개 품목을 포함한다.
+목재·곡물·소금·석재·공구·직물·도자기는 목표량만큼 수출항 초기 재고에
+준비되어 있고, 구리 원석·석탄·제련 구리는 기존 운송으로 채워진다. 따라서
+첫 화면에서 `전체 10` 버튼을 눌러 카드 확장과 열 개 행을 확인할 수 있으며,
+목표 달성률 변화에 따른 상단 세 품목의 정렬 이동도 관찰할 수 있다.
+
 검증된 Game 뷰는
 `Validation/prototype-world-gameobjects.png`에 기록되어 있다.
 
@@ -65,7 +71,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 |---|---|
 | `PrototypeWorld.cs` | 통합 시뮬레이션의 공개 상태, 표시 정의·항구 호출과 시스템 묶음 |
 | `PrototypeMapFactory.cs` | 최소 재미 검증용 고정 맵 위상 구성 |
-| `PrototypeWorldFactory.cs` | 고정 맵 콘텐츠, 생산·호선·창고·수출 구성 연결 |
+| `PrototypeWorldFactory.cs` | 고정 맵 콘텐츠, 생산·호선·창고·10품목 수출 시연 구성 연결 |
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
 | `PrototypeWorldView.cs` | 맵·건물·선박 상태를 실제 GameObject로 생성·갱신 |
 | `PrototypeMapCameraController.cs` | 우클릭 패닝, 휠 줌과 맵 경계 제한 |

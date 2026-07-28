@@ -24,13 +24,29 @@ namespace Canel.Game.Prototype.Tests
 
             Assert.That(world.Routes.Count, Is.EqualTo(4));
             Assert.That(world.Vessels.Count, Is.EqualTo(7));
-            Assert.That(world.Items.Count, Is.EqualTo(3));
+            Assert.That(world.Items.Count, Is.EqualTo(10));
             Assert.That(world.PortCalls.Count, Is.EqualTo(11));
             Assert.That(world.PortCalls[10].Port.DisplayName, Is.EqualTo("수출항"));
             Assert.That(world.Items[2].DisplayName, Is.EqualTo("제련 구리"));
             Assert.That(world.GameState.BuildingDefinitions, Has.Count.EqualTo(3));
             Assert.That(world.Exports.CompletedOrderCount, Is.EqualTo(3));
             Assert.That(world.Exports.Status, Is.EqualTo(ExportCampaignStatus.Succeeded));
+        }
+
+        [Test]
+        public void PrototypeWorld_StartsWithTenItemExportShowcase()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var order = world.Exports.CurrentOrder;
+
+            Assert.That(world.Items.Count, Is.EqualTo(10));
+            Assert.That(order.Requirements.Count, Is.EqualTo(10));
+            Assert.That(
+                world.Exports.GetQuantity(new DefinitionId("timber")),
+                Is.EqualTo(5));
+            Assert.That(
+                world.Exports.GetQuantity(new DefinitionId("pottery")),
+                Is.EqualTo(2));
         }
 
         [Test]
