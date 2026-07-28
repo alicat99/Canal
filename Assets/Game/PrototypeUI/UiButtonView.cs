@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,7 +8,7 @@ namespace Canel.Game.PrototypeUI
     {
         [SerializeField] Button button;
         [SerializeField] Image background;
-        [SerializeField] Text label;
+        [SerializeField] TMP_Text label;
         [SerializeField] Color normal_color = Color.white;
         [SerializeField] Color selected_color = Color.white;
         [SerializeField] Color normal_text_color = Color.black;

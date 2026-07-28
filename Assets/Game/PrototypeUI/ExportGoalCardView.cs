@@ -2,19 +2,19 @@ using System.Collections.Generic;
 using Canel.Game.Exports;
 using Canel.Game.Prototype;
 using Canel.Game.Simulation;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Canel.Game.PrototypeUI
 {
     public sealed class ExportGoalCardView : MonoBehaviour
     {
-        [SerializeField] Text order_name;
-        [SerializeField] Text order_index;
+        [SerializeField] TMP_Text order_name;
+        [SerializeField] TMP_Text order_index;
         [SerializeField] RectTransform requirements_root;
         [SerializeField] ExportRequirementRowView requirement_prefab;
         [SerializeField] UiProgressBar time_progress;
-        [SerializeField] Text remaining_time;
+        [SerializeField] TMP_Text remaining_time;
         [SerializeField] UiButtonView pause_button;
         [SerializeField] UiButtonView play_button;
         [SerializeField] UiButtonView fast_button;
@@ -63,7 +63,8 @@ namespace Canel.Game.PrototypeUI
 
             var order = exports.CurrentOrder;
             order_name.text = order.DisplayName;
-            order_index.text = $"{exports.CurrentOrderIndex + 1} / {exports.OrderCount}";
+            order_index.text =
+                $"수출 {exports.CurrentOrderIndex + 1} / {exports.OrderCount}";
 
             for (var i = 0; i < order.Requirements.Count; i++)
             {
@@ -98,7 +99,10 @@ namespace Canel.Game.PrototypeUI
             {
                 var row = Instantiate(requirement_prefab, requirements_root);
                 var rect = (RectTransform)row.transform;
-                rect.anchoredPosition = new Vector2(0f, -i * 56f);
+                rect.anchorMin = new Vector2(0f, 1f);
+                rect.anchorMax = new Vector2(0f, 1f);
+                rect.pivot = new Vector2(0f, 1f);
+                rect.anchoredPosition = new Vector2(0f, -i * 47f);
                 row.gameObject.SetActive(true);
                 PrototypeUiFont.ApplyTo(row.gameObject);
                 requirement_rows.Add(row);

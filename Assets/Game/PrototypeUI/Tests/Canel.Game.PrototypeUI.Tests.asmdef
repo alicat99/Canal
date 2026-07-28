@@ -9,6 +9,7 @@
     "Canel.Game.PrototypeUI",
     "Canel.Game.Routes",
     "Canel.Game.Simulation",
+    "Unity.TextMeshPro",
     "UnityEngine.UI"
   ],
   "includePlatforms": [

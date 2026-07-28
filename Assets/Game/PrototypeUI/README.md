@@ -12,8 +12,13 @@
 
 Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순서, 아이템별
 현재 투입량과 목표량, 남은 시간 막대가 표시되어야 한다. `일시정지`, `재생`,
-`4×` 버튼은 각각 시뮬레이션 정지, 일반 속도와 빠른 속도를 선택한다. UI 위에서
+`x4` 버튼은 각각 시뮬레이션 정지, 일반 속도와 빠른 속도를 선택한다. UI 위에서
 우클릭 드래그나 휠을 조작해도 맵 카메라는 움직이지 않아야 한다.
+
+모든 텍스트가 `Cafe24PROSlimFit SDF` TMP 폰트 에셋을 사용하고, 기존
+`UnityEngine.UI.Text`가 남아 있지 않아야 한다. 패널과 버튼은
+`Art/RoundedRectangle.png`를 사용하는 `Sliced` Image여야 하며 크기를 바꿔도
+모서리가 찌그러지지 않아야 한다.
 
 왼쪽 중앙의 `기본`, `호선`, `건설` 버튼으로 모드를 바꾼다. 기본 모드에서는
 호선 색이 보이지 않아야 한다. 호선 모드에서는 실제 호선 타일이 각 호선의
@@ -26,7 +31,7 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 문구로 이유를 표시하고 상태는 변경하지 않는다.
 
 호선을 선택하면 화면 아래에 호선 이름과 항구 순서가 표시되어야 한다.
-`경로 반전`은 `SetRouteCommand`를 통해 타일 순서를 반대로 저장하고 기존
+`진행 방향 반전`은 `SetRouteCommand`를 통해 타일 순서를 반대로 저장하고 기존
 항구 호출은 같은 호선 ID를 계속 참조해야 한다. 항구 버튼을 누르면 화물 규칙
 팝업이 열린다. 품목별 적재·하역, 최소량과 최대량을 바꾼 뒤 `저장`을 누르면
 `SetCargoRulesCommand` 검증을 거쳐 해당 항구 호출에 반영되어야 한다.
@@ -40,6 +45,13 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 Game 뷰의 종횡비를 16:9, 16:10, 4:3으로 바꾸어도 카드는 왼쪽 위 여백을
 유지하고 잘리지 않아야 한다. Canvas는 1920×1080 기준,
 `Scale With Screen Size / Match 0.5`로 너비와 높이 변화에 균형 있게 대응한다.
+호선·건설 패널은 오른쪽 위아래에 고정되고, 항구 순서 창은 남은 가로 폭을
+채우며 오른쪽 패널과 겹치지 않아야 한다.
+
+모드 패널은 오른쪽에서 0.24초 동안 슬라이드하고, 항구 순서 창은 아래에서
+0.24초 동안 올라오며, 화물 규칙 팝업은 페이드해야 한다. 진행 막대는 값이
+바뀔 때 0.25초 동안 보간되고 버튼은 호버·누름 상태에서 크기가 부드럽게
+변해야 한다.
 
 자동 검증은 EditMode의 `Canel.Game.PrototypeUI.Tests`를 실행한다. 공통 프리팹
 구성, 진행 막대 범위, HUD의 중첩 프리팹과 앵커, Scene의 Canvas 설정, 모드
@@ -55,6 +67,17 @@ button_view.SetLabel("재생");
 button_view.SetSelected(true);
 progress_bar.SetProgress(current / (float)required);
 ```
+
+텍스트는 `Resources/Fonts/Cafe24PROSlimFit SDF.asset`을 통해 로드한다. 원본
+TTF는 `Assets/TextMesh Pro/Fonts/Cafe24PROSlimFit.ttf`이며 빌더가 한글 UI
+글리프를 단일 2048 atlas에 미리 채운다. 런타임에서 생성한 행에도
+`PrototypeUiFont.ApplyTo`를 호출해 같은 TMP 폰트를 적용한다.
+
+둥근 모서리는 `Assets/Temp/Circle.png`를 기능 폴더의
+`Art/RoundedRectangle.png`로 복사한 단일 Sprite를 사용한다. 빌더의
+`ApplyRounded`가 모든 Image를 `Sliced`로 설정하고
+`pixelsPerUnitMultiplier`를 `49.609375 / radius`로 계산하므로 원하는 반지름만
+전달하면 패널 크기와 무관하게 모서리 비율이 유지된다.
 
 `PrototypeHudController`가 `Start`에서 `PrototypeBootstrap`과
 `SimulationRunner`를 찾아 수출 카드를 초기화한다. 카드는 수출 시스템의
@@ -90,17 +113,19 @@ application.Execute(
 | 파일 | 책임 |
 |---|---|
 | `PrototypeUiPalette.cs` | 시안 2의 공통 라이트 컬러 팔레트 |
-| `PrototypeUiFont.cs` | 런타임 한글 동적 폰트를 모든 UGUI Text에 적용 |
+| `PrototypeUiFont.cs` | 런타임 생성 TMP 텍스트에 Cafe24 폰트 적용 |
 | `UiButtonView.cs` | 공통 버튼 라벨과 선택 상태 표현 |
+| `UiButtonMotion.cs` | 버튼 호버·누름 크기 애니메이션 |
 | `UiInputFieldView.cs` | 공통 검색 입력 필드 접근 |
-| `UiProgressBar.cs` | 0~1 진행률 표현 |
+| `UiProgressBar.cs` | 0~1 진행률과 값 변경 애니메이션 |
+| `UiAnimatedVisibility.cs` | 패널의 페이드·슬라이드·스케일 전환 |
 | `ExportRequirementRowView.cs` | 아이템별 현재량, 목표량과 진행률 표현 |
 | `ExportGoalCardView.cs` | 수출 상태 읽기와 시간 제어 버튼 연결 |
 | `PrototypeUiState.cs` | 현재 UI 모드와 선택 호선 상태 및 이벤트 |
 | `ModeRailView.cs` | 기본·호선·건설 모드 전환 |
 | `RouteColorProvider.cs` | 호선 ID별 안정적인 표시 색 결정 |
 | `RouteTileSelection.cs` | 중첩 타일의 호선 선택 순환 |
-| `RouteListRowView.cs` | 호선 색, 이름과 선박 수 행 표시 |
+| `RouteListRowView.cs` | 호선 색, 이름, 선박 수와 항구 수 행 표시 |
 | `RoutePanelView.cs` | 검색 목록, 호선 초안과 Command 실행 |
 | `RouteOverlayView.cs` | 카메라를 추적하는 호선 타일 색 오버레이 |
 | `PortStopButtonView.cs` | 항구 순서 버튼의 이름과 화물 규칙 요약 표시 |
@@ -110,7 +135,7 @@ application.Execute(
 | `BuildingCardView.cs` | 건물 카탈로그 카드의 이름, 크기와 선택 상태 표시 |
 | `BuildPanelView.cs` | 건물 대분류 탭, 카드 그리드와 Command 배치 |
 | `PrototypeHudController.cs` | Prototype 월드, HUD와 맵 클릭 입력 연결 |
-| `Editor/PrototypeUiPrefabBuilder.cs` | 공통·전용 프리팹 생성과 Scene 설치 |
+| `Editor/PrototypeUiPrefabBuilder.cs` | TMP 폰트·슬라이스 Sprite·프리팹 생성과 Scene 설치 |
 | `Tests/PrototypeUiPrefabTests.cs` | prefab 재사용 구조와 해상도 대응 설정 검증 |
 | `Tests/RouteUiStateTests.cs` | 모드 상태와 중첩 호선 순환 검증 |
 

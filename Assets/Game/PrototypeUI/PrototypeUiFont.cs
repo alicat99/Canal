@@ -1,26 +1,21 @@
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Canel.Game.PrototypeUI
 {
     public static class PrototypeUiFont
     {
-        static Font font;
+        const string ResourcePath = "Fonts/Cafe24PROSlimFit SDF";
+
+        static TMP_FontAsset font;
+
+        public static TMP_FontAsset Font =>
+            font != null ? font : font = Resources.Load<TMP_FontAsset>(ResourcePath);
 
         public static void ApplyTo(GameObject root)
         {
-            if (font == null)
-            {
-                font = Font.CreateDynamicFontFromOSFont(
-                    new[] { "Malgun Gothic", "Arial" },
-                    24);
-
-                if (font == null)
-                    font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-
-            foreach (var text in root.GetComponentsInChildren<Text>(true))
-                text.font = font;
+            foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
+                text.font = Font;
         }
     }
 }

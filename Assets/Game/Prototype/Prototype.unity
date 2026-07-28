@@ -543,6 +543,7 @@ GameObject:
   - component: {fileID: 1739333350}
   - component: {fileID: 1739333349}
   - component: {fileID: 1739333348}
+  - component: {fileID: 1739333352}
   m_Layer: 0
   m_Name: Game UI
   m_TagString: Untagged
@@ -608,7 +609,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -625,7 +626,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1813974753}
+  - {fileID: 2119527880}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -633,7 +634,15 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
---- !u!1001 &1813974752
+--- !u!222 &1739333352
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739333347}
+  m_CullTransparentMesh: 1
+--- !u!1001 &2119527879
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -730,10 +739,10 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f370aa1123f3b2242b3d2516a7a6860f, type: 3}
---- !u!224 &1813974753 stripped
+--- !u!224 &2119527880 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5192282275373011789, guid: f370aa1123f3b2242b3d2516a7a6860f, type: 3}
-  m_PrefabInstance: {fileID: 1813974752}
+  m_PrefabInstance: {fileID: 2119527879}
   m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

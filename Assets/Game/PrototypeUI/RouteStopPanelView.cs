@@ -4,6 +4,7 @@ using Canel.Game.GridMap;
 using Canel.Game.Logistics;
 using Canel.Game.Prototype;
 using Canel.Game.Routes;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,8 +13,10 @@ namespace Canel.Game.PrototypeUI
     public sealed class RouteStopPanelView : MonoBehaviour
     {
         [SerializeField] Image route_color;
-        [SerializeField] Text route_name;
-        [SerializeField] Text status;
+        [SerializeField] Image flow_line;
+        [SerializeField] TMP_Text route_name;
+        [SerializeField] TMP_Text status;
+        [SerializeField] UiAnimatedVisibility visibility;
         [SerializeField] RectTransform stops_root;
         [SerializeField] PortStopButtonView stop_prefab;
         [SerializeField] UiButtonView reverse_button;
@@ -23,6 +26,7 @@ namespace Canel.Game.PrototypeUI
 
         PrototypeWorld world;
         PrototypeUiState state;
+        bool initialized;
 
         public void Initialize(PrototypeWorld prototype_world, PrototypeUiState ui_state)
         {
@@ -73,14 +77,15 @@ namespace Canel.Game.PrototypeUI
         {
             var route = state.SelectedRoute;
             var visible = state.Mode == PrototypeUiMode.Routes && route != null;
-            gameObject.SetActive(visible);
+            visibility.SetVisible(visible, !initialized);
+            initialized = true;
 
             if (!visible)
                 return;
 
             route_color.color = RouteColorProvider.Get(route.Id);
+            flow_line.color = RouteColorProvider.Get(route.Id);
             route_name.text = route.DisplayName;
-            status.text = string.Empty;
 
             foreach (var stop in stops)
                 Destroy(stop.gameObject);
@@ -94,17 +99,51 @@ namespace Canel.Game.PrototypeUI
                     continue;
 
                 var stop = Instantiate(stop_prefab, stops_root);
-                var rect = (RectTransform)stop.transform;
-                rect.anchorMin = new Vector2(0f, 0.5f);
-                rect.anchorMax = new Vector2(0f, 0.5f);
-                rect.pivot = new Vector2(0f, 0.5f);
-                rect.anchoredPosition = new Vector2(index * 148f, 0f);
                 stop.gameObject.SetActive(true);
                 PrototypeUiFont.ApplyTo(stop.gameObject);
-                stop.Bind(index, call, cargo_modal.Open);
+                stop.Bind(
+                    index,
+                    call,
+                    RouteColorProvider.Get(route.Id),
+                    cargo_modal.Open);
                 stops.Add(stop);
                 index++;
             }
+
+            status.text = $"선박 {CountVessels(route)}척 / 항구 {stops.Count}곳";
+            PositionStops();
+        }
+
+        void PositionStops()
+        {
+            const float CardWidth = 136f;
+            const float Gap = 18f;
+            var total_width =
+                stops.Count * CardWidth + Mathf.Max(0, stops.Count - 1) * Gap;
+            var first_x = (stops_root.rect.width - total_width) * 0.5f;
+
+            for (var i = 0; i < stops.Count; i++)
+            {
+                var rect = (RectTransform)stops[i].transform;
+                rect.anchorMin = new Vector2(0f, 0.5f);
+                rect.anchorMax = new Vector2(0f, 0.5f);
+                rect.pivot = new Vector2(0f, 0.5f);
+                rect.anchoredPosition =
+                    new Vector2(first_x + i * (CardWidth + Gap), 0f);
+            }
+        }
+
+        int CountVessels(RouteDefinition route)
+        {
+            var count = 0;
+
+            foreach (var vessel in world.Vessels)
+            {
+                if (vessel.Route.Id.Equals(route.Id))
+                    count++;
+            }
+
+            return count;
         }
 
         void ReverseRoute()

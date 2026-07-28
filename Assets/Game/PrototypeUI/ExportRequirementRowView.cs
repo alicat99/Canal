@@ -1,12 +1,12 @@
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Canel.Game.PrototypeUI
 {
     public sealed class ExportRequirementRowView : MonoBehaviour
     {
-        [SerializeField] Text item_name;
-        [SerializeField] Text quantity;
+        [SerializeField] TMP_Text item_name;
+        [SerializeField] TMP_Text quantity;
         [SerializeField] UiProgressBar progress;
 
         public void Bind(string display_name, int current, int required)

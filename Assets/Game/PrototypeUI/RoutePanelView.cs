@@ -5,19 +5,20 @@ using Canel.Game.GridMap;
 using Canel.Game.Prototype;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Canel.Game.PrototypeUI
 {
     public sealed class RoutePanelView : MonoBehaviour
     {
-        [SerializeField] InputField search_field;
+        [SerializeField] TMP_InputField search_field;
+        [SerializeField] UiAnimatedVisibility visibility;
         [SerializeField] RectTransform route_list_root;
         [SerializeField] RouteListRowView route_row_prefab;
         [SerializeField] UiButtonView add_button;
         [SerializeField] GameObject draft_controls;
-        [SerializeField] Text draft_status;
+        [SerializeField] TMP_Text draft_status;
         [SerializeField] UiButtonView finish_button;
         [SerializeField] UiButtonView cancel_button;
 
@@ -26,6 +27,7 @@ namespace Canel.Game.PrototypeUI
 
         PrototypeWorld world;
         PrototypeUiState state;
+        bool initialized;
 
         public bool IsCreating { get; private set; }
 
@@ -77,7 +79,7 @@ namespace Canel.Game.PrototypeUI
             }
 
             draft_tiles.Add(tile);
-            draft_status.text = $"{draft_tiles.Count}개 타일 선택 · 시작점과 이어지면 완료";
+            draft_status.text = $"{draft_tiles.Count}개 타일 선택 / 시작점과 이어지면 완료";
             DraftChanged?.Invoke(draft_tiles);
         }
 
@@ -93,7 +95,10 @@ namespace Canel.Game.PrototypeUI
 
         void OnModeChanged(PrototypeUiMode mode)
         {
-            gameObject.SetActive(mode == PrototypeUiMode.Routes);
+            visibility.SetVisible(
+                mode == PrototypeUiMode.Routes,
+                !initialized);
+            initialized = true;
 
             if (mode != PrototypeUiMode.Routes && IsCreating)
                 CancelCreate();
@@ -135,6 +140,7 @@ namespace Canel.Game.PrototypeUI
                     route,
                     RouteColorProvider.Get(route.Id),
                     CountVessels(route),
+                    CountPorts(route),
                     state.SelectedRoute != null
                         && state.SelectedRoute.Id.Equals(route.Id),
                     state.SelectRoute);
@@ -150,6 +156,19 @@ namespace Canel.Game.PrototypeUI
             foreach (var vessel in world.Vessels)
             {
                 if (vessel.Route.Id.Equals(route.Id))
+                    count++;
+            }
+
+            return count;
+        }
+
+        int CountPorts(RouteDefinition route)
+        {
+            var count = 0;
+
+            foreach (var call in world.PortCalls)
+            {
+                if (call.Route.Id.Equals(route.Id))
                     count++;
             }
 

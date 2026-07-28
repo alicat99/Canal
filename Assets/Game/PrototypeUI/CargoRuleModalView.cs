@@ -3,15 +3,16 @@ using Canel.Game.Commands;
 using Canel.Game.Logistics;
 using Canel.Game.Prototype;
 using Canel.Game.Production;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Canel.Game.PrototypeUI
 {
     public sealed class CargoRuleModalView : MonoBehaviour
     {
-        [SerializeField] Text title;
-        [SerializeField] Text status;
+        [SerializeField] TMP_Text title;
+        [SerializeField] TMP_Text status;
+        [SerializeField] UiAnimatedVisibility visibility;
         [SerializeField] RectTransform rules_root;
         [SerializeField] CargoRuleEditorRowView rule_row_prefab;
         [SerializeField] UiButtonView save_button;
@@ -29,17 +30,17 @@ namespace Canel.Game.PrototypeUI
             state = ui_state;
             save_button.Button.onClick.AddListener(Save);
             cancel_button.Button.onClick.AddListener(Close);
-            gameObject.SetActive(false);
+            visibility.SetVisible(false, true);
         }
 
         public void Open(RoutePortCall selected_port_call)
         {
             port_call = selected_port_call;
-            title.text = $"{port_call.Port.DisplayName} · 화물 규칙";
+            title.text = $"{port_call.Port.DisplayName} / 화물 규칙";
             status.text = string.Empty;
             RebuildRows();
-            gameObject.SetActive(true);
             transform.SetAsLastSibling();
+            visibility.SetVisible(true);
         }
 
         void RebuildRows()
@@ -110,7 +111,7 @@ namespace Canel.Game.PrototypeUI
 
         void Close()
         {
-            gameObject.SetActive(false);
+            visibility.SetVisible(false);
         }
     }
 }

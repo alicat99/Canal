@@ -1,9 +1,12 @@
+using System.Text;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 
 namespace Canel.Game.PrototypeUI.Editor
@@ -13,11 +16,35 @@ namespace Canel.Game.PrototypeUI.Editor
         const string FeatureFolder = "Assets/Game/PrototypeUI";
         const string PrefabFolder = FeatureFolder + "/Prefabs";
         const string ScenePath = "Assets/Game/Prototype/Prototype.unity";
+        const string SourceFontPath =
+            "Assets/TextMesh Pro/Fonts/Cafe24PROSlimFit.ttf";
+        const string FontAssetPath =
+            FeatureFolder + "/Resources/Fonts/Cafe24PROSlimFit SDF.asset";
+        const string RoundedSpritePath =
+            FeatureFolder + "/Art/RoundedRectangle.png";
+        const string SourceRoundedSpritePath = "Assets/Temp/Circle.png";
+        const string UiGlyphs =
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 "
+            + "[]()+-x/:,.<>"
+            + "버튼 검색 화물 호선 운행 선박 척 항구 규칙 아이템 적재 "
+            + "광산 육지 수면 첫 제련 구리 수출선 출항 전 목표량 투입 "
+            + "수출 제한 시간 제어 기본 건설 모드 색상 숨김 운영 상태 확인 "
+            + "경로 타일 클릭 중첩 반복 선택 건물 맵 배치 목록 또는 신규 추가 "
+            + "선택하세요 대분류 고른 뒤 진행 방향 반전 저장 취소 사용 최소 최대 "
+            + "자원 생산 물류 일반 수로 순서대로 직전 인접 이미 포함 시작점 완료 "
+            + "화물 규칙을 편집합니다 왕복 순환 신규 배속 남은 실패 성공 "
+            + "의 를 할 르 업";
+
+        static TMP_FontAsset font_asset;
+        static Sprite rounded_sprite;
 
         [MenuItem("Canel/Prototype UI/Rebuild Prefabs and Scene")]
         public static void Rebuild()
         {
             EnsureFolders();
+            font_asset = GetOrCreateFontAsset();
+            PrewarmFontAsset(font_asset);
+            rounded_sprite = GetOrCreateRoundedSprite();
 
             var panel_prefab = BuildPanelPrefab();
             var button_prefab = BuildButtonPrefab();
@@ -46,6 +73,41 @@ namespace Canel.Game.PrototypeUI.Editor
             AssetDatabase.Refresh();
         }
 
+        static void PrewarmFontAsset(TMP_FontAsset asset)
+        {
+            asset.ReadFontAssetDefinition();
+            var characters_to_add = new StringBuilder();
+
+            foreach (var character in UiGlyphs)
+            {
+                if (!asset.HasCharacter(character, false, false)
+                    && characters_to_add.ToString().IndexOf(character) < 0)
+                {
+                    characters_to_add.Append(character);
+                }
+            }
+
+            var missing_characters = string.Empty;
+
+            if (characters_to_add.Length > 0)
+            {
+                asset.TryAddCharacters(
+                    characters_to_add.ToString(),
+                    out missing_characters,
+                    true);
+                asset.ReadFontAssetDefinition();
+            }
+
+            EditorUtility.SetDirty(asset);
+
+            if (missing_characters.Length > 0)
+            {
+                Debug.LogWarning(
+                    $"Cafe24PROSlimFit에 없는 UI 문자가 있습니다: "
+                    + missing_characters);
+            }
+        }
+
         static GameObject BuildPanelPrefab()
         {
             var root = CreateUiObject("UI Panel", null);
@@ -54,6 +116,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var image = root.AddComponent<Image>();
             image.color = PrototypeUiPalette.Surface;
             image.raycastTarget = true;
+            ApplyRounded(image, 14f);
 
             var outline = root.AddComponent<Outline>();
             outline.effectColor = new Color(
@@ -72,7 +135,8 @@ namespace Canel.Game.PrototypeUI.Editor
             SetRect(root, Vector2.zero, new Vector2(104f, 42f));
 
             var image = root.AddComponent<Image>();
-            image.color = PrototypeUiPalette.Cream;
+            image.color = PrototypeUiPalette.SurfaceRaised;
+            ApplyRounded(image, 7f);
 
             var button = root.AddComponent<Button>();
             button.targetGraphic = image;
@@ -83,14 +147,15 @@ namespace Canel.Game.PrototypeUI.Editor
             colors.pressedColor = new Color(0.92f, 0.82f, 0.65f);
             colors.selectedColor = Color.white;
             button.colors = colors;
+            root.AddComponent<UiButtonMotion>();
 
             var label = CreateText(
                 "Label",
                 root.transform,
                 "버튼",
                 15,
-                FontStyle.Bold,
-                TextAnchor.MiddleCenter,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
                 PrototypeUiPalette.Ink);
             Stretch(label.rectTransform, Vector2.zero, Vector2.one);
 
@@ -98,10 +163,10 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(view, "button", button);
             SetReference(view, "background", image);
             SetReference(view, "label", label);
-            SetColor(view, "normal_color", PrototypeUiPalette.Cream);
-            SetColor(view, "selected_color", PrototypeUiPalette.Teal);
+            SetColor(view, "normal_color", PrototypeUiPalette.SurfaceRaised);
+            SetColor(view, "selected_color", PrototypeUiPalette.TealLight);
             SetColor(view, "normal_text_color", PrototypeUiPalette.Ink);
-            SetColor(view, "selected_text_color", Color.white);
+            SetColor(view, "selected_text_color", PrototypeUiPalette.TealInk);
 
             return SavePrefab(root, "UiButton.prefab");
         }
@@ -114,16 +179,14 @@ namespace Canel.Game.PrototypeUI.Editor
             var track = root.AddComponent<Image>();
             track.color = PrototypeUiPalette.Track;
             track.raycastTarget = false;
+            ApplyRounded(track, 4f);
 
             var fill_object = CreateUiObject("Fill", root.transform);
             Stretch((RectTransform)fill_object.transform, Vector2.zero, Vector2.one);
             var fill = fill_object.AddComponent<Image>();
             fill.color = PrototypeUiPalette.Teal;
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
-            fill.fillOrigin = 0;
-            fill.fillAmount = 1f;
             fill.raycastTarget = false;
+            ApplyRounded(fill, 4f);
 
             var progress = root.AddComponent<UiProgressBar>();
             SetReference(progress, "fill", fill);
@@ -137,39 +200,44 @@ namespace Canel.Game.PrototypeUI.Editor
             SetRect(root, Vector2.zero, new Vector2(240f, 40f));
 
             var background = root.AddComponent<Image>();
-            background.color = PrototypeUiPalette.Cream;
+            background.color = PrototypeUiPalette.Surface;
+            ApplyRounded(background, 7f);
 
-            var input = root.AddComponent<InputField>();
+            var viewport = CreateUiObject("Text Area", root.transform);
+            var viewport_rect = (RectTransform)viewport.transform;
+            Stretch(viewport_rect, Vector2.zero, Vector2.one);
+            viewport_rect.offsetMin = new Vector2(12f, 2f);
+            viewport_rect.offsetMax = new Vector2(-12f, -2f);
+            viewport.AddComponent<RectMask2D>();
+
+            var input = root.AddComponent<TMP_InputField>();
             input.targetGraphic = background;
-            input.lineType = InputField.LineType.SingleLine;
+            input.textViewport = viewport_rect;
+            input.lineType = TMP_InputField.LineType.SingleLine;
 
             var placeholder = CreateText(
                 "Placeholder",
-                root.transform,
+                viewport.transform,
                 "검색",
                 14,
-                FontStyle.Normal,
-                TextAnchor.MiddleLeft,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
                 new Color(
                     PrototypeUiPalette.MutedInk.r,
                     PrototypeUiPalette.MutedInk.g,
                     PrototypeUiPalette.MutedInk.b,
                     0.65f));
             Stretch(placeholder.rectTransform, Vector2.zero, Vector2.one);
-            placeholder.rectTransform.offsetMin = new Vector2(12f, 2f);
-            placeholder.rectTransform.offsetMax = new Vector2(-12f, -2f);
 
             var text = CreateText(
                 "Text",
-                root.transform,
+                viewport.transform,
                 string.Empty,
                 14,
-                FontStyle.Normal,
-                TextAnchor.MiddleLeft,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
             Stretch(text.rectTransform, Vector2.zero, Vector2.one);
-            text.rectTransform.offsetMin = new Vector2(12f, 2f);
-            text.rectTransform.offsetMax = new Vector2(-12f, -2f);
 
             input.textComponent = text;
             input.placeholder = placeholder;
@@ -184,32 +252,34 @@ namespace Canel.Game.PrototypeUI.Editor
         {
             var root = CreateUiObject("Export Requirement Row", null);
             var root_rect = (RectTransform)root.transform;
-            SetRect(root, Vector2.zero, new Vector2(328f, 48f));
-            root_rect.pivot = new Vector2(0.5f, 1f);
+            AnchorTopLeft(
+                root_rect,
+                Vector2.zero,
+                new Vector2(358f, 43f));
 
             var item_name = CreateText(
                 "Item Name",
                 root.transform,
                 "화물",
                 14,
-                FontStyle.Bold,
-                TextAnchor.MiddleLeft,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
-            SetRect(item_name.gameObject, new Vector2(-84f, -11f), new Vector2(160f, 22f));
+            SetRect(item_name.gameObject, new Vector2(-96f, -9f), new Vector2(180f, 22f));
 
             var quantity = CreateText(
                 "Quantity",
                 root.transform,
                 "0 / 0",
                 14,
-                FontStyle.Normal,
-                TextAnchor.MiddleRight,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineRight,
                 PrototypeUiPalette.MutedInk);
-            SetRect(quantity.gameObject, new Vector2(94f, -11f), new Vector2(140f, 22f));
+            SetRect(quantity.gameObject, new Vector2(109f, -9f), new Vector2(140f, 22f));
 
             var progress_instance = InstantiatePrefab(progress_prefab, root.transform);
             progress_instance.name = "Progress";
-            SetRect(progress_instance, new Vector2(0f, -34f), new Vector2(328f, 8f));
+            SetRect(progress_instance, new Vector2(0f, -32f), new Vector2(358f, 6f));
 
             var view = root.AddComponent<ExportRequirementRowView>();
             SetReference(view, "item_name", item_name);
@@ -227,6 +297,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var root = InstantiatePrefab(button_prefab, null);
             root.name = "Route List Row";
             SetRect(root, Vector2.zero, new Vector2(296f, 50f));
+            ApplyRounded(root.GetComponent<Image>(), 9f);
 
             root.transform.Find("Label").gameObject.SetActive(false);
 
@@ -234,49 +305,54 @@ namespace Canel.Game.PrototypeUI.Editor
             var swatch_image = swatch.AddComponent<Image>();
             swatch_image.color = PrototypeUiPalette.Teal;
             swatch_image.raycastTarget = false;
-            SetRect(swatch, new Vector2(-128f, 0f), new Vector2(10f, 30f));
+            ApplyRounded(swatch_image, 4f);
+            SetRect(swatch, new Vector2(-134f, 0f), new Vector2(8f, 34f));
 
             var route_name = CreateText(
                 "Route Name",
                 root.transform,
                 "호선",
                 15,
-                FontStyle.Bold,
-                TextAnchor.MiddleLeft,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
             SetRect(
                 route_name.gameObject,
-                new Vector2(-48f, 7f),
-                new Vector2(138f, 22f));
+                new Vector2(-49f, 9f),
+                new Vector2(154f, 22f));
 
-            var vessel_count = CreateText(
-                "Vessel Count",
+            var route_meta = CreateText(
+                "Route Meta",
                 root.transform,
-                "선박 0",
+                "운행 / 선박 0척",
                 12,
-                FontStyle.Normal,
-                TextAnchor.MiddleLeft,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.MutedInk);
             SetRect(
-                vessel_count.gameObject,
-                new Vector2(-48f, -12f),
-                new Vector2(138f, 18f));
+                route_meta.gameObject,
+                new Vector2(-49f, -11f),
+                new Vector2(154f, 18f));
 
-            var arrow = CreateText(
-                "Arrow",
+            var port_count = CreateText(
+                "Port Count",
                 root.transform,
-                "›",
-                22,
-                FontStyle.Bold,
-                TextAnchor.MiddleCenter,
+                "2항구",
+                11,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineRight,
                 PrototypeUiPalette.MutedInk);
-            SetRect(arrow.gameObject, new Vector2(128f, 0f), new Vector2(24f, 30f));
+            SetRect(
+                port_count.gameObject,
+                new Vector2(122f, 0f),
+                new Vector2(40f, 26f));
 
             var row = root.AddComponent<RouteListRowView>();
             SetReference(row, "button", root.GetComponent<UiButtonView>());
             SetReference(row, "color_swatch", swatch_image);
             SetReference(row, "route_name", route_name);
-            SetReference(row, "vessel_count", vessel_count);
+            SetReference(row, "route_meta", route_meta);
+            SetReference(row, "port_count", port_count);
 
             return SavePrefab(root, "RouteListRow.prefab");
         }
@@ -285,50 +361,58 @@ namespace Canel.Game.PrototypeUI.Editor
         {
             var root = InstantiatePrefab(button_prefab, null);
             root.name = "Port Stop Button";
-            SetRect(root, Vector2.zero, new Vector2(136f, 62f));
+            SetRect(root, Vector2.zero, new Vector2(136f, 72f));
+            ApplyRounded(root.GetComponent<Image>(), 9f);
             root.transform.Find("Label").gameObject.SetActive(false);
+
+            var route_node = CreateUiObject("Route Node", root.transform);
+            var route_node_image = route_node.AddComponent<Image>();
+            route_node_image.color = PrototypeUiPalette.Teal;
+            route_node_image.raycastTarget = false;
+            ApplyRounded(route_node_image, 10f);
+            SetRect(route_node, new Vector2(0f, 25f), new Vector2(20f, 20f));
 
             var order = CreateText(
                 "Order",
-                root.transform,
+                route_node.transform,
                 "1",
-                15,
-                FontStyle.Bold,
-                TextAnchor.MiddleCenter,
-                Color.white);
-            SetRect(order.gameObject, new Vector2(-52f, 0f), new Vector2(26f, 26f));
-            var order_background = order.gameObject.AddComponent<Outline>();
-            order_background.effectColor = PrototypeUiPalette.Teal;
-            order_background.effectDistance = new Vector2(3f, -3f);
+                11,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                PrototypeUiPalette.Surface);
+            Stretch(order.rectTransform, Vector2.zero, Vector2.one);
 
             var port_name = CreateText(
                 "Port Name",
                 root.transform,
                 "항구",
                 13,
-                FontStyle.Bold,
-                TextAnchor.MiddleLeft,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
             SetRect(
                 port_name.gameObject,
-                new Vector2(14f, 10f),
-                new Vector2(92f, 22f));
+                new Vector2(0f, -3f),
+                new Vector2(118f, 22f));
+            port_name.alignment = TextAlignmentOptions.Center;
 
             var rules = CreateText(
                 "Rule Count",
                 root.transform,
                 "규칙 0",
                 11,
-                FontStyle.Normal,
-                TextAnchor.MiddleLeft,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.MutedInk);
             SetRect(
                 rules.gameObject,
-                new Vector2(14f, -12f),
-                new Vector2(92f, 18f));
+                new Vector2(0f, -22f),
+                new Vector2(118f, 18f));
+            rules.alignment = TextAlignmentOptions.Center;
 
             var view = root.AddComponent<PortStopButtonView>();
             SetReference(view, "button", root.GetComponent<UiButtonView>());
+            SetReference(view, "route_node", route_node_image);
             SetReference(view, "order_number", order);
             SetReference(view, "port_name", port_name);
             SetReference(view, "rule_count", rules);
@@ -345,11 +429,13 @@ namespace Canel.Game.PrototypeUI.Editor
             var background = root.AddComponent<Image>();
             background.color = PrototypeUiPalette.Cream;
             background.raycastTarget = true;
+            ApplyRounded(background, 10f);
 
             var toggle_object = CreateUiObject("Enabled", root.transform);
             SetRect(toggle_object, new Vector2(-226f, 0f), new Vector2(24f, 24f));
             var toggle_background = toggle_object.AddComponent<Image>();
             toggle_background.color = PrototypeUiPalette.Surface;
+            ApplyRounded(toggle_background, 5f);
             var toggle = toggle_object.AddComponent<Toggle>();
             toggle.targetGraphic = toggle_background;
 
@@ -367,8 +453,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 root.transform,
                 "아이템",
                 14,
-                FontStyle.Bold,
-                TextAnchor.MiddleLeft,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
             SetRect(
                 item_name.gameObject,
@@ -392,14 +478,14 @@ namespace Canel.Game.PrototypeUI.Editor
             minimum.name = "Minimum";
             SetRect(minimum, new Vector2(12f, 0f), new Vector2(64f, 38f));
             var minimum_input = minimum.GetComponent<UiInputFieldView>().InputField;
-            minimum_input.contentType = InputField.ContentType.IntegerNumber;
+            minimum_input.contentType = TMP_InputField.ContentType.IntegerNumber;
             minimum_input.text = "0";
 
             var maximum = InstantiatePrefab(input_field_prefab, root.transform);
             maximum.name = "Maximum";
             SetRect(maximum, new Vector2(88f, 0f), new Vector2(64f, 38f));
             var maximum_input = maximum.GetComponent<UiInputFieldView>().InputField;
-            maximum_input.contentType = InputField.ContentType.IntegerNumber;
+            maximum_input.contentType = TMP_InputField.ContentType.IntegerNumber;
             maximum_input.text = "0";
 
             var view = root.AddComponent<CargoRuleEditorRowView>();
@@ -417,6 +503,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var root = InstantiatePrefab(button_prefab, null);
             root.name = "Building Card";
             SetRect(root, Vector2.zero, new Vector2(144f, 96f));
+            ApplyRounded(root.GetComponent<Image>(), 10f);
             root.transform.Find("Label").gameObject.SetActive(false);
 
             var category = CreateUiObject("Category Color", root.transform);
@@ -430,8 +517,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 root.transform,
                 "건물",
                 16,
-                FontStyle.Bold,
-                TextAnchor.MiddleLeft,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
             SetRect(
                 building_name.gameObject,
@@ -441,10 +528,10 @@ namespace Canel.Game.PrototypeUI.Editor
             var footprint = CreateText(
                 "Footprint",
                 root.transform,
-                "1×1 · 육지",
+                "1x1 / 육지",
                 12,
-                FontStyle.Normal,
-                TextAnchor.MiddleLeft,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.MutedInk);
             SetRect(
                 footprint.gameObject,
@@ -481,121 +568,152 @@ namespace Canel.Game.PrototypeUI.Editor
             card.name = "Export Goal Card";
             AnchorTopLeft(
                 (RectTransform)card.transform,
-                new Vector2(24f, -24f),
-                new Vector2(380f, 330f));
-
-            var title = CreateText(
-                "Title",
-                card.transform,
-                "수출 목표",
-                18,
-                FontStyle.Bold,
-                TextAnchor.MiddleLeft,
-                PrototypeUiPalette.Coral);
-            AnchorTopLeft(title.rectTransform, new Vector2(18f, -14f), new Vector2(150f, 28f));
-
-            var order_index = CreateText(
-                "Order Index",
-                card.transform,
-                "1 / 3",
-                14,
-                FontStyle.Bold,
-                TextAnchor.MiddleRight,
-                PrototypeUiPalette.MutedInk);
-            AnchorTopRight(
-                order_index.rectTransform,
-                new Vector2(-18f, -14f),
-                new Vector2(90f, 28f));
+                new Vector2(18f, -18f),
+                new Vector2(390f, 270f));
 
             var order_name = CreateText(
                 "Order Name",
                 card.transform,
-                "원료 구리",
-                21,
-                FontStyle.Bold,
-                TextAnchor.MiddleLeft,
+                "첫 제련 구리",
+                20,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
             AnchorTopLeft(
                 order_name.rectTransform,
-                new Vector2(18f, -46f),
-                new Vector2(330f, 30f));
+                new Vector2(16f, -12f),
+                new Vector2(248f, 28f));
+
+            var order_subtitle = CreateText(
+                "Order Subtitle",
+                card.transform,
+                "수출선 출항 전 목표량 투입",
+                11,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            AnchorTopLeft(
+                order_subtitle.rectTransform,
+                new Vector2(16f, -39f),
+                new Vector2(248f, 18f));
+
+            var order_badge = CreateUiObject("Order Badge", card.transform);
+            var order_badge_image = order_badge.AddComponent<Image>();
+            order_badge_image.color = new Color(
+                PrototypeUiPalette.Gold.r,
+                PrototypeUiPalette.Gold.g,
+                PrototypeUiPalette.Gold.b,
+                0.48f);
+            ApplyRounded(order_badge_image, 6f);
+            AnchorTopRight(
+                (RectTransform)order_badge.transform,
+                new Vector2(-16f, -16f),
+                new Vector2(84f, 32f));
+
+            var order_index = CreateText(
+                "Order Index",
+                order_badge.transform,
+                "수출 2 / 3",
+                12,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                new Color(0.44f, 0.34f, 0.13f));
+            Stretch(order_index.rectTransform, Vector2.zero, Vector2.one);
 
             var requirements_root = CreateUiObject("Requirements", card.transform);
             var requirements_rect = (RectTransform)requirements_root.transform;
             AnchorTopLeft(
                 requirements_rect,
-                new Vector2(26f, -88f),
-                new Vector2(328f, 108f));
+                new Vector2(16f, -68f),
+                new Vector2(358f, 94f));
+
+            var time_separator = CreateUiObject("Time Separator", card.transform);
+            var time_separator_image = time_separator.AddComponent<Image>();
+            time_separator_image.color = PrototypeUiPalette.Line;
+            time_separator_image.raycastTarget = false;
+            AnchorTopLeft(
+                (RectTransform)time_separator.transform,
+                new Vector2(16f, -165f),
+                new Vector2(358f, 1f));
 
             var time_label = CreateText(
                 "Time Label",
                 card.transform,
                 "제한 시간",
                 13,
-                FontStyle.Bold,
-                TextAnchor.MiddleLeft,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.MutedInk);
             AnchorTopLeft(
                 time_label.rectTransform,
-                new Vector2(18f, -205f),
-                new Vector2(100f, 24f));
+                new Vector2(16f, -173f),
+                new Vector2(76f, 24f));
 
             var remaining_time = CreateText(
                 "Remaining Time",
                 card.transform,
                 "00:30",
-                14,
-                FontStyle.Bold,
-                TextAnchor.MiddleRight,
-                PrototypeUiPalette.Ink);
+                13,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineRight,
+                new Color(0.6f, 0.44f, 0.15f));
             AnchorTopRight(
                 remaining_time.rectTransform,
-                new Vector2(-18f, -205f),
-                new Vector2(100f, 24f));
+                new Vector2(-16f, -173f),
+                new Vector2(64f, 24f));
 
             var time_progress_object = InstantiatePrefab(progress_prefab, card.transform);
             time_progress_object.name = "Time Progress";
             AnchorTopLeft(
                 (RectTransform)time_progress_object.transform,
-                new Vector2(18f, -235f),
-                new Vector2(344f, 10f));
+                new Vector2(92f, -181f),
+                new Vector2(210f, 8f));
             time_progress_object.transform.Find("Fill").GetComponent<Image>().color =
-                PrototypeUiPalette.Gold;
+                new Color(0.86f, 0.55f, 0.36f);
 
-            var separator = CreateUiObject("Separator", card.transform);
+            var separator = CreateUiObject("Control Separator", card.transform);
             var separator_image = separator.AddComponent<Image>();
-            separator_image.color = new Color(
-                PrototypeUiPalette.Track.r,
-                PrototypeUiPalette.Track.g,
-                PrototypeUiPalette.Track.b,
-                0.85f);
+            separator_image.color = PrototypeUiPalette.Line;
             separator_image.raycastTarget = false;
             AnchorTopLeft(
                 (RectTransform)separator.transform,
-                new Vector2(18f, -260f),
-                new Vector2(344f, 1f));
+                new Vector2(16f, -207f),
+                new Vector2(358f, 1f));
+
+            var control_label = CreateText(
+                "Control Label",
+                card.transform,
+                "시간 제어",
+                11,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            AnchorTopLeft(
+                control_label.rectTransform,
+                new Vector2(16f, -222f),
+                new Vector2(100f, 32f));
 
             var pause_button = CreateButton(
                 button_prefab,
                 card.transform,
                 "Pause",
-                "일시정지",
-                new Vector2(18f, -275f),
-                new Vector2(108f, 38f));
+                "II",
+                new Vector2(234f, -222f),
+                new Vector2(44f, 34f));
             var play_button = CreateButton(
                 button_prefab,
                 card.transform,
                 "Play",
-                "재생",
-                new Vector2(136f, -275f),
-                new Vector2(108f, 38f));
+                ">",
+                new Vector2(286f, -222f),
+                new Vector2(44f, 34f));
             var fast_button = CreateButton(
                 button_prefab,
                 card.transform,
                 "Fast",
-                "4×",
-                new Vector2(254f, -275f),
-                new Vector2(108f, 38f));
+                "x4",
+                new Vector2(338f, -222f),
+                new Vector2(36f, 34f));
 
             var card_view = card.AddComponent<ExportGoalCardView>();
             SetReference(card_view, "order_name", order_name);
@@ -667,35 +785,79 @@ namespace Canel.Game.PrototypeUI.Editor
             panel_rect.anchorMin = new Vector2(0f, 0.5f);
             panel_rect.anchorMax = new Vector2(0f, 0.5f);
             panel_rect.pivot = new Vector2(0f, 0.5f);
-            panel_rect.anchoredPosition = new Vector2(24f, 0f);
-            panel_rect.sizeDelta = new Vector2(102f, 194f);
+            panel_rect.anchoredPosition = new Vector2(18f, 0f);
+            panel_rect.sizeDelta = new Vector2(86f, 224f);
 
             var basic = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Basic Mode",
-                "기본",
-                new Vector2(12f, -12f),
-                new Vector2(78f, 50f));
+                "[]\n기본",
+                new Vector2(8f, -8f),
+                new Vector2(70f, 64f));
             var routes = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Routes Mode",
-                "호선",
-                new Vector2(12f, -72f),
-                new Vector2(78f, 50f));
+                "R\n호선",
+                new Vector2(8f, -80f),
+                new Vector2(70f, 64f));
             var build = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Build Mode",
-                "건설",
-                new Vector2(12f, -132f),
-                new Vector2(78f, 50f));
+                "+\n건설",
+                new Vector2(8f, -152f),
+                new Vector2(70f, 64f));
+
+            var caption = CreateUiObject("Mode Caption", parent);
+            var caption_image = caption.AddComponent<Image>();
+            caption_image.color = new Color(
+                PrototypeUiPalette.Surface.r,
+                PrototypeUiPalette.Surface.g,
+                PrototypeUiPalette.Surface.b,
+                0.94f);
+            caption_image.raycastTarget = false;
+            ApplyRounded(caption_image, 7f);
+            var caption_rect = (RectTransform)caption.transform;
+            caption_rect.anchorMin = new Vector2(0f, 0.5f);
+            caption_rect.anchorMax = new Vector2(0f, 0.5f);
+            caption_rect.pivot = new Vector2(0f, 0.5f);
+            caption_rect.anchoredPosition = new Vector2(118f, 0f);
+            caption_rect.sizeDelta = new Vector2(224f, 58f);
+
+            var caption_title = CreateText(
+                "Title",
+                caption.transform,
+                "기본 모드",
+                13,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            AnchorTopLeft(
+                caption_title.rectTransform,
+                new Vector2(12f, -8f),
+                new Vector2(200f, 22f));
+
+            var caption_detail = CreateText(
+                "Detail",
+                caption.transform,
+                "호선 색상 숨김 / 운영 상태 확인",
+                11,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            AnchorTopLeft(
+                caption_detail.rectTransform,
+                new Vector2(12f, -30f),
+                new Vector2(200f, 19f));
 
             var view = panel.AddComponent<ModeRailView>();
             SetReference(view, "basic_button", basic);
             SetReference(view, "routes_button", routes);
             SetReference(view, "build_button", build);
+            SetReference(view, "caption_title", caption_title);
+            SetReference(view, "caption_detail", caption_detail);
             return view;
         }
 
@@ -718,10 +880,10 @@ namespace Canel.Game.PrototypeUI.Editor
             var title = CreateText(
                 "Title",
                 panel.transform,
-                "항구 · 화물 규칙",
+                "항구 / 화물 규칙",
                 21,
-                FontStyle.Bold,
-                TextAnchor.MiddleLeft,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
             AnchorTopLeft(
                 title.rectTransform,
@@ -733,8 +895,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 panel.transform,
                 "사용   아이템                         최소       최대        작업",
                 12,
-                FontStyle.Bold,
-                TextAnchor.MiddleLeft,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.MutedInk);
             AnchorTopLeft(
                 columns.rectTransform,
@@ -753,8 +915,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 panel.transform,
                 string.Empty,
                 12,
-                FontStyle.Normal,
-                TextAnchor.MiddleLeft,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Coral);
             AnchorTopLeft(
                 status.rectTransform,
@@ -777,8 +939,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(100f, 38f));
 
             var view = backdrop.AddComponent<CargoRuleModalView>();
+            var visibility = AddVisibility(backdrop, UiEntrance.Fade);
             SetReference(view, "title", title);
             SetReference(view, "status", status);
+            SetReference(view, "visibility", visibility);
             SetReference(view, "rules_root", rules_rect);
             SetReference(
                 view,
@@ -799,11 +963,11 @@ namespace Canel.Game.PrototypeUI.Editor
             var panel = InstantiatePrefab(panel_prefab, parent);
             panel.name = "Route Stop Panel";
             var panel_rect = (RectTransform)panel.transform;
-            panel_rect.anchorMin = new Vector2(0.5f, 0f);
-            panel_rect.anchorMax = new Vector2(0.5f, 0f);
+            panel_rect.anchorMin = new Vector2(0f, 0f);
+            panel_rect.anchorMax = new Vector2(1f, 0f);
             panel_rect.pivot = new Vector2(0.5f, 0f);
-            panel_rect.anchoredPosition = new Vector2(0f, 24f);
-            panel_rect.sizeDelta = new Vector2(900f, 160f);
+            panel_rect.anchoredPosition = new Vector2(-196f, 0f);
+            panel_rect.sizeDelta = new Vector2(-392f, 178f);
 
             var swatch = CreateUiObject("Route Color", panel.transform);
             var swatch_image = swatch.AddComponent<Image>();
@@ -811,20 +975,21 @@ namespace Canel.Game.PrototypeUI.Editor
             swatch_image.raycastTarget = false;
             AnchorTopLeft(
                 (RectTransform)swatch.transform,
-                new Vector2(20f, -18f),
-                new Vector2(10f, 32f));
+                new Vector2(18f, -12f),
+                new Vector2(9f, 34f));
+            ApplyRounded(swatch_image, 4.5f);
 
             var route_name = CreateText(
                 "Route Name",
                 panel.transform,
                 "호선",
                 19,
-                FontStyle.Bold,
-                TextAnchor.MiddleLeft,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
             AnchorTopLeft(
                 route_name.rectTransform,
-                new Vector2(40f, -18f),
+                new Vector2(38f, -12f),
                 new Vector2(320f, 32f));
 
             var status = CreateText(
@@ -832,33 +997,65 @@ namespace Canel.Game.PrototypeUI.Editor
                 panel.transform,
                 string.Empty,
                 12,
-                FontStyle.Normal,
-                TextAnchor.MiddleRight,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineRight,
                 PrototypeUiPalette.MutedInk);
             AnchorTopRight(
                 status.rectTransform,
-                new Vector2(-142f, -20f),
+                new Vector2(-146f, -14f),
                 new Vector2(280f, 28f));
 
             var reverse = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Reverse",
-                "경로 반전",
-                new Vector2(778f, -16f),
-                new Vector2(102f, 38f));
+                "진행 방향 반전",
+                new Vector2(0f, -12f),
+                new Vector2(124f, 38f));
+            var reverse_rect = (RectTransform)reverse.transform;
+            reverse_rect.anchorMin = new Vector2(1f, 1f);
+            reverse_rect.anchorMax = new Vector2(1f, 1f);
+            reverse_rect.pivot = new Vector2(1f, 1f);
+            reverse_rect.anchoredPosition = new Vector2(-16f, -12f);
+
+            var header_separator = CreateUiObject("Header Separator", panel.transform);
+            var header_separator_image = header_separator.AddComponent<Image>();
+            header_separator_image.color = PrototypeUiPalette.Line;
+            header_separator_image.raycastTarget = false;
+            var header_separator_rect = (RectTransform)header_separator.transform;
+            header_separator_rect.anchorMin = new Vector2(0f, 1f);
+            header_separator_rect.anchorMax = new Vector2(1f, 1f);
+            header_separator_rect.pivot = new Vector2(0.5f, 1f);
+            header_separator_rect.anchoredPosition = new Vector2(0f, -58f);
+            header_separator_rect.sizeDelta = new Vector2(0f, 1f);
+
+            var flow_line = CreateUiObject("Flow Line", panel.transform);
+            var flow_line_image = flow_line.AddComponent<Image>();
+            flow_line_image.color = PrototypeUiPalette.Teal;
+            flow_line_image.raycastTarget = false;
+            ApplyRounded(flow_line_image, 1.5f);
+            var flow_line_rect = (RectTransform)flow_line.transform;
+            flow_line_rect.anchorMin = new Vector2(0f, 1f);
+            flow_line_rect.anchorMax = new Vector2(1f, 1f);
+            flow_line_rect.pivot = new Vector2(0.5f, 0.5f);
+            flow_line_rect.anchoredPosition = new Vector2(0f, -103f);
+            flow_line_rect.sizeDelta = new Vector2(-180f, 3f);
 
             var stops_root = CreateUiObject("Port Stops", panel.transform);
             var stops_rect = (RectTransform)stops_root.transform;
-            AnchorTopLeft(
-                stops_rect,
-                new Vector2(24f, -76f),
-                new Vector2(852f, 64f));
+            stops_rect.anchorMin = new Vector2(0f, 1f);
+            stops_rect.anchorMax = new Vector2(1f, 1f);
+            stops_rect.pivot = new Vector2(0f, 1f);
+            stops_rect.anchoredPosition = new Vector2(0f, -68f);
+            stops_rect.sizeDelta = new Vector2(0f, 96f);
 
             var view = panel.AddComponent<RouteStopPanelView>();
+            var visibility = AddVisibility(panel, UiEntrance.SlideUp);
             SetReference(view, "route_color", swatch_image);
+            SetReference(view, "flow_line", flow_line_image);
             SetReference(view, "route_name", route_name);
             SetReference(view, "status", status);
+            SetReference(view, "visibility", visibility);
             SetReference(view, "stops_root", stops_rect);
             SetReference(
                 view,
@@ -890,30 +1087,43 @@ namespace Canel.Game.PrototypeUI.Editor
                 panel.transform,
                 "호선",
                 22,
-                FontStyle.Bold,
-                TextAnchor.MiddleLeft,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
             AnchorTopLeft(
                 title.rectTransform,
                 new Vector2(18f, -16f),
                 new Vector2(120f, 32f));
 
+            var subtitle = CreateText(
+                "Subtitle",
+                panel.transform,
+                "목록 또는 맵의 경로 타일을 선택하세요.",
+                11,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            AnchorTopLeft(
+                subtitle.rectTransform,
+                new Vector2(18f, -47f),
+                new Vector2(308f, 18f));
+
             var add = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Add Route",
-                "+ 호선",
-                new Vector2(238f, -14f),
+                "+ 추가",
+                new Vector2(238f, -76f),
                 new Vector2(88f, 38f));
 
             var input = InstantiatePrefab(input_field_prefab, panel.transform);
             input.name = "Route Search";
             AnchorTopLeft(
                 (RectTransform)input.transform,
-                new Vector2(18f, -62f),
-                new Vector2(308f, 40f));
+                new Vector2(18f, -75f),
+                new Vector2(212f, 40f));
             var input_field = input.GetComponent<UiInputFieldView>().InputField;
-            ((Text)input_field.placeholder).text = "호선 검색";
+            ((TMP_Text)input_field.placeholder).text = "호선 검색";
 
             var list_root = CreateUiObject("Route List", panel.transform);
             var list_rect = (RectTransform)list_root.transform;
@@ -921,7 +1131,7 @@ namespace Canel.Game.PrototypeUI.Editor
             list_rect.anchorMax = Vector2.one;
             list_rect.pivot = new Vector2(0.5f, 1f);
             list_rect.offsetMin = new Vector2(24f, 126f);
-            list_rect.offsetMax = new Vector2(-24f, -116f);
+            list_rect.offsetMax = new Vector2(-24f, -132f);
 
             var draft = CreateUiObject("Route Draft Controls", panel.transform);
             var draft_image = draft.AddComponent<Image>();
@@ -938,8 +1148,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 draft.transform,
                 "수로 타일을 순서대로 클릭하세요.",
                 12,
-                FontStyle.Normal,
-                TextAnchor.MiddleLeft,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.MutedInk);
             AnchorTopLeft(
                 status.rectTransform,
@@ -962,7 +1172,9 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(140f, 38f));
 
             var view = panel.AddComponent<RoutePanelView>();
+            var visibility = AddVisibility(panel, UiEntrance.SlideRight);
             SetReference(view, "search_field", input_field);
+            SetReference(view, "visibility", visibility);
             SetReference(view, "route_list_root", list_rect);
             SetReference(
                 view,
@@ -996,34 +1208,47 @@ namespace Canel.Game.PrototypeUI.Editor
                 panel.transform,
                 "건설",
                 22,
-                FontStyle.Bold,
-                TextAnchor.MiddleLeft,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
             AnchorTopLeft(
                 title.rectTransform,
                 new Vector2(18f, -16f),
                 new Vector2(120f, 32f));
 
+            var subtitle = CreateText(
+                "Subtitle",
+                panel.transform,
+                "대분류를 선택한 뒤 배치할 건물을 고르세요.",
+                11,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            AnchorTopLeft(
+                subtitle.rectTransform,
+                new Vector2(18f, -47f),
+                new Vector2(308f, 18f));
+
             var resource = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Resource Tab",
                 "자원",
-                new Vector2(18f, -62f),
+                new Vector2(18f, -76f),
                 new Vector2(96f, 40f));
             var production = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Production Tab",
                 "생산",
-                new Vector2(124f, -62f),
+                new Vector2(124f, -76f),
                 new Vector2(96f, 40f));
             var logistics = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Logistics Tab",
                 "물류",
-                new Vector2(230f, -62f),
+                new Vector2(230f, -76f),
                 new Vector2(96f, 40f));
 
             var hint = CreateText(
@@ -1031,12 +1256,12 @@ namespace Canel.Game.PrototypeUI.Editor
                 panel.transform,
                 "건물을 선택한 뒤 맵 타일을 클릭하세요.",
                 12,
-                FontStyle.Normal,
-                TextAnchor.MiddleLeft,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.MutedInk);
             AnchorTopLeft(
                 hint.rectTransform,
-                new Vector2(20f, -112f),
+                new Vector2(20f, -126f),
                 new Vector2(304f, 24f));
 
             var grid = CreateUiObject("Building Grid", panel.transform);
@@ -1045,15 +1270,15 @@ namespace Canel.Game.PrototypeUI.Editor
             grid_rect.anchorMax = Vector2.one;
             grid_rect.pivot = new Vector2(0f, 1f);
             grid_rect.offsetMin = new Vector2(24f, 78f);
-            grid_rect.offsetMax = new Vector2(-24f, -148f);
+            grid_rect.offsetMax = new Vector2(-24f, -162f);
 
             var status = CreateText(
                 "Status",
                 panel.transform,
                 "건물을 선택하세요.",
                 12,
-                FontStyle.Normal,
-                TextAnchor.UpperLeft,
+                FontStyles.Normal,
+                TextAlignmentOptions.TopLeft,
                 PrototypeUiPalette.Coral);
             var status_rect = status.rectTransform;
             status_rect.anchorMin = new Vector2(0f, 0f);
@@ -1063,9 +1288,11 @@ namespace Canel.Game.PrototypeUI.Editor
             status_rect.sizeDelta = new Vector2(-40f, 48f);
 
             var view = panel.AddComponent<BuildPanelView>();
+            var visibility = AddVisibility(panel, UiEntrance.SlideRight);
             SetReference(view, "resource_tab", resource);
             SetReference(view, "production_tab", production);
             SetReference(view, "logistics_tab", logistics);
+            SetReference(view, "visibility", visibility);
             SetReference(view, "building_grid", grid_rect);
             SetReference(
                 view,
@@ -1124,17 +1351,17 @@ namespace Canel.Game.PrototypeUI.Editor
 
             var hud_transform = canvas_object.transform.Find("Prototype HUD");
 
-            if (hud_transform == null)
-            {
-                var hud_instance = InstantiatePrefab(
-                    hud_prefab,
-                    canvas_object.transform);
-                hud_instance.name = "Prototype HUD";
-                Stretch(
-                    (RectTransform)hud_instance.transform,
-                    Vector2.zero,
-                    Vector2.one);
-            }
+            if (hud_transform != null)
+                Object.DestroyImmediate(hud_transform.gameObject);
+
+            var hud_instance = InstantiatePrefab(
+                hud_prefab,
+                canvas_object.transform);
+            hud_instance.name = "Prototype HUD";
+            Stretch(
+                (RectTransform)hud_instance.transform,
+                Vector2.zero,
+                Vector2.one);
 
             if (FindRoot(scene, "EventSystem") == null)
             {
@@ -1186,27 +1413,48 @@ namespace Canel.Game.PrototypeUI.Editor
             return game_object;
         }
 
-        static Text CreateText(
+        static TMP_Text CreateText(
             string name,
             Transform parent,
             string value,
             int font_size,
-            FontStyle font_style,
-            TextAnchor alignment,
+            FontStyles font_style,
+            TextAlignmentOptions alignment,
             Color color)
         {
             var game_object = CreateUiObject(name, parent);
-            var text = game_object.AddComponent<Text>();
+            var text = game_object.AddComponent<TextMeshProUGUI>();
             text.text = value;
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = font_asset;
             text.fontSize = font_size;
             text.fontStyle = font_style;
             text.alignment = alignment;
             text.color = color;
             text.raycastTarget = false;
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Truncate;
             return text;
+        }
+
+        static UiAnimatedVisibility AddVisibility(
+            GameObject game_object,
+            UiEntrance entrance)
+        {
+            var canvas_group = game_object.AddComponent<CanvasGroup>();
+            var visibility = game_object.AddComponent<UiAnimatedVisibility>();
+            SetReference(visibility, "canvas_group", canvas_group);
+
+            var serialized = new SerializedObject(visibility);
+            serialized.FindProperty("entrance").enumValueIndex = (int)entrance;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return visibility;
+        }
+
+        static void ApplyRounded(Image image, float radius)
+        {
+            image.sprite = rounded_sprite;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 49.609375f / radius;
         }
 
         static void SetRect(GameObject game_object, Vector2 position, Vector2 size)
@@ -1270,6 +1518,77 @@ namespace Canel.Game.PrototypeUI.Editor
         {
             if (!AssetDatabase.IsValidFolder(PrefabFolder))
                 AssetDatabase.CreateFolder(FeatureFolder, "Prefabs");
+
+            EnsureFolder(FeatureFolder, "Resources");
+            EnsureFolder(FeatureFolder + "/Resources", "Fonts");
+            EnsureFolder(FeatureFolder, "Art");
+        }
+
+        static void EnsureFolder(string parent, string name)
+        {
+            var path = $"{parent}/{name}";
+
+            if (!AssetDatabase.IsValidFolder(path))
+                AssetDatabase.CreateFolder(parent, name);
+        }
+
+        static TMP_FontAsset GetOrCreateFontAsset()
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
+
+            if (existing != null)
+            {
+                if (existing.atlasWidth == 2048
+                    && existing.atlasHeight == 2048
+                    && existing.atlasTextures.Length == 1
+                    && Mathf.Approximately(existing.faceInfo.pointSize, 32f))
+                {
+                    return existing;
+                }
+
+                AssetDatabase.DeleteAsset(FontAssetPath);
+            }
+
+            var source = AssetDatabase.LoadAssetAtPath<Font>(SourceFontPath);
+            var created = TMP_FontAsset.CreateFontAsset(
+                source,
+                32,
+                4,
+                GlyphRenderMode.SDFAA,
+                2048,
+                2048,
+                AtlasPopulationMode.Dynamic,
+                false);
+            created.name = "Cafe24PROSlimFit SDF";
+            AssetDatabase.CreateAsset(created, FontAssetPath);
+
+            foreach (var atlas in created.atlasTextures)
+            {
+                atlas.name = "Cafe24PROSlimFit Atlas";
+                AssetDatabase.AddObjectToAsset(atlas, created);
+            }
+
+            created.material.name = "Cafe24PROSlimFit Material";
+            AssetDatabase.AddObjectToAsset(created.material, created);
+            EditorUtility.SetDirty(created);
+            AssetDatabase.SaveAssets();
+            return created;
+        }
+
+        static Sprite GetOrCreateRoundedSprite()
+        {
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>(RoundedSpritePath) == null)
+                AssetDatabase.CopyAsset(SourceRoundedSpritePath, RoundedSpritePath);
+
+            var importer = (TextureImporter)AssetImporter.GetAtPath(RoundedSpritePath);
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = 256f;
+            importer.spriteBorder = new Vector4(127f, 127f, 127f, 127f);
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Sprite>(RoundedSpritePath);
         }
     }
 }

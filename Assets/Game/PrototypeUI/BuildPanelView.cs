@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using Canel.Game.Commands;
 using Canel.Game.GridMap;
 using Canel.Game.Prototype;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Canel.Game.PrototypeUI
 {
@@ -12,9 +12,10 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] UiButtonView resource_tab;
         [SerializeField] UiButtonView production_tab;
         [SerializeField] UiButtonView logistics_tab;
+        [SerializeField] UiAnimatedVisibility visibility;
         [SerializeField] RectTransform building_grid;
         [SerializeField] BuildingCardView building_card_prefab;
-        [SerializeField] Text status;
+        [SerializeField] TMP_Text status;
 
         readonly List<BuildingCardView> cards = new();
 
@@ -22,6 +23,7 @@ namespace Canel.Game.PrototypeUI
         PrototypeWorldView world_view;
         PrototypeUiState state;
         BuildingCategory category;
+        bool initialized;
 
         public void Initialize(
             PrototypeWorld prototype_world,
@@ -76,14 +78,15 @@ namespace Canel.Game.PrototypeUI
 
         void OnModeChanged(PrototypeUiMode mode)
         {
-            gameObject.SetActive(mode == PrototypeUiMode.Build);
+            visibility.SetVisible(mode == PrototypeUiMode.Build, !initialized);
+            initialized = true;
         }
 
         void OnBuildingSelected(BuildingPlacementDefinition definition)
         {
             status.text = definition == null
                 ? "건물을 선택하세요."
-                : $"{definition.DisplayName} 선택 · 맵 타일을 클릭해 배치";
+                : $"{definition.DisplayName} 선택 / 맵 타일을 클릭해 배치";
             RebuildGrid();
         }
 

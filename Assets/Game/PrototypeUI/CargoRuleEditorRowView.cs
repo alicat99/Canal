@@ -1,5 +1,6 @@
 using Canel.Game.Logistics;
 using Canel.Game.Production;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,10 +9,10 @@ namespace Canel.Game.PrototypeUI
     public sealed class CargoRuleEditorRowView : MonoBehaviour
     {
         [SerializeField] Toggle enabled_toggle;
-        [SerializeField] Text item_name;
+        [SerializeField] TMP_Text item_name;
         [SerializeField] UiButtonView operation_button;
-        [SerializeField] InputField minimum_input;
-        [SerializeField] InputField maximum_input;
+        [SerializeField] TMP_InputField minimum_input;
+        [SerializeField] TMP_InputField maximum_input;
 
         ItemDefinition item;
         CargoOperation operation;
@@ -40,7 +41,7 @@ namespace Canel.Game.PrototypeUI
             if (!int.TryParse(minimum_input.text, out var minimum)
                 || !int.TryParse(maximum_input.text, out var maximum))
             {
-                error = $"{item.DisplayName}: 최소·최대량은 정수여야 합니다.";
+                error = $"{item.DisplayName}: 최소/최대량은 정수여야 합니다.";
                 return false;
             }
 

@@ -4,6 +4,7 @@
   "references": [
     "Canel.Game.PrototypeUI",
     "Unity.InputSystem",
+    "Unity.TextMeshPro",
     "UnityEngine.UI"
   ],
   "includePlatforms": [

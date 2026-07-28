@@ -3,6 +3,7 @@ using Canel.Game.GridMap;
 using Canel.Game.Logistics;
 using Canel.Game.Production;
 using NUnit.Framework;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -15,6 +16,10 @@ namespace Canel.Game.PrototypeUI.Tests
     {
         const string PrefabFolder = "Assets/Game/PrototypeUI/Prefabs";
         const string ScenePath = "Assets/Game/Prototype/Prototype.unity";
+        const string FontAssetPath =
+            "Assets/Game/PrototypeUI/Resources/Fonts/Cafe24PROSlimFit SDF.asset";
+        const string RoundedSpritePath =
+            "Assets/Game/PrototypeUI/Art/RoundedRectangle.png";
 
         [Test]
         public void CommonPrefabs_ContainReusableViewComponents()
@@ -28,6 +33,42 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(progress.GetComponent<UiProgressBar>(), Is.Not.Null);
             Assert.That(progress.transform.Find("Fill"), Is.Not.Null);
             Assert.That(input.GetComponent<UiInputFieldView>(), Is.Not.Null);
+            Assert.That(input.GetComponent<TMP_InputField>(), Is.Not.Null);
+            Assert.That(button.GetComponent<UiButtonMotion>(), Is.Not.Null);
+        }
+
+        [Test]
+        public void CommonPrefabs_UseSlicedRoundedSprite()
+        {
+            var rounded_sprite =
+                AssetDatabase.LoadAssetAtPath<Sprite>(RoundedSpritePath);
+
+            Assert.That(rounded_sprite, Is.Not.Null);
+
+            foreach (var name in new[]
+                     {
+                         "UiPanel",
+                         "UiButton",
+                         "UiInputField",
+                         "UiProgressBar"
+                     })
+            {
+                var image = LoadPrefab(name).GetComponent<Image>();
+
+                Assert.That(image.sprite, Is.SameAs(rounded_sprite), name);
+                Assert.That(image.type, Is.EqualTo(Image.Type.Sliced), name);
+                Assert.That(image.pixelsPerUnitMultiplier, Is.GreaterThan(0f), name);
+            }
+        }
+
+        [Test]
+        public void ExportRequirementRow_IsTopAnchored()
+        {
+            var row = (RectTransform)LoadPrefab("ExportRequirementRow").transform;
+
+            Assert.That(row.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
+            Assert.That(row.anchorMax, Is.EqualTo(new Vector2(0f, 1f)));
+            Assert.That(row.pivot, Is.EqualTo(new Vector2(0f, 1f)));
         }
 
         [Test]
@@ -86,7 +127,7 @@ namespace Canel.Game.PrototypeUI.Tests
 
             Assert.That(card.Definition, Is.SameAs(definition));
             Assert.That(
-                instance.transform.Find("Building Name").GetComponent<Text>().text,
+                instance.transform.Find("Building Name").GetComponent<TMP_Text>().text,
                 Is.EqualTo("창고"));
             Assert.That(instance.GetComponent<UiButtonView>(), Is.Not.Null);
 
@@ -107,9 +148,16 @@ namespace Canel.Game.PrototypeUI.Tests
             var cargo_modal = hud.transform.Find("Cargo Rule Modal");
             var build_panel = hud.transform.Find("Build Panel");
             var card_rect = (RectTransform)card;
+            var route_rect = (RectTransform)route_panel;
+            var build_rect = (RectTransform)build_panel;
+            var stop_rect = (RectTransform)stop_panel;
 
             Assert.That(card_rect.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
             Assert.That(card_rect.anchorMax, Is.EqualTo(new Vector2(0f, 1f)));
+            Assert.That(card_rect.sizeDelta, Is.EqualTo(new Vector2(390f, 270f)));
+            Assert.That(card.Find("Title"), Is.Null);
+            Assert.That(card.Find("Order Subtitle"), Is.Not.Null);
+            Assert.That(card.Find("Order Badge"), Is.Not.Null);
             Assert.That(requirements.pivot, Is.EqualTo(new Vector2(0f, 1f)));
             Assert.That(PrefabUtility.IsAnyPrefabInstanceRoot(card.gameObject), Is.True);
             Assert.That(PrefabUtility.IsAnyPrefabInstanceRoot(pause.gameObject), Is.True);
@@ -117,7 +165,13 @@ namespace Canel.Game.PrototypeUI.Tests
                 PrefabUtility.IsAnyPrefabInstanceRoot(time_progress.gameObject),
                 Is.True);
             Assert.That(mode_rail.GetComponent<ModeRailView>(), Is.Not.Null);
+            Assert.That(hud.transform.Find("Mode Caption"), Is.Not.Null);
             Assert.That(route_panel.GetComponent<RoutePanelView>(), Is.Not.Null);
+            Assert.That(route_rect.anchorMin, Is.EqualTo(new Vector2(1f, 0f)));
+            Assert.That(route_rect.anchorMax, Is.EqualTo(new Vector2(1f, 1f)));
+            Assert.That(
+                route_panel.GetComponent<UiAnimatedVisibility>(),
+                Is.Not.Null);
             Assert.That(
                 route_panel.Find("Route Search").GetComponent<UiInputFieldView>(),
                 Is.Not.Null);
@@ -125,9 +179,42 @@ namespace Canel.Game.PrototypeUI.Tests
                 stop_panel.GetComponent<RouteStopPanelView>(),
                 Is.Not.Null);
             Assert.That(
+                stop_panel.GetComponent<UiAnimatedVisibility>(),
+                Is.Not.Null);
+            Assert.That(stop_rect.anchorMin, Is.EqualTo(new Vector2(0f, 0f)));
+            Assert.That(stop_rect.anchorMax, Is.EqualTo(new Vector2(1f, 0f)));
+            Assert.That(stop_rect.sizeDelta.x, Is.EqualTo(-392f));
+            Assert.That(
                 cargo_modal.GetComponent<CargoRuleModalView>(),
                 Is.Not.Null);
+            Assert.That(
+                cargo_modal.GetComponent<UiAnimatedVisibility>(),
+                Is.Not.Null);
             Assert.That(build_panel.GetComponent<BuildPanelView>(), Is.Not.Null);
+            Assert.That(build_rect.anchorMin, Is.EqualTo(new Vector2(1f, 0f)));
+            Assert.That(build_rect.anchorMax, Is.EqualTo(new Vector2(1f, 1f)));
+            Assert.That(
+                build_panel.GetComponent<UiAnimatedVisibility>(),
+                Is.Not.Null);
+        }
+
+        [Test]
+        public void HudPrefab_UsesCafe24TmpForEveryText()
+        {
+            var hud = LoadPrefab("PrototypeHud");
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
+            var texts = hud.GetComponentsInChildren<TMP_Text>(true);
+
+            Assert.That(font, Is.Not.Null);
+            Assert.That(font.sourceFontFile.name, Is.EqualTo("Cafe24PROSlimFit"));
+            Assert.That(font.atlasWidth, Is.EqualTo(2048));
+            Assert.That(font.atlasHeight, Is.EqualTo(2048));
+            Assert.That(font.atlasTextures, Has.Length.EqualTo(1));
+            Assert.That(texts, Is.Not.Empty);
+            Assert.That(hud.GetComponentsInChildren<Text>(true), Is.Empty);
+
+            foreach (var text in texts)
+                Assert.That(text.font, Is.SameAs(font), text.name);
         }
 
         [Test]
