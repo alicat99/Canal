@@ -108,14 +108,14 @@ namespace Canel.Game.PrototypeUI
             if (order_changed || !layout_initialized)
                 ApplyRequirementLayout(layout_initialized);
 
+            var is_paused = runner.Clock.IsPaused;
+            var is_fast = runner.Clock.Speed > 1f;
             time_progress.SetProgress(
-                (float)exports.RemainingTicks / order.TimeLimitTicks);
+                (float)exports.RemainingTicks / order.TimeLimitTicks,
+                !is_fast);
             remaining_time.text = FormatRemainingTime(
                 exports.RemainingTicks,
                 runner.Clock.TickSeconds);
-
-            var is_paused = runner.Clock.IsPaused;
-            var is_fast = runner.Clock.Speed > 1f;
             pause_button.SetSelected(is_paused);
             play_button.SetSelected(!is_paused && !is_fast);
             fast_button.SetSelected(!is_paused && is_fast);

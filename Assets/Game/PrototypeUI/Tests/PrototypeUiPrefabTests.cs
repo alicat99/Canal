@@ -89,6 +89,22 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void ProgressBar_CanApplyValueImmediately()
+        {
+            var instance = Object.Instantiate(LoadPrefab("UiProgressBar"));
+            var progress = instance.GetComponent<UiProgressBar>();
+            var fill = (RectTransform)instance.transform.Find("Fill");
+            progress.SetProgress(1f);
+
+            progress.SetProgress(0.25f, false);
+
+            Assert.That(progress.Progress, Is.EqualTo(0.25f));
+            Assert.That(fill.anchorMax.x, Is.EqualTo(0.25f));
+
+            Object.DestroyImmediate(instance);
+        }
+
+        [Test]
         public void CargoRuleRow_BuildsBoundRule()
         {
             var instance = Object.Instantiate(LoadPrefab("CargoRuleEditorRow"));

@@ -14,11 +14,11 @@ namespace Canel.Game.PrototypeUI
 
         public float Progress => target_progress;
 
-        public void SetProgress(float progress)
+        public void SetProgress(float progress, bool animated = true)
         {
             target_progress = Mathf.Clamp01(progress);
 
-            if (initialized)
+            if (initialized && animated)
                 return;
 
             displayed_progress = target_progress;
