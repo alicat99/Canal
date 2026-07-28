@@ -40,6 +40,8 @@ namespace Canel.Game.GridMap.Tests
         {
             var map = PrototypeMapFactory.Create();
 
+            Assert.That(map.Width, Is.EqualTo(36));
+            Assert.That(map.Height, Is.EqualTo(24));
             Assert.That(map.IsNavigable(new GridPosition(4, 3)), Is.True);
             Assert.That(map.IsNavigable(new GridPosition(10, 7)), Is.True);
             Assert.That(map.IsNavigable(new GridPosition(1, 4)), Is.True);
@@ -50,6 +52,9 @@ namespace Canel.Game.GridMap.Tests
             Assert.That(map.GetResource(new GridPosition(14, 5)).Value.Value,
                 Is.EqualTo("coal"));
             Assert.That(map.GetBuilding(new GridPosition(7, 2)), Is.EqualTo("export_port"));
+            Assert.That(map.GetSurface(new GridPosition(0, 0)), Is.EqualTo(SurfaceType.Sea));
+            Assert.That(map.GetSurface(new GridPosition(35, 1)), Is.EqualTo(SurfaceType.Sea));
+            Assert.That(map.GetSurface(new GridPosition(7, 2)), Is.EqualTo(SurfaceType.Land));
         }
     }
 }

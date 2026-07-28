@@ -1,4 +1,3 @@
-using Canel.Game.Commands;
 using Canel.Game.Simulation;
 using UnityEngine;
 
@@ -12,10 +11,7 @@ namespace Canel.Game.Prototype
         {
             World = PrototypeWorldFactory.Create();
             GetComponent<SimulationRunner>().Initialize(World.Systems);
-            GetComponent<PrototypeCommandPanel>().Initialize(World.Application);
-            GetComponent<PrototypeFeedbackView>().Initialize(
-                World,
-                GetComponent<SimulationRunner>());
+            GetComponent<PrototypeWorldView>().Initialize(World);
         }
     }
 }

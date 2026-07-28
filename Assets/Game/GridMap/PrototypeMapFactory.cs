@@ -4,8 +4,8 @@ namespace Canel.Game.GridMap
 {
     public static class PrototypeMapFactory
     {
-        public const int Width = 15;
-        public const int Height = 11;
+        public const int Width = 36;
+        public const int Height = 24;
 
         public static GridMapState Create()
         {
@@ -41,8 +41,10 @@ namespace Canel.Game.GridMap
 
         static void AddSeaAndExportPort(GridMapState map)
         {
-            map.SetSurface(new GridPosition(7, 0), SurfaceType.Sea);
-            map.SetSurface(new GridPosition(7, 1), SurfaceType.Sea);
+            for (var y = 0; y < 2; y++)
+            for (var x = 0; x < Width; x++)
+                map.SetSurface(new GridPosition(x, y), SurfaceType.Sea);
+
             map.SetBuilding(new GridPosition(7, 2), "export_port");
         }
 
@@ -52,6 +54,10 @@ namespace Canel.Game.GridMap
             map.SetResource(new GridPosition(0, 6), new DefinitionId("copper_ore"));
             map.SetResource(new GridPosition(14, 5), new DefinitionId("coal"));
             map.SetTerrain(new GridPosition(2, 9), new DefinitionId("rock"));
+            map.SetTerrain(new GridPosition(17, 4), new DefinitionId("rock"));
+            map.SetTerrain(new GridPosition(22, 8), new DefinitionId("rock"));
+            map.SetTerrain(new GridPosition(28, 13), new DefinitionId("rock"));
+            map.SetTerrain(new GridPosition(31, 19), new DefinitionId("rock"));
         }
 
         static void SetHorizontalWater(GridMapState map, int first_x, int last_x, int y)

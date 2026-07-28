@@ -7,17 +7,14 @@
 
 - `Main Camera`와 `Directional Light`
 - `Prototype` GameObject
-- `SimulationRunner`, `PrototypeBootstrap`, `PrototypeCommandPanel`,
-  `PrototypeFeedbackView`, `GridMapGizmo`
+- `SimulationRunner`, `PrototypeBootstrap`, `PrototypeWorldView`
 - `SimulationSettings` 에셋이 연결된 `SimulationRunner`
 
-Game 뷰 왼쪽에는 Command 조작 패널, 오른쪽에는 15×11 고정 맵이 표시된다.
-호선은 생성 순서대로 빨강·보라·노랑·민트색으로 구분되며, 선박 박스에는 호선
-첫 글자와 총 화물량이 표시된다.
-선박 색상은 흰색 이동, 노란색 추종, 빨간색 반대 방향 감속, 주황색 대기, 회색
-정박을 뜻한다. 상단에서 수출 요구와 잔여 tick을 확인하고 일시정지·1/4배속을
-전환할 수 있다. 아무 명령도 입력하지 않으면 고정 운송 구성이 세 주문을 모두
-완료해 `수출 성공`으로 끝나야 한다.
+Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 두 행은
+넓은 바다이고 수출항은 바다와 내륙 수로 사이에 놓인다. 육지, 수로, 바다,
+자원, 지형, 건물과 선박이 서로 다른 색과 크기로 구분되어야 한다. 선박 색상은
+밝은색 이동, 노란색 추종, 빨간색 반대 방향 감속, 주황색 대기, 회색 정박을
+뜻한다.
 
 검증된 Game 뷰는 `Validation/prototype-playmode-verified.png`에 기록되어 있다.
 
@@ -29,7 +26,7 @@ tick 동안 생산·항구·교통·수출을 통합 실행해 세 수출 주문
 
 Scene 구성의 진입점은 `PrototypeBootstrap`이다. `Awake`에서
 `PrototypeWorldFactory.Create()`로 순수 시뮬레이션 상태를 만들고 같은
-GameObject의 Runner와 두 UI에 전달한다.
+GameObject의 Runner와 `PrototypeWorldView`에 전달한다.
 
 ```csharp
 var world = PrototypeWorldFactory.Create();
@@ -47,9 +44,10 @@ clock.Advance(frame_seconds);
 |---|---|
 | `PrototypeWorld.cs` | 통합 시뮬레이션의 공개 상태와 시스템 묶음 |
 | `PrototypeWorldFactory.cs` | 고정 맵 콘텐츠, 생산·호선·창고·수출 구성 연결 |
-| `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 UI에 연결 |
+| `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
+| `PrototypeWorldView.cs` | 맵과 선박 상태를 실제 GameObject로 생성·갱신 |
 | `PrototypeFeedbackView.cs` | 호선, 화물, 교통 상태와 수출 현황 표시 |
-| `Tests/PrototypeWorldTests.cs` | 전체 시스템 500-tick 통합 검증 |
+| `Tests/PrototypeWorldTests.cs` | 통합 수출과 실제 월드 GameObject 생성 검증 |
 
 `PrototypeWorldFactory`의 콘텐츠 수치만 프로토타입 범위다. 생산, 재고, 호선,
 교통, 창고, Command와 수출 규칙은 각 정식 기능 어셈블리의 구현을 그대로

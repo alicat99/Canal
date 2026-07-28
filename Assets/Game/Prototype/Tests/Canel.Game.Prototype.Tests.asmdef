@@ -3,6 +3,7 @@
   "rootNamespace": "Canel.Game.Prototype.Tests",
   "references": [
     "Canel.Game.Exports",
+    "Canel.Game.GridMap",
     "Canel.Game.Prototype",
     "Canel.Game.Routes",
     "Canel.Game.Simulation"

@@ -267,9 +267,7 @@ GameObject:
   - component: {fileID: 850239975}
   - component: {fileID: 850239974}
   - component: {fileID: 850239973}
-  - component: {fileID: 850239972}
-  - component: {fileID: 850239971}
-  - component: {fileID: 850239970}
+  - component: {fileID: 850239976}
   m_Layer: 0
   m_Name: Prototype
   m_TagString: Untagged
@@ -277,43 +275,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &850239970
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 850239969}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 82bcb84f07aa0dc44ba12cda7d07b616, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Canel.Game.GridMap::Canel.Game.GridMap.GridMapGizmo
-  cell_size: 1
---- !u!114 &850239971
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 850239969}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 59e980ca38eb0a044bdd8478deca2c9b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Canel.Game.Prototype::Canel.Game.Prototype.PrototypeFeedbackView
---- !u!114 &850239972
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 850239969}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f746c0e2cadc05744b944f44fcf7390f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Canel.Game.Commands::Canel.Game.Commands.PrototypeCommandPanel
 --- !u!114 &850239973
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -354,6 +315,29 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &850239976
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 850239969}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c48efe0d86c0a394f9c1338f1fad611f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Canel.Game.Prototype::Canel.Game.Prototype.PrototypeWorldView
+  cell_size: 1
+  tile_gap: 0.04
+  land_color: {r: 0.68, g: 0.77, b: 0.52, a: 1}
+  alternate_land_color: {r: 0.62, g: 0.72, b: 0.47, a: 1}
+  water_color: {r: 0.42, g: 0.72, b: 0.7, a: 1}
+  sea_color: {r: 0.2, g: 0.52, b: 0.62, a: 1}
+  resource_color: {r: 0.9, g: 0.44, b: 0.32, a: 1}
+  terrain_color: {r: 0.43, g: 0.42, b: 0.34, a: 1}
+  building_color: {r: 0.91, g: 0.77, b: 0.42, a: 1}
+  vessel_color: {r: 0.97, g: 0.94, b: 0.83, a: 1}
+  vessel_move_speed: 7
 --- !u!1 &1114598256
 GameObject:
   m_ObjectHideFlags: 0

@@ -9,10 +9,13 @@ EditMode에서 `Canel.Game.GridMap.Tests`를 실행한다.
 - 일반 선박은 `Water`만 통행하고 `Sea`에는 진입하지 못하는지 검증한다.
 - 고정 검증 맵에 중앙 루프, 구리 2지선, 석탄 1지선, 자원과 수출항이 포함되는지
   검증한다.
+- 36×24 맵의 남쪽 두 행 전체가 바다이고 수출항이 그 해안에 접하는지
+  검증한다.
 
-Scene에서 확인하려면 빈 `GameObject`에 `GridMapGizmo`를 추가한다. Scene 뷰에서
-초록색 육지, 밝은 파란색 수로, 진한 파란색 바다, 주황색 자원, 회색 지형과
-흰색 수출항 윤곽이 보여야 한다. Gizmo 표시가 켜져 있어야 한다.
+Scene에서 확인하려면 `Assets/Game/Prototype/Prototype.unity`를 실행한다.
+`PrototypeWorldView`가 표면, 자원, 지형, 건물과 선박을 실제
+`GameObject`와 `SpriteRenderer`로 생성한다. 남쪽 해안 전체에 바다가 이어지고,
+수출항은 바다와 내륙 수로 사이에 있어야 한다.
 
 ## 2. 기능 사용법
 
@@ -20,7 +23,7 @@ Scene에서 확인하려면 빈 `GameObject`에 `GridMapGizmo`를 추가한다. 
 `GridPosition`을 사용한다.
 
 ```csharp
-var map = new GridMapState(15, 11);
+var map = new GridMapState(36, 24);
 var tile = new GridPosition(4, 3);
 map.SetSurface(tile, SurfaceType.Water);
 map.SetVessel(tile, "vessel-1");
@@ -38,8 +41,9 @@ map.SetVessel(tile, "vessel-1");
 | `SurfaceType.cs` | 육지, 수로와 바다 구분 |
 | `GridMapState.cs` | 표면·자원·지형·건물·선박 레이어 상태 소유 |
 | `PrototypeMapFactory.cs` | 최소 재미 검증용 고정 맵 위상 구성 |
-| `GridMapGizmo.cs` | 맵 상태를 Scene 뷰 Gizmo로 표현 |
+| `GridMapGizmo.cs` | 필요할 때 맵 상태를 Scene 뷰 Gizmo로 확인하는 보조 도구 |
 | `Tests/GridMapStateTests.cs` | 레이어 독립성, 통행 규칙과 고정 맵 검증 |
 
 `Canel.Game.GridMap`은 정의 ID를 위해 `Canel.Game.Simulation`만 참조한다.
+실제 Game 뷰 표현은 Prototype 기능의 `PrototypeWorldView`가 담당한다.
 `GridMapGizmo`는 상태를 읽기만 하며 건설이나 교통 규칙을 구현하지 않는다.
