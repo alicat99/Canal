@@ -106,6 +106,9 @@ namespace Canel.Game.Prototype.Tests
                 fill.color,
                 Is.EqualTo(RouteColorProvider.Get(world.Vessels[0].Route.Id)));
             Assert.That(
+                outline.sprite.bounds.size.y,
+                Is.EqualTo(0.76f).Within(0.001f));
+            Assert.That(
                 (outline.sprite.bounds.size.x - fill.sprite.bounds.size.x) * 0.5f,
                 Is.EqualTo(VesselAppearance.OutlineThickness).Within(0.001f));
             Assert.That(
@@ -134,7 +137,7 @@ namespace Canel.Game.Prototype.Tests
                 Is.EqualTo(Canel.Game.Traffic.TrafficStatus.OpposingTraffic));
             Assert.That(
                 world.Traffic.GetSpeedMultiplier("passing-east"),
-                Is.EqualTo(0.2f));
+                Is.EqualTo(0.05f));
         }
 
         [Test]

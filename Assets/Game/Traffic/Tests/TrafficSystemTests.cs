@@ -76,7 +76,12 @@ namespace Canel.Game.Traffic.Tests
 
             Assert.That(eastbound.Position, Is.EqualTo(new GridPosition(0, 0)));
             Assert.That(westbound.Position, Is.EqualTo(new GridPosition(1, 0)));
-            Assert.That(traffic.GetSpeedMultiplier(eastbound.InstanceId), Is.EqualTo(0.2f));
+            Assert.That(
+                traffic.GetSpeedMultiplier(eastbound.InstanceId),
+                Is.EqualTo(0.05f));
+            Assert.That(
+                traffic.GetSpeedMultiplier(westbound.InstanceId),
+                Is.EqualTo(0.05f));
             Assert.That(traffic.GetStatus(westbound.InstanceId),
                 Is.EqualTo(TrafficStatus.OpposingTraffic));
         }

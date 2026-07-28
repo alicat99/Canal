@@ -7,7 +7,7 @@ namespace Canel.Game.Traffic
 {
     public sealed class TrafficSystem : ISimulationSystem
     {
-        const float OpposingSpeedMultiplier = 0.2f;
+        const float OpposingSpeedMultiplier = 0.05f;
 
         readonly GridMapState map;
         readonly IReadOnlyList<VesselState> vessels;
