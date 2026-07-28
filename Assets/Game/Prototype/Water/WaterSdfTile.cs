@@ -39,18 +39,6 @@ namespace Canel.Game.Prototype.Water
 
     static class WaterSdfTileUtility
     {
-        static readonly Vector3Int[] NeighborOffsets =
-        {
-            new(0, 1, 0),
-            new(1, 1, 0),
-            new(1, 0, 0),
-            new(1, -1, 0),
-            new(0, -1, 0),
-            new(-1, -1, 0),
-            new(-1, 0, 0),
-            new(-1, 1, 0)
-        };
-
         public static void RefreshNeighbors(
             Vector3Int position,
             ITilemap tilemap)
@@ -66,9 +54,16 @@ namespace Canel.Game.Prototype.Water
         {
             byte mask = 0;
 
-            for (var index = 0; index < NeighborOffsets.Length; index++)
+            for (var index = 0;
+                 index < WaterCornerRadiusPolicy.NeighborCount;
+                 index++)
             {
-                if (tilemap.GetTile(position + NeighborOffsets[index])
+                var offset =
+                    WaterCornerRadiusPolicy.GetNeighborOffset(index);
+                var neighbor = position
+                    + new Vector3Int(offset.x, offset.y, 0);
+
+                if (tilemap.GetTile(neighbor)
                     is WaterSdfTile)
                 {
                     mask |= (byte)(1 << index);

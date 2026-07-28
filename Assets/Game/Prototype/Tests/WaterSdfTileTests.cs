@@ -21,6 +21,7 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(tile_set.Atlas.mipmapCount, Is.EqualTo(1));
             Assert.That(tile_set.Atlas.filterMode, Is.EqualTo(FilterMode.Bilinear));
             Assert.That(tile_set.CornerRadius, Is.EqualTo(0.5f));
+            Assert.That(tile_set.ExtendedCornerRadius, Is.EqualTo(0.8f));
 
             for (var mask = 0; mask < 256; mask++)
             {
@@ -33,6 +34,32 @@ namespace Canel.Game.Prototype.Tests
             }
 
             Assert.That(texture_rects, Has.Count.EqualTo(512));
+        }
+
+        [Test]
+        public void CornerRadius_ExtendsOnlyForThreeWaterConcaveCorner()
+        {
+            var concave_mask =
+                (byte)((1 << 2) | (1 << 3) | (1 << 4));
+            var two_water_mask = (byte)((1 << 2) | (1 << 4));
+
+            Assert.That(
+                WaterCornerRadiusPolicy.CanUseExtendedRadius(
+                    false,
+                    concave_mask,
+                    WaterTileCorner.SouthEast),
+                Is.True);
+            Assert.That(
+                WaterCornerRadiusPolicy.CanUseExtendedRadius(
+                    false,
+                    two_water_mask,
+                    WaterTileCorner.SouthEast),
+                Is.False);
+            Assert.That(
+                WaterCornerRadiusPolicy.HasExtendedCorner(
+                    true,
+                    0),
+                Is.False);
         }
 
         [Test]

@@ -18,3 +18,4 @@ MonoBehaviour:
   columns: 16
   sdf_range: 0.5
   corner_radius: 0.5
+  extended_corner_radius: 0.8

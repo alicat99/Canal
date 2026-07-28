@@ -16,6 +16,8 @@ namespace Canel.Game.Prototype.Water
         [SerializeField, Min(1)] int columns = 16;
         [SerializeField, Min(0.01f)] float sdf_range = 0.5f;
         [SerializeField, Range(0f, 0.5f)] float corner_radius = 0.5f;
+        [SerializeField, Range(0.5f, 1f)]
+        float extended_corner_radius = 0.8f;
 
         Sprite[] sprites;
 
@@ -25,6 +27,7 @@ namespace Canel.Game.Prototype.Water
         public int Columns => columns;
         public float SdfRange => sdf_range;
         public float CornerRadius => corner_radius;
+        public float ExtendedCornerRadius => extended_corner_radius;
 
         public Sprite GetSprite(byte neighbor_mask)
         {
@@ -55,7 +58,8 @@ namespace Canel.Game.Prototype.Water
             int sprite_padding,
             int atlas_columns,
             float distance_range,
-            float tile_corner_radius)
+            float tile_corner_radius,
+            float extended_tile_corner_radius)
         {
             atlas = texture;
             tile_resolution = resolution;
@@ -63,6 +67,7 @@ namespace Canel.Game.Prototype.Water
             columns = atlas_columns;
             sdf_range = distance_range;
             corner_radius = tile_corner_radius;
+            extended_corner_radius = extended_tile_corner_radius;
             ReleaseSprites();
         }
 

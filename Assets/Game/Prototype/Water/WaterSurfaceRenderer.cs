@@ -228,27 +228,33 @@ namespace Canel.Game.Prototype.Water
             if (map.GetSurface(position) != SurfaceType.Land)
                 return false;
 
-            return IsWater(position, 1, 0)
-                && IsWater(position, 0, 1)
-                && IsWater(position, 1, 1)
-                || IsWater(position, 1, 0)
-                && IsWater(position, 0, -1)
-                && IsWater(position, 1, -1)
-                || IsWater(position, -1, 0)
-                && IsWater(position, 0, -1)
-                && IsWater(position, -1, -1)
-                || IsWater(position, -1, 0)
-                && IsWater(position, 0, 1)
-                && IsWater(position, -1, 1);
+            return WaterCornerRadiusPolicy.HasExtendedCorner(
+                false,
+                BuildNeighborMask(position));
         }
 
-        bool IsWater(GridPosition origin, int offset_x, int offset_y)
+        byte BuildNeighborMask(GridPosition origin)
         {
-            var position = new GridPosition(
-                origin.X + offset_x,
-                origin.Y + offset_y);
-            return IsInsideMap(position)
-                && IsWaterSurface(map.GetSurface(position));
+            byte mask = 0;
+
+            for (var index = 0;
+                 index < WaterCornerRadiusPolicy.NeighborCount;
+                 index++)
+            {
+                var offset =
+                    WaterCornerRadiusPolicy.GetNeighborOffset(index);
+                var position = new GridPosition(
+                    origin.X + offset.x,
+                    origin.Y + offset.y);
+
+                if (IsInsideMap(position)
+                    && IsWaterSurface(map.GetSurface(position)))
+                {
+                    mask |= (byte)(1 << index);
+                }
+            }
+
+            return mask;
         }
 
         static bool IsWaterSurface(SurfaceType surface)

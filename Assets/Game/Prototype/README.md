@@ -17,6 +17,12 @@ Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 
 밝은색 이동, 노란색 추종, 빨간색 반대 방향 감속, 주황색 대기, 회색 정박을
 뜻한다.
 
+수역은 거대한 육지 Sprite 위의 SDF Tilemap으로 표시된다. 하나의 꼭짓점을
+공유하는 네 셀 중 정확히 세 셀이 수역이면 해당 오목한 수변의 반지름이
+타일 너비의 `0.8`까지 확장되어야 한다. 한 셀짜리 끝부분과 두 대 두로 갈리는
+모호한 연결은 이웃 타일을 침범하지 않도록 `0.5`를 유지해야 한다. 생성 에셋을
+갱신하려면 `Canel > Prototype > Regenerate Water SDF Assets`를 실행한다.
+
 마우스 오른쪽 버튼을 누른 채 드래그하면 맵이 패닝되고 휠을 굴리면 줌이
 변경된다. 최대 축소 상태에서도 맵 전체가 한 화면에 들어오지 않아야 한다.
 어느 방향으로 이동하거나 화면 비율이 바뀌어도 카메라 배경이 드러나지 않아야
@@ -76,11 +82,18 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `PrototypeWorldView.cs` | 맵·건물과 tick별 선박 이동 경로를 실제 GameObject로 표현 |
 | `VesselMotionPath.cs` | 다중 tick 선박 위치를 순서대로 소비하는 표현용 웨이포인트 큐 |
 | `PrototypeMapCameraController.cs` | 우클릭 패닝, 휠 줌과 맵 경계 제한 |
+| `Water/WaterCornerRadiusPolicy.cs` | 수변 꼭짓점별 `0.8` 확장 가능 여부와 `0.5` 기본 반지름 결정 |
+| `Water/WaterSdfTileSet.cs` | 512개 SDF Sprite와 두 단계 반지름 설정 소유 |
+| `Water/WaterSdfTile.cs` | 수역 중심 셀의 8방향 이웃 마스크를 SDF Sprite로 변환 |
+| `Water/WaterSdfLandTile.cs` | 육지 중심 셀에 필요한 오목한 수역 모서리 표현 |
+| `Water/WaterSurfaceRenderer.cs` | 시뮬레이션 지형을 육지 Sprite와 수역 Tilemap 표현으로 연결 |
+| `Water/Editor/WaterSdfAssetGenerator.cs` | 반지름 정책을 적용한 512개 SDF atlas와 Tile 에셋 생성 |
 | `GridMapGizmo.cs` | 고정 맵을 Scene 뷰에서 확인하는 보조 도구 |
 | `PrototypeCommandPanel.cs` | Command API를 호출하는 이전 IMGUI 검증 패널 |
 | `PrototypeFeedbackView.cs` | 현재 Scene에서 제거된 이전 IMGUI 피드백 구현 |
 | `Tests/PrototypeWorldTests.cs` | 통합 수출, 월드 생성과 카메라 경계 검증 |
 | `Tests/VesselMotionPathTests.cs` | 다중 tick 경로의 모서리 순서와 중복 위치 제거 검증 |
+| `Tests/WaterSdfTileTests.cs` | SDF atlas 구성, 8방향 마스크와 적응형 반지름 정책 검증 |
 
 `PrototypeWorldFactory`의 콘텐츠 수치만 프로토타입 범위다. 생산, 재고, 호선,
 교통, 창고, Command와 수출 규칙은 각 정식 기능 어셈블리의 구현을 그대로

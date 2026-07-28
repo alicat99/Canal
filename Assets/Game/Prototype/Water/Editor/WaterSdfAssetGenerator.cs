@@ -25,23 +25,12 @@ namespace Canel.Game.Prototype.Water.Editor
         const int NeighborMaskCount = 256;
         const int MaskCount = NeighborMaskCount * 2;
         const float SdfRange = 0.5f;
-        const float CornerRadius = 0.5f;
         const float DistanceInfinity = 1e20f;
         const int SmoothingPassCount = 2;
-        static readonly int SmoothingBoxRadius = Mathf.CeilToInt(
-            CornerRadius * TileResolution / SmoothingPassCount);
-
-        static readonly Vector2Int[] NeighborOffsets =
-        {
-            new(0, 1),
-            new(1, 1),
-            new(1, 0),
-            new(1, -1),
-            new(0, -1),
-            new(-1, -1),
-            new(-1, 0),
-            new(-1, 1)
-        };
+        static readonly int BaseSmoothingBoxRadius = BoxRadius(
+            WaterCornerRadiusPolicy.BaseRadius);
+        static readonly int ExtendedSmoothingBoxRadius = BoxRadius(
+            WaterCornerRadiusPolicy.ExtendedRadius);
 
         [MenuItem("Canel/Prototype/Regenerate Water SDF Assets")]
         public static void Generate()
@@ -64,7 +53,8 @@ namespace Canel.Game.Prototype.Water.Editor
                 Padding,
                 Columns,
                 SdfRange,
-                CornerRadius);
+                WaterCornerRadiusPolicy.BaseRadius,
+                WaterCornerRadiusPolicy.ExtendedRadius);
             EditorUtility.SetDirty(tile_set);
 
             var tile = LoadOrCreate<WaterSdfTile>(TilePath);
@@ -125,7 +115,7 @@ namespace Canel.Game.Prototype.Water.Editor
             var margin =
                 Mathf.CeilToInt(SdfRange * TileResolution)
                 + Padding
-                + SmoothingBoxRadius * SmoothingPassCount
+                + ExtendedSmoothingBoxRadius * SmoothingPassCount
                 + 2;
             var field_size = TileResolution + margin * 2;
             var raw_water = new float[field_size * field_size];
@@ -140,15 +130,33 @@ namespace Canel.Game.Prototype.Water.Editor
                     IsOccupied(point, occupied) ? 1f : 0f;
             }
 
-            var smoothed_water = Smooth(
+            var base_water = Smooth(
                 raw_water,
                 field_size,
-                SmoothingBoxRadius,
+                BaseSmoothingBoxRadius,
+                SmoothingPassCount);
+            var extended_water = Smooth(
+                raw_water,
+                field_size,
+                ExtendedSmoothingBoxRadius,
                 SmoothingPassCount);
             var water_mask = new bool[raw_water.Length];
 
             for (var index = 0; index < water_mask.Length; index++)
-                water_mask[index] = smoothed_water[index] >= 0.5f;
+            {
+                var field_x = index % field_size;
+                var field_y = index / field_size;
+                var point = new Vector2(
+                    (field_x - margin + 0.5f) / TileResolution,
+                    (field_y - margin + 0.5f) / TileResolution);
+                var density = UsesExtendedRadius(
+                    point,
+                    center_is_water,
+                    mask)
+                    ? extended_water[index]
+                    : base_water[index];
+                water_mask[index] = density >= 0.5f;
+            }
 
             var distance_to_water =
                 SquaredDistanceTransform(water_mask, field_size);
@@ -346,16 +354,74 @@ namespace Canel.Game.Prototype.Water.Editor
             var occupied = new bool[3, 3];
             occupied[1, 1] = center_is_water;
 
-            for (var index = 0; index < NeighborOffsets.Length; index++)
+            for (var index = 0;
+                 index < WaterCornerRadiusPolicy.NeighborCount;
+                 index++)
             {
                 if ((mask & (1 << index)) == 0)
                     continue;
 
-                var offset = NeighborOffsets[index];
+                var offset =
+                    WaterCornerRadiusPolicy.GetNeighborOffset(index);
                 occupied[offset.x + 1, offset.y + 1] = true;
             }
 
             return occupied;
+        }
+
+        static bool UsesExtendedRadius(
+            Vector2 point,
+            bool center_is_water,
+            byte neighbor_mask)
+        {
+            return IsInsideExtendedCorner(
+                    point,
+                    center_is_water,
+                    neighbor_mask,
+                    WaterTileCorner.NorthEast,
+                    new Vector2(1f, 1f))
+                || IsInsideExtendedCorner(
+                    point,
+                    center_is_water,
+                    neighbor_mask,
+                    WaterTileCorner.SouthEast,
+                    new Vector2(1f, 0f))
+                || IsInsideExtendedCorner(
+                    point,
+                    center_is_water,
+                    neighbor_mask,
+                    WaterTileCorner.SouthWest,
+                    Vector2.zero)
+                || IsInsideExtendedCorner(
+                    point,
+                    center_is_water,
+                    neighbor_mask,
+                    WaterTileCorner.NorthWest,
+                    new Vector2(0f, 1f));
+        }
+
+        static bool IsInsideExtendedCorner(
+            Vector2 point,
+            bool center_is_water,
+            byte neighbor_mask,
+            WaterTileCorner corner,
+            Vector2 vertex)
+        {
+            return WaterCornerRadiusPolicy.CanUseExtendedRadius(
+                    center_is_water,
+                    neighbor_mask,
+                    corner)
+                && (point - vertex).sqrMagnitude
+                <= WaterCornerRadiusPolicy.ExtendedRadius
+                * WaterCornerRadiusPolicy.ExtendedRadius;
+        }
+
+        static int BoxRadius(float corner_radius)
+        {
+            return Mathf.CeilToInt(
+                corner_radius
+                * TileResolution
+                / SmoothingPassCount);
         }
 
         static bool IsOccupied(Vector2 point, bool[,] occupied)
