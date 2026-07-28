@@ -25,6 +25,12 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 한다. 시작점과 끝점이 인접하지 않거나 일반 수로가 아닌 타일을 선택하면 상태
 문구로 이유를 표시하고 상태는 변경하지 않는다.
 
+호선을 선택하면 화면 아래에 호선 이름과 항구 순서가 표시되어야 한다.
+`경로 반전`은 `SetRouteCommand`를 통해 타일 순서를 반대로 저장하고 기존
+항구 호출은 같은 호선 ID를 계속 참조해야 한다. 항구 버튼을 누르면 화물 규칙
+팝업이 열린다. 품목별 적재·하역, 최소량과 최대량을 바꾼 뒤 `저장`을 누르면
+`SetCargoRulesCommand` 검증을 거쳐 해당 항구 호출에 반영되어야 한다.
+
 Game 뷰의 종횡비를 16:9, 16:10, 4:3으로 바꾸어도 카드는 왼쪽 위 여백을
 유지하고 잘리지 않아야 한다. Canvas는 1920×1080 기준,
 `Scale With Screen Size / Match 0.5`로 너비와 높이 변화에 균형 있게 대응한다.
@@ -54,6 +60,14 @@ progress_bar.SetProgress(current / (float)required);
 직접 수정하지 않고 `GameApplication.Execute(new SetRouteCommand(...))`를
 사용한다.
 
+`RouteStopPanelView`도 같은 선택 상태를 구독해 선택 호선의 항구 호출을
+순서대로 표시한다. `CargoRuleModalView`는 각 품목을
+`CargoRuleEditorRow.prefab`으로 만들고 저장 시 아래처럼 Command를 실행한다.
+
+```csharp
+application.Execute(new SetCargoRulesCommand(port_call_id, cargo_rules));
+```
+
 프리팹이나 Scene 구성을 바꿀 때는 `PrototypeUiPrefabBuilder`를 수정한 뒤
 메뉴를 다시 실행한다. 생성된 prefab과 Scene 변경도 소스 관리 대상이다.
 
@@ -75,6 +89,10 @@ progress_bar.SetProgress(current / (float)required);
 | `RouteListRowView.cs` | 호선 색, 이름과 선박 수 행 표시 |
 | `RoutePanelView.cs` | 검색 목록, 호선 초안과 Command 실행 |
 | `RouteOverlayView.cs` | 카메라를 추적하는 호선 타일 색 오버레이 |
+| `PortStopButtonView.cs` | 항구 순서 버튼의 이름과 화물 규칙 요약 표시 |
+| `RouteStopPanelView.cs` | 선택 호선의 항구 순서와 경로 반전 조작 |
+| `CargoRuleEditorRowView.cs` | 품목별 적재·하역 및 최소·최대 입력 편집 |
+| `CargoRuleModalView.cs` | 항구 호출의 화물 규칙 편집과 Command 실행 |
 | `PrototypeHudController.cs` | Prototype 월드, HUD와 맵 클릭 입력 연결 |
 | `Editor/PrototypeUiPrefabBuilder.cs` | 공통·전용 프리팹 생성과 Scene 설치 |
 | `Tests/PrototypeUiPrefabTests.cs` | prefab 재사용 구조와 해상도 대응 설정 검증 |
@@ -82,5 +100,5 @@ progress_bar.SetProgress(current / (float)required);
 
 의존 방향은 `PrototypeUI → Prototype/Exports/Production/Simulation`이다.
 시뮬레이션 기능은 UI를 참조하지 않는다. 현재 구현 범위는 수출 카드, 모드
-레일과 호선 목록·검색·추가이며, 항구 순서와 건설 패널은 같은 Canvas와 공통
-프리팹 위에 순차 추가한다.
+레일, 호선 목록·검색·추가, 항구 순서와 화물 규칙 편집이며, 건설 패널은 같은
+Canvas와 공통 프리팹 위에 순차 추가한다.

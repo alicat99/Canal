@@ -34,6 +34,7 @@ namespace Canel.Game.PrototypeUI
 
             state.ModeChanged += OnModeChanged;
             state.RouteSelected += OnRouteSelected;
+            state.RoutesChanged += RebuildRoutes;
 
             RebuildRoutes();
             OnModeChanged(state.Mode);
@@ -111,6 +112,7 @@ namespace Canel.Game.PrototypeUI
 
             state.ModeChanged -= OnModeChanged;
             state.RouteSelected -= OnRouteSelected;
+            state.RoutesChanged -= RebuildRoutes;
         }
 
         void LateUpdate()

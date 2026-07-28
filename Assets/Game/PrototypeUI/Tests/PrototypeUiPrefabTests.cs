@@ -1,3 +1,5 @@
+using Canel.Game.Logistics;
+using Canel.Game.Production;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -42,6 +44,30 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void CargoRuleRow_BuildsBoundRule()
+        {
+            var instance = Object.Instantiate(LoadPrefab("CargoRuleEditorRow"));
+            var row = instance.GetComponent<CargoRuleEditorRowView>();
+            var item = new ItemDefinition("copper", "구리");
+            var source = new CargoRule(
+                item.Id,
+                CargoOperation.Unload,
+                2,
+                7);
+
+            row.Bind(item, source);
+            var succeeded = row.TryBuildRule(out var result, out var error);
+
+            Assert.That(succeeded, Is.True, error);
+            Assert.That(result.ItemId, Is.EqualTo(item.Id));
+            Assert.That(result.Operation, Is.EqualTo(CargoOperation.Unload));
+            Assert.That(result.MinimumOnVessel, Is.EqualTo(2));
+            Assert.That(result.MaximumOnVessel, Is.EqualTo(7));
+
+            Object.DestroyImmediate(instance);
+        }
+
+        [Test]
         public void HudPrefab_UsesTopLeftCardAndCommonNestedPrefabs()
         {
             var hud = LoadPrefab("PrototypeHud");
@@ -51,6 +77,8 @@ namespace Canel.Game.PrototypeUI.Tests
             var requirements = (RectTransform)card.Find("Requirements");
             var mode_rail = hud.transform.Find("Mode Rail");
             var route_panel = hud.transform.Find("Route Panel");
+            var stop_panel = hud.transform.Find("Route Stop Panel");
+            var cargo_modal = hud.transform.Find("Cargo Rule Modal");
             var card_rect = (RectTransform)card;
 
             Assert.That(card_rect.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
@@ -65,6 +93,12 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(route_panel.GetComponent<RoutePanelView>(), Is.Not.Null);
             Assert.That(
                 route_panel.Find("Route Search").GetComponent<UiInputFieldView>(),
+                Is.Not.Null);
+            Assert.That(
+                stop_panel.GetComponent<RouteStopPanelView>(),
+                Is.Not.Null);
+            Assert.That(
+                cargo_modal.GetComponent<CargoRuleModalView>(),
                 Is.Not.Null);
         }
 

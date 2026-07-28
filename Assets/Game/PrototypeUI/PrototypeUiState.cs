@@ -10,6 +10,8 @@ namespace Canel.Game.PrototypeUI
 
         public event Action<PrototypeUiMode> ModeChanged;
         public event Action<RouteDefinition> RouteSelected;
+        public event Action RoutesChanged;
+        public event Action CargoRulesChanged;
 
         public void SetMode(PrototypeUiMode mode)
         {
@@ -31,6 +33,16 @@ namespace Canel.Game.PrototypeUI
 
             SelectedRoute = route;
             RouteSelected?.Invoke(route);
+        }
+
+        public void NotifyRoutesChanged()
+        {
+            RoutesChanged?.Invoke();
+        }
+
+        public void NotifyCargoRulesChanged()
+        {
+            CargoRulesChanged?.Invoke();
         }
     }
 }

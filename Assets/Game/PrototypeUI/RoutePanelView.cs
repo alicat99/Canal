@@ -29,7 +29,6 @@ namespace Canel.Game.PrototypeUI
 
         public bool IsCreating { get; private set; }
 
-        public event Action RoutesChanged;
         public event Action<IReadOnlyList<GridPosition>> DraftChanged;
 
         public void Initialize(PrototypeWorld prototype_world, PrototypeUiState ui_state)
@@ -43,6 +42,7 @@ namespace Canel.Game.PrototypeUI
             cancel_button.Button.onClick.AddListener(CancelCreate);
             state.ModeChanged += OnModeChanged;
             state.RouteSelected += OnRouteSelected;
+            state.RoutesChanged += RebuildList;
 
             draft_controls.SetActive(false);
             OnModeChanged(state.Mode);
@@ -88,6 +88,7 @@ namespace Canel.Game.PrototypeUI
 
             state.ModeChanged -= OnModeChanged;
             state.RouteSelected -= OnRouteSelected;
+            state.RoutesChanged -= RebuildList;
         }
 
         void OnModeChanged(PrototypeUiMode mode)
@@ -193,8 +194,7 @@ namespace Canel.Game.PrototypeUI
             draft_controls.SetActive(false);
             search_field.interactable = true;
             DraftChanged?.Invoke(Array.Empty<GridPosition>());
-            RoutesChanged?.Invoke();
-            RebuildList();
+            state.NotifyRoutesChanged();
 
             world.GameState.TryGetRoute(route_id, out var route);
             state.SelectRoute(route);

@@ -12,6 +12,8 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] ModeRailView mode_rail;
         [SerializeField] RoutePanelView route_panel;
         [SerializeField] RouteOverlayView route_overlay;
+        [SerializeField] RouteStopPanelView route_stop_panel;
+        [SerializeField] CargoRuleModalView cargo_rule_modal;
 
         PrototypeUiState state;
         PrototypeWorld world;
@@ -32,7 +34,8 @@ namespace Canel.Game.PrototypeUI
             mode_rail.Initialize(state);
             route_panel.Initialize(world, state);
             route_overlay.Initialize(world, world_view, state);
-            route_panel.RoutesChanged += route_overlay.RebuildRoutes;
+            cargo_rule_modal.Initialize(world, state);
+            route_stop_panel.Initialize(world, state);
             route_panel.DraftChanged += route_overlay.SetDraft;
             PrototypeUiFont.ApplyTo(gameObject);
         }
@@ -42,7 +45,6 @@ namespace Canel.Game.PrototypeUI
             if (route_panel == null || route_overlay == null)
                 return;
 
-            route_panel.RoutesChanged -= route_overlay.RebuildRoutes;
             route_panel.DraftChanged -= route_overlay.SetDraft;
         }
 
