@@ -22,7 +22,6 @@ namespace Canel.Game.PrototypeUI.Editor
             FeatureFolder + "/Resources/Fonts/Cafe24PROSlimFit SDF.asset";
         const string RoundedSpritePath =
             FeatureFolder + "/Art/RoundedRectangle.png";
-        const string SourceRoundedSpritePath = "Assets/Temp/Circle.png";
         const string UiGlyphs =
             "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 "
             + "[]()+-x/:,.<>"
@@ -44,7 +43,7 @@ namespace Canel.Game.PrototypeUI.Editor
             EnsureFolders();
             font_asset = GetOrCreateFontAsset();
             PrewarmFontAsset(font_asset);
-            rounded_sprite = GetOrCreateRoundedSprite();
+            rounded_sprite = ConfigureRoundedSprite();
 
             var panel_prefab = BuildPanelPrefab();
             var button_prefab = BuildButtonPrefab();
@@ -1575,11 +1574,8 @@ namespace Canel.Game.PrototypeUI.Editor
             return created;
         }
 
-        static Sprite GetOrCreateRoundedSprite()
+        static Sprite ConfigureRoundedSprite()
         {
-            if (AssetDatabase.LoadAssetAtPath<Texture2D>(RoundedSpritePath) == null)
-                AssetDatabase.CopyAsset(SourceRoundedSpritePath, RoundedSpritePath);
-
             var importer = (TextureImporter)AssetImporter.GetAtPath(RoundedSpritePath);
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;

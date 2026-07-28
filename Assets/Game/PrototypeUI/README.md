@@ -74,9 +74,8 @@ TTF는 `Assets/TextMesh Pro/Fonts/Cafe24PROSlimFit.ttf`이며 빌더가 한글 U
 글리프를 단일 2048 atlas에 미리 채운다. 런타임에서 생성한 행에도
 `PrototypeUiFont.ApplyTo`를 호출해 같은 TMP 폰트를 적용한다.
 
-둥근 모서리는 `Assets/Temp/Circle.png`를 기능 폴더의
-`Art/RoundedRectangle.png`로 복사한 단일 Sprite를 사용한다. 빌더의
-`ApplyRounded`가 모든 Image를 `Sliced`로 설정하고
+둥근 모서리는 기능 폴더에서 추적하는 `Art/RoundedRectangle.png` 단일
+Sprite를 사용한다. 빌더의 `ApplyRounded`가 모든 Image를 `Sliced`로 설정하고
 `pixelsPerUnitMultiplier`를 `49.609375 / radius`로 계산하므로 원하는 반지름만
 전달하면 패널 크기와 무관하게 모서리 비율이 유지된다.
 
