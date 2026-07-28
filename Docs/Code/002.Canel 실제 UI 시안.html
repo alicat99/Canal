@@ -1,0 +1,1780 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canel 실제 UI 시안</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #081017;
+      --panel: #101b23;
+      --panel-2: #14232d;
+      --panel-3: #1a2d38;
+      --line: #29424d;
+      --line-strong: #3d5e69;
+      --text: #eff9f6;
+      --muted: #91aaa9;
+      --accent: #43ddb0;
+      --accent-soft: #193f38;
+      --blue: #4ba6ff;
+      --yellow: #f5c95c;
+      --orange: #ff955c;
+      --red: #ff666b;
+      --purple: #c779ff;
+      --land: #315b45;
+      --land-alt: #3a6b50;
+      --water: #143f57;
+      --water-alt: #18506b;
+      --sea: #0e2d49;
+      --shadow: 0 24px 70px rgb(0 0 0 / 38%);
+      font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(circle at 15% 0%, rgb(67 221 176 / 9%), transparent 34rem),
+        linear-gradient(180deg, #0b151d, var(--bg));
+      color: var(--text);
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1540px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 38px 0 80px;
+    }
+
+    .lab-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+    }
+
+    .lead {
+      max-width: 760px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .scope-chip {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgb(16 27 35 / 82%);
+      color: #bdd0ce;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .concept-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #0d1820;
+    }
+
+    .concept-tab {
+      min-height: 62px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: left;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+
+    .concept-tab:hover {
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .concept-tab[aria-selected="true"] {
+      background: var(--panel-3);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--line-strong);
+    }
+
+    .concept-tab strong,
+    .concept-tab span {
+      display: block;
+    }
+
+    .concept-tab strong {
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .concept-tab span {
+      color: inherit;
+      font-size: 11px;
+      opacity: .75;
+    }
+
+    .concept {
+      display: none;
+    }
+
+    .concept.is-active {
+      display: block;
+    }
+
+    .concept-summary {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: center;
+      margin: 0 4px 14px;
+    }
+
+    .concept-summary h2 {
+      margin: 0 0 5px;
+      font-size: 19px;
+      letter-spacing: -.02em;
+    }
+
+    .concept-summary p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .fit-badge {
+      padding: 8px 11px;
+      border: 1px solid #2e5c51;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #a9f4dc;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mockup-frame {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #050a0f;
+      box-shadow: var(--shadow);
+    }
+
+    .game-shell {
+      position: relative;
+      min-width: 1120px;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #0c151c;
+      isolation: isolate;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgb(10 19 25 / 96%);
+      z-index: 8;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-right: 8px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .12em;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border: 2px solid var(--accent);
+      border-radius: 8px 8px 8px 2px;
+      box-shadow: inset 0 -7px 0 rgb(67 221 176 / 22%);
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 26px;
+      background: var(--line);
+    }
+
+    .hud-stat {
+      min-width: 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .hud-stat strong {
+      display: block;
+      overflow: hidden;
+      color: var(--text);
+      font-size: 12px;
+      text-overflow: ellipsis;
+    }
+
+    .hud-spacer {
+      flex: 1;
+    }
+
+    .resource-cluster,
+    .time-cluster,
+    .segmented {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .resource {
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: var(--panel-2);
+      color: #c5d8d5;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .resource b {
+      margin-left: 4px;
+      color: white;
+    }
+
+    .icon-button,
+    .speed-button,
+    .tool-button,
+    .route-row {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: #c9d9d7;
+      cursor: pointer;
+    }
+
+    .icon-button,
+    .speed-button {
+      display: grid;
+      min-width: 31px;
+      height: 31px;
+      place-items: center;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+
+    .speed-button.is-active,
+    .tool-button.is-active {
+      border-color: #4a8878;
+      background: var(--accent-soft);
+      color: #c0fbe8;
+    }
+
+    .panel {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgb(16 27 35 / 94%);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -.01em;
+    }
+
+    .panel-kicker {
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .panel-body {
+      padding: 12px;
+    }
+
+    .contract-progress {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .timer-ring {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: conic-gradient(var(--yellow) 0 71%, #263740 71%);
+      place-items: center;
+    }
+
+    .timer-ring::after {
+      content: "03:14";
+      display: grid;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--panel);
+      color: white;
+      font-size: 9px;
+      font-weight: 800;
+      place-items: center;
+    }
+
+    .contract-copy strong,
+    .contract-copy span {
+      display: block;
+    }
+
+    .contract-copy strong {
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+
+    .contract-copy span {
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .requirement {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 10px;
+    }
+
+    .bar {
+      grid-column: 1 / -1;
+      height: 5px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #253741;
+    }
+
+    .bar > i {
+      display: block;
+      width: var(--value, 50%);
+      height: 100%;
+      border-radius: inherit;
+      background: var(--bar-color, var(--accent));
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .metric {
+      padding: 9px;
+      border: 1px solid #243b45;
+      border-radius: 9px;
+      background: #11212a;
+    }
+
+    .metric span,
+    .metric strong {
+      display: block;
+    }
+
+    .metric span {
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 8px;
+    }
+
+    .metric strong {
+      font-size: 14px;
+    }
+
+    .warning-list {
+      display: grid;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .warning-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 8px;
+      background: #1c272b;
+      color: #c4d0ce;
+      font-size: 9px;
+    }
+
+    .warning-dot {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 12px var(--orange);
+    }
+
+    .map-stage {
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+      background:
+        linear-gradient(rgb(255 255 255 / 2%) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(255 255 255 / 2%) 1px, transparent 1px),
+        #0d171d;
+      background-size: 24px 24px;
+    }
+
+    .map-toolbar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 6;
+      display: flex;
+      gap: 5px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgb(9 18 24 / 88%);
+      backdrop-filter: blur(8px);
+    }
+
+    .tool-button {
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 9px;
+    }
+
+    .world-map {
+      --cols: 15;
+      --rows: 10;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      width: min(88%, 830px);
+      aspect-ratio: 15 / 10;
+      grid-template-columns: repeat(var(--cols), 1fr);
+      grid-template-rows: repeat(var(--rows), 1fr);
+      border: 1px solid #38525b;
+      border-radius: 10px;
+      background: var(--land);
+      box-shadow: 0 18px 46px rgb(0 0 0 / 28%);
+      transform: translate(-50%, -50%);
+    }
+
+    .map-cell {
+      border-right: 1px solid rgb(8 22 28 / 42%);
+      border-bottom: 1px solid rgb(8 22 28 / 42%);
+      background: var(--land);
+    }
+
+    .map-cell:nth-child(3n) {
+      background: var(--land-alt);
+    }
+
+    .map-cell.is-water {
+      background: var(--water);
+      box-shadow: inset 0 0 18px rgb(75 166 255 / 5%);
+    }
+
+    .map-cell.is-sea {
+      background: var(--sea);
+    }
+
+    .map-cell.is-rock {
+      background:
+        radial-gradient(circle at 40% 42%, #6b765f 0 16%, transparent 17%),
+        var(--land-alt);
+    }
+
+    .route-tile,
+    .ship,
+    .building {
+      position: absolute;
+      z-index: 2;
+      left: calc((var(--x) + .5) / var(--cols) * 100%);
+      top: calc((var(--y) + .5) / var(--rows) * 100%);
+      transform: translate(-50%, -50%);
+    }
+
+    .route-tile {
+      width: calc(72% / var(--cols));
+      aspect-ratio: 1;
+      border: 2px solid var(--route);
+      border-radius: 7px;
+      background: color-mix(in srgb, var(--route) 22%, transparent);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--route) 28%, transparent);
+    }
+
+    .ship {
+      z-index: 5;
+      display: grid;
+      width: calc(64% / var(--cols));
+      min-width: 19px;
+      aspect-ratio: 1.45;
+      border: 2px solid #071015;
+      border-radius: 45% 45% 32% 32%;
+      background: var(--ship-color, white);
+      color: #071015;
+      font-size: 7px;
+      font-weight: 900;
+      place-items: center;
+      box-shadow: 0 3px 8px rgb(0 0 0 / 42%);
+    }
+
+    .ship::after {
+      content: "";
+      position: absolute;
+      right: -5px;
+      width: 0;
+      height: 0;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      border-left: 5px solid var(--ship-color, white);
+    }
+
+    .building {
+      z-index: 4;
+      display: grid;
+      width: calc(var(--w, 1) * 82% / var(--cols));
+      min-width: 25px;
+      min-height: 22px;
+      padding: 5px;
+      border: 1px solid #678078;
+      border-radius: 6px;
+      background: #263c38;
+      color: #d9ebe6;
+      font-size: 7px;
+      font-weight: 800;
+      place-items: center;
+      text-align: center;
+      box-shadow: 0 4px 12px rgb(0 0 0 / 24%);
+    }
+
+    .building.is-export {
+      border-color: #558ed0;
+      background: #173b62;
+    }
+
+    .building.is-smelter {
+      border-color: #9b7659;
+      background: #493124;
+    }
+
+    .toast {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 7;
+      width: min(310px, 48%);
+      padding: 10px 12px;
+      border: 1px solid #77523d;
+      border-radius: 10px;
+      background: rgb(52 33 25 / 93%);
+      font-size: 9px;
+      box-shadow: 0 12px 28px rgb(0 0 0 / 34%);
+    }
+
+    .toast strong {
+      display: block;
+      margin-bottom: 3px;
+      color: #ffd2b9;
+      font-size: 10px;
+    }
+
+    .inspector-section + .inspector-section {
+      border-top: 1px solid var(--line);
+    }
+
+    .inspector-section {
+      padding: 12px;
+    }
+
+    .selection-head {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .route-swatch {
+      width: 9px;
+      height: 36px;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .selection-head strong,
+    .selection-head span {
+      display: block;
+    }
+
+    .selection-head strong {
+      font-size: 13px;
+    }
+
+    .selection-head span {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      padding: 5px 7px;
+      border-radius: 6px;
+      background: #22343d;
+      color: #b9cfcb;
+      font-size: 8px;
+    }
+
+    .cargo-rule {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 5px;
+      padding: 9px 0;
+      font-size: 9px;
+    }
+
+    .cargo-rule + .cargo-rule {
+      border-top: 1px solid #253941;
+    }
+
+    .cargo-rule small {
+      color: var(--muted);
+    }
+
+    .range {
+      grid-column: 1 / -1;
+      position: relative;
+      height: 5px;
+      border-radius: 999px;
+      background: #2a3d45;
+    }
+
+    .range::before {
+      content: "";
+      position: absolute;
+      left: var(--start, 20%);
+      right: calc(100% - var(--end, 80%));
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+    }
+
+    .range::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: var(--end, 80%);
+      width: 9px;
+      height: 9px;
+      border: 2px solid var(--panel);
+      border-radius: 50%;
+      background: var(--accent);
+      transform: translate(-50%, -50%);
+    }
+
+    .mini-chart {
+      display: flex;
+      height: 50px;
+      gap: 4px;
+      align-items: end;
+      padding-top: 8px;
+    }
+
+    .mini-chart i {
+      flex: 1;
+      height: var(--h);
+      min-height: 4px;
+      border-radius: 3px 3px 1px 1px;
+      background: linear-gradient(180deg, var(--accent), #1d7763);
+    }
+
+    .bottom-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      border-top: 1px solid var(--line);
+      background: #0d171e;
+    }
+
+    .status-legend {
+      display: flex;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 8px;
+    }
+
+    .status-legend span::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 5px;
+      border-radius: 2px;
+      background: var(--dot);
+    }
+
+    /* A — operations */
+    .shell-a {
+      display: grid;
+      grid-template: 54px minmax(0, 1fr) 44px / 238px minmax(0, 1fr) 280px;
+    }
+
+    .shell-a .hud-top {
+      grid-column: 1 / -1;
+    }
+
+    .operations-left,
+    .operations-right {
+      overflow: hidden;
+      padding: 10px;
+      background: #0b151c;
+    }
+
+    .operations-left {
+      border-right: 1px solid var(--line);
+    }
+
+    .operations-left .panel + .panel {
+      margin-top: 9px;
+    }
+
+    .operations-right {
+      border-left: 1px solid var(--line);
+    }
+
+    .shell-a .bottom-strip {
+      grid-column: 1 / -1;
+    }
+
+    /* B — route workbench */
+    .shell-b {
+      display: grid;
+      grid-template: 54px minmax(0, 1fr) 222px / 230px minmax(0, 1fr);
+    }
+
+    .shell-b .hud-top {
+      grid-column: 1 / -1;
+    }
+
+    .route-library {
+      padding: 10px;
+      border-right: 1px solid var(--line);
+      background: #0a141a;
+    }
+
+    .route-search {
+      width: 100%;
+      margin-bottom: 9px;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: none;
+      background: #111f27;
+      color: white;
+      font: inherit;
+      font-size: 9px;
+    }
+
+    .route-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .route-row {
+      display: grid;
+      grid-template-columns: 7px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      padding: 9px;
+      border-radius: 9px;
+      text-align: left;
+    }
+
+    .route-row.is-active {
+      border-color: #4f8979;
+      background: #17332f;
+    }
+
+    .route-row i {
+      width: 7px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--route);
+    }
+
+    .route-row strong,
+    .route-row small {
+      display: block;
+    }
+
+    .route-row strong {
+      overflow: hidden;
+      font-size: 10px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .route-row small {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 8px;
+    }
+
+    .route-row em {
+      color: var(--muted);
+      font-size: 8px;
+      font-style: normal;
+    }
+
+    .route-editor {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr) 310px;
+      border-top: 1px solid var(--line);
+      background: #0b151c;
+    }
+
+    .editor-summary,
+    .station-flow,
+    .rule-editor {
+      min-width: 0;
+      padding: 12px;
+    }
+
+    .editor-summary,
+    .station-flow {
+      border-right: 1px solid var(--line);
+    }
+
+    .editor-summary h3,
+    .station-flow h3,
+    .rule-editor h3 {
+      margin: 0 0 10px;
+      font-size: 11px;
+    }
+
+    .station-track {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 28px;
+    }
+
+    .station-track::before {
+      content: "";
+      position: absolute;
+      top: 41px;
+      right: 24px;
+      left: 24px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .station {
+      position: relative;
+      z-index: 1;
+      width: 74px;
+      text-align: center;
+    }
+
+    .station::before {
+      content: "";
+      display: block;
+      width: 18px;
+      height: 18px;
+      margin: 4px auto 8px;
+      border: 4px solid var(--panel);
+      border-radius: 50%;
+      background: var(--station-color, var(--accent));
+      box-shadow: 0 0 0 2px var(--station-color, var(--accent));
+    }
+
+    .station strong,
+    .station small {
+      display: block;
+    }
+
+    .station strong {
+      font-size: 8px;
+    }
+
+    .station small {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 7px;
+    }
+
+    .direction-arrow {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      color: var(--accent);
+      font-size: 9px;
+      transform: translateX(-50%);
+    }
+
+    .rule-line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 7px;
+      align-items: center;
+      padding: 7px;
+      border: 1px solid #263a43;
+      border-radius: 8px;
+      background: #101e26;
+      font-size: 8px;
+    }
+
+    .rule-line + .rule-line {
+      margin-top: 6px;
+    }
+
+    .rule-line b {
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: #233740;
+      font-size: 8px;
+    }
+
+    /* C — map first */
+    .shell-c {
+      background: #0c171d;
+    }
+
+    .shell-c .map-stage {
+      position: absolute;
+      inset: 0;
+    }
+
+    .shell-c .world-map {
+      width: min(82%, 970px);
+    }
+
+    .floating-top {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      left: 14px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .floating-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgb(9 18 24 / 89%);
+      box-shadow: 0 12px 34px rgb(0 0 0 / 28%);
+      backdrop-filter: blur(10px);
+      pointer-events: auto;
+    }
+
+    .compact-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .09em;
+    }
+
+    .compact-objective {
+      display: flex;
+      min-width: 0;
+      flex: 1;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+    }
+
+    .compact-objective strong {
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .compact-objective .bar {
+      grid-column: auto;
+      min-width: 90px;
+      flex: 1;
+    }
+
+    .compact-objective span {
+      color: var(--muted);
+      font-size: 8px;
+      white-space: nowrap;
+    }
+
+    .floating-inspector {
+      position: absolute;
+      top: 82px;
+      right: 14px;
+      z-index: 10;
+      width: 248px;
+      padding: 12px;
+    }
+
+    .floating-inspector .selection-head {
+      margin-bottom: 11px;
+    }
+
+    .context-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .context-actions button {
+      padding: 7px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #16262e;
+      color: #cbd8d6;
+      font-size: 8px;
+    }
+
+    .build-dock {
+      position: absolute;
+      right: 50%;
+      bottom: 14px;
+      z-index: 11;
+      display: flex;
+      gap: 7px;
+      padding: 7px;
+      transform: translateX(50%);
+    }
+
+    .build-item {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #172730;
+      color: #c8d8d5;
+      font-size: 8px;
+      place-items: center;
+      text-align: center;
+    }
+
+    .build-item.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #d7fff2;
+    }
+
+    .layer-rail {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      z-index: 11;
+      display: grid;
+      gap: 6px;
+      padding: 6px;
+      transform: translateY(-50%);
+    }
+
+    .layer-rail button {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #14232b;
+      color: #c9d8d5;
+      font-size: 8px;
+    }
+
+    .layer-rail button.is-active {
+      border-color: #4d8979;
+      background: var(--accent-soft);
+      color: white;
+    }
+
+    /* comparison */
+    .comparison {
+      margin-top: 34px;
+      padding-top: 28px;
+      border-top: 1px solid var(--line);
+    }
+
+    .comparison h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .comparison > p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 160px repeat(3, 1fr);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+
+    .comparison-grid > div {
+      min-height: 50px;
+      padding: 12px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      color: #c8d8d5;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .comparison-grid > div:nth-child(4n) {
+      border-right: 0;
+    }
+
+    .comparison-grid > div:nth-last-child(-n + 4) {
+      border-bottom: 0;
+    }
+
+    .comparison-grid .label {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .comparison-grid .head {
+      background: var(--panel-2);
+      color: white;
+      font-weight: 800;
+    }
+
+    .recommendation {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 13px;
+      align-items: start;
+      margin-top: 14px;
+      padding: 15px;
+      border: 1px solid #2d5c50;
+      border-radius: 12px;
+      background: #10251f;
+      color: #cce7df;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .recommendation strong {
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #062118;
+      font-size: 10px;
+    }
+
+    @media (max-width: 800px) {
+      .page {
+        width: min(100% - 20px, 1540px);
+        padding-top: 22px;
+      }
+
+      .lab-header,
+      .concept-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .scope-chip,
+      .fit-badge {
+        justify-self: start;
+      }
+
+      .concept-tabs {
+        grid-template-columns: 1fr;
+      }
+
+      .comparison-grid {
+        grid-template-columns: 110px repeat(3, minmax(170px, 1fr));
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="lab-header">
+      <div>
+        <p class="eyebrow">Canel · UI direction study</p>
+        <h1>실제 플레이 UI 시안</h1>
+        <p class="lead">
+          같은 게임 정보를 세 가지 밀도로 재배치했다. 화면은 데스크톱 16:9 기준이며,
+          수출 압박·호선 병목·항구 화물 규칙을 한눈에 판단하는 데 초점을 맞췄다.
+        </p>
+      </div>
+      <div class="scope-chip">정적 와이어프레임 · 3안 · 2026-07</div>
+    </header>
+
+    <nav class="concept-tabs" role="tablist" aria-label="UI 시안 선택">
+      <button class="concept-tab" type="button" role="tab" aria-selected="true"
+              aria-controls="concept-a" id="tab-a" data-concept="concept-a">
+        <strong>A. 운영 관제형</strong>
+        <span>수출·병목·선택 정보를 동시에 유지</span>
+      </button>
+      <button class="concept-tab" type="button" role="tab" aria-selected="false"
+              aria-controls="concept-b" id="tab-b" data-concept="concept-b">
+        <strong>B. 호선 편집 작업대형</strong>
+        <span>항구 순서와 화물 규칙 편집에 집중</span>
+      </button>
+      <button class="concept-tab" type="button" role="tab" aria-selected="false"
+              aria-controls="concept-c" id="tab-c" data-concept="concept-c">
+        <strong>C. 맵 우선형</strong>
+        <span>평상시는 간결하게, 선택 시에만 상세 표시</span>
+      </button>
+    </nav>
+
+    <section class="concept is-active" id="concept-a" role="tabpanel" aria-labelledby="tab-a">
+      <div class="concept-summary">
+        <div>
+          <h2>A. 운영 관제형</h2>
+          <p>좌측은 목표와 경고, 우측은 선택 정보로 고정한다. 학습이 쉽고 운영 중 정보가 사라지지 않는다.</p>
+        </div>
+        <div class="fit-badge">추천 · 기본 플레이 화면</div>
+      </div>
+      <div class="mockup-frame">
+        <div class="game-shell shell-a">
+          <header class="hud-top">
+            <div class="brand"><span class="brand-mark"></span>CANEL</div>
+            <div class="hud-divider"></div>
+            <div class="hud-stat">게임 시간<strong>12일 · 08:40</strong></div>
+            <div class="hud-stat">현재 처리량<strong>구리 28 / 분</strong></div>
+            <div class="hud-spacer"></div>
+            <div class="resource-cluster">
+              <div class="resource">자금 <b>₡ 18,420</b></div>
+              <div class="resource">선박 <b>12 / 16</b></div>
+            </div>
+            <div class="time-cluster" aria-label="시간 제어">
+              <button class="speed-button" type="button">Ⅱ</button>
+              <button class="speed-button is-active" type="button">▶</button>
+              <button class="speed-button" type="button">▶▶</button>
+            </div>
+          </header>
+
+          <aside class="operations-left">
+            <section class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">수출 계약 2 / 3</h3>
+                <span class="panel-kicker">마감 임박</span>
+              </div>
+              <div class="panel-body">
+                <div class="contract-progress">
+                  <div class="timer-ring"></div>
+                  <div class="contract-copy">
+                    <strong>첫 제련 구리</strong>
+                    <span>바지선 도착 전 납품</span>
+                  </div>
+                </div>
+                <div class="requirement"><span>구리 원석</span><b>8 / 10</b>
+                  <div class="bar"><i style="--value:80%"></i></div>
+                </div>
+                <div class="requirement"><span>제련 구리</span><b>2 / 4</b>
+                  <div class="bar"><i style="--value:50%;--bar-color:var(--yellow)"></i></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">운영 요약</h3>
+                <span class="panel-kicker">최근 60초</span>
+              </div>
+              <div class="panel-body">
+                <div class="metric-grid">
+                  <div class="metric"><span>수출 처리량</span><strong>18</strong></div>
+                  <div class="metric"><span>평균 대기</span><strong>4.2s</strong></div>
+                  <div class="metric"><span>가동 선박</span><strong>10</strong></div>
+                  <div class="metric"><span>정박 선박</span><strong>2</strong></div>
+                </div>
+                <div class="warning-list">
+                  <div class="warning-item"><span class="warning-dot"></span>구리 지선 A 교행 감속 2건</div>
+                  <div class="warning-item"><span class="warning-dot" style="background:var(--yellow)"></span>수출항 대기열 2척</div>
+                </div>
+              </div>
+            </section>
+          </aside>
+
+          <section class="map-stage">
+            <div class="map-toolbar" aria-label="맵 도구">
+              <button class="tool-button is-active" type="button">운영</button>
+              <button class="tool-button" type="button">건설</button>
+              <button class="tool-button" type="button">호선</button>
+              <button class="tool-button" type="button">혼잡도</button>
+            </div>
+            <div class="world-map" data-map="operations" aria-label="Canel 맵 시안"></div>
+            <div class="toast">
+              <strong>구리 지선 A · 반대 방향 교행</strong>
+              선박 2척이 0.2배로 감속 중입니다. 호선을 선택해 경로를 분리하세요.
+            </div>
+          </section>
+
+          <aside class="operations-right">
+            <section class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">선택한 호선</h3>
+                <span class="panel-kicker">R-04</span>
+              </div>
+              <div class="inspector-section">
+                <div class="selection-head">
+                  <span class="route-swatch"></span>
+                  <div><strong>중앙 단방향 순환</strong><span>선박 4척 · 정류 항구 5곳</span></div>
+                </div>
+                <div class="tag-row">
+                  <span class="tag">평균 0.48 타일/tick</span>
+                  <span class="tag">대기 3%</span>
+                  <span class="tag">화물 31 / 72</span>
+                </div>
+              </div>
+              <div class="inspector-section">
+                <div class="panel-kicker">선택 항구 · 제련소</div>
+                <div class="cargo-rule"><span>구리 원석 하역</span><b>3–6</b>
+                  <div class="range" style="--start:25%;--end:62%"></div>
+                </div>
+                <div class="cargo-rule"><span>석탄 하역</span><b>0–6</b>
+                  <div class="range" style="--start:0%;--end:62%"></div>
+                </div>
+                <div class="cargo-rule"><span>제련 구리 적재</span><b>0–6</b>
+                  <div class="range" style="--start:0%;--end:62%"></div>
+                </div>
+              </div>
+              <div class="inspector-section">
+                <div class="panel-kicker">최근 통과량</div>
+                <div class="mini-chart" aria-label="최근 통과량 차트">
+                  <i style="--h:30%"></i><i style="--h:54%"></i><i style="--h:45%"></i>
+                  <i style="--h:76%"></i><i style="--h:64%"></i><i style="--h:90%"></i>
+                  <i style="--h:72%"></i><i style="--h:82%"></i>
+                </div>
+              </div>
+            </section>
+          </aside>
+
+          <footer class="bottom-strip">
+            <div class="status-legend">
+              <span style="--dot:#fff">이동</span>
+              <span style="--dot:var(--yellow)">추종</span>
+              <span style="--dot:var(--red)">교행 감속</span>
+              <span style="--dot:var(--orange)">대기</span>
+            </div>
+            <div class="hud-spacer"></div>
+            <span class="panel-kicker">Space 일시정지 · R 호선 편집 · B 건설</span>
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <section class="concept" id="concept-b" role="tabpanel" aria-labelledby="tab-b" hidden>
+      <div class="concept-summary">
+        <div>
+          <h2>B. 호선 편집 작업대형</h2>
+          <p>맵과 항구 흐름을 위아래로 연결한다. 복잡한 적재·하역 규칙을 실수 없이 편집하기 좋다.</p>
+        </div>
+        <div class="fit-badge">추천 · 호선 편집 모드</div>
+      </div>
+      <div class="mockup-frame">
+        <div class="game-shell shell-b">
+          <header class="hud-top">
+            <div class="brand"><span class="brand-mark"></span>CANEL</div>
+            <div class="hud-divider"></div>
+            <div class="hud-stat">편집 모드<strong>중앙 단방향 순환</strong></div>
+            <div class="hud-stat">검증 결과<strong style="color:var(--accent)">경로 연결 정상</strong></div>
+            <div class="hud-spacer"></div>
+            <button class="tool-button" type="button">변경 취소</button>
+            <button class="tool-button is-active" type="button">호선 저장</button>
+          </header>
+
+          <aside class="route-library">
+            <input class="route-search" aria-label="호선 검색" value="호선 검색">
+            <div class="route-list">
+              <button class="route-row" type="button" style="--route:var(--red)">
+                <i></i><span><strong>구리 지선 A</strong><small>선박 1 · 왕복</small></span><em>87%</em>
+              </button>
+              <button class="route-row" type="button" style="--route:var(--purple)">
+                <i></i><span><strong>구리 지선 B</strong><small>선박 1 · 왕복</small></span><em>75%</em>
+              </button>
+              <button class="route-row" type="button" style="--route:var(--yellow)">
+                <i></i><span><strong>석탄 지선</strong><small>선박 1 · 왕복</small></span><em>61%</em>
+              </button>
+              <button class="route-row is-active" type="button" style="--route:var(--accent)">
+                <i></i><span><strong>중앙 단방향 순환</strong><small>선박 4 · 순환</small></span><em>94%</em>
+              </button>
+              <button class="route-row" type="button" style="--route:#76c7ff">
+                <i></i><span><strong>새 호선</strong><small>경로 미설정</small></span><em>+</em>
+              </button>
+            </div>
+          </aside>
+
+          <section class="map-stage">
+            <div class="map-toolbar">
+              <button class="tool-button is-active" type="button">경로 추가</button>
+              <button class="tool-button" type="button">경로 삭제</button>
+              <button class="tool-button" type="button">방향 반전</button>
+              <button class="tool-button" type="button">항구 선택</button>
+            </div>
+            <div class="world-map" data-map="workbench" aria-label="호선 편집 맵 시안"></div>
+          </section>
+
+          <section class="route-editor">
+            <div class="editor-summary">
+              <h3>호선 설정</h3>
+              <div class="metric-grid">
+                <div class="metric"><span>경로 길이</span><strong>20</strong></div>
+                <div class="metric"><span>예상 순환</span><strong>44t</strong></div>
+                <div class="metric"><span>선박 수</span><strong>4</strong></div>
+                <div class="metric"><span>적재량</span><strong>72</strong></div>
+              </div>
+              <div class="tag-row">
+                <span class="tag">단방향</span><span class="tag">교행 없음</span>
+              </div>
+            </div>
+            <div class="station-flow">
+              <h3>항구 순서</h3>
+              <div class="station-track">
+                <span class="direction-arrow">진행 방향 →</span>
+                <div class="station" style="--station-color:var(--red)"><strong>구리 창고 A</strong><small>구리 적재 3–6</small></div>
+                <div class="station" style="--station-color:var(--purple)"><strong>구리 창고 B</strong><small>구리 적재 3–6</small></div>
+                <div class="station" style="--station-color:var(--orange)"><strong>제련소</strong><small>원료 하역</small></div>
+                <div class="station" style="--station-color:var(--yellow)"><strong>석탄 창고</strong><small>석탄 적재 3–6</small></div>
+                <div class="station" style="--station-color:var(--blue)"><strong>수출항</strong><small>전량 하역</small></div>
+              </div>
+            </div>
+            <div class="rule-editor">
+              <h3>제련소 화물 규칙</h3>
+              <div class="rule-line"><span>구리 원석</span><b>하역</b><span>3–6</span></div>
+              <div class="rule-line"><span>석탄</span><b>하역</b><span>0–6</span></div>
+              <div class="rule-line"><span>제련 구리</span><b>적재</b><span>0–6</span></div>
+              <div class="warning-item" style="margin-top:7px">
+                <span class="warning-dot" style="background:var(--accent)"></span>다음 항구: 석탄 창고
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="concept" id="concept-c" role="tabpanel" aria-labelledby="tab-c" hidden>
+      <div class="concept-summary">
+        <div>
+          <h2>C. 맵 우선형</h2>
+          <p>화면 대부분을 맵에 할당한다. 정보는 선택한 대상 주변에만 떠서 몰입감이 높다.</p>
+        </div>
+        <div class="fit-badge">대안 · 넓은 맵과 후반 운영</div>
+      </div>
+      <div class="mockup-frame">
+        <div class="game-shell shell-c">
+          <section class="map-stage">
+            <div class="world-map" data-map="map-first" aria-label="맵 우선 UI 시안"></div>
+          </section>
+
+          <div class="floating-top">
+            <div class="floating-card compact-brand"><span class="brand-mark"></span>CANEL</div>
+            <div class="floating-card compact-objective">
+              <strong>수출 2/3 · 첫 제련 구리</strong>
+              <div class="bar"><i style="--value:68%;--bar-color:var(--yellow)"></i></div>
+              <span>03:14 남음</span>
+            </div>
+            <div class="floating-card time-cluster" style="padding:6px">
+              <button class="speed-button" type="button">Ⅱ</button>
+              <button class="speed-button is-active" type="button">▶</button>
+              <button class="speed-button" type="button">▶▶</button>
+            </div>
+          </div>
+
+          <aside class="floating-card floating-inspector">
+            <div class="selection-head">
+              <span class="route-swatch"></span>
+              <div><strong>중앙 단방향 순환</strong><span>정상 운행 · 선박 4척</span></div>
+            </div>
+            <div class="metric-grid">
+              <div class="metric"><span>처리량</span><strong>28/m</strong></div>
+              <div class="metric"><span>대기율</span><strong>3%</strong></div>
+            </div>
+            <div class="context-actions">
+              <button type="button">호선 편집</button>
+              <button type="button">선박 추가</button>
+              <button type="button">혼잡도 보기</button>
+              <button type="button">숨기기</button>
+            </div>
+          </aside>
+
+          <aside class="floating-card layer-rail" aria-label="맵 레이어">
+            <button class="is-active" type="button">기본</button>
+            <button type="button">호선</button>
+            <button type="button">화물</button>
+            <button type="button">혼잡</button>
+          </aside>
+
+          <nav class="floating-card build-dock" aria-label="건설 메뉴">
+            <button class="build-item" type="button">채굴소<br>1</button>
+            <button class="build-item" type="button">제련소<br>2</button>
+            <button class="build-item is-active" type="button">창고<br>3</button>
+            <button class="build-item" type="button">선박<br>4</button>
+            <button class="build-item" type="button">호선<br>R</button>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section class="comparison">
+      <h2>안별 비교</h2>
+      <p>한 화면으로 통합할 수도 있지만, 우선은 평상시 화면과 편집 모드를 분리하는 편이 안전하다.</p>
+      <div class="comparison-grid">
+        <div class="head">기준</div>
+        <div class="head">A. 운영 관제형</div>
+        <div class="head">B. 편집 작업대형</div>
+        <div class="head">C. 맵 우선형</div>
+
+        <div class="label">강점</div>
+        <div>목표·경고·선택 정보가 항상 보여 학습이 쉽다.</div>
+        <div>항구 순서와 화물 규칙의 인과관계가 선명하다.</div>
+        <div>맵 가시성과 게임 공간의 몰입도가 가장 높다.</div>
+
+        <div class="label">약점</div>
+        <div>작은 화면에서는 좌우 패널이 맵을 압박한다.</div>
+        <div>평상시 운영 화면으로 쓰기에는 정보가 무겁다.</div>
+        <div>경고와 수출 현황을 놓칠 가능성이 있다.</div>
+
+        <div class="label">적합한 순간</div>
+        <div>일반 플레이, 수출 압박, 병목 감시</div>
+        <div>호선 생성·수정, 항구 규칙 조정</div>
+        <div>건설, 넓은 맵 탐색, 후반 스크린샷</div>
+
+        <div class="label">구현 우선순위</div>
+        <div>1순위</div>
+        <div>2순위 · 전용 모드</div>
+        <div>후보 · 패널 숨김 옵션</div>
+      </div>
+      <div class="recommendation">
+        <strong>권장 조합</strong>
+        <span>
+          A를 기본 HUD로 채택하고, 호선 편집 버튼을 누르면 B의 하단 작업대가 열리는 구조를 추천한다.
+          C의 맵 우선 경험은 좌우 패널 접기와 단축키 기반 HUD 숨김으로 흡수할 수 있다.
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const concepts = [...document.querySelectorAll(".concept")];
+    const conceptTabs = [...document.querySelectorAll(".concept-tab")];
+
+    function showConcept(id) {
+      concepts.forEach((concept) => {
+        const isActive = concept.id === id;
+        concept.classList.toggle("is-active", isActive);
+        concept.hidden = !isActive;
+      });
+
+      conceptTabs.forEach((tab) => {
+        tab.setAttribute("aria-selected", String(tab.dataset.concept === id));
+      });
+    }
+
+    conceptTabs.forEach((tab) => {
+      tab.addEventListener("click", () => showConcept(tab.dataset.concept));
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
+        return;
+
+      const current = conceptTabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+      const delta = event.key === "ArrowRight" ? 1 : -1;
+      const next = (current + delta + conceptTabs.length) % conceptTabs.length;
+      conceptTabs[next].focus();
+      showConcept(conceptTabs[next].dataset.concept);
+    });
+
+    const waterTiles = new Set();
+    const seaTiles = new Set(["7,7", "7,8", "7,9"]);
+    const rocks = new Set(["12,1", "13,1", "1,8", "2,8"]);
+
+    for (let x = 4; x <= 10; x++) {
+      waterTiles.add(`${x},2`);
+      waterTiles.add(`${x},6`);
+    }
+
+    for (let y = 2; y <= 6; y++) {
+      waterTiles.add(`4,${y}`);
+      waterTiles.add(`10,${y}`);
+    }
+
+    for (let x = 1; x <= 4; x++) {
+      waterTiles.add(`${x},3`);
+      waterTiles.add(`${x},5`);
+    }
+
+    for (let x = 10; x <= 13; x++)
+      waterTiles.add(`${x},4`);
+
+    seaTiles.forEach((tile) => waterTiles.add(tile));
+
+    const routeData = [
+      { color: "var(--red)", tiles: [[1, 5], [2, 5], [3, 5]] },
+      { color: "var(--purple)", tiles: [[1, 3], [2, 3], [3, 3]] },
+      { color: "var(--yellow)", tiles: [[11, 4], [12, 4], [13, 4]] },
+      {
+        color: "var(--accent)",
+        tiles: [
+          [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2],
+          [10, 3], [10, 4], [10, 5], [10, 6],
+          [9, 6], [8, 6], [7, 6], [6, 6], [5, 6], [4, 6],
+          [4, 5], [4, 4], [4, 3]
+        ]
+      }
+    ];
+
+    const buildings = [
+      { x: 0, y: 3, label: "구리<br>채굴 A" },
+      { x: 0, y: 5, label: "구리<br>채굴 B" },
+      { x: 3, y: 4, label: "환적<br>창고" },
+      { x: 7, y: 1, label: "제련소", className: "is-smelter" },
+      { x: 11, y: 5, label: "석탄<br>창고" },
+      { x: 14, y: 4, label: "석탄<br>채굴" },
+      { x: 7, y: 7, label: "수출항", className: "is-export" }
+    ];
+
+    const ships = [
+      { x: 2, y: 5, label: "구6", color: "var(--red)" },
+      { x: 3, y: 3, label: "구4", color: "#fff" },
+      { x: 10, y: 4, label: "석4", color: "var(--yellow)" },
+      { x: 7, y: 2, label: "종6", color: "#fff" },
+      { x: 9, y: 6, label: "제3", color: "var(--orange)" },
+      { x: 4, y: 5, label: "대기", color: "var(--orange)" }
+    ];
+
+    function addPosition(element, x, y) {
+      element.style.setProperty("--x", x);
+      element.style.setProperty("--y", y);
+    }
+
+    function renderMap(map) {
+      for (let y = 0; y < 10; y++) {
+        for (let x = 0; x < 15; x++) {
+          const tile = document.createElement("span");
+          const key = `${x},${y}`;
+          tile.className = "map-cell";
+
+          if (waterTiles.has(key))
+            tile.classList.add("is-water");
+
+          if (seaTiles.has(key))
+            tile.classList.add("is-sea");
+
+          if (rocks.has(key))
+            tile.classList.add("is-rock");
+
+          map.appendChild(tile);
+        }
+      }
+
+      routeData.forEach((route) => {
+        route.tiles.forEach(([x, y]) => {
+          const tile = document.createElement("span");
+          tile.className = "route-tile";
+          tile.style.setProperty("--route", route.color);
+          addPosition(tile, x, y);
+          map.appendChild(tile);
+        });
+      });
+
+      buildings.forEach((data) => {
+        const building = document.createElement("span");
+        building.className = `building ${data.className || ""}`;
+        building.innerHTML = data.label;
+        addPosition(building, data.x, data.y);
+        map.appendChild(building);
+      });
+
+      ships.forEach((data) => {
+        const ship = document.createElement("span");
+        ship.className = "ship";
+        ship.textContent = data.label;
+        ship.style.setProperty("--ship-color", data.color);
+        addPosition(ship, data.x, data.y);
+        map.appendChild(ship);
+      });
+    }
+
+    document.querySelectorAll(".world-map").forEach(renderMap);
+
+    document.querySelectorAll(".time-cluster, .map-toolbar, .layer-rail").forEach((group) => {
+      group.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+
+        if (!button)
+          return;
+
+        group.querySelectorAll("button").forEach((item) => item.classList.remove("is-active"));
+        button.classList.add("is-active");
+      });
+    });
+  </script>
+</body>
+</html>
