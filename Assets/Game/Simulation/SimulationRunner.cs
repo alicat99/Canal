@@ -16,7 +16,11 @@ namespace Canel.Game.Simulation
 
         public void Initialize(IReadOnlyList<ISimulationSystem> systems)
         {
+            if (clock != null)
+                clock.Ticked -= OnTicked;
+
             clock = new SimulationClock(settings.TickSeconds, systems);
+            clock.Ticked += OnTicked;
         }
 
         public void SetPaused(bool is_paused)
@@ -35,13 +39,20 @@ namespace Canel.Game.Simulation
                 Initialize(Array.Empty<ISimulationSystem>());
         }
 
+        void OnDestroy()
+        {
+            if (clock != null)
+                clock.Ticked -= OnTicked;
+        }
+
         void Update()
         {
-            var previous_tick = clock.TickCount;
             clock.Advance(Time.unscaledDeltaTime);
+        }
 
-            for (var tick = previous_tick + 1; tick <= clock.TickCount; tick++)
-                Ticked?.Invoke(tick);
+        void OnTicked(long tick)
+        {
+            Ticked?.Invoke(tick);
         }
     }
 }

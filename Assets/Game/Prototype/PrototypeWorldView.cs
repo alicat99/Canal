@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Canel.Game.GridMap;
 using Canel.Game.Routes;
+using Canel.Game.Simulation;
 using Canel.Game.Traffic;
 using UnityEngine;
 
@@ -25,6 +26,7 @@ namespace Canel.Game.Prototype
         readonly Dictionary<string, VesselVisual> vessel_visuals = new();
 
         PrototypeWorld world;
+        SimulationRunner runner;
         Transform visual_root;
         Transform building_root;
 
@@ -35,9 +37,12 @@ namespace Canel.Game.Prototype
         public int BuildingObjectCount { get; private set; }
         public int VesselObjectCount => vessel_visuals.Count;
 
-        public void Initialize(PrototypeWorld prototype_world)
+        public void Initialize(
+            PrototypeWorld prototype_world,
+            SimulationRunner simulation_runner = null)
         {
             world = prototype_world;
+            runner = simulation_runner;
             visual_root = CreateRoot("World");
 
             BuildSurfaces();
@@ -55,27 +60,53 @@ namespace Canel.Game.Prototype
                     world.Map.Height * cell_size,
                     0f));
             FocusPoint = CalculateRouteFocus(world.Routes) * cell_size;
+
+            if (runner != null)
+                runner.Ticked += OnTicked;
+        }
+
+        void OnDestroy()
+        {
+            if (runner != null)
+                runner.Ticked -= OnTicked;
         }
 
         void LateUpdate()
         {
+            CaptureVesselTargets();
+            var speed_multiplier = runner == null ? 1f : runner.Clock.Speed;
+            var movement_distance =
+                vessel_move_speed * speed_multiplier * Time.unscaledDeltaTime;
+
             foreach (var vessel in world.Vessels)
             {
                 var visual = vessel_visuals[vessel.InstanceId];
-                var target = GridToWorld(vessel.Position);
-                var movement = target - visual.Root.localPosition;
+                visual.Motion.Advance(movement_distance);
 
-                if (movement.sqrMagnitude > 0.001f)
+                if (visual.Motion.Direction.sqrMagnitude > 0.001f)
                 {
-                    var angle = Mathf.Atan2(movement.y, movement.x) * Mathf.Rad2Deg;
+                    var angle = Mathf.Atan2(
+                        visual.Motion.Direction.y,
+                        visual.Motion.Direction.x) * Mathf.Rad2Deg;
                     visual.Root.localRotation = Quaternion.Euler(0f, 0f, angle);
                 }
 
-                visual.Root.localPosition = Vector3.MoveTowards(
-                    visual.Root.localPosition,
-                    target,
-                    vessel_move_speed * Time.deltaTime);
+                visual.Root.localPosition = visual.Motion.Position;
                 visual.Hull.color = VesselColor(world.Traffic.GetStatus(vessel.InstanceId));
+            }
+        }
+
+        void OnTicked(long tick)
+        {
+            CaptureVesselTargets();
+        }
+
+        void CaptureVesselTargets()
+        {
+            foreach (var vessel in world.Vessels)
+            {
+                vessel_visuals[vessel.InstanceId].Motion.Enqueue(
+                    GridToWorld(vessel.Position));
             }
         }
 
@@ -206,7 +237,12 @@ namespace Canel.Game.Prototype
                     sea_color,
                     6);
 
-                vessel_visuals.Add(vessel.InstanceId, new VesselVisual(root, hull));
+                vessel_visuals.Add(
+                    vessel.InstanceId,
+                    new VesselVisual(
+                        root,
+                        hull,
+                        new VesselMotionPath(root.localPosition)));
             }
         }
 
@@ -323,14 +359,19 @@ namespace Canel.Game.Prototype
 
         sealed class VesselVisual
         {
-            public VesselVisual(Transform root, SpriteRenderer hull)
+            public VesselVisual(
+                Transform root,
+                SpriteRenderer hull,
+                VesselMotionPath motion)
             {
                 Root = root;
                 Hull = hull;
+                Motion = motion;
             }
 
             public Transform Root { get; }
             public SpriteRenderer Hull { get; }
+            public VesselMotionPath Motion { get; }
         }
     }
 }

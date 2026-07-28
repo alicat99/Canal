@@ -10,10 +10,11 @@ namespace Canel.Game.Prototype
         void Awake()
         {
             World = PrototypeWorldFactory.Create();
-            GetComponent<SimulationRunner>().Initialize(World.Systems);
+            var runner = GetComponent<SimulationRunner>();
+            runner.Initialize(World.Systems);
 
             var world_view = GetComponent<PrototypeWorldView>();
-            world_view.Initialize(World);
+            world_view.Initialize(World, runner);
             Camera.main.GetComponent<PrototypeMapCameraController>().Initialize(
                 world_view.WorldBounds,
                 world_view.FocusPoint);

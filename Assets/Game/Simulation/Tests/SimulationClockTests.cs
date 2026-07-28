@@ -43,6 +43,21 @@ namespace Canel.Game.Simulation.Tests
         }
 
         [Test]
+        public void TickEvent_ObservesEveryIntermediateSystemState()
+        {
+            var system = new CountingSystem();
+            var clock = new SimulationClock(
+                0.1f,
+                new List<ISimulationSystem> { system });
+            var observed_counts = new List<int>();
+            clock.Ticked += tick => observed_counts.Add(system.Ticks.Count);
+
+            clock.Advance(0.4f);
+
+            Assert.That(observed_counts, Is.EqualTo(new[] { 1, 2, 3, 4 }));
+        }
+
+        [Test]
         public void TickSeconds_ExposesConfiguredDuration()
         {
             var clock = new SimulationClock(0.25f, new List<ISimulationSystem>());

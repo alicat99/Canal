@@ -29,6 +29,10 @@ Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 
 첫 화면에서 `전체 10` 버튼을 눌러 카드 확장과 열 개 행을 확인할 수 있으며,
 목표 달성률 변화에 따른 상단 세 품목의 정렬 이동도 관찰할 수 있다.
 
+`x4`로 배속하면 한 프레임에 여러 tick이 실행되어도 선박이 각 tick의 타일을
+순서대로 지나가야 한다. 경로 모서리를 대각선으로 건너뛰거나 최종 위치를 향해
+뒤늦게 따라가면 안 된다.
+
 검증된 Game 뷰는
 `Validation/prototype-world-gameobjects.png`에 기록되어 있다.
 
@@ -60,6 +64,8 @@ clock.Advance(frame_seconds);
 카메라는 `PrototypeBootstrap`이 `PrototypeWorldView.WorldBounds`와
 `FocusPoint`를 전달해 초기화한다. `PrototypeMapCameraController`는 현재 화면
 비율과 직교 카메라 크기를 사용해 이동 범위를 매 프레임 제한한다.
+`PrototypeWorldView.Initialize(world, runner)`에 Runner를 전달하면 tick마다
+선박 위치가 웨이포인트로 기록되어 배속 중에도 경로 순서를 보존한다.
 Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosition`과
 `TryWorldToGrid`를 사용해 고정 셀 크기와 화면 좌표를 변환한다.
 건설 Command가 성공한 뒤 `PrototypeWorldView.RefreshBuildings()`를 호출하면
@@ -73,12 +79,14 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `PrototypeMapFactory.cs` | 최소 재미 검증용 고정 맵 위상 구성 |
 | `PrototypeWorldFactory.cs` | 고정 맵 콘텐츠, 생산·호선·창고·10품목 수출 시연 구성 연결 |
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
-| `PrototypeWorldView.cs` | 맵·건물·선박 상태를 실제 GameObject로 생성·갱신 |
+| `PrototypeWorldView.cs` | 맵·건물과 tick별 선박 이동 경로를 실제 GameObject로 표현 |
+| `VesselMotionPath.cs` | 다중 tick 선박 위치를 순서대로 소비하는 표현용 웨이포인트 큐 |
 | `PrototypeMapCameraController.cs` | 우클릭 패닝, 휠 줌과 맵 경계 제한 |
 | `GridMapGizmo.cs` | 고정 맵을 Scene 뷰에서 확인하는 보조 도구 |
 | `PrototypeCommandPanel.cs` | Command API를 호출하는 이전 IMGUI 검증 패널 |
 | `PrototypeFeedbackView.cs` | 현재 Scene에서 제거된 이전 IMGUI 피드백 구현 |
 | `Tests/PrototypeWorldTests.cs` | 통합 수출, 월드 생성과 카메라 경계 검증 |
+| `Tests/VesselMotionPathTests.cs` | 다중 tick 경로의 모서리 순서와 중복 위치 제거 검증 |
 
 `PrototypeWorldFactory`의 콘텐츠 수치만 프로토타입 범위다. 생산, 재고, 호선,
 교통, 창고, Command와 수출 규칙은 각 정식 기능 어셈블리의 구현을 그대로

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Canel.Game.Simulation
@@ -19,6 +20,8 @@ namespace Canel.Game.Simulation
         public float Speed { get; private set; } = 1f;
         public float TickSeconds => tick_seconds;
 
+        public event Action<long> Ticked;
+
         public int Advance(float real_seconds)
         {
             if (IsPaused)
@@ -35,6 +38,8 @@ namespace Canel.Game.Simulation
 
                 foreach (var system in systems)
                     system.Tick(TickCount);
+
+                Ticked?.Invoke(TickCount);
             }
 
             return advanced_ticks;
