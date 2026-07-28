@@ -69,6 +69,49 @@ namespace Canel.Game.Logistics.Tests
         }
 
         [Test]
+        public void PortService_DoesNotRedockUntilVesselLeavesAndReturns()
+        {
+            var port_tile = new GridPosition(0, 0);
+            var other_tile = new GridPosition(1, 0);
+            var route = new RouteDefinition(
+                "route",
+                "Route",
+                new[] { port_tile, other_tile });
+            var vessel = new VesselState(
+                "vessel-1",
+                new VesselDefinition("barge", 1f, 50),
+                route);
+            var port = new PortState(
+                "port-1",
+                port_tile,
+                new Inventory(100));
+            var docking = new DockingRegistry();
+            var service = new PortServiceSystem(
+                new[] { vessel },
+                new[]
+                {
+                    new RoutePortCall(
+                        route,
+                        port,
+                        new CargoRule[0])
+                },
+                docking);
+
+            service.Tick(1);
+            service.Tick(2);
+            service.Tick(3);
+
+            Assert.That(docking.IsDocked(vessel.InstanceId), Is.False);
+
+            vessel.Advance();
+            service.Tick(4);
+            vessel.Advance();
+            service.Tick(5);
+
+            Assert.That(docking.IsDocked(vessel.InstanceId), Is.True);
+        }
+
+        [Test]
         public void PortService_MatchesUpdatedRouteByDefinitionId()
         {
             var tile = new GridPosition(0, 0);
