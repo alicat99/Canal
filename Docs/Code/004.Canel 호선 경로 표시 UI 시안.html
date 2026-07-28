@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canel 호선 경로 표시 UI 시안</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --cream: #FDF0D5;
+      --paper: #fffaf0;
+      --paper-strong: #fffdf8;
+      --sand: #f3ddb7;
+      --line: #d5bc91;
+      --line-strong: #a98d67;
+      --ink: #31443f;
+      --muted: #71807a;
+      --teal: #249D8F;
+      --teal-soft: #cce8e1;
+      --coral: #E76F51;
+      --yellow: #E9C46A;
+      --blue: #649fc3;
+      --purple: #a8709b;
+      --land: #bad19c;
+      --land-alt: #aac88d;
+      --water: #8bcfc9;
+      --water-deep: #63aaa9;
+      --route: #E76F51;
+      --route-dark: #b84f39;
+      --shadow: 0 22px 64px rgb(87 68 43 / 18%);
+      font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(circle at 12% 0%, rgb(36 157 143 / 18%), transparent 34rem),
+        linear-gradient(180deg, #fff8e9 0, var(--sand) 100%);
+      color: var(--ink);
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    .page {
+      width: min(1500px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 34px 0 72px;
+    }
+
+    .document-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--teal);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(27px, 4vw, 46px);
+      line-height: 1.04;
+      letter-spacing: -.045em;
+    }
+
+    .lead {
+      max-width: 850px;
+      margin: 13px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: end;
+      gap: 8px;
+    }
+
+    .legend span,
+    .chip {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      min-height: 30px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgb(255 250 240 / 80%);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .legend i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--route);
+    }
+
+    .concepts {
+      display: grid;
+      gap: 24px;
+    }
+
+    .concept {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .concept-head {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) auto;
+      gap: 20px;
+      align-items: center;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgb(255 253 248 / 88%);
+    }
+
+    .concept-title {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .concept-letter {
+      display: grid;
+      width: 42px;
+      aspect-ratio: 1;
+      border-radius: 13px;
+      background: var(--teal);
+      color: white;
+      font-size: 17px;
+      font-weight: 900;
+      place-items: center;
+      box-shadow: inset 0 -3px 0 rgb(0 0 0 / 10%);
+    }
+
+    .concept h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      letter-spacing: -.025em;
+    }
+
+    .concept-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .segmented {
+      display: inline-grid;
+      grid-auto-flow: column;
+      gap: 3px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--cream);
+    }
+
+    .segmented button {
+      min-height: 32px;
+      padding: 6px 11px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: background .16s ease, color .16s ease, transform .16s ease;
+    }
+
+    .segmented button:hover {
+      color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .segmented button.is-active {
+      background: var(--teal);
+      color: white;
+      box-shadow: 0 4px 12px rgb(36 157 143 / 24%);
+    }
+
+    .concept-body {
+      display: grid;
+      grid-template-columns: minmax(620px, 1fr) 250px;
+      min-height: 510px;
+    }
+
+    .map-wrap {
+      position: relative;
+      min-height: 510px;
+      overflow: hidden;
+      background:
+        linear-gradient(rgb(49 68 63 / 5%) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(49 68 63 / 5%) 1px, transparent 1px),
+        #e5e4c5;
+      background-size: 22px 22px;
+    }
+
+    .map-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 22px;
+      border: 1px solid rgb(49 68 63 / 12%);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    .route-map {
+      position: absolute;
+      inset: 22px;
+      width: calc(100% - 44px);
+      height: calc(100% - 44px);
+      filter: drop-shadow(0 9px 16px rgb(54 68 55 / 14%));
+    }
+
+    .side-note {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 18px;
+      border-left: 1px solid var(--line);
+      background: var(--paper-strong);
+    }
+
+    .route-name {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .route-swatch {
+      width: 8px;
+      height: 38px;
+      border-radius: 999px;
+      background: var(--route);
+    }
+
+    .route-name strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 14px;
+    }
+
+    .route-name small {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .metric {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--cream);
+    }
+
+    .metric small {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .metric strong {
+      font-size: 14px;
+    }
+
+    .selection-card {
+      min-height: 108px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: white;
+    }
+
+    .selection-card .label {
+      margin: 0 0 8px;
+      color: var(--teal);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .selection-card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .selection-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .visit-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 9px;
+    }
+
+    .visit-list span {
+      min-width: 27px;
+      padding: 4px 7px;
+      border-radius: 7px;
+      background: var(--teal-soft);
+      color: #176d65;
+      font-size: 9px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .design-rule {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f5e4c3;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .design-rule strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+      font-size: 11px;
+    }
+
+    .grid-cell {
+      fill: var(--land);
+      stroke: rgb(49 68 63 / 16%);
+      stroke-width: 1;
+    }
+
+    .grid-cell.alt {
+      fill: var(--land-alt);
+    }
+
+    .grid-cell.water {
+      fill: var(--water);
+    }
+
+    .water-glint {
+      fill: none;
+      stroke: rgb(255 255 255 / 25%);
+      stroke-width: 4;
+      stroke-linecap: round;
+    }
+
+    .route-underlay {
+      fill: none;
+      stroke: rgb(255 250 240 / 92%);
+      stroke-width: 15;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .route-line {
+      fill: none;
+      stroke: var(--route);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .route-line.secondary {
+      stroke: var(--yellow);
+    }
+
+    .route-flow {
+      fill: none;
+      stroke: white;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-dasharray: 2 12;
+      animation: flow 1.25s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes flow {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+
+    .route-segment {
+      cursor: pointer;
+      transition: opacity .16s ease, filter .16s ease;
+    }
+
+    .route-segment:hover,
+    .route-segment.is-selected {
+      filter: brightness(1.08) saturate(1.12);
+    }
+
+    .direction-arrow {
+      fill: var(--route-dark);
+      stroke: var(--paper);
+      stroke-width: 1.5;
+      pointer-events: none;
+    }
+
+    .overlap-badge {
+      fill: var(--paper);
+      stroke: var(--route);
+      stroke-width: 2;
+      cursor: pointer;
+    }
+
+    .overlap-label {
+      fill: var(--route-dark);
+      font-size: 10px;
+      font-weight: 900;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .turn-badge {
+      fill: var(--yellow);
+      stroke: var(--paper);
+      stroke-width: 3;
+    }
+
+    .turn-label {
+      fill: var(--ink);
+      font-size: 13px;
+      font-weight: 900;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .ship-dot {
+      fill: var(--paper);
+      stroke: var(--ink);
+      stroke-width: 2;
+      filter: drop-shadow(0 3px 3px rgb(49 68 63 / 25%));
+    }
+
+    .variant-b .route-underlay {
+      stroke-width: 20;
+    }
+
+    .variant-b .route-line {
+      stroke-width: 13;
+    }
+
+    .variant-b .route-flow {
+      stroke-width: 3;
+      stroke-dasharray: 4 16;
+    }
+
+    .ribbon-overlap {
+      fill: none;
+      stroke: var(--yellow);
+      stroke-width: 7;
+      stroke-dasharray: 8 6;
+      stroke-linecap: round;
+      animation: flow .9s linear infinite reverse;
+      cursor: pointer;
+    }
+
+    .tile-route {
+      fill: rgb(231 111 81 / 17%);
+      stroke: var(--route);
+      stroke-width: 3;
+      rx: 12;
+      cursor: pointer;
+      transition: fill .16s ease, stroke-width .16s ease;
+    }
+
+    .tile-route:hover,
+    .tile-route.is-selected {
+      fill: rgb(231 111 81 / 32%);
+      stroke-width: 5;
+    }
+
+    .tile-route.overlap {
+      fill: url("#overlap-pattern");
+      stroke: var(--route-dark);
+    }
+
+    .tile-arrow {
+      fill: var(--route-dark);
+      font-size: 17px;
+      font-weight: 900;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .tile-count {
+      fill: var(--paper);
+      stroke: var(--route-dark);
+      stroke-width: 1.5;
+    }
+
+    .tile-count-label {
+      fill: var(--route-dark);
+      font-size: 8px;
+      font-weight: 900;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .route-map.is-paused .route-flow,
+    .route-map.is-paused .ribbon-overlap {
+      animation-play-state: paused;
+    }
+
+    .motion-toggle {
+      width: 100%;
+      min-height: 34px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--cream);
+      font-size: 10px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .motion-toggle:hover {
+      background: #f5e4c3;
+    }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .comparison article {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgb(255 250 240 / 82%);
+    }
+
+    .comparison strong {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+
+    .comparison p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 980px) {
+      .document-head,
+      .concept-head {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .legend {
+        justify-content: start;
+      }
+
+      .concept-body {
+        grid-template-columns: 1fr;
+      }
+
+      .map-wrap {
+        min-height: 450px;
+      }
+
+      .side-note {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        border-top: 1px solid var(--line);
+        border-left: 0;
+      }
+
+      .design-rule {
+        margin-top: 0;
+      }
+
+      .comparison {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .page {
+        width: min(100% - 18px, 1500px);
+        padding-top: 20px;
+      }
+
+      .concept-head {
+        padding: 14px;
+      }
+
+      .concept-title {
+        grid-template-columns: 36px 1fr;
+      }
+
+      .concept-letter {
+        width: 36px;
+      }
+
+      .segmented {
+        width: 100%;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .map-wrap {
+        min-height: 360px;
+      }
+
+      .route-map {
+        inset: 10px;
+        width: calc(100% - 20px);
+        height: calc(100% - 20px);
+      }
+
+      .side-note {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="document-head">
+      <div>
+        <p class="eyebrow">Route visualization study · 004</p>
+        <h1>호선 경로 표시 UI 시안</h1>
+        <p class="lead">
+          하나의 호선이 고리 형태를 유지하면서 일부 직선 구간을 양방향으로
+          반복 통과할 수 있다는 전제로 구성했다. 각 안의 버튼으로
+          <strong>부분 중첩 고리</strong>와 <strong>직선 왕복</strong>을 전환하고,
+          경로 또는 타일을 눌러 방문 순서를 확인할 수 있다.
+        </p>
+      </div>
+      <div class="legend" aria-label="범례">
+        <span><i></i> 선택 호선</span>
+        <span>↔ 중복·왕복 구간</span>
+        <span>↶ 180° 반환점</span>
+      </div>
+    </header>
+
+    <section class="concepts" id="concepts"></section>
+
+    <section class="comparison" aria-label="시안 비교">
+      <article>
+        <strong>A · 듀얼 레일</strong>
+        <p>방향성이 가장 명확하다. 확대 상태의 호선 편집과 혼잡 확인에 적합하지만 중첩 호선이 많으면 선 수가 빠르게 늘어난다.</p>
+      </article>
+      <article>
+        <strong>B · 방향 리본</strong>
+        <p>맵을 가장 덜 가린다. 일반 플레이의 호선 모드에 적합하며, 세부 방문 순서는 선택 또는 확대 후 보조 정보로 제공한다.</p>
+      </article>
+      <article>
+        <strong>C · 타일 점유</strong>
+        <p>현재 타일 클릭 선택 규칙과 가장 잘 맞는다. 방향의 연속성은 약하지만 중복 타일과 클릭 범위가 명확해 구현 난도가 낮다.</p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const CELL = 52;
+    const ORIGIN_X = 42;
+    const ORIGIN_Y = 38;
+    const COLS = 12;
+    const ROWS = 9;
+
+    const examples = {
+      mixed: {
+        name: "남부 연결 순환선",
+        type: "부분 중첩 고리",
+        points: [
+          [2, 4], [3, 4], [4, 4], [5, 4],
+          [5, 3], [6, 3], [7, 3], [8, 3],
+          [8, 2], [7, 2], [6, 2], [5, 2],
+          [5, 3], [5, 4], [4, 4], [3, 4], [2, 4],
+          [2, 5], [3, 5], [4, 5], [5, 5],
+          [5, 6], [4, 6], [3, 6], [2, 6], [2, 5]
+        ],
+        ports: [[2, 4, "서부항"], [8, 3, "북부항"], [5, 6, "남부항"]]
+      },
+      roundtrip: {
+        name: "동서 지역 간선",
+        type: "직선 왕복",
+        points: [
+          [1, 4], [2, 4], [3, 4], [4, 4], [5, 4],
+          [6, 4], [7, 4], [8, 4], [9, 4], [10, 4],
+          [9, 4], [8, 4], [7, 4], [6, 4], [5, 4],
+          [4, 4], [3, 4], [2, 4]
+        ],
+        ports: [[1, 4, "서부 종점"], [10, 4, "동부 종점"]]
+      }
+    };
+
+    const concepts = [
+      {
+        id: "a",
+        letter: "A",
+        variant: "variant-a",
+        title: "듀얼 레일",
+        description: "중복 구간을 두 개의 평행 레일로 벌려 진행 방향을 직접 표시한다.",
+        rule: "같은 타일을 반대 방향으로 통과하면 레일을 좌우 6px씩 분리한다. 클릭 판정은 두 레일 모두 같은 호선으로 묶는다."
+      },
+      {
+        id: "b",
+        letter: "B",
+        variant: "variant-b",
+        title: "방향 리본",
+        description: "하나의 굵은 리본을 유지하고 중복 구간만 황색 흐름과 ×2 배지로 강조한다.",
+        rule: "기본 축척에서는 한 줄로 단순화한다. 중복 횟수와 방문 순서는 배지 선택 시 상세 카드에서 확인한다."
+      },
+      {
+        id: "c",
+        letter: "C",
+        variant: "variant-c",
+        title: "타일 점유 + 미니 방향",
+        description: "경로 타일을 직접 칠하고, 중복 타일에는 양방향 화살표와 방문 횟수를 표시한다.",
+        rule: "타일 클릭 선택과 가장 자연스럽게 결합된다. 중복 타일을 반복 클릭하면 방문 순서를 순환하는 확장도 가능하다."
+      }
+    ];
+
+    const conceptsRoot = document.querySelector("#concepts");
+
+    concepts.forEach((concept) => {
+      conceptsRoot.insertAdjacentHTML("beforeend", conceptMarkup(concept));
+      const root = document.querySelector(`#concept-${concept.id}`);
+      bindConcept(root, concept);
+      renderConcept(root, concept, "mixed");
+    });
+
+    function conceptMarkup(concept) {
+      return `
+        <article class="concept ${concept.variant}" id="concept-${concept.id}">
+          <header class="concept-head">
+            <div class="concept-title">
+              <span class="concept-letter">${concept.letter}</span>
+              <div>
+                <h2>${concept.title}</h2>
+                <p>${concept.description}</p>
+              </div>
+            </div>
+            <div class="segmented" role="group" aria-label="경로 예제">
+              <button class="is-active" type="button" data-example="mixed">부분 중첩 고리</button>
+              <button type="button" data-example="roundtrip">직선 왕복</button>
+            </div>
+          </header>
+          <div class="concept-body">
+            <div class="map-wrap">
+              <svg class="route-map" viewBox="0 0 710 500" role="img"
+                aria-label="${concept.title} 경로 표시 예제"></svg>
+            </div>
+            <aside class="side-note">
+              <div class="route-name">
+                <span class="route-swatch"></span>
+                <div>
+                  <strong data-route-name></strong>
+                  <small data-route-type></small>
+                </div>
+              </div>
+              <div class="metric-grid">
+                <div class="metric">
+                  <small>고유 타일</small>
+                  <strong data-unique-count></strong>
+                </div>
+                <div class="metric">
+                  <small>중복 타일</small>
+                  <strong data-overlap-count></strong>
+                </div>
+              </div>
+              <button class="motion-toggle" type="button">흐름 애니메이션 일시정지</button>
+              <div class="selection-card" aria-live="polite">
+                <p class="label">선택 정보</p>
+                <strong data-selection-title>경로를 선택하세요</strong>
+                <p data-selection-copy>중복 구간이나 타일을 누르면 방문 순서가 표시됩니다.</p>
+                <div class="visit-list" data-visits></div>
+              </div>
+              <div class="design-rule">
+                <strong>표시 규칙</strong>
+                ${concept.rule}
+              </div>
+            </aside>
+          </div>
+        </article>
+      `;
+    }
+
+    function bindConcept(root, concept) {
+      root.querySelectorAll("[data-example]").forEach((button) => {
+        button.addEventListener("click", () => {
+          root.querySelectorAll("[data-example]").forEach((item) => {
+            item.classList.toggle("is-active", item === button);
+          });
+          renderConcept(root, concept, button.dataset.example);
+        });
+      });
+
+      root.querySelector(".motion-toggle").addEventListener("click", (event) => {
+        const svg = root.querySelector(".route-map");
+        const paused = svg.classList.toggle("is-paused");
+        event.currentTarget.textContent = paused
+          ? "흐름 애니메이션 재생"
+          : "흐름 애니메이션 일시정지";
+      });
+    }
+
+    function renderConcept(root, concept, exampleId) {
+      const example = examples[exampleId];
+      const svg = root.querySelector(".route-map");
+      const analysis = analyze(example.points);
+
+      root.querySelector("[data-route-name]").textContent = example.name;
+      root.querySelector("[data-route-type]").textContent =
+        `${example.type} · ${example.points.length}개 방문 단계`;
+      root.querySelector("[data-unique-count]").textContent =
+        `${analysis.tileVisits.size}칸`;
+      root.querySelector("[data-overlap-count]").textContent =
+        `${analysis.overlapTiles.length}칸`;
+      root.querySelector("[data-selection-title]").textContent =
+        "경로를 선택하세요";
+      root.querySelector("[data-selection-copy]").textContent =
+        "중복 구간이나 타일을 누르면 방문 순서가 표시됩니다.";
+      root.querySelector("[data-visits]").innerHTML = "";
+
+      svg.classList.remove("is-paused");
+      root.querySelector(".motion-toggle").textContent =
+        "흐름 애니메이션 일시정지";
+      svg.innerHTML = `
+        <defs>
+          <pattern id="overlap-pattern-${concept.id}" width="9" height="9"
+            patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="5" height="9" fill="rgb(231 111 81 / 30%)"></rect>
+            <rect x="5" width="4" height="9" fill="rgb(233 196 106 / 52%)"></rect>
+          </pattern>
+          <pattern id="overlap-pattern" width="9" height="9"
+            patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="5" height="9" fill="rgb(231 111 81 / 30%)"></rect>
+            <rect x="5" width="4" height="9" fill="rgb(233 196 106 / 52%)"></rect>
+          </pattern>
+        </defs>
+        ${gridMarkup(example)}
+        ${concept.id === "a" ? dualRailMarkup(example, analysis) : ""}
+        ${concept.id === "b" ? ribbonMarkup(example, analysis) : ""}
+        ${concept.id === "c" ? tileMarkup(example, analysis) : ""}
+        ${portMarkup(example)}
+        ${turnMarkup(exampleId, example)}
+        ${shipMarkup(example)}
+      `;
+
+      bindMapSelection(root, example, analysis);
+    }
+
+    function gridMarkup(example) {
+      const waterTiles = new Set(example.points.map(([x, y]) => `${x},${y}`));
+      let markup = "";
+
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const water = waterTiles.has(`${x},${y}`);
+          const className = water
+            ? "grid-cell water"
+            : `grid-cell${(x + y) % 3 === 0 ? " alt" : ""}`;
+          markup += `
+            <rect class="${className}" x="${ORIGIN_X + x * CELL}"
+              y="${ORIGIN_Y + y * CELL}" width="${CELL}" height="${CELL}"
+              rx="${water ? 13 : 0}"></rect>
+          `;
+        }
+      }
+
+      return markup;
+    }
+
+    function dualRailMarkup(example, analysis) {
+      const parts = [];
+
+      analysis.segments.forEach((segment) => {
+        const count = analysis.edgeVisits.get(segment.edgeKey).length;
+        const offset = count > 1 ? (segment.edgeVisitIndex === 0 ? -6 : 6) : 0;
+        const line = offsetLine(segment.from, segment.to, offset);
+        parts.push(segmentGroup(
+          line,
+          segment,
+          count,
+          segment.edgeVisitIndex === 0 ? "route-line" : "route-line secondary"
+        ));
+      });
+
+      return parts.join("");
+    }
+
+    function ribbonMarkup(example, analysis) {
+      const centerPath = pathData(example.points);
+      const overlaps = analysis.segments
+        .filter((segment) => {
+          return analysis.edgeVisits.get(segment.edgeKey).length > 1
+            && segment.edgeVisitIndex === 0;
+        })
+        .map((segment) => {
+          const from = pointToPixel(segment.from);
+          const to = pointToPixel(segment.to);
+          return `
+            <line class="ribbon-overlap route-segment"
+              data-edge="${segment.edgeKey}"
+              x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}"></line>
+          `;
+        }).join("");
+
+      return `
+        <path class="route-underlay" d="${centerPath}"></path>
+        <path class="route-line" d="${centerPath}"></path>
+        <path class="route-flow" d="${centerPath}"></path>
+        ${overlaps}
+        ${ribbonArrowsMarkup(analysis)}
+        ${overlapBadges(analysis)}
+      `;
+    }
+
+    function ribbonArrowsMarkup(analysis) {
+      return analysis.segments
+        .filter((segment) => segment.index % 2 === 0)
+        .map((segment) => {
+          const line = offsetLine(segment.from, segment.to, 0);
+          const x = (line.x1 + line.x2) / 2;
+          const y = (line.y1 + line.y2) / 2;
+          const angle = Math.atan2(line.y2 - line.y1, line.x2 - line.x1);
+          return `<polygon class="direction-arrow"
+            points="${arrowPoints(x, y, angle)}"></polygon>`;
+        }).join("");
+    }
+
+    function tileMarkup(example, analysis) {
+      return [...analysis.tileVisits.entries()].map(([key, visits]) => {
+        const [x, y] = key.split(",").map(Number);
+        const center = pointToPixel([x, y]);
+        const overlap = visits.length > 1;
+        const next = example.points[(visits[0] + 1) % example.points.length];
+        const arrow = overlap ? "↔" : directionGlyph([x, y], next);
+
+        return `
+          <g class="route-segment" data-tile="${key}">
+            <rect class="tile-route${overlap ? " overlap" : ""}"
+              x="${center.x - 20}" y="${center.y - 20}"
+              width="40" height="40" rx="11"></rect>
+            <text class="tile-arrow" x="${center.x}" y="${center.y + 1}">${arrow}</text>
+            ${overlap ? `
+              <circle class="tile-count" cx="${center.x + 18}" cy="${center.y - 18}" r="10"></circle>
+              <text class="tile-count-label" x="${center.x + 18}" y="${center.y - 18}">
+                ×${visits.length}
+              </text>
+            ` : ""}
+          </g>
+        `;
+      }).join("");
+    }
+
+    function segmentGroup(line, segment, count, className) {
+      const midX = (line.x1 + line.x2) / 2;
+      const midY = (line.y1 + line.y2) / 2;
+      const angle = Math.atan2(line.y2 - line.y1, line.x2 - line.x1);
+      const arrow = arrowPoints(midX, midY, angle);
+
+      return `
+        <g class="route-segment" data-edge="${segment.edgeKey}">
+          <line class="route-underlay" x1="${line.x1}" y1="${line.y1}"
+            x2="${line.x2}" y2="${line.y2}"></line>
+          <line class="${className}" x1="${line.x1}" y1="${line.y1}"
+            x2="${line.x2}" y2="${line.y2}"></line>
+          <line class="route-flow" x1="${line.x1}" y1="${line.y1}"
+            x2="${line.x2}" y2="${line.y2}"></line>
+          <polygon class="direction-arrow" points="${arrow}"></polygon>
+        </g>
+        ${count > 1 && segment.edgeVisitIndex === 0
+          ? overlapBadge(line, count, segment.edgeKey)
+          : ""}
+      `;
+    }
+
+    function overlapBadges(analysis) {
+      return analysis.segments
+        .filter((segment) => {
+          return analysis.edgeVisits.get(segment.edgeKey).length > 1
+            && segment.edgeVisitIndex === 0;
+        })
+        .map((segment) => {
+          const line = offsetLine(segment.from, segment.to, 0);
+          return overlapBadge(
+            line,
+            analysis.edgeVisits.get(segment.edgeKey).length,
+            segment.edgeKey
+          );
+        }).join("");
+    }
+
+    function overlapBadge(line, count, edgeKey) {
+      const x = (line.x1 + line.x2) / 2;
+      const y = (line.y1 + line.y2) / 2;
+      return `
+        <g class="route-segment" data-edge-badge="${edgeKey}">
+          <circle class="overlap-badge" cx="${x}" cy="${y}" r="13"></circle>
+          <text class="overlap-label" x="${x}" y="${y}">×${count}</text>
+        </g>
+      `;
+    }
+
+    function portMarkup(example) {
+      return example.ports.map(([x, y, name]) => {
+        const center = pointToPixel([x, y]);
+        return `
+          <g>
+            <circle cx="${center.x}" cy="${center.y}" r="9"
+              fill="#fffaf0" stroke="#31443f" stroke-width="3"></circle>
+            <text x="${center.x}" y="${center.y - 17}" text-anchor="middle"
+              fill="#31443f" font-size="9" font-weight="900">${name}</text>
+          </g>
+        `;
+      }).join("");
+    }
+
+    function turnMarkup(exampleId, example) {
+      if (exampleId !== "roundtrip") {
+        return "";
+      }
+
+      return example.ports.map(([x, y]) => {
+        const center = pointToPixel([x, y]);
+        return `
+          <g>
+            <circle class="turn-badge" cx="${center.x}" cy="${center.y + 31}" r="14"></circle>
+            <text class="turn-label" x="${center.x}" y="${center.y + 31}">↶</text>
+          </g>
+        `;
+      }).join("");
+    }
+
+    function shipMarkup(example) {
+      const d = pathData(example.points);
+      return `
+        <circle class="ship-dot" r="7">
+          <animateMotion dur="9s" repeatCount="indefinite" path="${d}"></animateMotion>
+        </circle>
+        <circle class="ship-dot" r="6" style="fill: var(--yellow)">
+          <animateMotion dur="9s" begin="-4.5s" repeatCount="indefinite"
+            path="${d}"></animateMotion>
+        </circle>
+      `;
+    }
+
+    function bindMapSelection(root, example, analysis) {
+      root.querySelectorAll("[data-edge]").forEach((element) => {
+        element.addEventListener("click", () => {
+          clearSelection(root);
+          root.querySelectorAll(`[data-edge="${element.dataset.edge}"]`)
+            .forEach((item) => item.classList.add("is-selected"));
+          showEdgeSelection(root, element.dataset.edge, analysis);
+        });
+      });
+
+      root.querySelectorAll("[data-tile]").forEach((element) => {
+        element.addEventListener("click", () => {
+          clearSelection(root);
+          element.classList.add("is-selected");
+          showTileSelection(root, element.dataset.tile, analysis);
+        });
+      });
+
+      root.querySelectorAll("[data-edge-badge]").forEach((element) => {
+        element.addEventListener("click", () => {
+          const edgeKey = element.dataset.edgeBadge;
+          clearSelection(root);
+          root.querySelectorAll(`[data-edge="${edgeKey}"]`)
+            .forEach((item) => item.classList.add("is-selected"));
+          element.classList.add("is-selected");
+          showEdgeSelection(root, edgeKey, analysis);
+        });
+      });
+    }
+
+    function clearSelection(root) {
+      root.querySelectorAll(".is-selected").forEach((item) => {
+        if (!item.matches("[data-example]")) {
+          item.classList.remove("is-selected");
+        }
+      });
+    }
+
+    function showEdgeSelection(root, edgeKey, analysis) {
+      const visits = analysis.edgeVisits.get(edgeKey);
+      root.querySelector("[data-selection-title]").textContent =
+        visits.length > 1 ? "양방향 중복 구간" : "단일 통과 구간";
+      root.querySelector("[data-selection-copy]").textContent =
+        visits.length > 1
+          ? "같은 두 타일 사이를 서로 반대 방향으로 통과합니다."
+          : "이 구간은 한 순환 안에서 한 번만 통과합니다.";
+      setVisitChips(root, visits.map((visit) => visit.index + 1));
+    }
+
+    function showTileSelection(root, tileKey, analysis) {
+      const visits = analysis.tileVisits.get(tileKey);
+      root.querySelector("[data-selection-title]").textContent =
+        visits.length > 1 ? "중복 경로 타일" : "경로 타일";
+      root.querySelector("[data-selection-copy]").textContent =
+        `${tileKey} 타일은 한 순환에서 ${visits.length}회 방문합니다.`;
+      setVisitChips(root, visits.map((visit) => visit + 1));
+    }
+
+    function setVisitChips(root, visits) {
+      root.querySelector("[data-visits]").innerHTML = visits
+        .map((visit) => `<span>${String(visit).padStart(2, "0")}</span>`)
+        .join("");
+    }
+
+    function analyze(points) {
+      const tileVisits = new Map();
+      const edgeVisits = new Map();
+      const segments = [];
+
+      points.forEach((point, index) => {
+        const key = point.join(",");
+        const visits = tileVisits.get(key) || [];
+        visits.push(index);
+        tileVisits.set(key, visits);
+
+        const next = points[(index + 1) % points.length];
+        const edgeKey = normalizedEdgeKey(point, next);
+        const edgeVisitList = edgeVisits.get(edgeKey) || [];
+        const segment = {
+          from: point,
+          to: next,
+          index,
+          edgeKey,
+          edgeVisitIndex: edgeVisitList.length
+        };
+        edgeVisitList.push(segment);
+        edgeVisits.set(edgeKey, edgeVisitList);
+        segments.push(segment);
+      });
+
+      return {
+        tileVisits,
+        edgeVisits,
+        segments,
+        overlapTiles: [...tileVisits.entries()]
+          .filter(([, visits]) => visits.length > 1)
+      };
+    }
+
+    function normalizedEdgeKey(first, second) {
+      const a = first.join(",");
+      const b = second.join(",");
+      return a < b ? `${a}|${b}` : `${b}|${a}`;
+    }
+
+    function pointToPixel([x, y]) {
+      return {
+        x: ORIGIN_X + x * CELL + CELL / 2,
+        y: ORIGIN_Y + y * CELL + CELL / 2
+      };
+    }
+
+    function offsetLine(fromPoint, toPoint, offset) {
+      const from = pointToPixel(fromPoint);
+      const to = pointToPixel(toPoint);
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const length = Math.hypot(dx, dy);
+      const canonicalDirection =
+        fromPoint.join(",") < toPoint.join(",") ? 1 : -1;
+      const nx = -dy / length * offset * canonicalDirection;
+      const ny = dx / length * offset * canonicalDirection;
+
+      return {
+        x1: from.x + nx,
+        y1: from.y + ny,
+        x2: to.x + nx,
+        y2: to.y + ny
+      };
+    }
+
+    function arrowPoints(x, y, angle) {
+      const forward = 8;
+      const side = 5;
+      const tip = [x + Math.cos(angle) * forward, y + Math.sin(angle) * forward];
+      const left = [
+        x + Math.cos(angle + 2.45) * side,
+        y + Math.sin(angle + 2.45) * side
+      ];
+      const right = [
+        x + Math.cos(angle - 2.45) * side,
+        y + Math.sin(angle - 2.45) * side
+      ];
+      return `${tip[0]},${tip[1]} ${left[0]},${left[1]} ${right[0]},${right[1]}`;
+    }
+
+    function pathData(points) {
+      const closed = [...points, points[0]];
+      return closed.map((point, index) => {
+        const pixel = pointToPixel(point);
+        return `${index === 0 ? "M" : "L"} ${pixel.x} ${pixel.y}`;
+      }).join(" ");
+    }
+
+    function directionGlyph(from, to) {
+      const dx = to[0] - from[0];
+      const dy = to[1] - from[1];
+      if (dx > 0) return "→";
+      if (dx < 0) return "←";
+      if (dy > 0) return "↓";
+      return "↑";
+    }
+  </script>
+</body>
+</html>
