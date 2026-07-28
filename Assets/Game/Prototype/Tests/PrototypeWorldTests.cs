@@ -126,6 +126,36 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
+        public void WaterSurface_RendersConcaveWaterOnThreeSidedLandTile()
+        {
+            var map = new GridMapState(2, 2);
+            map.SetSurface(new GridPosition(1, 1), SurfaceType.Water);
+            map.SetSurface(new GridPosition(0, 0), SurfaceType.Water);
+            map.SetSurface(new GridPosition(1, 0), SurfaceType.Water);
+            var root = new GameObject(
+                "Concave Water Test",
+                typeof(Grid),
+                typeof(WaterSurfaceRenderer));
+            var surface = root.GetComponent<WaterSurfaceRenderer>();
+            surface.Initialize(map, 1f);
+            var land_position = new Vector3Int(0, 1, 0);
+
+            Assert.That(map.IsNavigable(new GridPosition(0, 1)), Is.False);
+            Assert.That(
+                surface.Tilemap.GetTile(land_position),
+                Is.TypeOf<WaterSdfLandTile>());
+            Assert.That(surface.WaterTileCount, Is.EqualTo(3));
+            Assert.That(surface.LandTransitionTileCount, Is.EqualTo(1));
+
+            map.SetSurface(new GridPosition(1, 0), SurfaceType.Land);
+
+            Assert.That(surface.Tilemap.GetTile(land_position), Is.Null);
+            Assert.That(surface.LandTransitionTileCount, Is.Zero);
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
         public void WorldView_PlacesWaterAboveOneMapSizedLandSprite()
         {
             var root = new GameObject("Layered Surface Test");
