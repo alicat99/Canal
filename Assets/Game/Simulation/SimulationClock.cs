@@ -17,6 +17,7 @@ namespace Canel.Game.Simulation
         public long TickCount { get; private set; }
         public bool IsPaused { get; private set; }
         public float Speed { get; private set; } = 1f;
+        public float TickSeconds => tick_seconds;
 
         public int Advance(float real_seconds)
         {

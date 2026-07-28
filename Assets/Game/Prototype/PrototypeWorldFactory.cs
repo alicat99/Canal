@@ -21,6 +21,7 @@ namespace Canel.Game.Prototype
             var map = PrototypeMapFactory.Create();
             AddBuildingOccupancy(map);
 
+            var items = CreateItemDefinitions();
             var production_buildings = CreateProductionBuildings();
             var warehouses = CreateWarehouses();
             var routes = CreateRoutes();
@@ -57,6 +58,7 @@ namespace Canel.Game.Prototype
                 map,
                 routes,
                 vessels,
+                items,
                 systems,
                 traffic,
                 exports,
@@ -216,10 +218,12 @@ namespace Canel.Game.Prototype
                 {
                     new ExportOrderDefinition(
                         "raw_copper",
+                        "원료 구리",
                         300,
                         new[] { new ItemAmount(Copper, 8) }),
                     new ExportOrderDefinition(
                         "first_refined",
+                        "첫 제련 구리",
                         500,
                         new[]
                         {
@@ -228,6 +232,7 @@ namespace Canel.Game.Prototype
                         }),
                     new ExportOrderDefinition(
                         "scaled_refined",
+                        "확대 제련 구리",
                         700,
                         new[]
                         {
@@ -235,6 +240,16 @@ namespace Canel.Game.Prototype
                             new ItemAmount(RefinedCopper, 10)
                         })
                 });
+        }
+
+        static IReadOnlyList<ItemDefinition> CreateItemDefinitions()
+        {
+            return new[]
+            {
+                new ItemDefinition("copper_ore", "구리 원석"),
+                new ItemDefinition("coal", "석탄"),
+                new ItemDefinition("refined_copper", "제련 구리")
+            };
         }
 
         static IReadOnlyList<BuildingPlacementDefinition> CreateBuildingDefinitions()

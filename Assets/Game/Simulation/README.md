@@ -25,6 +25,8 @@ var clock = new SimulationClock(0.1f, systems);
 clock.Advance(frame_seconds);
 ```
 
+UI는 `Clock.TickSeconds`를 사용해 남은 tick을 표시 시간으로 변환할 수 있다.
+
 게임 데이터 정의는 `IDefinition`을 구현하고 `DefinitionCatalog<T>`에 등록한다.
 중복 ID는 등록 시 즉시 예외가 발생한다.
 

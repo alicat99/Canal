@@ -10,6 +10,8 @@ EditMode에서 `Canel.Game.Exports.Tests`를 실행한다.
 - 제한 tick이 끝나면 실패 상태가 되는지 검증한다.
 - 주문 완료 뒤 더 큰 요구량과 새 아이템을 가진 다음 데이터 단계로 진행하는지
   검증한다.
+- UI용 주문명, 전체 주문 수와 현재 수출항 재고를 읽어도 재고가 변경되지 않는지
+  검증한다.
 
 Scene은 필요하지 않다. `ExportSystem`을 생산·항구·교통 시스템 뒤에 등록하면
 해당 tick에 수출항에 도착한 재고까지 주문 판정에 사용한다.
@@ -21,6 +23,7 @@ Scene은 필요하지 않다. `ExportSystem`을 생산·항구·교통 시스템
 ```csharp
 var order = new ExportOrderDefinition(
     "first_copper",
+    "첫 구리 수출",
     600,
     new[] { new ItemAmount(copper_id, 50) });
 var campaign = new ExportCampaignDefinition("prototype", new[] { order });
@@ -29,13 +32,15 @@ var exports = new ExportSystem(campaign, export_port_inventory);
 
 Unity 저작 환경에서는 `Canel/Exports/Order` 에셋을 만든 뒤
 `Canel/Exports/Campaign` 에셋의 순서에 배치한다. `Status`, `CurrentOrder`,
-`RemainingTicks`와 `CompletedOrderCount`를 UI에서 읽는다.
+`RemainingTicks`, `CompletedOrderCount`, `OrderCount`를 UI에서 읽는다. 항목별 현재
+투입량은 `GetQuantity(item_id)`로 조회한다. 조회 API는 수출항 재고를 변경하지
+않는다.
 
 ## 3. 코드 구조와 책임
 
 | 파일 | 책임 |
 |---|---|
-| `ExportOrderDefinition.cs` | 제한 시간과 아이템 요구량 정의 |
+| `ExportOrderDefinition.cs` | 표시 이름, 제한 시간과 아이템 요구량 정의 |
 | `ExportCampaignDefinition.cs` | 단계별 수출 주문 순서 정의 |
 | `ExportCampaignStatus.cs` | 진행, 성공과 실패 상태 |
 | `ExportSystem.cs` | 요구량 판정, 재고 차감, 시간 제한과 단계 진행 |

@@ -23,6 +23,8 @@ namespace Canel.Game.Prototype.Tests
 
             Assert.That(world.Routes.Count, Is.EqualTo(4));
             Assert.That(world.Vessels.Count, Is.EqualTo(7));
+            Assert.That(world.Items.Count, Is.EqualTo(3));
+            Assert.That(world.Items[2].DisplayName, Is.EqualTo("제련 구리"));
             Assert.That(world.Exports.CompletedOrderCount, Is.EqualTo(3));
             Assert.That(world.Exports.Status, Is.EqualTo(ExportCampaignStatus.Succeeded));
         }

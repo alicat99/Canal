@@ -21,7 +21,13 @@ namespace Canel.Game.Exports
         public int CurrentOrderIndex { get; private set; }
         public int RemainingTicks { get; private set; }
         public int CompletedOrderCount { get; private set; }
+        public int OrderCount => campaign.Orders.Count;
         public ExportOrderDefinition CurrentOrder => campaign.Orders[CurrentOrderIndex];
+
+        public int GetQuantity(DefinitionId item_id)
+        {
+            return export_inventory.GetQuantity(item_id);
+        }
 
         public void Tick(long tick)
         {

@@ -76,6 +76,24 @@ namespace Canel.Game.Exports.Tests
             Assert.That(exports.RemainingTicks, Is.EqualTo(10));
         }
 
+        [Test]
+        public void ReadModel_ExposesDisplayProgressWithoutInventoryMutation()
+        {
+            var inventory = new Inventory(100);
+            inventory.Add(Copper, 3);
+            var order = new ExportOrderDefinition(
+                "raw",
+                "원료 구리",
+                5,
+                new[] { new ItemAmount(Copper, 10) });
+            var exports = System(inventory, order);
+
+            Assert.That(exports.CurrentOrder.DisplayName, Is.EqualTo("원료 구리"));
+            Assert.That(exports.OrderCount, Is.EqualTo(1));
+            Assert.That(exports.GetQuantity(Copper), Is.EqualTo(3));
+            Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(3));
+        }
+
         static ExportSystem System(
             Inventory inventory,
             params ExportOrderDefinition[] orders)

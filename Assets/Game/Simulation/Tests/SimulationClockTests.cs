@@ -42,6 +42,14 @@ namespace Canel.Game.Simulation.Tests
             Assert.That(clock.Advance(0.05f), Is.EqualTo(2));
         }
 
+        [Test]
+        public void TickSeconds_ExposesConfiguredDuration()
+        {
+            var clock = new SimulationClock(0.25f, new List<ISimulationSystem>());
+
+            Assert.That(clock.TickSeconds, Is.EqualTo(0.25f));
+        }
+
         sealed class CountingSystem : ISimulationSystem
         {
             public List<long> Ticks { get; } = new();

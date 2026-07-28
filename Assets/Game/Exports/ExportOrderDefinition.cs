@@ -10,13 +10,24 @@ namespace Canel.Game.Exports
             string id,
             int time_limit_ticks,
             IReadOnlyList<ItemAmount> requirements)
+            : this(id, id, time_limit_ticks, requirements)
+        {
+        }
+
+        public ExportOrderDefinition(
+            string id,
+            string display_name,
+            int time_limit_ticks,
+            IReadOnlyList<ItemAmount> requirements)
         {
             Id = new DefinitionId(id);
+            DisplayName = display_name;
             TimeLimitTicks = time_limit_ticks;
             Requirements = requirements;
         }
 
         public DefinitionId Id { get; }
+        public string DisplayName { get; }
         public int TimeLimitTicks { get; }
         public IReadOnlyList<ItemAmount> Requirements { get; }
     }

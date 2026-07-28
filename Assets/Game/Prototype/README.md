@@ -41,7 +41,7 @@ var clock = new SimulationClock(0.1f, world.Systems);
 clock.Advance(frame_seconds);
 ```
 
-`PrototypeWorld`에서 맵, 호선, 선박, 교통 상태, 수출 상태,
+`PrototypeWorld`에서 맵, 아이템 표시 정의, 호선, 선박, 교통 상태, 수출 상태,
 `GameApplication`을 읽을 수 있다. 상태 변경은 `world.Application.Execute`로만
 수행한다.
 
@@ -53,7 +53,7 @@ clock.Advance(frame_seconds);
 
 | 파일 | 책임 |
 |---|---|
-| `PrototypeWorld.cs` | 통합 시뮬레이션의 공개 상태와 시스템 묶음 |
+| `PrototypeWorld.cs` | 통합 시뮬레이션의 공개 상태, 아이템 표시 정의와 시스템 묶음 |
 | `PrototypeWorldFactory.cs` | 고정 맵 콘텐츠, 생산·호선·창고·수출 구성 연결 |
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
 | `PrototypeWorldView.cs` | 맵과 선박 상태를 실제 GameObject로 생성·갱신 |

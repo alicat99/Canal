@@ -8,6 +8,7 @@ namespace Canel.Game.Exports
     public sealed class ExportOrderDefinitionAsset : ScriptableObject
     {
         [SerializeField] string id;
+        [SerializeField] string display_name;
         [SerializeField, Min(1)] int time_limit_ticks = 600;
         [SerializeField] Requirement[] requirements = Array.Empty<Requirement>();
 
@@ -18,7 +19,11 @@ namespace Canel.Game.Exports
             for (var i = 0; i < requirements.Length; i++)
                 amounts[i] = requirements[i].ToAmount();
 
-            return new ExportOrderDefinition(id, time_limit_ticks, amounts);
+            return new ExportOrderDefinition(
+                id,
+                display_name,
+                time_limit_ticks,
+                amounts);
         }
 
         [Serializable]

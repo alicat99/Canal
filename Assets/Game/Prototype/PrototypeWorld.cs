@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Canel.Game.Commands;
 using Canel.Game.Exports;
 using Canel.Game.GridMap;
+using Canel.Game.Production;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
 using Canel.Game.Traffic;
@@ -14,6 +15,7 @@ namespace Canel.Game.Prototype
             GridMapState map,
             IReadOnlyList<RouteDefinition> routes,
             IReadOnlyList<VesselState> vessels,
+            IReadOnlyList<ItemDefinition> items,
             IReadOnlyList<ISimulationSystem> systems,
             TrafficSystem traffic,
             ExportSystem exports,
@@ -23,6 +25,7 @@ namespace Canel.Game.Prototype
             Map = map;
             Routes = routes;
             Vessels = vessels;
+            Items = items;
             Systems = systems;
             Traffic = traffic;
             Exports = exports;
@@ -33,6 +36,7 @@ namespace Canel.Game.Prototype
         public GridMapState Map { get; }
         public IReadOnlyList<RouteDefinition> Routes { get; }
         public IReadOnlyList<VesselState> Vessels { get; }
+        public IReadOnlyList<ItemDefinition> Items { get; }
         public IReadOnlyList<ISimulationSystem> Systems { get; }
         public TrafficSystem Traffic { get; }
         public ExportSystem Exports { get; }
