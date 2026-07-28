@@ -9,6 +9,8 @@ namespace Canel.Game.Prototype
         const float ReversalAccelerationRange = 0.35f;
 
         readonly RouteSegment[] segments;
+        readonly float[] segment_start_distances;
+        readonly float total_length;
 
         public RoundedRoutePath(
             IReadOnlyList<Vector3> points,
@@ -20,6 +22,7 @@ namespace Canel.Game.Prototype
                 corners[index] = CreateCorner(points, index, corner_radius);
 
             segments = new RouteSegment[points.Count];
+            segment_start_distances = new float[points.Count + 1];
 
             for (var index = 0; index < points.Count; index++)
             {
@@ -27,18 +30,58 @@ namespace Canel.Game.Prototype
                 segments[index] = new RouteSegment(
                     corners[index],
                     corners[next_index]);
+                total_length += segments[index].Length;
+                segment_start_distances[index + 1] = total_length;
             }
         }
 
         public RoutePose Sample(float route_distance)
         {
-            var segment_number = Mathf.FloorToInt(route_distance);
+            var route_progress = Mathf.Repeat(
+                route_distance,
+                segments.Length);
+            var path_distance =
+                route_progress / segments.Length * total_length;
+            var segment_index = FindSegment(path_distance);
+            var progress =
+                (path_distance - segment_start_distances[segment_index])
+                / segments[segment_index].Length;
+
+            return segments[segment_index].Sample(progress);
+        }
+
+        public float ToUniformDistance(float logical_route_distance)
+        {
+            var segment_number =
+                Mathf.FloorToInt(logical_route_distance);
             var segment_index =
                 ((segment_number % segments.Length) + segments.Length)
                 % segments.Length;
-            var progress = route_distance - segment_number;
+            var progress =
+                logical_route_distance - segment_number;
+            var path_distance =
+                segment_start_distances[segment_index]
+                + progress * segments[segment_index].Length;
 
-            return segments[segment_index].Sample(progress);
+            return path_distance / total_length * segments.Length;
+        }
+
+        int FindSegment(float path_distance)
+        {
+            var lower = 0;
+            var upper = segments.Length;
+
+            while (lower + 1 < upper)
+            {
+                var middle = (lower + upper) / 2;
+
+                if (segment_start_distances[middle] <= path_distance)
+                    lower = middle;
+                else
+                    upper = middle;
+            }
+
+            return lower;
         }
 
         static Corner CreateCorner(
@@ -198,6 +241,8 @@ namespace Canel.Game.Prototype
                 foreach (var element in elements)
                     length += element.Length;
             }
+
+            public float Length => length;
 
             public RoutePose Sample(float progress)
             {

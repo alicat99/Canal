@@ -28,8 +28,7 @@ namespace Canel.Game.Prototype
         {
             route = new RoundedRoutePath(route_points, corner_radius);
             route_offset =
-                route_index
-                + travel_progress
+                route.ToUniformDistance(route_index + travel_progress)
                 - total_travel_distance;
             this.interpolation_delay_intervals =
                 Mathf.Max(0, interpolation_delay_intervals);

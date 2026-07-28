@@ -14,13 +14,20 @@ namespace Canel.Game.Prototype.Tests
             motion.Enqueue(0.5f, 0.1f);
 
             motion.Advance(0.05f);
+            var first_step = motion.Position.x;
+            motion.Advance(0.05f);
+            var second_step = motion.Position.x - first_step;
+            motion.Advance(0.05f);
+            var third_step = motion.Position.x
+                - first_step
+                - second_step;
 
-            Assert.That(motion.Position.x, Is.EqualTo(0.125f).Within(0.001f));
-            Assert.That(motion.PendingIntervalCount, Is.EqualTo(2));
-
-            motion.Advance(0.1f);
-
-            Assert.That(motion.Position.x, Is.EqualTo(0.375f).Within(0.001f));
+            Assert.That(
+                second_step,
+                Is.EqualTo(first_step).Within(0.001f));
+            Assert.That(
+                third_step,
+                Is.EqualTo(first_step).Within(0.001f));
             Assert.That(motion.Direction, Is.EqualTo(Vector3.right));
             Assert.That(motion.PendingIntervalCount, Is.EqualTo(1));
         }
@@ -86,8 +93,14 @@ namespace Canel.Game.Prototype.Tests
 
             motion.Enqueue(0.5f, 0.1f);
             motion.Advance(0.05f);
+            var first_step = motion.Position.x;
+            motion.Advance(0.05f);
+            var second_step = motion.Position.x - first_step;
 
-            Assert.That(motion.Position.x, Is.EqualTo(0.125f).Within(0.001f));
+            Assert.That(first_step, Is.GreaterThan(0f));
+            Assert.That(
+                second_step,
+                Is.EqualTo(first_step).Within(0.001f));
         }
 
         [Test]
@@ -110,6 +123,48 @@ namespace Canel.Game.Prototype.Tests
                     Is.GreaterThan(previous_x),
                     $"Frame {frame}");
                 previous_x = motion.Position.x;
+            }
+        }
+
+        [Test]
+        public void RoundedLoop_MaintainsConstantWorldSpeed()
+        {
+            var points = new[]
+            {
+                new Vector3(0f, 0f),
+                new Vector3(0f, 1f),
+                new Vector3(0f, 2f),
+                new Vector3(1f, 2f),
+                new Vector3(2f, 2f),
+                new Vector3(2f, 1f),
+                new Vector3(2f, 0f),
+                new Vector3(1f, 0f)
+            };
+            var motion = new VesselMotionPath(
+                points,
+                0,
+                0f,
+                0f,
+                0.28f);
+            motion.Enqueue(points.Length, points.Length);
+            var previous = motion.Position;
+            var first_step_distance = 0f;
+
+            for (var step = 0; step < points.Length * 100; step++)
+            {
+                motion.Advance(0.01f);
+                var step_distance =
+                    Vector3.Distance(previous, motion.Position);
+
+                if (step == 0)
+                    first_step_distance = step_distance;
+                else
+                    Assert.That(
+                        step_distance,
+                        Is.EqualTo(first_step_distance).Within(0.0001f),
+                        $"Step {step}");
+
+                previous = motion.Position;
             }
         }
 
