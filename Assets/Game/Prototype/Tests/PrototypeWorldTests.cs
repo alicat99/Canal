@@ -27,6 +27,7 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(world.PortCalls.Count, Is.EqualTo(11));
             Assert.That(world.PortCalls[10].Port.DisplayName, Is.EqualTo("수출항"));
             Assert.That(world.Items[2].DisplayName, Is.EqualTo("제련 구리"));
+            Assert.That(world.GameState.BuildingDefinitions, Has.Count.EqualTo(3));
             Assert.That(world.Exports.CompletedOrderCount, Is.EqualTo(3));
             Assert.That(world.Exports.Status, Is.EqualTo(ExportCampaignStatus.Succeeded));
         }

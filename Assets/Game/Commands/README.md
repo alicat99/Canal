@@ -19,7 +19,9 @@ Scene에서 확인하려면 `PrototypeCommandPanel`을 빈 `GameObject`에 추�
 결과 문구가 패널 아래에 표시되어야 한다.
 
 건물 배치 정의는 Create 메뉴의 `Canel/Commands/Building Placement`으로 저작할
-수 있으며 `ToDefinition()`으로 `GameState`에 등록한다.
+수 있으며 표시 이름, 대분류, 크기와 허용 표면을 설정한 뒤 `ToDefinition()`으로
+`GameState`에 등록한다. UI는 `GameState.BuildingDefinitions`의 읽기 전용
+카탈로그를 조회한다.
 
 ## 2. 기능 사용법
 
@@ -46,7 +48,8 @@ var result = application.Execute(
 |---|---|
 | `CommandResult.cs` | 사용자 입력 처리 결과와 메시지 |
 | `IGameCommand.cs` | 상태 변경 Command 계약 |
-| `BuildingPlacementDefinition.cs` | 건물 크기와 허용 표면 정의 |
+| `BuildingCategory.cs` | 건설 UI의 자원·생산·물류 대분류 |
+| `BuildingPlacementDefinition.cs` | 건물 표시 이름, 분류, 크기와 허용 표면 정의 |
 | `BuildingPlacementDefinitionAsset.cs` | 건물 배치 저작 에셋 |
 | `PlacedBuilding.cs` | 건설된 건물 인스턴스 상태 |
 | `GameState.cs` | 맵, 호선, 선박, 건물 정의와 인스턴스 소유 |

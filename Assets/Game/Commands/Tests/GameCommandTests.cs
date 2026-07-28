@@ -80,6 +80,8 @@ namespace Canel.Game.Commands.Tests
             var map = new GridMapState(3, 2);
             var warehouse = new BuildingPlacementDefinition(
                 "warehouse",
+                "창고",
+                BuildingCategory.Logistics,
                 2,
                 1,
                 SurfaceType.Land);
@@ -100,6 +102,27 @@ namespace Canel.Game.Commands.Tests
             Assert.That(map.GetBuilding(new GridPosition(1, 0)), Is.EqualTo("warehouse-1"));
             Assert.That(map.GetBuilding(new GridPosition(2, 0)), Is.EqualTo("warehouse-1"));
             Assert.That(state.Buildings.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GameState_ExposesBuildingCatalogMetadata()
+        {
+            var mine = new BuildingPlacementDefinition(
+                "mine",
+                "채굴장",
+                BuildingCategory.Resource,
+                1,
+                1,
+                SurfaceType.Land);
+            var state = new GameState(
+                new GridMapState(1, 1),
+                new[] { mine },
+                new RouteDefinition[0],
+                new VesselState[0]);
+
+            Assert.That(state.BuildingDefinitions, Has.Count.EqualTo(1));
+            Assert.That(mine.DisplayName, Is.EqualTo("채굴장"));
+            Assert.That(mine.Category, Is.EqualTo(BuildingCategory.Resource));
         }
 
         [Test]

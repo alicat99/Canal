@@ -51,6 +51,8 @@ namespace Canel.Game.Commands
         }
 
         public GridMapState Map { get; }
+        public IReadOnlyCollection<BuildingPlacementDefinition> BuildingDefinitions =>
+            building_definitions.Values;
         public IReadOnlyCollection<RouteDefinition> Routes => routes.Values;
         public IReadOnlyCollection<VesselState> Vessels => vessels.Values;
         public IReadOnlyList<PlacedBuilding> Buildings => buildings;

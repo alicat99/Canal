@@ -281,9 +281,27 @@ namespace Canel.Game.Prototype
         {
             return new[]
             {
-                new BuildingPlacementDefinition("mine", 1, 1, SurfaceType.Land),
-                new BuildingPlacementDefinition("smelter", 2, 1, SurfaceType.Land),
-                new BuildingPlacementDefinition("warehouse", 2, 1, SurfaceType.Land)
+                new BuildingPlacementDefinition(
+                    "mine",
+                    "채굴장",
+                    BuildingCategory.Resource,
+                    1,
+                    1,
+                    SurfaceType.Land),
+                new BuildingPlacementDefinition(
+                    "smelter",
+                    "제련소",
+                    BuildingCategory.Production,
+                    2,
+                    1,
+                    SurfaceType.Land),
+                new BuildingPlacementDefinition(
+                    "warehouse",
+                    "창고",
+                    BuildingCategory.Logistics,
+                    2,
+                    1,
+                    SurfaceType.Land)
             };
         }
 
