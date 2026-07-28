@@ -264,7 +264,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
-            SetRect(item_name.gameObject, new Vector2(-96f, -9f), new Vector2(180f, 22f));
+            AnchorTopLeft(
+                item_name.rectTransform,
+                Vector2.zero,
+                new Vector2(180f, 22f));
 
             var quantity = CreateText(
                 "Quantity",
@@ -274,11 +277,17 @@ namespace Canel.Game.PrototypeUI.Editor
                 FontStyles.Normal,
                 TextAlignmentOptions.MidlineRight,
                 PrototypeUiPalette.MutedInk);
-            SetRect(quantity.gameObject, new Vector2(109f, -9f), new Vector2(140f, 22f));
+            AnchorTopRight(
+                quantity.rectTransform,
+                Vector2.zero,
+                new Vector2(140f, 22f));
 
             var progress_instance = InstantiatePrefab(progress_prefab, root.transform);
             progress_instance.name = "Progress";
-            SetRect(progress_instance, new Vector2(0f, -32f), new Vector2(358f, 6f));
+            AnchorTopLeft(
+                (RectTransform)progress_instance.transform,
+                new Vector2(0f, -29f),
+                new Vector2(358f, 6f));
 
             var view = root.AddComponent<ExportRequirementRowView>();
             SetReference(view, "item_name", item_name);

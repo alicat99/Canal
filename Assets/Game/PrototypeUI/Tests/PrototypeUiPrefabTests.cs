@@ -220,6 +220,25 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void ExportRequirementRow_AlignsContentToItsTopEdge()
+        {
+            var row = LoadPrefab("ExportRequirementRow");
+            var item_name = (RectTransform)row.transform.Find("Item Name");
+            var quantity = (RectTransform)row.transform.Find("Quantity");
+            var progress = (RectTransform)row.transform.Find("Progress");
+
+            Assert.That(item_name.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
+            Assert.That(item_name.anchorMax, Is.EqualTo(new Vector2(0f, 1f)));
+            Assert.That(item_name.anchoredPosition.y, Is.EqualTo(0f));
+            Assert.That(quantity.anchorMin, Is.EqualTo(Vector2.one));
+            Assert.That(quantity.anchorMax, Is.EqualTo(Vector2.one));
+            Assert.That(quantity.anchoredPosition.y, Is.EqualTo(0f));
+            Assert.That(progress.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
+            Assert.That(progress.anchorMax, Is.EqualTo(new Vector2(0f, 1f)));
+            Assert.That(progress.anchoredPosition.y, Is.EqualTo(-29f));
+        }
+
+        [Test]
         public void ExportRequirements_OrderByAscendingCompletionThenId()
         {
             var copper = new DefinitionId("copper");
