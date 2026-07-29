@@ -162,6 +162,8 @@ namespace Canel.Game.PrototypeUI.Tests
             var requirements = (RectTransform)card.Find("Requirements");
             var mode_rail = hud.transform.Find("Mode Rail");
             var route_panel = hud.transform.Find("Route Panel");
+            var route_name_modal = hud.transform.Find("Route Name Modal");
+            var route_draft_panel = hud.transform.Find("Route Draft Panel");
             var stop_panel = hud.transform.Find("Route Stop Panel");
             var cargo_modal = hud.transform.Find("Cargo Rule Modal");
             var build_panel = hud.transform.Find("Build Panel");
@@ -185,6 +187,9 @@ namespace Canel.Game.PrototypeUI.Tests
                 PrefabUtility.IsAnyPrefabInstanceRoot(time_progress.gameObject),
                 Is.True);
             Assert.That(mode_rail.GetComponent<ModeRailView>(), Is.Not.Null);
+            Assert.That(
+                mode_rail.GetComponent<UiAnimatedVisibility>(),
+                Is.Not.Null);
             Assert.That(hud.transform.Find("Mode Caption"), Is.Null);
             Assert.That(card.GetSiblingIndex(), Is.GreaterThan(mode_rail.GetSiblingIndex()));
             Assert.That(route_panel.GetComponent<RoutePanelView>(), Is.Not.Null);
@@ -196,6 +201,36 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 route_panel.Find("Route Search").GetComponent<UiInputFieldView>(),
                 Is.Not.Null);
+            Assert.That(route_panel.Find("Route Draft Controls"), Is.Null);
+            Assert.That(
+                route_name_modal.GetComponent<RouteNameModalView>(),
+                Is.Not.Null);
+            Assert.That(
+                route_name_modal.GetComponent<UiAnimatedVisibility>(),
+                Is.Not.Null);
+            Assert.That(
+                route_name_modal.Find("Modal Panel/Route Name")
+                    .GetComponent<UiInputFieldView>(),
+                Is.Not.Null);
+            Assert.That(
+                route_draft_panel.GetComponent<RouteDraftPanelView>(),
+                Is.Not.Null);
+            Assert.That(
+                route_draft_panel.GetComponent<UiAnimatedVisibility>(),
+                Is.Not.Null);
+            var draft_rect = (RectTransform)route_draft_panel;
+            Assert.That(
+                draft_rect.anchorMin,
+                Is.EqualTo(new Vector2(0.5f, 0f)));
+            Assert.That(draft_rect.anchorMax, Is.EqualTo(draft_rect.anchorMin));
+            Assert.That(
+                route_draft_panel.Find("Instruction")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("경로로 설정할 수로를 클릭하세요"));
+            Assert.That(
+                route_draft_panel.Find("Undo Hint")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("Z: 한 칸 되돌리기"));
             Assert.That(
                 stop_panel.GetComponent<RouteStopPanelView>(),
                 Is.Not.Null);
@@ -292,6 +327,8 @@ namespace Canel.Game.PrototypeUI.Tests
                 hud.transform.Find("Export Goal Card"),
                 hud.transform.Find("Mode Rail"),
                 hud.transform.Find("Route Panel"),
+                hud.transform.Find("Route Name Modal/Modal Panel"),
+                hud.transform.Find("Route Draft Panel"),
                 hud.transform.Find("Route Stop Panel"),
                 hud.transform.Find("Cargo Rule Modal/Modal Panel"),
                 hud.transform.Find("Build Panel")

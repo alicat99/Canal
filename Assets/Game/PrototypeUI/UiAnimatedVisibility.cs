@@ -7,6 +7,7 @@ namespace Canel.Game.PrototypeUI
     {
         Fade,
         SlideRight,
+        SlideLeft,
         SlideUp,
         Scale
     }
@@ -88,6 +89,10 @@ namespace Canel.Game.PrototypeUI
                 case UiEntrance.SlideRight:
                     rect.anchoredPosition =
                         shown_position + Vector2.right * distance * (1f - alpha);
+                    break;
+                case UiEntrance.SlideLeft:
+                    rect.anchoredPosition =
+                        shown_position + Vector2.left * distance * (1f - alpha);
                     break;
                 case UiEntrance.SlideUp:
                     rect.anchoredPosition =

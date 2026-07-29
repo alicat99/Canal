@@ -7,6 +7,7 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] UiButtonView basic_button;
         [SerializeField] UiButtonView routes_button;
         [SerializeField] UiButtonView build_button;
+        [SerializeField] UiAnimatedVisibility visibility;
 
         PrototypeUiState state;
 
@@ -22,6 +23,12 @@ namespace Canel.Game.PrototypeUI
             state.ModeChanged += Refresh;
 
             Refresh(state.Mode);
+            visibility.SetVisible(true, true);
+        }
+
+        public void SetVisible(bool visible)
+        {
+            visibility.SetVisible(visible);
         }
 
         void OnDestroy()

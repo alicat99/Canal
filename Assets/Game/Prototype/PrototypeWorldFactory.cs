@@ -34,7 +34,16 @@ namespace Canel.Game.Prototype
                 routes,
                 export_inventory);
             var production = new ProductionSystem(production_buildings);
-            var service = new PortServiceSystem(vessels, port_calls, docking);
+            var game_state = new GameState(
+                map,
+                CreateBuildingDefinitions(),
+                routes,
+                vessels,
+                port_calls);
+            var service = new PortServiceSystem(
+                vessels,
+                game_state.PortCalls,
+                docking);
             var traffic = new TrafficSystem(
                 map,
                 vessels,
@@ -48,19 +57,11 @@ namespace Canel.Game.Prototype
                 traffic,
                 exports
             };
-            var game_state = new GameState(
-                map,
-                CreateBuildingDefinitions(),
-                routes,
-                vessels,
-                port_calls);
-
             return new PrototypeWorld(
                 map,
                 routes,
                 vessels,
                 items,
-                port_calls,
                 systems,
                 traffic,
                 exports,

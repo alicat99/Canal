@@ -23,11 +23,13 @@ namespace Canel.Game.PrototypeUI
             IReadOnlyList<Vector3> points,
             RoutePathTopology topology,
             float canal_width,
-            Color route_color)
+            Color route_color,
+            bool closed = true)
         {
             var path = new RoundedRoutePath(
                 points,
-                canal_width * CornerRadiusRatio);
+                canal_width * CornerRadiusRatio,
+                closed);
             var data = new MeshData();
             var route_elements = new HashSet<ElementKey>();
 
@@ -47,7 +49,8 @@ namespace Canel.Game.PrototypeUI
                 data,
                 points,
                 canal_width * RouteWidthRatio,
-                route_color);
+                route_color,
+                closed);
 
             var overlap_elements = new HashSet<ElementKey>();
 
@@ -82,7 +85,8 @@ namespace Canel.Game.PrototypeUI
                 points,
                 topology,
                 canal_width * OverlapLineWidthRatio,
-                WithAlpha(Paper, route_color.a));
+                WithAlpha(Paper, route_color.a),
+                closed);
 
             return data.CreateMesh();
         }
@@ -91,11 +95,12 @@ namespace Canel.Game.PrototypeUI
             MeshData data,
             IReadOnlyList<Vector3> points,
             float width,
-            Color color)
+            Color color,
+            bool closed)
         {
             for (var index = 0; index < points.Count; index++)
             {
-                if (IsReversal(points, index))
+                if (IsReversal(points, index, closed))
                     data.AddCircle(points[index], width * 0.5f, color);
             }
         }
@@ -105,15 +110,19 @@ namespace Canel.Game.PrototypeUI
             IReadOnlyList<Vector3> points,
             RoutePathTopology topology,
             float width,
-            Color color)
+            Color color,
+            bool closed)
         {
             for (var index = 0; index < points.Count; index++)
             {
+                if (!closed && (index == 0 || index == points.Count - 1))
+                    continue;
+
                 var previous_segment =
                     (index - 1 + topology.SegmentCount)
                     % topology.SegmentCount;
 
-                if (IsReversal(points, index)
+                if (IsReversal(points, index, closed)
                     && topology.IsOverlapping(previous_segment)
                     && topology.IsOverlapping(index))
                 {
@@ -124,8 +133,12 @@ namespace Canel.Game.PrototypeUI
 
         static bool IsReversal(
             IReadOnlyList<Vector3> points,
-            int index)
+            int index,
+            bool closed)
         {
+            if (!closed && (index == 0 || index == points.Count - 1))
+                return false;
+
             var previous =
                 points[(index - 1 + points.Count) % points.Count];
             var current = points[index];

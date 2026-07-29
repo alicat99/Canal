@@ -17,19 +17,31 @@ namespace Canel.Game.Prototype
 
         public RoundedRoutePath(
             IReadOnlyList<Vector3> points,
-            float corner_radius)
+            float corner_radius,
+            bool closed = true)
         {
             var corners = new Corner[points.Count];
 
             for (var index = 0; index < points.Count; index++)
-                corners[index] = CreateCorner(points, index, corner_radius);
-
-            segments = new RouteSegment[points.Count];
-            segment_start_distances = new float[points.Count + 1];
-
-            for (var index = 0; index < points.Count; index++)
             {
-                var next_index = (index + 1) % points.Count;
+                corners[index] = CreateCorner(
+                    points,
+                    index,
+                    corner_radius,
+                    closed);
+            }
+
+            var segment_count = closed
+                ? points.Count
+                : Mathf.Max(0, points.Count - 1);
+            segments = new RouteSegment[segment_count];
+            segment_start_distances = new float[segment_count + 1];
+
+            for (var index = 0; index < segment_count; index++)
+            {
+                var next_index = closed
+                    ? (index + 1) % points.Count
+                    : index + 1;
                 segments[index] = new RouteSegment(
                     corners[index],
                     corners[next_index]);
@@ -90,8 +102,12 @@ namespace Canel.Game.Prototype
         static Corner CreateCorner(
             IReadOnlyList<Vector3> points,
             int index,
-            float requested_radius)
+            float requested_radius,
+            bool closed)
         {
+            if (!closed && (index == 0 || index == points.Count - 1))
+                return Corner.Sharp(ToVector2(points[index]));
+
             var previous = ToVector2(
                 points[(index - 1 + points.Count) % points.Count]);
             var current = ToVector2(points[index]);

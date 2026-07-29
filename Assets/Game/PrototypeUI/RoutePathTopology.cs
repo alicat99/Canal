@@ -8,25 +8,34 @@ namespace Canel.Game.PrototypeUI
     {
         readonly bool[] overlapping_segments;
 
-        public RoutePathTopology(IReadOnlyList<GridPosition> tiles)
+        public RoutePathTopology(
+            IReadOnlyList<GridPosition> tiles,
+            bool closed = true)
         {
-            overlapping_segments = new bool[tiles.Count];
+            var segment_count = closed
+                ? tiles.Count
+                : Math.Max(0, tiles.Count - 1);
+            overlapping_segments = new bool[segment_count];
             var visit_counts = new Dictionary<Edge, int>();
 
-            for (var index = 0; index < tiles.Count; index++)
+            for (var index = 0; index < segment_count; index++)
             {
                 var edge = new Edge(
                     tiles[index],
-                    tiles[(index + 1) % tiles.Count]);
+                    closed
+                        ? tiles[(index + 1) % tiles.Count]
+                        : tiles[index + 1]);
                 visit_counts.TryGetValue(edge, out var count);
                 visit_counts[edge] = count + 1;
             }
 
-            for (var index = 0; index < tiles.Count; index++)
+            for (var index = 0; index < segment_count; index++)
             {
                 var edge = new Edge(
                     tiles[index],
-                    tiles[(index + 1) % tiles.Count]);
+                    closed
+                        ? tiles[(index + 1) % tiles.Count]
+                        : tiles[index + 1]);
                 overlapping_segments[index] = visit_counts[edge] > 1;
             }
         }

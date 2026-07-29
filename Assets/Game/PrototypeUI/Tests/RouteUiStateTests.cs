@@ -1,5 +1,7 @@
 using Canel.Game.Commands;
 using Canel.Game.GridMap;
+using Canel.Game.Logistics;
+using Canel.Game.Production;
 using Canel.Game.Prototype;
 using Canel.Game.Routes;
 using NUnit.Framework;
@@ -77,6 +79,94 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void OpenDraftTopology_OnlyMarksActuallyRepeatedEdges()
+        {
+            var topology = new RoutePathTopology(
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0),
+                    new GridPosition(2, 0),
+                    new GridPosition(1, 0)
+                },
+                false);
+
+            Assert.That(topology.SegmentCount, Is.EqualTo(3));
+            Assert.That(topology.IsOverlapping(0), Is.False);
+            Assert.That(topology.IsOverlapping(1), Is.True);
+            Assert.That(topology.IsOverlapping(2), Is.True);
+        }
+
+        [Test]
+        public void OpenRoundedPath_DoesNotConnectLastPointBackToFirst()
+        {
+            var path = new RoundedRoutePath(
+                new[]
+                {
+                    Vector3.zero,
+                    Vector3.right,
+                    new Vector3(1f, 1f)
+                },
+                0.28f,
+                false);
+
+            Assert.That(path.Segments.Count, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void RouteDraft_AllowsOverlapAndRemovesLastEncounteredPortOnUndo()
+        {
+            var map = new GridMapState(3, 1);
+
+            foreach (var position in map.Positions)
+                map.SetSurface(position, SurfaceType.Water);
+
+            var route = Route("ports", new GridPosition(0, 0));
+            var inventory = new Inventory(100);
+            var first = new PortState(
+                "first",
+                new GridPosition(1, 0),
+                inventory);
+            var second = new PortState(
+                "second",
+                new GridPosition(2, 0),
+                inventory);
+            var draft = new RouteDraftSession(
+                map,
+                new[]
+                {
+                    new RoutePortCall(route, second, new CargoRule[0]),
+                    new RoutePortCall(route, first, new CargoRule[0])
+                });
+
+            Assert.That(
+                draft.TryAdd(new GridPosition(0, 0), out _),
+                Is.True);
+            Assert.That(
+                draft.TryAdd(new GridPosition(1, 0), out _),
+                Is.True);
+            Assert.That(
+                draft.TryAdd(new GridPosition(2, 0), out _),
+                Is.True);
+            Assert.That(
+                draft.EncounteredPorts[0].InstanceId,
+                Is.EqualTo("first"));
+            Assert.That(
+                draft.EncounteredPorts[1].InstanceId,
+                Is.EqualTo("second"));
+
+            Assert.That(draft.Undo(), Is.True);
+            Assert.That(draft.EncounteredPorts, Has.Count.EqualTo(1));
+            Assert.That(
+                draft.TryAdd(new GridPosition(2, 0), out _),
+                Is.True);
+            Assert.That(
+                draft.TryAdd(new GridPosition(1, 0), out _),
+                Is.True);
+            Assert.That(draft.Tiles, Has.Count.EqualTo(4));
+        }
+
+        [Test]
         public void RoutePathMesh_UsesApprovedCanalRatios()
         {
             Assert.That(RoutePathMeshBuilder.RouteWidthRatio, Is.EqualTo(0.3f));
@@ -145,6 +235,9 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 RouteOverlayView.PortMarkerTextBoxRatio,
                 Is.EqualTo(0.28f));
+            Assert.That(
+                RouteOverlayView.DraftPathAnimationDuration,
+                Is.EqualTo(0.2f));
         }
 
         [Test]

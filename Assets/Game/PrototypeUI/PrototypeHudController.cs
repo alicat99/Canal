@@ -38,7 +38,9 @@ namespace Canel.Game.PrototypeUI
             cargo_rule_modal.Initialize(world, state);
             route_stop_panel.Initialize(world, state);
             build_panel.Initialize(world, world_view, state);
+            route_panel.DraftStarted += route_overlay.BeginDraft;
             route_panel.DraftChanged += route_overlay.SetDraft;
+            route_panel.DraftEnded += route_overlay.EndDraft;
             PrototypeUiFont.ApplyTo(gameObject);
         }
 
@@ -47,11 +49,20 @@ namespace Canel.Game.PrototypeUI
             if (route_panel == null || route_overlay == null)
                 return;
 
+            route_panel.DraftStarted -= route_overlay.BeginDraft;
             route_panel.DraftChanged -= route_overlay.SetDraft;
+            route_panel.DraftEnded -= route_overlay.EndDraft;
         }
 
         void Update()
         {
+            if (route_panel.IsCreating
+                && Keyboard.current != null
+                && Keyboard.current.zKey.wasPressedThisFrame)
+            {
+                route_panel.UndoDraftTile();
+            }
+
             var mouse = Mouse.current;
 
             if (mouse == null || !mouse.leftButton.wasPressedThisFrame)

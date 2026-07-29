@@ -94,9 +94,29 @@ namespace Canel.Game.Commands
             return false;
         }
 
+        public bool TryGetPort(string port_id, out PortState port)
+        {
+            foreach (var port_call in port_calls)
+            {
+                if (port_call.Port.InstanceId != port_id)
+                    continue;
+
+                port = port_call.Port;
+                return true;
+            }
+
+            port = null;
+            return false;
+        }
+
         public void SetRoute(RouteDefinition route)
         {
             routes[route.Id] = route;
+        }
+
+        public void AddPortCall(RoutePortCall port_call)
+        {
+            port_calls.Add(port_call);
         }
 
         public void AddBuilding(PlacedBuilding building)

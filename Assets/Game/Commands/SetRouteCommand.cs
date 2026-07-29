@@ -23,7 +23,7 @@ namespace Canel.Game.Commands
 
         public CommandResult Execute(GameState state)
         {
-            var validation = Validate(state.Map);
+            var validation = ValidateTiles(state.Map, tiles);
 
             if (!validation.Succeeded)
                 return validation;
@@ -42,19 +42,25 @@ namespace Canel.Game.Commands
             return new CommandResult(true, $"호선 '{display_name}'을 저장했습니다.");
         }
 
-        CommandResult Validate(GridMapState map)
+        internal static CommandResult ValidateTiles(
+            GridMapState map,
+            IReadOnlyList<GridPosition> route_tiles)
         {
-            if (tiles.Count < 2)
+            if (route_tiles.Count < 2)
                 return new CommandResult(false, "호선에는 두 타일 이상이 필요합니다.");
 
-            for (var i = 0; i < tiles.Count; i++)
+            for (var i = 0; i < route_tiles.Count; i++)
             {
-                if (!map.IsNavigable(tiles[i]))
-                    return new CommandResult(false, $"{tiles[i]}은 일반 수로가 아닙니다.");
+                if (!map.IsNavigable(route_tiles[i]))
+                {
+                    return new CommandResult(
+                        false,
+                        $"{route_tiles[i]}은 일반 수로가 아닙니다.");
+                }
 
-                var next = tiles[(i + 1) % tiles.Count];
-                var distance = System.Math.Abs(tiles[i].X - next.X)
-                    + System.Math.Abs(tiles[i].Y - next.Y);
+                var next = route_tiles[(i + 1) % route_tiles.Count];
+                var distance = System.Math.Abs(route_tiles[i].X - next.X)
+                    + System.Math.Abs(route_tiles[i].Y - next.Y);
 
                 if (distance != 1)
                     return new CommandResult(false, "호선 타일은 인접한 폐쇄 경로여야 합니다.");

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Canel.Game.Commands;
 using Canel.Game.GridMap;
+using Canel.Game.Logistics;
 using Canel.Game.Prototype;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
@@ -17,21 +18,26 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] RectTransform route_list_root;
         [SerializeField] RouteListRowView route_row_prefab;
         [SerializeField] UiButtonView add_button;
-        [SerializeField] GameObject draft_controls;
-        [SerializeField] TMP_Text draft_status;
-        [SerializeField] UiButtonView finish_button;
-        [SerializeField] UiButtonView cancel_button;
+        [SerializeField] ModeRailView mode_rail;
+        [SerializeField] RouteNameModalView name_modal;
+        [SerializeField] RouteDraftPanelView draft_panel;
 
         readonly List<RouteListRowView> rows = new();
-        readonly List<GridPosition> draft_tiles = new();
 
         PrototypeWorld world;
         PrototypeUiState state;
+        RouteDraftSession draft;
+        DefinitionId draft_route_id;
+        string draft_route_name;
         bool initialized;
 
         public bool IsCreating { get; private set; }
 
-        public event Action<IReadOnlyList<GridPosition>> DraftChanged;
+        public event Action<DefinitionId> DraftStarted;
+        public event Action<
+            IReadOnlyList<GridPosition>,
+            IReadOnlyList<PortState>> DraftChanged;
+        public event Action DraftEnded;
 
         public void Initialize(PrototypeWorld prototype_world, PrototypeUiState ui_state)
         {
@@ -40,47 +46,39 @@ namespace Canel.Game.PrototypeUI
 
             search_field.onValueChanged.AddListener(_ => RebuildList());
             add_button.Button.onClick.AddListener(BeginCreate);
-            finish_button.Button.onClick.AddListener(FinishCreate);
-            cancel_button.Button.onClick.AddListener(CancelCreate);
+            name_modal.Initialize();
+            draft_panel.Initialize();
+            name_modal.Confirmed += StartDraft;
+            name_modal.Canceled += CancelCreate;
+            draft_panel.CreateRequested += FinishCreate;
+            draft_panel.CancelRequested += CancelCreate;
             state.ModeChanged += OnModeChanged;
             state.RouteSelected += OnRouteSelected;
             state.RoutesChanged += RebuildList;
 
-            draft_controls.SetActive(false);
             OnModeChanged(state.Mode);
             RebuildList();
         }
 
         public void AddDraftTile(GridPosition tile)
         {
-            if (!world.Map.IsNavigable(tile))
+            if (!draft.TryAdd(tile, out var error))
             {
-                draft_status.text = "일반 수로 타일만 선택할 수 있습니다.";
+                draft_panel.SetError(error);
                 return;
             }
 
-            if (draft_tiles.Count > 0)
-            {
-                var previous = draft_tiles[draft_tiles.Count - 1];
-                var distance = Math.Abs(previous.X - tile.X)
-                    + Math.Abs(previous.Y - tile.Y);
+            draft_panel.SetProgress(draft.Tiles.Count);
+            DraftChanged?.Invoke(draft.Tiles, draft.EncounteredPorts);
+        }
 
-                if (distance != 1)
-                {
-                    draft_status.text = "직전에 선택한 타일과 인접해야 합니다.";
-                    return;
-                }
-            }
-
-            if (draft_tiles.Contains(tile))
-            {
-                draft_status.text = "이미 경로에 포함된 타일입니다.";
+        public void UndoDraftTile()
+        {
+            if (!IsCreating || !draft.Undo())
                 return;
-            }
 
-            draft_tiles.Add(tile);
-            draft_status.text = $"{draft_tiles.Count}개 타일 선택 / 시작점과 이어지면 완료";
-            DraftChanged?.Invoke(draft_tiles);
+            draft_panel.SetProgress(draft.Tiles.Count);
+            DraftChanged?.Invoke(draft.Tiles, draft.EncounteredPorts);
         }
 
         void OnDestroy()
@@ -88,6 +86,10 @@ namespace Canel.Game.PrototypeUI
             if (state == null)
                 return;
 
+            name_modal.Confirmed -= StartDraft;
+            name_modal.Canceled -= CancelCreate;
+            draft_panel.CreateRequested -= FinishCreate;
+            draft_panel.CancelRequested -= CancelCreate;
             state.ModeChanged -= OnModeChanged;
             state.RouteSelected -= OnRouteSelected;
             state.RoutesChanged -= RebuildList;
@@ -100,8 +102,11 @@ namespace Canel.Game.PrototypeUI
                 !initialized);
             initialized = true;
 
-            if (mode != PrototypeUiMode.Routes && IsCreating)
+            if (mode != PrototypeUiMode.Routes
+                && (IsCreating || name_modal.IsOpen))
+            {
                 CancelCreate();
+            }
         }
 
         void OnRouteSelected(RouteDefinition route)
@@ -177,16 +182,75 @@ namespace Canel.Game.PrototypeUI
 
         void BeginCreate()
         {
-            IsCreating = true;
-            draft_tiles.Clear();
-            draft_controls.SetActive(true);
-            search_field.interactable = false;
-            draft_status.text = "수로 타일을 순서대로 클릭하세요.";
             state.SelectRoute(null);
-            DraftChanged?.Invoke(draft_tiles);
+            visibility.SetVisible(false);
+            mode_rail.SetVisible(false);
+            name_modal.Open();
+        }
+
+        void StartDraft(string route_name)
+        {
+            draft_route_id = FindAvailableRouteId();
+            draft_route_name = route_name;
+            draft = new RouteDraftSession(
+                world.Map,
+                world.GameState.PortCalls);
+            IsCreating = true;
+
+            name_modal.Close();
+            draft_panel.Show();
+            DraftStarted?.Invoke(draft_route_id);
+            DraftChanged?.Invoke(draft.Tiles, draft.EncounteredPorts);
         }
 
         void FinishCreate()
+        {
+            var port_ids = new string[draft.EncounteredPorts.Count];
+
+            for (var index = 0; index < port_ids.Length; index++)
+                port_ids[index] = draft.EncounteredPorts[index].InstanceId;
+
+            var result = world.Application.Execute(
+                new CreateRouteCommand(
+                    draft_route_id.Value,
+                    draft_route_name,
+                    draft.Tiles,
+                    port_ids));
+
+            if (!result.Succeeded)
+            {
+                draft_panel.SetError(result.Message);
+                return;
+            }
+
+            var created_route_id = draft_route_id;
+            EndCreate();
+            state.NotifyRoutesChanged();
+
+            world.GameState.TryGetRoute(created_route_id, out var route);
+            state.SelectRoute(route);
+        }
+
+        void CancelCreate()
+        {
+            EndCreate();
+        }
+
+        void EndCreate()
+        {
+            name_modal.Close();
+            draft_panel.Hide();
+            IsCreating = false;
+            draft = null;
+            DraftChanged?.Invoke(
+                Array.Empty<GridPosition>(),
+                Array.Empty<PortState>());
+            DraftEnded?.Invoke();
+            mode_rail.SetVisible(true);
+            visibility.SetVisible(state.Mode == PrototypeUiMode.Routes);
+        }
+
+        DefinitionId FindAvailableRouteId()
         {
             var ordinal = world.GameState.Routes.Count + 1;
             var route_id = new DefinitionId($"player_route_{ordinal}");
@@ -197,35 +261,7 @@ namespace Canel.Game.PrototypeUI
                 route_id = new DefinitionId($"player_route_{ordinal}");
             }
 
-            var result = world.Application.Execute(
-                new SetRouteCommand(
-                    route_id.Value,
-                    $"신규 호선 {ordinal}",
-                    draft_tiles.ToArray()));
-
-            if (!result.Succeeded)
-            {
-                draft_status.text = result.Message;
-                return;
-            }
-
-            IsCreating = false;
-            draft_controls.SetActive(false);
-            search_field.interactable = true;
-            DraftChanged?.Invoke(Array.Empty<GridPosition>());
-            state.NotifyRoutesChanged();
-
-            world.GameState.TryGetRoute(route_id, out var route);
-            state.SelectRoute(route);
-        }
-
-        void CancelCreate()
-        {
-            IsCreating = false;
-            draft_tiles.Clear();
-            draft_controls.SetActive(false);
-            search_field.interactable = true;
-            DraftChanged?.Invoke(draft_tiles);
+            return route_id;
         }
     }
 }

@@ -1,0 +1,85 @@
+using System;
+using System.Collections.Generic;
+using Canel.Game.GridMap;
+using Canel.Game.Logistics;
+
+namespace Canel.Game.PrototypeUI
+{
+    public sealed class RouteDraftSession
+    {
+        readonly GridMapState map;
+        readonly List<PortState> available_ports = new();
+        readonly List<GridPosition> tiles = new();
+        readonly List<PortState> encountered_ports = new();
+
+        public RouteDraftSession(
+            GridMapState grid_map,
+            IEnumerable<RoutePortCall> port_calls)
+        {
+            map = grid_map;
+            var port_ids = new HashSet<string>();
+
+            foreach (var port_call in port_calls)
+            {
+                if (port_ids.Add(port_call.Port.InstanceId))
+                    available_ports.Add(port_call.Port);
+            }
+        }
+
+        public IReadOnlyList<GridPosition> Tiles => tiles;
+        public IReadOnlyList<PortState> EncounteredPorts => encountered_ports;
+
+        public bool TryAdd(GridPosition tile, out string error)
+        {
+            if (!map.IsNavigable(tile))
+            {
+                error = "일반 수로 타일만 선택할 수 있습니다.";
+                return false;
+            }
+
+            if (tiles.Count > 0)
+            {
+                var previous = tiles[tiles.Count - 1];
+                var distance = Math.Abs(previous.X - tile.X)
+                    + Math.Abs(previous.Y - tile.Y);
+
+                if (distance != 1)
+                {
+                    error = "직전에 선택한 타일과 인접해야 합니다.";
+                    return false;
+                }
+            }
+
+            tiles.Add(tile);
+            RebuildEncounteredPorts();
+            error = string.Empty;
+            return true;
+        }
+
+        public bool Undo()
+        {
+            if (tiles.Count == 0)
+                return false;
+
+            tiles.RemoveAt(tiles.Count - 1);
+            RebuildEncounteredPorts();
+            return true;
+        }
+
+        void RebuildEncounteredPorts()
+        {
+            encountered_ports.Clear();
+            var encountered_ids = new HashSet<string>();
+
+            foreach (var tile in tiles)
+            foreach (var port in available_ports)
+            {
+                if (port.DockingTile.Equals(tile)
+                    && encountered_ids.Add(port.InstanceId))
+                {
+                    encountered_ports.Add(port);
+                }
+            }
+        }
+    }
+}

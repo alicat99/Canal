@@ -48,10 +48,25 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 중앙선이 이어져야 한다. 중복되지 않은 구간에는 이동 방향을 향한 폭 `0.2`의
 정삼각형이 수로 폭 `0.6` 간격으로 표시되어야 한다.
 
-오른쪽 위 `+ 호선`을 누른 뒤 일반 수로 타일을 인접 순서로 선택하고 `완료`를
-누르면 `SetRouteCommand` 검증을 거쳐 새 호선이 목록과 오버레이에 추가되어야
-한다. 시작점과 끝점이 인접하지 않거나 일반 수로가 아닌 타일을 선택하면 상태
-문구로 이유를 표시하고 상태는 변경하지 않는다.
+오른쪽 위 `+ 추가`를 누르면 모드 선택 레일은 왼쪽 화면 밖으로, 호선 목록은
+오른쪽 화면 밖으로 이동하고 즉시 입력을 차단해야 한다. 중앙의 이름 입력
+팝업에서 이름을 확정하면 화면 아래 중앙에
+`경로로 설정할 수로를 클릭하세요`, `Z: 한 칸 되돌리기`, `호선 생성`, `취소`를
+포함한 경로 편집 모달이 나타나야 한다.
+
+일반 수로 타일을 인접 순서로 클릭하면 실제 호선과 같은 월드 경로가 마지막
+타일까지 `0.2`초 동안 부드럽게 길어져야 한다. 열린 초안 경로에서 같은 타일
+간 이동이 한 번이면 방향 삼각형을, 왕복으로 중첩되면 두 이동 모두 흰 중앙선
+형태로 다시 계산해야 한다. 반복 타일은 허용한다. `Z`를 누르면 마지막 구간이
+반대 방향으로 줄어든 뒤 이전 중첩·비중첩 표시로 돌아가야 한다.
+
+경로가 등록된 항구 타일을 처음 지날 때는 흰 중심과 호선색 외곽선의 원형
+마커가 나타나고, 만난 순서대로 `1`부터 번호를 표시해야 한다. 해당 항구를
+경로에서 되돌리면 마커도 축소되어 사라져야 한다. `호선 생성`은
+`CreateRouteCommand`를 통해 호선과 경유 항구 호출을 함께 등록한다. 시작점과
+끝점이 인접하지 않거나 일반 수로가 아닌 타일을 선택하면 상태 문구로 이유를
+표시하고 상태는 변경하지 않는다. 이름 또는 경로 단계에서 `취소`하면 초안
+오브젝트를 제거하고 모드 레일과 호선 목록을 원래 위치로 복구해야 한다.
 
 호선을 선택하면 화면 아래에 호선 이름과 항구 순서가 표시되어야 한다.
 선택 호선의 각 항구에는 전체 지름 `0.5` 안에 두께 `0.1`의 호선색 외곽선과
@@ -112,17 +127,19 @@ Sprite를 사용한다. 빌더의 `ApplyRounded`가 모든 Image를 `Sliced`로 
 읽기 전용 API만 조회하며, 시간 제어는 Runner의 공개 API를 사용한다.
 
 `PrototypeUiState`가 현재 모드와 선택 호선을 소유한다. `ModeRailView`,
-`RoutePanelView`, `RouteOverlayView`는 이 상태의 이벤트를 구독하므로 각
-패널이 서로를 직접 제어하지 않는다. 호선 생성은 UI가 시뮬레이션 컬렉션을
-직접 수정하지 않고 `GameApplication.Execute(new SetRouteCommand(...))`를
+`RoutePanelView`, `RouteOverlayView`는 이 상태의 이벤트를 구독한다.
+`RoutePanelView`는 생성 흐름 동안 모드 레일과 목록의 공통
+`UiAnimatedVisibility`만 제어한다. 호선 생성은 UI가 시뮬레이션 컬렉션을 직접
+수정하지 않고 `GameApplication.Execute(new CreateRouteCommand(...))`를
 사용한다.
 
 `RouteOverlayView`는 각 호선을 월드 공간 `MeshRenderer`로 만들고 선박 외곽선
 보다 하나 낮은 정렬 순서를 지정한다. `RoutePathMeshBuilder`는 선박과 같은
 `RoundedRoutePath`의 공개 선·원호 요소로 호선색 리본, 중첩 중앙선과 방향
 정삼각형 메시를 생성한다. `RoutePathTopology`는 방향을 무시한 동일 타일 간
-이동 횟수로 중첩 구간을 판정한다. 건설 중 초안 타일은 기존 Canvas 오버레이를
-사용한다.
+이동 횟수로 중첩 구간을 판정한다. 생성 초안은 닫히지 않은
+`RoundedRoutePath`와 같은 메시 빌더를 사용하며, 마지막 점을 보간해 경로를
+늘리거나 줄인다.
 
 `RouteStopPanelView`도 같은 선택 상태를 구독해 선택 호선의 항구 호출을
 순서대로 표시한다. `CargoRuleModalView`는 각 품목을
@@ -160,13 +177,16 @@ application.Execute(
 | `ExportGoalCardView.cs` | 수출 상태, 접힘·펼침, 행 이동 애니메이션과 시간 제어 |
 | `PrototypeUiState.cs` | 현재 UI 모드와 선택 호선 상태 및 이벤트 |
 | `ModeRailView.cs` | 기본·호선·건설 모드 전환 |
+| `RouteNameModalView.cs` | 새 호선 이름 입력과 빈 이름 검증 |
+| `RouteDraftPanelView.cs` | 경로 편집 안내·진행 상태와 생성·취소 요청 |
+| `RouteDraftSession.cs` | 인접 수로 선택, 반복 경로, 되돌리기와 항구 방문 순서 |
 | `RouteTileSelection.cs` | 중첩 타일의 호선 선택 순환 |
 | `RouteListRowView.cs` | 호선 색, 이름, 선박 수와 항구 수 행 표시 |
 | `RoutePanelView.cs` | 검색 목록, 호선 초안과 Command 실행 |
 | `RoutePathTopology.cs` | 반복된 타일 간 이동을 중첩 구간으로 판정 |
 | `RoutePathMeshBuilder.cs` | 공유 경로 기하로 호선색·반환점·중앙선·방향 삼각형 월드 메시 생성 |
 | `RoutePortMarkerMeshBuilder.cs` | 선택 호선 항구의 흰 중심·호선색 외곽선 원형 메시 생성 |
-| `RouteOverlayView.cs` | 호선별 월드 경로의 선택 밝기·항구 마커 애니메이션과 Canvas 초안 갱신 |
+| `RouteOverlayView.cs` | 호선별 월드 경로와 열린 생성 초안의 길이·항구 마커 애니메이션 |
 | `PortStopButtonView.cs` | 항구 순서 버튼의 이름과 화물 규칙 요약 표시 |
 | `RouteStopPanelView.cs` | 선택 호선의 항구 순서와 경로 반전 조작 |
 | `CargoRuleEditorRowView.cs` | 품목별 적재·하역 및 최소·최대 입력 편집 |

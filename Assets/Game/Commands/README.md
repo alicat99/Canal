@@ -6,6 +6,8 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 
 - 반복 타일을 포함할 수 있는 폐쇄 호선을 저장하고 기존 배정 선박도 새 정의를
   사용하는지 검증한다.
+- 새 호선을 생성할 때 경로에서 만난 항구를 지정 순서로 등록하고, 호선과 항구
+  호출이 하나의 Command 실행 안에서 함께 추가되는지 검증한다.
 - 선박 배정과 건물 건설이 모두 `GameApplication.Execute` 경로를 사용하는지
   검증한다.
 - 등록된 호선·항구의 화물 규칙을 교체하고 잘못된 최소·최대량이나 중복
@@ -32,6 +34,7 @@ var result = application.Execute(
 지원 Command는 다음과 같다.
 
 - `SetRouteCommand`: 수로 위의 인접한 폐쇄 타일열을 생성하거나 갱신한다.
+- `CreateRouteCommand`: 새 폐쇄 호선과 경유 항구 호출을 원자적으로 등록한다.
 - `AssignVesselCommand`: 선박을 호선의 가장 가까운 타일 인덱스에 배정한다.
 - `BuildBuildingCommand`: 데이터 정의의 크기와 허용 표면에 따라 건설한다.
 - `SetCargoRulesCommand`: 호선과 항구 ID로 호출을 찾아 아이템별 적재·하역
@@ -47,13 +50,14 @@ var result = application.Execute(
 | `BuildingPlacementDefinition.cs` | 건물 표시 이름, 분류, 크기와 허용 표면 정의 |
 | `BuildingPlacementDefinitionAsset.cs` | 건물 배치 저작 에셋 |
 | `PlacedBuilding.cs` | 건설된 건물 인스턴스 상태 |
-| `GameState.cs` | 맵, 호선, 선박, 건물 정의와 인스턴스 소유 |
+| `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의와 인스턴스 소유 |
 | `GameApplication.cs` | UI와 디버그 도구의 단일 Command 실행 API |
 | `SetRouteCommand.cs` | 호선 검증·생성·수정 |
+| `CreateRouteCommand.cs` | 새 호선과 경유 항구 호출의 원자적 생성 |
 | `AssignVesselCommand.cs` | 선박 호선 배정 |
 | `BuildBuildingCommand.cs` | 건물 배치 검증과 점유 반영 |
 | `SetCargoRulesCommand.cs` | 항구 화물 규칙 검증·교체 |
 | `Tests/GameCommandTests.cs` | 공개 Command 경로와 입력 검증 |
 
-의존 방향은 `Commands → GridMap/Routes/Simulation`이다. 표현 계층은
+의존 방향은 `Commands → GridMap/Logistics/Routes/Simulation`이다. 표현 계층은
 `GameApplication.Execute`만 호출하며 도메인 객체를 직접 수정하지 않는다.

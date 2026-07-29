@@ -88,7 +88,9 @@ clock.Advance(frame_seconds);
 Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosition`과
 `TryWorldToGrid`를 사용해 고정 셀 크기와 화면 좌표를 변환한다.
 `RoundedRoutePath.Segments`와 각 구간의 `Elements`는 선박과 호선 경로 UI가
-동일한 직선·원호 기하를 사용하기 위한 읽기 전용 공개 API다.
+동일한 직선·원호 기하를 사용하기 위한 읽기 전용 공개 API다. 기본값은
+폐쇄 경로이며, 생성 중인 호선처럼 마지막 점을 시작점에 연결하지 않을 때는
+생성자의 `closed` 인수에 `false`를 전달한다.
 건설 Command가 성공한 뒤 `PrototypeWorldView.RefreshBuildings()`를 호출하면
 맵 점유 상태를 기준으로 건물 GameObject만 다시 생성한다.
 

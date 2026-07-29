@@ -32,6 +32,7 @@ namespace Canel.Game.PrototypeUI.Editor
             + "선택하세요 대분류 고른 뒤 진행 방향 반전 저장 취소 사용 최소 최대 "
             + "자원 생산 물류 일반 수로 순서대로 직전 인접 이미 포함 시작점 완료 "
             + "화물 규칙을 편집합니다 왕복 순환 신규 배속 남은 실패 성공 전체 접기 "
+            + "호선 이름 입력 생성할 설정할 한 칸 되돌리기 생성 "
             + "의 를 할 르 업";
 
         static TMP_FontAsset font_asset;
@@ -761,11 +762,23 @@ namespace Canel.Game.PrototypeUI.Editor
 
             var mode_rail = BuildModeRail(panel_prefab, button_prefab, root.transform);
             card.transform.SetSiblingIndex(mode_rail.transform.GetSiblingIndex() + 1);
+            var route_name_modal = BuildRouteNameModal(
+                panel_prefab,
+                button_prefab,
+                input_field_prefab,
+                root.transform);
+            var route_draft_panel = BuildRouteDraftPanel(
+                panel_prefab,
+                button_prefab,
+                root.transform);
             var route_panel = BuildRoutePanel(
                 panel_prefab,
                 button_prefab,
                 input_field_prefab,
                 route_row_prefab,
+                mode_rail,
+                route_name_modal,
+                route_draft_panel,
                 root.transform);
             var build_panel = BuildBuildPanel(
                 panel_prefab,
@@ -784,6 +797,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 cargo_modal,
                 root.transform);
             cargo_modal.transform.SetAsLastSibling();
+            route_name_modal.transform.SetAsLastSibling();
             var route_overlay = root.AddComponent<RouteOverlayView>();
             SetReference(
                 route_overlay,
@@ -839,9 +853,180 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(70f, 64f));
 
             var view = panel.AddComponent<ModeRailView>();
+            var visibility = AddVisibility(
+                panel,
+                UiEntrance.SlideLeft,
+                128f);
             SetReference(view, "basic_button", basic);
             SetReference(view, "routes_button", routes);
             SetReference(view, "build_button", build);
+            SetReference(view, "visibility", visibility);
+            return view;
+        }
+
+        static RouteNameModalView BuildRouteNameModal(
+            GameObject panel_prefab,
+            GameObject button_prefab,
+            GameObject input_field_prefab,
+            Transform parent)
+        {
+            var backdrop = CreateUiObject("Route Name Modal", parent);
+            Stretch((RectTransform)backdrop.transform, Vector2.zero, Vector2.one);
+            var backdrop_image = backdrop.AddComponent<Image>();
+            backdrop_image.color = new Color(0.1f, 0.16f, 0.16f, 0.34f);
+            backdrop_image.raycastTarget = true;
+
+            var panel = InstantiatePrefab(panel_prefab, backdrop.transform);
+            panel.name = "Modal Panel";
+            SetRect(panel, Vector2.zero, new Vector2(460f, 238f));
+
+            var title = CreateText(
+                "Title",
+                panel.transform,
+                "호선 이름 입력",
+                22,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            AnchorTopLeft(
+                title.rectTransform,
+                new Vector2(24f, -20f),
+                new Vector2(360f, 32f));
+
+            var subtitle = CreateText(
+                "Subtitle",
+                panel.transform,
+                "생성할 호선 이름을 입력하세요.",
+                12,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            AnchorTopLeft(
+                subtitle.rectTransform,
+                new Vector2(24f, -56f),
+                new Vector2(400f, 22f));
+
+            var input = InstantiatePrefab(input_field_prefab, panel.transform);
+            input.name = "Route Name";
+            AnchorTopLeft(
+                (RectTransform)input.transform,
+                new Vector2(24f, -88f),
+                new Vector2(412f, 44f));
+            var input_field = input.GetComponent<UiInputFieldView>().InputField;
+            ((TMP_Text)input_field.placeholder).text = "호선 이름";
+
+            var status = CreateText(
+                "Status",
+                panel.transform,
+                string.Empty,
+                12,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Coral);
+            AnchorTopLeft(
+                status.rectTransform,
+                new Vector2(26f, -140f),
+                new Vector2(278f, 24f));
+
+            var confirm = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Confirm",
+                "다음",
+                new Vector2(244f, -180f),
+                new Vector2(90f, 38f));
+            var cancel = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Cancel",
+                "취소",
+                new Vector2(344f, -180f),
+                new Vector2(90f, 38f));
+
+            var view = backdrop.AddComponent<RouteNameModalView>();
+            var visibility = AddVisibility(backdrop, UiEntrance.Fade);
+            SetReference(view, "visibility", visibility);
+            SetReference(view, "name_field", input_field);
+            SetReference(view, "status", status);
+            SetReference(view, "confirm_button", confirm);
+            SetReference(view, "cancel_button", cancel);
+            return view;
+        }
+
+        static RouteDraftPanelView BuildRouteDraftPanel(
+            GameObject panel_prefab,
+            GameObject button_prefab,
+            Transform parent)
+        {
+            var panel = InstantiatePrefab(panel_prefab, parent);
+            panel.name = "Route Draft Panel";
+            var panel_rect = (RectTransform)panel.transform;
+            panel_rect.anchorMin = new Vector2(0.5f, 0f);
+            panel_rect.anchorMax = new Vector2(0.5f, 0f);
+            panel_rect.pivot = new Vector2(0.5f, 0f);
+            panel_rect.anchoredPosition = new Vector2(0f, 24f);
+            panel_rect.sizeDelta = new Vector2(720f, 120f);
+
+            var instruction = CreateText(
+                "Instruction",
+                panel.transform,
+                "경로로 설정할 수로를 클릭하세요",
+                18,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            AnchorTopLeft(
+                instruction.rectTransform,
+                new Vector2(22f, -14f),
+                new Vector2(420f, 30f));
+
+            var undo_hint = CreateText(
+                "Undo Hint",
+                panel.transform,
+                "Z: 한 칸 되돌리기",
+                13,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            AnchorTopLeft(
+                undo_hint.rectTransform,
+                new Vector2(22f, -48f),
+                new Vector2(260f, 24f));
+
+            var status = CreateText(
+                "Status",
+                panel.transform,
+                string.Empty,
+                12,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Coral);
+            AnchorTopLeft(
+                status.rectTransform,
+                new Vector2(22f, -79f),
+                new Vector2(420f, 24f));
+
+            var create = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Create Route",
+                "호선 생성",
+                new Vector2(478f, -39f),
+                new Vector2(104f, 44f));
+            var cancel = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Cancel",
+                "취소",
+                new Vector2(594f, -39f),
+                new Vector2(104f, 44f));
+
+            var view = panel.AddComponent<RouteDraftPanelView>();
+            var visibility = AddVisibility(panel, UiEntrance.SlideUp);
+            SetReference(view, "visibility", visibility);
+            SetReference(view, "status", status);
+            SetReference(view, "create_button", create);
+            SetReference(view, "cancel_button", cancel);
             return view;
         }
 
@@ -1055,6 +1240,9 @@ namespace Canel.Game.PrototypeUI.Editor
             GameObject button_prefab,
             GameObject input_field_prefab,
             GameObject route_row_prefab,
+            ModeRailView mode_rail,
+            RouteNameModalView name_modal,
+            RouteDraftPanelView draft_panel,
             Transform parent)
         {
             var panel = InstantiatePrefab(panel_prefab, parent);
@@ -1117,46 +1305,11 @@ namespace Canel.Game.PrototypeUI.Editor
             list_rect.offsetMin = new Vector2(24f, 126f);
             list_rect.offsetMax = new Vector2(-24f, -132f);
 
-            var draft = CreateUiObject("Route Draft Controls", panel.transform);
-            var draft_image = draft.AddComponent<Image>();
-            draft_image.color = PrototypeUiPalette.Cream;
-            var draft_rect = (RectTransform)draft.transform;
-            draft_rect.anchorMin = new Vector2(0f, 0f);
-            draft_rect.anchorMax = new Vector2(1f, 0f);
-            draft_rect.pivot = new Vector2(0.5f, 0f);
-            draft_rect.anchoredPosition = new Vector2(0f, 16f);
-            draft_rect.sizeDelta = new Vector2(-32f, 100f);
-
-            var status = CreateText(
-                "Status",
-                draft.transform,
-                "수로 타일을 순서대로 클릭하세요.",
-                12,
-                FontStyles.Normal,
-                TextAlignmentOptions.MidlineLeft,
-                PrototypeUiPalette.MutedInk);
-            AnchorTopLeft(
-                status.rectTransform,
-                new Vector2(10f, -8f),
-                new Vector2(290f, 28f));
-
-            var finish = CreateButton(
-                button_prefab,
-                draft.transform,
-                "Finish",
-                "완료",
-                new Vector2(10f, -48f),
-                new Vector2(140f, 38f));
-            var cancel = CreateButton(
-                button_prefab,
-                draft.transform,
-                "Cancel",
-                "취소",
-                new Vector2(158f, -48f),
-                new Vector2(140f, 38f));
-
             var view = panel.AddComponent<RoutePanelView>();
-            var visibility = AddVisibility(panel, UiEntrance.SlideRight);
+            var visibility = AddVisibility(
+                panel,
+                UiEntrance.SlideRight,
+                380f);
             SetReference(view, "search_field", input_field);
             SetReference(view, "visibility", visibility);
             SetReference(view, "route_list_root", list_rect);
@@ -1165,10 +1318,9 @@ namespace Canel.Game.PrototypeUI.Editor
                 "route_row_prefab",
                 route_row_prefab.GetComponent<RouteListRowView>());
             SetReference(view, "add_button", add);
-            SetReference(view, "draft_controls", draft);
-            SetReference(view, "draft_status", status);
-            SetReference(view, "finish_button", finish);
-            SetReference(view, "cancel_button", cancel);
+            SetReference(view, "mode_rail", mode_rail);
+            SetReference(view, "name_modal", name_modal);
+            SetReference(view, "draft_panel", draft_panel);
             return view;
         }
 
@@ -1422,7 +1574,8 @@ namespace Canel.Game.PrototypeUI.Editor
 
         static UiAnimatedVisibility AddVisibility(
             GameObject game_object,
-            UiEntrance entrance)
+            UiEntrance entrance,
+            float distance = 48f)
         {
             var canvas_group = game_object.AddComponent<CanvasGroup>();
             var visibility = game_object.AddComponent<UiAnimatedVisibility>();
@@ -1430,6 +1583,7 @@ namespace Canel.Game.PrototypeUI.Editor
 
             var serialized = new SerializedObject(visibility);
             serialized.FindProperty("entrance").enumValueIndex = (int)entrance;
+            serialized.FindProperty("distance").floatValue = distance;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return visibility;
         }

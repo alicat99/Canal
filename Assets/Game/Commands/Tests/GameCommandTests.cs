@@ -148,6 +148,122 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void CreateRoute_RegistersEncounteredPortsInRequestedOrder()
+        {
+            var map = WaterMap(3, 1);
+            var existing_route = Route(
+                "existing",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0)
+                });
+            var first_port = new PortState(
+                "first-port",
+                new GridPosition(1, 0),
+                new Inventory(100));
+            var second_port = new PortState(
+                "second-port",
+                new GridPosition(2, 0),
+                new Inventory(100));
+            var state = new GameState(
+                map,
+                new BuildingPlacementDefinition[0],
+                new[] { existing_route },
+                new VesselState[0],
+                new[]
+                {
+                    new RoutePortCall(
+                        existing_route,
+                        first_port,
+                        new CargoRule[0]),
+                    new RoutePortCall(
+                        existing_route,
+                        second_port,
+                        new CargoRule[0])
+                });
+            var application = new GameApplication(state);
+
+            var result = application.Execute(
+                new CreateRouteCommand(
+                    "created",
+                    "새 호선",
+                    new[]
+                    {
+                        new GridPosition(0, 0),
+                        new GridPosition(1, 0),
+                        new GridPosition(2, 0),
+                        new GridPosition(1, 0)
+                    },
+                    new[] { "second-port", "first-port" }));
+
+            Assert.That(result.Succeeded, Is.True);
+            Assert.That(
+                state.TryGetRoute(
+                    new DefinitionId("created"),
+                    out var created),
+                Is.True);
+            Assert.That(created.DisplayName, Is.EqualTo("새 호선"));
+            Assert.That(state.PortCalls, Has.Count.EqualTo(4));
+            Assert.That(
+                state.PortCalls[2].Port.InstanceId,
+                Is.EqualTo("second-port"));
+            Assert.That(
+                state.PortCalls[3].Port.InstanceId,
+                Is.EqualTo("first-port"));
+            Assert.That(state.PortCalls[2].Route, Is.SameAs(created));
+        }
+
+        [Test]
+        public void CreateRoute_RejectsPortOutsidePath()
+        {
+            var map = WaterMap(3, 1);
+            var existing_route = Route(
+                "existing",
+                new[]
+                {
+                    new GridPosition(1, 0),
+                    new GridPosition(2, 0)
+                });
+            var outside_port = new PortState(
+                "outside",
+                new GridPosition(2, 0),
+                new Inventory(100));
+            var state = new GameState(
+                map,
+                new BuildingPlacementDefinition[0],
+                new[] { existing_route },
+                new VesselState[0],
+                new[]
+                {
+                    new RoutePortCall(
+                        existing_route,
+                        outside_port,
+                        new CargoRule[0])
+                });
+            var application = new GameApplication(state);
+
+            var result = application.Execute(
+                new CreateRouteCommand(
+                    "created",
+                    "새 호선",
+                    new[]
+                    {
+                        new GridPosition(0, 0),
+                        new GridPosition(1, 0)
+                    },
+                    new[] { "outside" }));
+
+            Assert.That(result.Succeeded, Is.False);
+            Assert.That(
+                state.TryGetRoute(
+                    new DefinitionId("created"),
+                    out _),
+                Is.False);
+            Assert.That(state.PortCalls, Has.Count.EqualTo(1));
+        }
+
+        [Test]
         public void SetCargoRules_UsesRegisteredPortCall()
         {
             var copper = new DefinitionId("copper");
