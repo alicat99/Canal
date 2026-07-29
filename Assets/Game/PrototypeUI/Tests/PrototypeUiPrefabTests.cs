@@ -29,6 +29,8 @@ namespace Canel.Game.PrototypeUI.Tests
             var button = LoadPrefab("UiButton");
             var progress = LoadPrefab("UiProgressBar");
             var input = LoadPrefab("UiInputField");
+            var item_icon = LoadPrefab("ItemIcon");
+            var cargo_badge = LoadPrefab("CargoRuleBadge");
 
             Assert.That(button.GetComponent<UiButtonView>(), Is.Not.Null);
             Assert.That(button.GetComponent<Button>(), Is.Not.Null);
@@ -37,6 +39,10 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(input.GetComponent<UiInputFieldView>(), Is.Not.Null);
             Assert.That(input.GetComponent<TMP_InputField>(), Is.Not.Null);
             Assert.That(button.GetComponent<UiButtonMotion>(), Is.Not.Null);
+            Assert.That(item_icon.GetComponent<ItemIconView>(), Is.Not.Null);
+            Assert.That(
+                cargo_badge.GetComponent<CargoRuleBadgeView>(),
+                Is.Not.Null);
         }
 
         [Test]
@@ -109,7 +115,7 @@ namespace Canel.Game.PrototypeUI.Tests
         {
             var instance = Object.Instantiate(LoadPrefab("CargoRuleEditorRow"));
             var row = instance.GetComponent<CargoRuleEditorRowView>();
-            var item = new ItemDefinition("copper", "구리");
+            var item = new ItemDefinition("copper_ore", "구리 원석");
             var source = new CargoRule(
                 item.Id,
                 CargoOperation.Unload,
@@ -124,6 +130,13 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(result.Operation, Is.EqualTo(CargoOperation.Unload));
             Assert.That(result.MinimumOnVessel, Is.EqualTo(2));
             Assert.That(result.MaximumOnVessel, Is.EqualTo(7));
+            Assert.That(
+                instance.GetComponentInChildren<ItemIconView>().Image.sprite,
+                Is.Not.Null);
+            Assert.That(
+                instance.transform.Find("Item Badge/Operation/Sign")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("-"));
 
             Object.DestroyImmediate(instance);
         }
@@ -275,9 +288,13 @@ namespace Canel.Game.PrototypeUI.Tests
         {
             var row = LoadPrefab("ExportRequirementRow");
             var item_name = (RectTransform)row.transform.Find("Item Name");
+            var item_icon = (RectTransform)row.transform.Find("Item Icon");
             var quantity = (RectTransform)row.transform.Find("Quantity");
             var progress = (RectTransform)row.transform.Find("Progress");
 
+            Assert.That(item_icon.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
+            Assert.That(item_icon.anchorMax, Is.EqualTo(new Vector2(0f, 1f)));
+            Assert.That(item_icon.anchoredPosition, Is.EqualTo(Vector2.zero));
             Assert.That(item_name.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
             Assert.That(item_name.anchorMax, Is.EqualTo(new Vector2(0f, 1f)));
             Assert.That(item_name.anchoredPosition.y, Is.EqualTo(0f));

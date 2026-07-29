@@ -93,6 +93,7 @@ namespace Canel.Game.PrototypeUI
                 var requirement = ordered_requirements[i];
                 var entry = requirement_entries[requirement.ItemId];
                 entry.Row.Bind(
+                    requirement.ItemId,
                     item_names[requirement.ItemId],
                     exports.GetQuantity(requirement.ItemId),
                     requirement.Amount);

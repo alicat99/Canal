@@ -9,6 +9,7 @@ namespace Canel.Game.PrototypeUI
     public sealed class CargoRuleEditorRowView : MonoBehaviour
     {
         [SerializeField] Toggle enabled_toggle;
+        [SerializeField] CargoRuleBadgeView item_badge;
         [SerializeField] TMP_Text item_name;
         [SerializeField] UiButtonView operation_button;
         [SerializeField] TMP_InputField minimum_input;
@@ -65,6 +66,7 @@ namespace Canel.Game.PrototypeUI
 
         void RefreshOperation()
         {
+            item_badge.Bind(item.Id, operation);
             operation_button.SetLabel(
                 operation == CargoOperation.Load ? "적재" : "하역");
             operation_button.SetSelected(operation == CargoOperation.Unload);

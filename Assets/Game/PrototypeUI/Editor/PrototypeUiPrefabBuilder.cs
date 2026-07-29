@@ -50,12 +50,20 @@ namespace Canel.Game.PrototypeUI.Editor
             var button_prefab = BuildButtonPrefab();
             var progress_prefab = BuildProgressPrefab();
             var input_field_prefab = BuildInputFieldPrefab();
-            var requirement_prefab = BuildRequirementPrefab(progress_prefab);
+            var item_icon_prefab = BuildItemIconPrefab();
+            var cargo_rule_badge_prefab =
+                BuildCargoRuleBadgePrefab(item_icon_prefab);
+            var requirement_prefab = BuildRequirementPrefab(
+                progress_prefab,
+                item_icon_prefab);
             var route_row_prefab = BuildRouteRowPrefab(button_prefab);
-            var port_stop_prefab = BuildPortStopPrefab(button_prefab);
+            var port_stop_prefab = BuildPortStopPrefab(
+                button_prefab,
+                cargo_rule_badge_prefab);
             var cargo_rule_prefab = BuildCargoRulePrefab(
                 button_prefab,
-                input_field_prefab);
+                input_field_prefab,
+                cargo_rule_badge_prefab);
             var building_card_prefab = BuildBuildingCardPrefab(button_prefab);
             var hud_prefab = BuildHudPrefab(
                 panel_prefab,
@@ -248,7 +256,64 @@ namespace Canel.Game.PrototypeUI.Editor
             return SavePrefab(root, "UiInputField.prefab");
         }
 
-        static GameObject BuildRequirementPrefab(GameObject progress_prefab)
+        static GameObject BuildItemIconPrefab()
+        {
+            var root = CreateUiObject("Item Icon", null);
+            SetRect(root, Vector2.zero, new Vector2(24f, 24f));
+
+            var image = root.AddComponent<Image>();
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+
+            var view = root.AddComponent<ItemIconView>();
+            SetReference(view, "icon", image);
+
+            return SavePrefab(root, "ItemIcon.prefab");
+        }
+
+        static GameObject BuildCargoRuleBadgePrefab(GameObject item_icon_prefab)
+        {
+            var root = CreateUiObject("Cargo Rule Badge", null);
+            SetRect(root, Vector2.zero, new Vector2(30f, 26f));
+            var layout = root.AddComponent<LayoutElement>();
+            layout.preferredWidth = 30f;
+            layout.preferredHeight = 26f;
+
+            var item_icon = InstantiatePrefab(item_icon_prefab, root.transform);
+            item_icon.name = "Item Icon";
+            SetRect(item_icon, new Vector2(-2f, 1f), new Vector2(22f, 22f));
+
+            var operation = CreateUiObject("Operation", root.transform);
+            var operation_image = operation.AddComponent<Image>();
+            operation_image.color = PrototypeUiPalette.Teal;
+            operation_image.raycastTarget = false;
+            ApplyRounded(operation_image, 6f);
+            SetRect(operation, new Vector2(9f, -7f), new Vector2(12f, 12f));
+
+            var sign = CreateText(
+                "Sign",
+                operation.transform,
+                "+",
+                10,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                PrototypeUiPalette.Surface);
+            Stretch(sign.rectTransform, Vector2.zero, Vector2.one);
+
+            var view = root.AddComponent<CargoRuleBadgeView>();
+            SetReference(
+                view,
+                "item_icon",
+                item_icon.GetComponent<ItemIconView>());
+            SetReference(view, "operation_background", operation_image);
+            SetReference(view, "operation_sign", sign);
+
+            return SavePrefab(root, "CargoRuleBadge.prefab");
+        }
+
+        static GameObject BuildRequirementPrefab(
+            GameObject progress_prefab,
+            GameObject item_icon_prefab)
         {
             var root = CreateUiObject("Export Requirement Row", null);
             var root_rect = (RectTransform)root.transform;
@@ -256,6 +321,13 @@ namespace Canel.Game.PrototypeUI.Editor
                 root_rect,
                 Vector2.zero,
                 new Vector2(358f, 43f));
+
+            var item_icon = InstantiatePrefab(item_icon_prefab, root.transform);
+            item_icon.name = "Item Icon";
+            AnchorTopLeft(
+                (RectTransform)item_icon.transform,
+                Vector2.zero,
+                new Vector2(22f, 22f));
 
             var item_name = CreateText(
                 "Item Name",
@@ -267,8 +339,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.Ink);
             AnchorTopLeft(
                 item_name.rectTransform,
-                Vector2.zero,
-                new Vector2(180f, 22f));
+                new Vector2(28f, 0f),
+                new Vector2(152f, 22f));
 
             var quantity = CreateText(
                 "Quantity",
@@ -291,6 +363,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(358f, 6f));
 
             var view = root.AddComponent<ExportRequirementRowView>();
+            SetReference(
+                view,
+                "item_icon",
+                item_icon.GetComponent<ItemIconView>());
             SetReference(view, "item_name", item_name);
             SetReference(view, "quantity", quantity);
             SetReference(
@@ -366,7 +442,9 @@ namespace Canel.Game.PrototypeUI.Editor
             return SavePrefab(root, "RouteListRow.prefab");
         }
 
-        static GameObject BuildPortStopPrefab(GameObject button_prefab)
+        static GameObject BuildPortStopPrefab(
+            GameObject button_prefab,
+            GameObject cargo_rule_badge_prefab)
         {
             var root = InstantiatePrefab(button_prefab, null);
             root.name = "Port Stop Button";
@@ -405,33 +483,51 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(118f, 22f));
             port_name.alignment = TextAlignmentOptions.Center;
 
-            var rules = CreateText(
-                "Rule Count",
+            var rules_root = CreateUiObject("Cargo Rules", root.transform);
+            SetRect(
+                rules_root,
+                new Vector2(0f, -22f),
+                new Vector2(106f, 26f));
+            var rules_layout = rules_root.AddComponent<HorizontalLayoutGroup>();
+            rules_layout.spacing = 4f;
+            rules_layout.childAlignment = TextAnchor.MiddleCenter;
+            rules_layout.childControlWidth = false;
+            rules_layout.childControlHeight = false;
+            rules_layout.childForceExpandWidth = false;
+            rules_layout.childForceExpandHeight = false;
+
+            var empty_rules = CreateText(
+                "Empty Rules",
                 root.transform,
-                "규칙 0",
+                "화물 규칙 없음",
                 11,
                 FontStyles.Normal,
-                TextAlignmentOptions.MidlineLeft,
+                TextAlignmentOptions.Center,
                 PrototypeUiPalette.MutedInk);
             SetRect(
-                rules.gameObject,
+                empty_rules.gameObject,
                 new Vector2(0f, -22f),
                 new Vector2(118f, 18f));
-            rules.alignment = TextAlignmentOptions.Center;
 
             var view = root.AddComponent<PortStopButtonView>();
             SetReference(view, "button", root.GetComponent<UiButtonView>());
             SetReference(view, "route_node", route_node_image);
             SetReference(view, "order_number", order);
             SetReference(view, "port_name", port_name);
-            SetReference(view, "rule_count", rules);
+            SetReference(view, "rules_root", rules_root.transform);
+            SetReference(
+                view,
+                "rule_badge_prefab",
+                cargo_rule_badge_prefab.GetComponent<CargoRuleBadgeView>());
+            SetReference(view, "empty_rules", empty_rules);
 
             return SavePrefab(root, "PortStopButton.prefab");
         }
 
         static GameObject BuildCargoRulePrefab(
             GameObject button_prefab,
-            GameObject input_field_prefab)
+            GameObject input_field_prefab,
+            GameObject cargo_rule_badge_prefab)
         {
             var root = CreateUiObject("Cargo Rule Row", null);
             SetRect(root, Vector2.zero, new Vector2(492f, 54f));
@@ -457,6 +553,12 @@ namespace Canel.Game.PrototypeUI.Editor
             ((RectTransform)check_object.transform).offsetMax = new Vector2(-5f, -5f);
             toggle.graphic = checkmark;
 
+            var item_badge = InstantiatePrefab(
+                cargo_rule_badge_prefab,
+                root.transform);
+            item_badge.name = "Item Badge";
+            SetRect(item_badge, new Vector2(-187f, 0f), new Vector2(30f, 26f));
+
             var item_name = CreateText(
                 "Item Name",
                 root.transform,
@@ -467,8 +569,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.Ink);
             SetRect(
                 item_name.gameObject,
-                new Vector2(-156f, 0f),
-                new Vector2(100f, 30f));
+                new Vector2(-128f, 0f),
+                new Vector2(86f, 30f));
 
             var operation = CreateButton(
                 button_prefab,
@@ -499,6 +601,10 @@ namespace Canel.Game.PrototypeUI.Editor
 
             var view = root.AddComponent<CargoRuleEditorRowView>();
             SetReference(view, "enabled_toggle", toggle);
+            SetReference(
+                view,
+                "item_badge",
+                item_badge.GetComponent<CargoRuleBadgeView>());
             SetReference(view, "item_name", item_name);
             SetReference(view, "operation_button", operation);
             SetReference(view, "minimum_input", minimum_input);

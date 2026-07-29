@@ -144,6 +144,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
 | `PrototypeWorldView.cs` | 맵·자원·건물 Sprite와 tick별 선박 이동 경로를 실제 GameObject로 표현 |
 | `TileVisuals/PrototypeTileVisualCatalog.cs` | 아이템·자원·건물 ID와 표시 Sprite의 데이터 기반 연결 |
+| `TileVisuals/PrototypeItemIconProvider.cs` | Prototype과 UI가 공유하는 아이템 아이콘 조회 |
 | `TileVisuals/BuildingAppearance.cs` | 건물 회전 각도와 검은 항구 삼각형 Sprite 생성 |
 | `TileVisuals/Source/*.svg` | 3종 아이템 아이콘, 2종 자원과 8종 건물 임시 Sprite의 벡터 원본 |
 | `RouteColorProvider.cs` | 월드와 UI가 공유하는 호선 ID별 안정적인 표시 색 결정 |

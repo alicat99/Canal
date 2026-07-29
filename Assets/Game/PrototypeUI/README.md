@@ -14,6 +14,7 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 현재 투입량과 목표량, 남은 시간 막대가 표시되어야 한다. `일시정지`, `재생`,
 `x4` 버튼은 각각 시뮬레이션 정지, 일반 속도와 빠른 속도를 선택한다. UI 위에서
 우클릭 드래그나 휠을 조작해도 맵 카메라는 움직이지 않아야 한다.
+수출 품목 이름 왼쪽에는 구리 원석·제련 구리·석탄 아이콘이 표시되어야 한다.
 `x4` 상태에서는 한 프레임에 여러 tick이 처리되어도 제한 시간 막대가 현재
 남은 tick 비율을 즉시 반영해 멈추거나 뒤처지지 않아야 한다.
 
@@ -85,6 +86,10 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 아직 어떤 호선에도 배정되지 않은 새 건물 항구도 감지해야 한다.
 
 호선을 선택하면 화면 아래에 호선 이름과 항구 순서가 표시되어야 한다.
+각 항구 버튼의 화물 규칙은 품목 아이콘으로 요약되며, 아이콘 오른쪽 아래의
+`+`는 선박 적재, `-`는 선박 하역을 뜻한다. 규칙이 없으면 `화물 규칙 없음`을
+표시한다. 항구 버튼을 눌러 연 편집 행에도 같은 아이콘과 적재·하역 기호가
+표시되고, 적재·하역 버튼을 바꾸면 기호 색과 부호가 함께 갱신되어야 한다.
 선택 호선의 각 항구에는 전체 지름 `0.5` 안에 두께 `0.1`의 호선색 외곽선과
 흰 중심을 가진 원형 마커가 표시되어야 한다. 흰 중심에는 하단 항구 순서
 목록과 같은 호출 순서 번호가 Cafe24 TMP의 짙은 회색 텍스트로 표시되어야
@@ -170,6 +175,9 @@ Sprite를 사용한다. 빌더의 `ApplyRounded`가 모든 Image를 `Sliced`로 
 `RouteStopPanelView`도 같은 선택 상태를 구독해 선택 호선의 항구 호출을
 순서대로 표시한다. `CargoRuleModalView`는 각 품목을
 `CargoRuleEditorRow.prefab`으로 만들고 저장 시 아래처럼 Command를 실행한다.
+`ItemIcon.prefab`은 아이템 ID를 `PrototypeItemIconProvider`에 전달해 공통
+아이콘을 표시하고, `CargoRuleBadge.prefab`은 이 아이콘에 적재·하역 부호를
+덧붙인다.
 
 ```csharp
 application.Execute(new SetCargoRulesCommand(port_call_id, cargo_rules));
@@ -203,6 +211,8 @@ application.Execute(
 | `UiButtonMotion.cs` | 버튼 호버·누름 크기 애니메이션 |
 | `UiInputFieldView.cs` | 공통 검색 입력 필드 접근 |
 | `UiProgressBar.cs` | 0~1 진행률과 애니메이션·즉시 반영 방식 지원 |
+| `ItemIconView.cs` | 공통 아이템 ID를 카탈로그 Sprite로 표시 |
+| `CargoRuleBadgeView.cs` | 아이템 아이콘과 적재·하역 부호를 한 배지로 표시 |
 | `UiAnimatedVisibility.cs` | 패널의 페이드·슬라이드·스케일 전환 |
 | `ExportGoalCardLayout.cs` | 품목 수와 펼침 상태에 따른 카드 높이·그룹 위치 계산 |
 | `ExportRequirementOrdering.cs` | 수출 품목을 달성률과 ID로 안정적으로 정렬 |
