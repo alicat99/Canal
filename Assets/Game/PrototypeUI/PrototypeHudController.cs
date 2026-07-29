@@ -1,3 +1,4 @@
+using Canel.Game.GridMap;
 using Canel.Game.Prototype;
 using Canel.Game.Simulation;
 using UnityEngine;
@@ -65,19 +66,45 @@ namespace Canel.Game.PrototypeUI
 
         void Update()
         {
+            var keyboard = Keyboard.current;
+
             if (route_panel.IsCreating
-                && Keyboard.current != null
-                && Keyboard.current.zKey.wasPressedThisFrame)
+                && keyboard != null
+                && keyboard.zKey.wasPressedThisFrame)
             {
                 route_panel.UndoDraftTile();
             }
 
+            if (state.Mode == PrototypeUiMode.Build
+                && keyboard != null
+                && keyboard.rKey.wasPressedThisFrame)
+            {
+                build_panel.RotateClockwise();
+            }
+
             var mouse = Mouse.current;
 
-            if (mouse == null || !mouse.leftButton.wasPressedThisFrame)
+            if (mouse == null)
+            {
+                build_panel.HidePreview();
                 return;
+            }
 
             var pointer = mouse.position.ReadValue();
+            var pointer_over_ui =
+                EventSystem.current != null
+                && EventSystem.current.IsPointerOverGameObject();
+            var tile = default(GridPosition);
+            var has_tile = !pointer_over_ui
+                && TryGetPointerTile(pointer, out tile);
+
+            if (state.Mode == PrototypeUiMode.Build && has_tile)
+                build_panel.ShowPreview(tile);
+            else
+                build_panel.HidePreview();
+
+            if (!mouse.leftButton.wasPressedThisFrame)
+                return;
 
             if (export_goal_card.IsExpanded
                 && !export_goal_card.ContainsScreenPoint(pointer))
@@ -88,15 +115,7 @@ namespace Canel.Game.PrototypeUI
             if (state.Mode == PrototypeUiMode.Basic)
                 return;
 
-            if (EventSystem.current != null
-                && EventSystem.current.IsPointerOverGameObject())
-            {
-                return;
-            }
-
-            var world_position = world_camera.ScreenToWorldPoint(pointer);
-
-            if (!world_view.TryWorldToGrid(world_position, out var tile))
+            if (pointer_over_ui || !has_tile)
                 return;
 
             if (state.Mode == PrototypeUiMode.Routes)
@@ -110,6 +129,17 @@ namespace Canel.Game.PrototypeUI
             }
 
             build_panel.PlaceAt(tile);
+        }
+
+        bool TryGetPointerTile(
+            Vector2 pointer,
+            out GridPosition tile)
+        {
+            var world_position =
+                world_camera.ScreenToWorldPoint(pointer);
+            return world_view.TryWorldToGrid(
+                world_position,
+                out tile);
         }
 
         void OnRouteCreationStarted()

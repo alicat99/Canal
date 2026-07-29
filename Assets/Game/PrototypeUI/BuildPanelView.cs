@@ -22,8 +22,13 @@ namespace Canel.Game.PrototypeUI
         PrototypeWorld world;
         PrototypeWorldView world_view;
         PrototypeUiState state;
+        BuildingGhostView ghost;
+        GridPosition preview_tile;
         BuildingCategory category;
+        bool has_preview;
         bool initialized;
+
+        public BuildingRotation Rotation { get; private set; }
 
         public void Initialize(
             PrototypeWorld prototype_world,
@@ -33,6 +38,12 @@ namespace Canel.Game.PrototypeUI
             world = prototype_world;
             world_view = prototype_world_view;
             state = ui_state;
+            ghost = new GameObject(
+                    "Building Placement Ghost",
+                    typeof(BuildingGhostView))
+                .GetComponent<BuildingGhostView>();
+            ghost.transform.SetParent(world_view.transform, false);
+            ghost.Initialize(world_view);
 
             resource_tab.Button.onClick.AddListener(
                 () => SetCategory(BuildingCategory.Resource));
@@ -45,6 +56,52 @@ namespace Canel.Game.PrototypeUI
 
             SetCategory(BuildingCategory.Resource);
             OnModeChanged(state.Mode);
+        }
+
+        public void ShowPreview(GridPosition tile)
+        {
+            var definition = state.SelectedBuilding;
+
+            if (state.Mode != PrototypeUiMode.Build
+                || definition == null)
+            {
+                HidePreview();
+                return;
+            }
+
+            preview_tile = tile;
+            has_preview = true;
+            var validation = BuildingPlacementValidator.Validate(
+                world.Map,
+                definition,
+                tile,
+                Rotation);
+            ghost.Show(
+                definition,
+                tile,
+                Rotation,
+                validation.Succeeded);
+        }
+
+        public void HidePreview()
+        {
+            has_preview = false;
+
+            if (ghost != null)
+                ghost.Hide();
+        }
+
+        public void RotateClockwise()
+        {
+            if (state.SelectedBuilding == null)
+                return;
+
+            Rotation = (BuildingRotation)(
+                ((int)Rotation + 1) % 4);
+            UpdateStatus();
+
+            if (has_preview)
+                ShowPreview(preview_tile);
         }
 
         public void PlaceAt(GridPosition tile)
@@ -60,11 +117,18 @@ namespace Canel.Game.PrototypeUI
             var instance_id =
                 $"{definition.Id.Value}-{world.GameState.Buildings.Count + 1}";
             var result = world.Application.Execute(
-                new BuildBuildingCommand(instance_id, definition.Id.Value, tile));
+                new BuildBuildingCommand(
+                    instance_id,
+                    definition.Id.Value,
+                    tile,
+                    Rotation));
             status.text = result.Message;
 
             if (result.Succeeded)
+            {
                 world_view.RefreshBuildings();
+                ShowPreview(tile);
+            }
         }
 
         void OnDestroy()
@@ -74,20 +138,35 @@ namespace Canel.Game.PrototypeUI
 
             state.ModeChanged -= OnModeChanged;
             state.BuildingSelected -= OnBuildingSelected;
+
+            if (ghost != null)
+                Destroy(ghost.gameObject);
         }
 
         void OnModeChanged(PrototypeUiMode mode)
         {
             visibility.SetVisible(mode == PrototypeUiMode.Build, !initialized);
+
+            if (mode != PrototypeUiMode.Build)
+                HidePreview();
+
             initialized = true;
         }
 
         void OnBuildingSelected(BuildingPlacementDefinition definition)
         {
+            Rotation = BuildingRotation.Degrees0;
+            HidePreview();
+            UpdateStatus();
+            RebuildGrid();
+        }
+
+        void UpdateStatus()
+        {
+            var definition = state.SelectedBuilding;
             status.text = definition == null
                 ? "건물을 선택하세요."
-                : $"{definition.DisplayName} 선택 / 맵 타일을 클릭해 배치";
-            RebuildGrid();
+                : $"{definition.DisplayName} 선택 / R: 회전 / 맵 타일을 클릭해 배치";
         }
 
         void SetCategory(BuildingCategory selected_category)

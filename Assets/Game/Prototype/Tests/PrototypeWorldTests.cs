@@ -274,6 +274,9 @@ namespace Canel.Game.Prototype.Tests
                 .GetComponent<SpriteRenderer>();
             var building = root.transform.Find(
                     "World/Buildings/Building copper-mine-a")
+                .GetComponentInChildren<SpriteRenderer>();
+            var port = root.transform.Find(
+                    "World/Buildings/Building copper-mine-a/Port 1")
                 .GetComponent<SpriteRenderer>();
 
             Assert.That(catalog, Is.Not.Null);
@@ -288,7 +291,21 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(resource.color, Is.EqualTo(Color.white));
             Assert.That(building.color, Is.EqualTo(Color.white));
             Assert.That(resource.sortingOrder, Is.EqualTo(2));
-            Assert.That(building.sortingOrder, Is.EqualTo(3));
+            Assert.That(
+                building.sortingOrder,
+                Is.EqualTo(PrototypeWorldView.BuildingSortingOrder));
+            Assert.That(
+                port.sortingOrder,
+                Is.EqualTo(PrototypeWorldView.BuildingPortSortingOrder));
+            Assert.That(port.color, Is.EqualTo(Color.black));
+            Assert.That(
+                port.sprite,
+                Is.SameAs(BuildingAppearance.PortMarkerSprite));
+            Assert.That(
+                port.transform.localPosition,
+                Is.EqualTo(new Vector3(
+                    BuildingAppearance.PortMarkerEdgeOffset,
+                    4f)));
 
             Object.DestroyImmediate(root);
         }
@@ -339,6 +356,13 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(
                 land.transform.localScale.y,
                 Is.EqualTo(PrototypeMapFactory.Height));
+            Assert.That(
+                land.color,
+                Is.EqualTo((Color)new Color32(
+                    0x9C,
+                    0xD7,
+                    0x7E,
+                    0xFF)));
             Assert.That(land.sortingOrder, Is.EqualTo(0));
             Assert.That(water.sortingOrder, Is.EqualTo(1));
             Assert.That(
@@ -484,7 +508,7 @@ namespace Canel.Game.Prototype.Tests
                 new BuildBuildingCommand(
                     "warehouse-1",
                     "warehouse",
-                    new GridPosition(20, 10)));
+                    new GridPosition(15, 13)));
             view.RefreshBuildings();
 
             Assert.That(result.Succeeded, Is.True, result.Message);

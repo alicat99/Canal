@@ -94,10 +94,15 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 `SetCargoRulesCommand` 검증을 거쳐 해당 항구 호출에 반영되어야 한다.
 
 건설 모드에서는 오른쪽 패널에 `자원`, `생산`, `물류` 대분류 탭과 해당
-건물 카드가 2열 그리드로 표시되어야 한다. 건물을 선택하고 빈 육지 타일을
-클릭하면 `BuildBuildingCommand`를 통해 맵 점유와 건물 오브젝트가 함께
-추가되어야 한다. 수로나 기존 건물, 지형 위에 배치하면 상태 문구에 실패
-이유가 표시되고 맵은 바뀌지 않아야 한다.
+건물 카드가 2열 그리드로 표시되어야 한다. 건물을 선택하면 마우스가 가리키는
+격자 위치에 반투명 건물 고스트와 검은 항구 방향 삼각형이 표시되어야 한다.
+점유·표면·맵 경계 또는 항구 수역 연결 조건을 만족하지 않으면 고스트 전체가
+빨간색으로 바뀌어야 한다. `R`을 누르면 건물 모양과 고정 항구가 함께 시계
+방향으로 90도 회전한다. 유효한 위치를 클릭하면 현재 회전을 포함한
+`BuildBuildingCommand`를 통해 맵 점유와 건물 오브젝트가 함께 추가되어야 한다.
+설치된 건물의 검은 삼각형은 건물 자식 오브젝트로 남아 연결 수역을 향해야
+한다. 설치 불가 위치를 클릭하면 상태 문구에 실패 이유가 표시되고 맵은
+바뀌지 않아야 한다.
 
 Game 뷰의 종횡비를 16:9, 16:10, 4:3으로 바꾸어도 카드는 왼쪽 위 여백을
 유지하고 잘리지 않아야 한다. Canvas는 1920×1080 기준,
@@ -168,11 +173,17 @@ application.Execute(new SetCargoRulesCommand(port_call_id, cargo_rules));
 ```
 
 `BuildPanelView`는 `GameState.BuildingDefinitions`의 표시 이름과 대분류를
-읽어 카드를 만들며 배치는 동일한 애플리케이션 API를 사용한다.
+읽어 카드를 만들며, `BuildingGhostView`와 실제 Command가 동일한
+`BuildingPlacementValidator`로 회전된 점유 영역과 항구 연결을 판정한다.
+배치는 동일한 애플리케이션 API를 사용한다.
 
 ```csharp
 application.Execute(
-    new BuildBuildingCommand(instance_id, building_definition_id, tile));
+    new BuildBuildingCommand(
+        instance_id,
+        building_definition_id,
+        tile,
+        BuildingRotation.Clockwise90));
 ```
 
 프리팹이나 Scene 구성을 바꿀 때는 `PrototypeUiPrefabBuilder`를 수정한 뒤
@@ -211,8 +222,9 @@ application.Execute(
 | `CargoRuleEditorRowView.cs` | 품목별 적재·하역 및 최소·최대 입력 편집 |
 | `CargoRuleModalView.cs` | 항구 호출의 화물 규칙 편집과 Command 실행 |
 | `BuildingCardView.cs` | 건물 카탈로그 카드의 이름, 크기와 선택 상태 표시 |
-| `BuildPanelView.cs` | 건물 대분류 탭, 카드 그리드와 Command 배치 |
-| `PrototypeHudController.cs` | Prototype 월드, HUD와 맵 클릭 입력 연결 |
+| `BuildingGhostView.cs` | 회전된 건물 셀·항구 방향과 배치 유효성 색상 미리보기 |
+| `BuildPanelView.cs` | 건물 대분류 탭, 카드 그리드, 고스트·회전과 Command 배치 |
+| `PrototypeHudController.cs` | Prototype 월드, HUD, 포인터 고스트와 맵 클릭·회전 입력 연결 |
 | `Editor/PrototypeUiPrefabBuilder.cs` | TMP 폰트·슬라이스 Sprite·프리팹 생성과 Scene 설치 |
 | `Tests/PrototypeUiPrefabTests.cs` | prefab 재사용 구조와 해상도 대응 설정 검증 |
 | `Tests/RouteUiStateTests.cs` | 모드 상태와 중첩 호선 순환 검증 |

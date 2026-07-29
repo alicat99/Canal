@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Canel.Game.Commands;
 using Canel.Game.GridMap;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
@@ -11,10 +12,12 @@ namespace Canel.Game.Prototype
     {
         public const int VesselOutlineSortingOrder = 32766;
         public const int VesselFillSortingOrder = 32767;
+        public const int BuildingSortingOrder = 3;
+        public const int BuildingPortSortingOrder = 4;
 
         [SerializeField, Min(0.1f)] float cell_size = 1f;
-        [SerializeField] Color land_color = new(0.68f, 0.77f, 0.52f);
-        [SerializeField] Color alternate_land_color = new(0.62f, 0.72f, 0.47f);
+        [SerializeField] Color land_color =
+            new Color32(0x9C, 0xD7, 0x7E, 0xFF);
         [SerializeField] Color water_color = new(0.42f, 0.72f, 0.7f);
         [SerializeField] Color sea_color = new(0.2f, 0.52f, 0.62f);
         [SerializeField] Color resource_color = new(0.9f, 0.44f, 0.32f);
@@ -171,6 +174,13 @@ namespace Canel.Game.Prototype
             return GridToWorld(position);
         }
 
+        public Sprite GetBuildingSprite(string id)
+        {
+            return tile_visuals == null
+                ? null
+                : tile_visuals.GetBuilding(id);
+        }
+
         public void RefreshBuildings()
         {
             if (building_root != null)
@@ -183,28 +193,110 @@ namespace Canel.Game.Prototype
 
             building_root = CreateRoot("Buildings");
             BuildingObjectCount = 0;
+            var rendered_buildings = new HashSet<string>();
 
             foreach (var position in world.Map.Positions)
             {
-                var building = world.Map.GetBuilding(position);
+                var instance_id = world.Map.GetBuilding(position);
 
-                if (building == null)
+                if (instance_id == null
+                    || !rendered_buildings.Add(instance_id))
+                {
+                    continue;
+                }
+
+                CreateBuildingVisual(instance_id);
+            }
+        }
+
+        void CreateBuildingVisual(string instance_id)
+        {
+            var placement = FindBuildingPlacement(instance_id);
+            var sprite = GetBuildingSprite(instance_id);
+
+            if (sprite == null && placement != null)
+                sprite = GetBuildingSprite(placement.Definition.Id.Value);
+
+            var instance_root = new GameObject(
+                $"Building {instance_id}").transform;
+            instance_root.SetParent(building_root, false);
+            var rotation = placement == null
+                ? BuildingRotation.Degrees0
+                : placement.Rotation;
+
+            foreach (var position in world.Map.Positions)
+            {
+                if (world.Map.GetBuilding(position) != instance_id)
                     continue;
 
-                var sprite = tile_visuals == null
-                    ? null
-                    : tile_visuals.GetBuilding(
-                        ResolveBuildingVisualId(building));
-                CreateSpriteObject(
-                    $"Building {building}",
-                    building_root,
+                var cell = CreateSpriteObject(
+                    $"Cell {position.X} {position.Y}",
+                    instance_root,
                     GridToWorld(position),
                     Vector3.one * cell_size,
                     sprite == null ? building_color : Color.white,
-                    3,
+                    BuildingSortingOrder,
                     sprite);
+                cell.localRotation = Quaternion.Euler(
+                    0f,
+                    0f,
+                    BuildingAppearance.RotationAngle(rotation));
                 BuildingObjectCount++;
             }
+
+            if (placement != null)
+                CreateBuildingPortMarkers(instance_root, placement);
+        }
+
+        void CreateBuildingPortMarkers(
+            Transform instance_root,
+            PlacedBuilding placement)
+        {
+            var definition = placement.Definition;
+
+            for (var index = 0; index < definition.Ports.Count; index++)
+            {
+                var port = definition.Ports[index];
+                var cell_offset = definition.RotateCellOffset(
+                    port.CellOffset,
+                    placement.Rotation);
+                var direction = definition.RotateDirection(
+                    port.Direction,
+                    placement.Rotation);
+                var cell = new GridPosition(
+                    placement.Origin.X + cell_offset.X,
+                    placement.Origin.Y + cell_offset.Y);
+                var marker_position =
+                    GridToWorld(cell)
+                    + new Vector3(direction.X, direction.Y)
+                    * cell_size
+                    * BuildingAppearance.PortMarkerEdgeOffset;
+                var marker = CreateSpriteObject(
+                    $"Port {index + 1}",
+                    instance_root,
+                    marker_position,
+                    Vector3.one
+                    * cell_size
+                    * BuildingAppearance.PortMarkerSize,
+                    Color.black,
+                    BuildingPortSortingOrder,
+                    BuildingAppearance.PortMarkerSprite);
+                marker.localRotation = Quaternion.Euler(
+                    0f,
+                    0f,
+                    BuildingAppearance.DirectionAngle(direction));
+            }
+        }
+
+        PlacedBuilding FindBuildingPlacement(string instance_id)
+        {
+            foreach (var building in world.GameState.Buildings)
+            {
+                if (building.InstanceId == instance_id)
+                    return building;
+            }
+
+            return null;
         }
 
         void BuildSurfaces()
@@ -275,17 +367,6 @@ namespace Canel.Game.Prototype
                 }
 
             }
-        }
-
-        string ResolveBuildingVisualId(string instance_id)
-        {
-            foreach (var building in world.GameState.Buildings)
-            {
-                if (building.InstanceId == instance_id)
-                    return building.Definition.Id.Value;
-            }
-
-            return instance_id;
         }
 
         void BuildVessels()

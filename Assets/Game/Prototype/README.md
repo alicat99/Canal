@@ -13,10 +13,13 @@
 
 Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 두 행은
 넓은 바다이고 수출항은 바다와 내륙 수로 사이에 놓인다. 육지, 수로, 바다,
-자원, 지형, 건물과 선박이 서로 다른 색과 크기로 구분되어야 한다. 구리와
+자원, 지형, 건물과 선박이 서로 다른 색과 크기로 구분되어야 한다. 육지의
+기본 색은 `#9CD77E`다. 구리와
 석탄 자원 Sprite는 한 타일 전체 크기로 표시되고, 같은 타일의 건물 Sprite는
 투명 여백을 포함해 자원 테두리가 드러나야 한다. 구리·석탄 광산과 창고,
-제련소, 수출항은 서로 다른 색과 픽토그램으로 구분되어야 한다. 선박은
+제련소, 수출항은 서로 다른 색과 픽토그램으로 구분되어야 한다. 각 건물의
+고정 항구는 건물 자식 오브젝트인 검은 삼각형으로 표시되며, 삼각형 끝은
+연결 수역 방향을 향해야 한다. 선박은
 가로 `0.72 tile`, 세로 `0.54 tile`이고 두께 `0.1`의 검은 외곽선을 가진
 둥근 사각형이며 내부 색은 배정된 호선 색을 따른다. `OpposingTraffic`으로
 교행 감속 중일 때만 호선 색과 주황색이 초당 3회 교대해 깜빡여야 한다.
@@ -61,7 +64,9 @@ tick과 프레임 경계가 어긋나도 잠시 멈추지 않아야 한다. 왕�
 `Validation/vessel-motion-passing.png`, 교행 중 두 선박이 주황색으로 점멸한
 프레임은 `Validation/vessel-passing-flash.png`에 기록되어 있다. 자원과 건물
 임시 Sprite 적용 화면은 `Validation/prototype-tile-visuals.png`에 기록되어
-있다.
+있다. 건설 고스트의 무효 위치 색상과 회전된 유효 배치는 각각
+`Validation/building-placement-invalid.png`,
+`Validation/building-placement-rotated-valid.png`에 기록되어 있다.
 
 자동 검증은 EditMode의 `Canel.Game.Prototype.Tests`를 실행한다. 최대 1,500
 tick 동안 생산·항구·교통·수출을 통합 실행해 세 수출 주문을 모두 완료하는지
@@ -69,7 +74,9 @@ tick 동안 생산·항구·교통·수출을 통합 실행해 세 수출 주문
 실험선, 중첩 왕복 꼬리와 비중첩 단방향 고리가 이어진 혼합 검증선, 호선 생성용
 12×8 수로, 자원과 해안 수출항이 포함되는지도 함께 검증한다. 교행 실험선의
 두 선박은 서로 마주 보는 위치에서 시작해 `OpposingTraffic`과 `0.05` 속도
-배율을 즉시 확인할 수 있어야 한다. 프로토타입 선박의 기본 속력은 타일당
+배율을 즉시 확인할 수 있어야 한다. 초기 건물은 회전과 항구 방향을 가진
+`PlacedBuilding`으로 등록되어 월드 Sprite와 항구 삼각형이 같은 배치 데이터를
+사용해야 한다. 프로토타입 선박의 기본 속력은 타일당
 `0.25`이며 전체 기능 회귀 검증은 모든 EditMode 테스트를 실행한다.
 
 ## 2. 기능 사용법
@@ -114,7 +121,9 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 폐쇄 경로이며, 생성 중인 호선처럼 마지막 점을 시작점에 연결하지 않을 때는
 생성자의 `closed` 인수에 `false`를 전달한다.
 건설 Command가 성공한 뒤 `PrototypeWorldView.RefreshBuildings()`를 호출하면
-맵 점유 상태를 기준으로 건물 GameObject만 다시 생성한다.
+맵 점유 상태를 기준으로 건물 GameObject와 고정 항구 자식 마커를 다시
+생성한다. 건물 Sprite는 인스턴스 ID를 우선 조회하고, 플레이어가 건설한
+인스턴스는 정의 ID Sprite를 대체 경로로 사용한다.
 
 ## 3. 코드 구조와 책임
 
@@ -126,6 +135,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
 | `PrototypeWorldView.cs` | 맵·자원·건물 Sprite와 tick별 선박 이동 경로를 실제 GameObject로 표현 |
 | `TileVisuals/PrototypeTileVisualCatalog.cs` | 자원·건물 ID와 표시 Sprite의 데이터 기반 연결 |
+| `TileVisuals/BuildingAppearance.cs` | 건물 회전 각도와 검은 항구 삼각형 Sprite 생성 |
 | `TileVisuals/Source/*.svg` | 2종 자원과 8종 건물 임시 Sprite의 벡터 원본 |
 | `RouteColorProvider.cs` | 월드와 UI가 공유하는 호선 ID별 안정적인 표시 색 결정 |
 | `RoundedRoutePath.cs` | 격자 경로를 공유 가능한 직선·90도 원호 요소와 가속도 기반 180도 전환 구간으로 변환 |

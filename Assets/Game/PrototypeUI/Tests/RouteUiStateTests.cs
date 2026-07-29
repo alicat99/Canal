@@ -447,6 +447,59 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(state.SelectedBuilding, Is.Null);
         }
 
+        [Test]
+        public void BuildingGhost_RotatesFootprintAndShowsInvalidTint()
+        {
+            var world_root = new GameObject("Building Ghost World");
+            var world_view =
+                world_root.AddComponent<PrototypeWorldView>();
+            var world = PrototypeWorldFactory.Create();
+            world_view.Initialize(world);
+            var ghost_object = new GameObject(
+                "Building Ghost",
+                typeof(BuildingGhostView));
+            var ghost = ghost_object.GetComponent<BuildingGhostView>();
+            ghost.Initialize(world_view);
+            BuildingPlacementDefinition warehouse = null;
+
+            foreach (var definition in world.GameState.BuildingDefinitions)
+            {
+                if (definition.Id.Value == "warehouse")
+                {
+                    warehouse = definition;
+                    break;
+                }
+            }
+
+            ghost.Show(
+                warehouse,
+                new GridPosition(15, 13),
+                BuildingRotation.Clockwise90,
+                false);
+
+            var cell = ghost.transform.Find("Visuals/Cell 0 0")
+                .GetComponent<SpriteRenderer>();
+            var port = ghost.transform.Find("Visuals/Port 1")
+                .GetComponent<SpriteRenderer>();
+
+            Assert.That(ghost.IsVisible, Is.True);
+            Assert.That(ghost.IsValid, Is.False);
+            Assert.That(ghost.CellCount, Is.EqualTo(2));
+            Assert.That(ghost.PortCount, Is.EqualTo(1));
+            Assert.That(cell.color.r, Is.EqualTo(1f));
+            Assert.That(cell.color.g, Is.LessThan(0.2f));
+            Assert.That(cell.color.b, Is.LessThan(0.2f));
+            Assert.That(
+                cell.transform.localRotation.eulerAngles.z,
+                Is.EqualTo(270f).Within(0.01f));
+            Assert.That(port.color.r, Is.Zero);
+            Assert.That(port.color.g, Is.Zero);
+            Assert.That(port.color.b, Is.Zero);
+
+            Object.DestroyImmediate(ghost_object);
+            Object.DestroyImmediate(world_root);
+        }
+
         static RouteDefinition Route(string id, params GridPosition[] tiles)
         {
             return new RouteDefinition(id, id, tiles);

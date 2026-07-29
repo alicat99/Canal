@@ -26,6 +26,7 @@ namespace Canel.Game.Prototype
             var warehouses = CreateWarehouses();
             var routes = CreateRoutes();
             var vessels = CreateVessels(routes);
+            var building_definitions = CreateBuildingDefinitions();
             var docking = new DockingRegistry();
             var export_inventory = new Inventory(2000);
             var port_calls = CreatePortCalls(
@@ -36,10 +37,11 @@ namespace Canel.Game.Prototype
             var production = new ProductionSystem(production_buildings);
             var game_state = new GameState(
                 map,
-                CreateBuildingDefinitions(),
+                building_definitions,
                 routes,
                 vessels,
                 port_calls);
+            AddInitialBuildingPlacements(game_state);
             var service = new PortServiceSystem(
                 vessels,
                 game_state.PortCalls,
@@ -300,21 +302,126 @@ namespace Canel.Game.Prototype
                     BuildingCategory.Resource,
                     1,
                     1,
-                    SurfaceType.Land),
+                    SurfaceType.Land,
+                    OnePort(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.East)),
                 new BuildingPlacementDefinition(
                     "smelter",
                     "제련소",
                     BuildingCategory.Production,
                     2,
                     1,
-                    SurfaceType.Land),
+                    SurfaceType.Land,
+                    OnePort(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.South)),
                 new BuildingPlacementDefinition(
                     "warehouse",
                     "창고",
                     BuildingCategory.Logistics,
                     2,
                     1,
-                    SurfaceType.Land)
+                    SurfaceType.Land,
+                    OnePort(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.South))
+            };
+        }
+
+        static void AddInitialBuildingPlacements(GameState state)
+        {
+            var mine = new BuildingPlacementDefinition(
+                "mine",
+                "채굴장",
+                BuildingCategory.Resource,
+                1,
+                1,
+                SurfaceType.Land,
+                OnePort(
+                    new GridPosition(0, 0),
+                    BuildingPortDirection.East));
+            var smelter = new BuildingPlacementDefinition(
+                "smelter",
+                "제련소",
+                BuildingCategory.Production,
+                2,
+                1,
+                SurfaceType.Land,
+                OnePort(
+                    new GridPosition(0, 0),
+                    BuildingPortDirection.South));
+            var warehouse = new BuildingPlacementDefinition(
+                "warehouse",
+                "창고",
+                BuildingCategory.Logistics,
+                1,
+                1,
+                SurfaceType.Land,
+                OnePort(
+                    new GridPosition(0, 0),
+                    BuildingPortDirection.South));
+            var export_port = new BuildingPlacementDefinition(
+                "export_port",
+                "수출항",
+                BuildingCategory.Logistics,
+                1,
+                1,
+                SurfaceType.Land,
+                OnePort(
+                    new GridPosition(0, 0),
+                    BuildingPortDirection.North));
+
+            state.AddBuilding(
+                new PlacedBuilding(
+                    "copper-mine-a",
+                    mine,
+                    new GridPosition(0, 4)));
+            state.AddBuilding(
+                new PlacedBuilding(
+                    "copper-mine-b",
+                    mine,
+                    new GridPosition(0, 6)));
+            state.AddBuilding(
+                new PlacedBuilding(
+                    "coal-mine",
+                    mine,
+                    new GridPosition(14, 5),
+                    BuildingRotation.Degrees180));
+            state.AddBuilding(
+                new PlacedBuilding(
+                    "smelter",
+                    smelter,
+                    new GridPosition(7, 8)));
+            state.AddBuilding(
+                new PlacedBuilding(
+                    "copper-warehouse-a",
+                    warehouse,
+                    new GridPosition(3, 5)));
+            state.AddBuilding(
+                new PlacedBuilding(
+                    "copper-warehouse-b",
+                    warehouse,
+                    new GridPosition(3, 7)));
+            state.AddBuilding(
+                new PlacedBuilding(
+                    "coal-warehouse",
+                    warehouse,
+                    new GridPosition(11, 6)));
+            state.AddBuilding(
+                new PlacedBuilding(
+                    "export_port",
+                    export_port,
+                    new GridPosition(7, 2)));
+        }
+
+        static IReadOnlyList<BuildingPortDefinition> OnePort(
+            GridPosition cell_offset,
+            BuildingPortDirection direction)
+        {
+            return new[]
+            {
+                new BuildingPortDefinition(cell_offset, direction)
             };
         }
 
