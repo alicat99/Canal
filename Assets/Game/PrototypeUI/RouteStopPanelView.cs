@@ -22,6 +22,7 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] RectTransform stops_root;
         [SerializeField] PortStopButtonView stop_prefab;
         [SerializeField] UiButtonView reverse_button;
+        [SerializeField] UiButtonView reset_route_button;
         [SerializeField] UiButtonView add_vessel_button;
         [SerializeField] UiButtonView delete_route_button;
         [SerializeField] CargoRuleModalView cargo_modal;
@@ -31,14 +32,17 @@ namespace Canel.Game.PrototypeUI
         PrototypeWorld world;
         PrototypeUiState state;
         bool initialized;
+        bool draft_active;
 
         public event Action<RouteDefinition> AddVesselRequested;
+        public event Action<RouteDefinition> ResetRouteRequested;
 
         public void Initialize(PrototypeWorld prototype_world, PrototypeUiState ui_state)
         {
             world = prototype_world;
             state = ui_state;
             reverse_button.Button.onClick.AddListener(ReverseRoute);
+            reset_route_button.Button.onClick.AddListener(RequestResetRoute);
             add_vessel_button.Button.onClick.AddListener(RequestAddVessel);
             delete_route_button.Button.onClick.AddListener(DeleteRoute);
             state.ModeChanged += OnModeChanged;
@@ -86,7 +90,9 @@ namespace Canel.Game.PrototypeUI
         void Refresh()
         {
             var route = state.SelectedRoute;
-            var visible = state.Mode == PrototypeUiMode.Routes && route != null;
+            var visible = state.Mode == PrototypeUiMode.Routes
+                && route != null
+                && !draft_active;
             visibility.SetVisible(visible, !initialized);
             initialized = true;
 
@@ -128,6 +134,12 @@ namespace Canel.Game.PrototypeUI
         public void SetStatus(string message)
         {
             status.text = message;
+        }
+
+        public void SetDraftActive(bool active)
+        {
+            draft_active = active;
+            Refresh();
         }
 
         void PositionStops()
@@ -184,6 +196,11 @@ namespace Canel.Game.PrototypeUI
         void RequestAddVessel()
         {
             AddVesselRequested?.Invoke(state.SelectedRoute);
+        }
+
+        void RequestResetRoute()
+        {
+            ResetRouteRequested?.Invoke(state.SelectedRoute);
         }
 
         void DeleteRoute()

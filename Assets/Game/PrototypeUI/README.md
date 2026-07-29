@@ -59,7 +59,9 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 우선 클릭 상태를 새로 시작한다.
 선박 팝업 하단에는 현재 호선, `호선 변경`, `선박 파괴`를 표시한다. 호선
 변경은 스크롤 가능한 호선 선택 모달에서 `AssignVesselCommand`를 실행하고,
-성공하면 가장 가까운 비점유 경로 타일로 배정한 뒤 팝업을 다시 연다. 선박
+성공하면 연결된 일반 수로의 최단 접근 경로로 비점유 호선 타일까지 이동을
+시작한 뒤 팝업을 다시 연다. 접근 경로가 없으면 현재 위치에서 정지하고
+경고 상태를 표시한다. 선박
 파괴는 `DestroyVesselCommand`를 실행해 표현과 호선별 선박 수를 즉시 갱신한다.
 호선을 선택한 뒤 하단의 `선박 추가` 버튼을 누르면 버튼에 표시된 현재
 누적 구매 비용으로 배치 모드에 진입한다. 마우스 위치에서 가장 가까운 선택
@@ -114,6 +116,14 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 아직 어떤 호선에도 배정되지 않은 새 건물 항구도 감지해야 한다.
 
 호선을 선택하면 화면 아래에 호선 이름과 항구 순서가 표시되어야 한다.
+`경로 재설정`을 누르면 모드 레일, 호선 목록과 항구 순서 패널이 숨겨지고
+선택한 기존 호선은 월드에 그대로 남아 있어야 한다. 그 위에서 새 호선 생성과
+같은 클릭·되돌리기·폐쇄 경로 흐름으로 대체 경로를 만든다. 하단 편집 패널은
+`현재 경로로 기존 경로가 대체됩니다`와 `경로 교체`, `취소`를 표시한다.
+`경로 교체`를 누르면 `ResetRouteCommand`가 기존 경로를 새 경로로 바꾸고,
+기존 조건이 있던 항구가 새 경로에도 포함되면 화물 규칙을 그대로 유지한다.
+빠진 항구 호출은 제거하고 새로 만난 항구는 빈 규칙으로 추가한다. `취소`하면
+기존 경로·항구 조건과 선택 상태를 전혀 변경하지 않는다.
 각 항구 버튼의 화물 규칙은 품목 아이콘으로 요약되며, 아이콘 오른쪽 아래의
 `+`는 선박 선적, `-`는 선박 하적을 뜻한다. 규칙이 없으면 `화물 규칙 없음`을
 표시한다. 항구 버튼을 눌러 연 편집 행에도 같은 아이콘과 선적·하적 기호가
@@ -197,9 +207,11 @@ Sprite를 사용한다. 빌더의 `ApplyRounded`가 모든 Image를 `Sliced`로 
 `PrototypeUiState`가 현재 모드와 선택 호선을 소유한다. `ModeRailView`,
 `RoutePanelView`, `RouteOverlayView`는 이 상태의 이벤트를 구독한다.
 `RoutePanelView`는 생성 흐름 동안 모드 레일과 목록의 공통
-`UiAnimatedVisibility`만 제어한다. 호선 생성은 UI가 시뮬레이션 컬렉션을 직접
-수정하지 않고 `GameApplication.Execute(new CreateRouteCommand(...))`를
-사용한다.
+`UiAnimatedVisibility`만 제어한다. 신규 생성과 경로 재설정은 같은
+`RouteDraftSession`과 오버레이를 사용한다. 재설정에서는 선택 호선을 유지해
+기존 경로를 계속 렌더링하고, 완료 시
+`GameApplication.Execute(new ResetRouteCommand(...))`를 사용한다. 신규 생성은
+`CreateRouteCommand`를 사용하며 UI가 시뮬레이션 컬렉션을 직접 수정하지 않는다.
 
 `RouteOverlayView`는 각 호선을 월드 공간 `MeshRenderer`로 만들고 처음 표시된
 순서에 따라 정렬값을 높인다. 생성 초안과 항구 마커에는 별도 상위 정렬값을
@@ -269,18 +281,18 @@ application.Execute(
 | `PrototypeUiState.cs` | 현재 UI 모드와 선택 호선 상태 및 이벤트 |
 | `ModeRailView.cs` | 기본·호선·건설 모드 전환 |
 | `RouteNameModalView.cs` | 새 호선 이름 입력과 빈 이름 검증 |
-| `RouteDraftPanelView.cs` | 경로 편집 안내·진행 상태와 생성·취소 요청 |
+| `RouteDraftPanelView.cs` | 신규 생성·경로 재설정 안내, 진행 상태와 확인·취소 요청 |
 | `RouteDraftSession.cs` | 인접 수로 선택, 반복 경로, 되돌리기와 항구 방문 순서 |
 | `RouteCreationGridMeshBuilder.cs` | 생성 모드용 해상도 독립 회색 반투명 월드 그리드 메시 생성 |
 | `RouteTileSelection.cs` | 중첩 타일의 호선 선택 순환 |
 | `RouteListRowView.cs` | 호선 색, 이름, 선박 수와 항구 수 행 표시 |
-| `RoutePanelView.cs` | 검색 목록, 호선 초안과 Command 실행 |
+| `RoutePanelView.cs` | 검색 목록, 신규·재설정 호선 초안과 각 Command 실행 |
 | `RoutePathTopology.cs` | 반복된 타일 간 이동을 중첩 구간으로 판정 |
 | `RoutePathMeshBuilder.cs` | 공유 경로 기하로 호선색·반환점·중앙선·방향 삼각형 월드 메시 생성 |
 | `RoutePortMarkerMeshBuilder.cs` | 선택 호선 항구의 흰 중심·호선색 외곽선 원형 메시 생성 |
 | `RouteOverlayView.cs` | 호선별 월드 경로와 열린 생성 초안의 길이·항구 마커 애니메이션 |
 | `PortStopButtonView.cs` | 항구 순서 버튼의 이름과 화물 규칙 요약 표시 |
-| `RouteStopPanelView.cs` | 선택 호선의 항구 순서와 경로 반전 조작 |
+| `RouteStopPanelView.cs` | 선택 호선의 항구 순서, 경로 반전·재설정 조작 |
 | `CargoRuleEditorRowView.cs` | 품목별 선적 목표량 또는 하적 후 잔량을 문장형 단일 입력으로 편집 |
 | `CargoRuleModalView.cs` | 항구 호출의 화물 규칙 편집과 Command 실행 |
 | `BuildingDetailCostView.cs` | 건설 재료 아이콘과 현재 보유량·필요량 표시 |

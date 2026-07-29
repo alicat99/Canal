@@ -73,6 +73,7 @@ namespace Canel.Game.PrototypeUI
             state.ModeChanged += OnModeChanged;
             state.RouteSelected += OnRouteSelected;
             route_stop_panel.AddVesselRequested += ToggleVesselPlacement;
+            route_stop_panel.ResetRouteRequested += route_panel.BeginReset;
             PrototypeUiFont.ApplyTo(gameObject);
         }
 
@@ -97,6 +98,8 @@ namespace Canel.Game.PrototypeUI
             {
                 route_stop_panel.AddVesselRequested -=
                     ToggleVesselPlacement;
+                route_stop_panel.ResetRouteRequested -=
+                    route_panel.BeginReset;
             }
 
             if (world_view != null)
@@ -396,12 +399,14 @@ namespace Canel.Game.PrototypeUI
         void OnRouteCreationStarted()
         {
             CancelVesselPlacement();
+            route_stop_panel.SetDraftActive(true);
             world_view.SetVesselAlpha(RouteCreationVesselAlpha);
             route_overlay.SetCreationGridVisible(true);
         }
 
         void OnRouteCreationEnded()
         {
+            route_stop_panel.SetDraftActive(false);
             world_view.SetVesselAlpha(1f);
             route_overlay.SetCreationGridVisible(false);
         }

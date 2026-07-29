@@ -7,6 +7,7 @@ namespace Canel.Game.PrototypeUI
     public sealed class RouteDraftPanelView : MonoBehaviour
     {
         [SerializeField] UiAnimatedVisibility visibility;
+        [SerializeField] TMP_Text instruction;
         [SerializeField] TMP_Text status;
         [SerializeField] UiButtonView create_button;
         [SerializeField] UiButtonView cancel_button;
@@ -23,7 +24,21 @@ namespace Canel.Game.PrototypeUI
             visibility.SetVisible(false, true);
         }
 
-        public void Show()
+        public void ShowCreate()
+        {
+            instruction.text = "경로로 설정할 수로를 클릭하세요";
+            create_button.SetLabel("호선 생성");
+            Show();
+        }
+
+        public void ShowReset()
+        {
+            instruction.text = "현재 경로로 기존 경로가 대체됩니다";
+            create_button.SetLabel("경로 교체");
+            Show();
+        }
+
+        void Show()
         {
             status.text = string.Empty;
             create_button.Button.interactable = false;

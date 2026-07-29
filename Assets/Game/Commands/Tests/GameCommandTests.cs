@@ -840,6 +840,119 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void ResetRoute_PreservesRetainedPortRulesAndReplacesOthers()
+        {
+            var copper = new DefinitionId("copper");
+            var map = WaterMap(4, 2);
+            var original = Route(
+                "route",
+                new[]
+                {
+                    new GridPosition(3, 0),
+                    new GridPosition(2, 0)
+                });
+            var registry_route = Route(
+                "registry",
+                new[]
+                {
+                    new GridPosition(2, 0),
+                    new GridPosition(2, 1)
+                });
+            var retained_port = new PortState(
+                "retained",
+                new GridPosition(0, 0),
+                new Inventory(100));
+            var removed_port = new PortState(
+                "removed",
+                new GridPosition(3, 0),
+                new Inventory(100));
+            var added_port = new PortState(
+                "added",
+                new GridPosition(2, 0),
+                new Inventory(100));
+            var retained_rules = new[]
+            {
+                new CargoRule(
+                    copper,
+                    CargoOperation.Load,
+                    2,
+                    6)
+            };
+            var vessel = new VesselState(
+                "vessel",
+                new VesselDefinition("barge", 1f, 10),
+                original);
+            var state = new GameState(
+                map,
+                new BuildingPlacementDefinition[0],
+                new[] { original, registry_route },
+                new[] { vessel },
+                new[]
+                {
+                    new RoutePortCall(
+                        original,
+                        retained_port,
+                        retained_rules),
+                    new RoutePortCall(
+                        original,
+                        removed_port,
+                        new CargoRule[0]),
+                    new RoutePortCall(
+                        registry_route,
+                        added_port,
+                        new CargoRule[0])
+                });
+            var replacement_tiles = new[]
+            {
+                new GridPosition(0, 0),
+                new GridPosition(1, 0),
+                new GridPosition(2, 0),
+                new GridPosition(2, 1),
+                new GridPosition(1, 1),
+                new GridPosition(0, 1)
+            };
+
+            var result = new GameApplication(state).Execute(
+                new ResetRouteCommand(
+                    original.Id.Value,
+                    original.DisplayName,
+                    replacement_tiles,
+                    new[] { retained_port.InstanceId, added_port.InstanceId }));
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(
+                state.TryGetRoute(original.Id, out var replacement),
+                Is.True);
+            Assert.That(replacement.Tiles, Is.EqualTo(replacement_tiles));
+            Assert.That(state.PortCalls, Has.Count.EqualTo(3));
+            Assert.That(
+                state.TryGetPortCall(
+                    original.Id,
+                    retained_port.InstanceId,
+                    out var retained_call),
+                Is.True);
+            Assert.That(
+                retained_call.CargoRules,
+                Is.SameAs(retained_rules));
+            Assert.That(
+                state.TryGetPortCall(
+                    original.Id,
+                    added_port.InstanceId,
+                    out var added_call),
+                Is.True);
+            Assert.That(added_call.CargoRules, Is.Empty);
+            Assert.That(
+                state.TryGetPortCall(
+                    original.Id,
+                    removed_port.InstanceId,
+                    out _),
+                Is.False);
+            Assert.That(vessel.Position, Is.EqualTo(new GridPosition(3, 0)));
+            Assert.That(vessel.Route, Is.SameAs(replacement));
+            Assert.That(vessel.IsChangingRoute, Is.True);
+        }
+
+        [Test]
         public void SetCargoRules_UsesRegisteredPortCall()
         {
             var copper = new DefinitionId("copper");

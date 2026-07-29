@@ -36,6 +36,7 @@ namespace Canel.Game.PrototypeUI.Editor
             + "개까지 남기고 하적 보유 필요 상세 설명 ESC 취소 "
             + "인접 지형 원료 채굴 재고 저장 소비 운송 사이 환적 거점 구성 "
             + "현재 변경 파괴 위치 비용 부족 대기 "
+            + "경로 재설정 현재 경로로 기존 경로가 대체됩니다 교체 "
             + "의 를 할 르 업";
 
         static TMP_FontAsset font_asset;
@@ -1577,6 +1578,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var view = panel.AddComponent<RouteDraftPanelView>();
             var visibility = AddVisibility(panel, UiEntrance.SlideUp);
             SetReference(view, "visibility", visibility);
+            SetReference(view, "instruction", instruction);
             SetReference(view, "status", status);
             SetReference(view, "create_button", create);
             SetReference(view, "cancel_button", cancel);
@@ -1831,7 +1833,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.MutedInk);
             AnchorTopRight(
                 status.rectTransform,
-                new Vector2(-410f, -14f),
+                new Vector2(-544f, -14f),
                 new Vector2(220f, 28f));
 
             var delete_route = CreateButton(
@@ -1848,6 +1850,21 @@ namespace Canel.Game.PrototypeUI.Editor
             delete_route_rect.pivot = new Vector2(1f, 1f);
             delete_route_rect.anchoredPosition =
                 new Vector2(-280f, -12f);
+
+            var reset_route = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Reset Route",
+                "경로 재설정",
+                new Vector2(0f, -12f),
+                new Vector2(124f, 38f));
+            var reset_route_rect =
+                (RectTransform)reset_route.transform;
+            reset_route_rect.anchorMin = new Vector2(1f, 1f);
+            reset_route_rect.anchorMax = new Vector2(1f, 1f);
+            reset_route_rect.pivot = new Vector2(1f, 1f);
+            reset_route_rect.anchoredPosition =
+                new Vector2(-412f, -12f);
 
             var add_vessel = CreateButton(
                 button_prefab,
@@ -1920,6 +1937,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 "stop_prefab",
                 port_stop_prefab.GetComponent<PortStopButtonView>());
             SetReference(view, "reverse_button", reverse);
+            SetReference(view, "reset_route_button", reset_route);
             SetReference(view, "add_vessel_button", add_vessel);
             SetReference(view, "delete_route_button", delete_route);
             SetReference(view, "cargo_modal", cargo_modal);

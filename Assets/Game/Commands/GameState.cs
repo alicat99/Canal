@@ -216,6 +216,17 @@ namespace Canel.Game.Commands
             port_calls.Insert(insert_index, port_call);
         }
 
+        internal void ReplaceRoutePortCalls(
+            DefinitionId route_id,
+            IEnumerable<RoutePortCall> replacements)
+        {
+            port_calls.RemoveAll(
+                call => call.Route.Id.Equals(route_id));
+
+            foreach (var replacement in replacements)
+                AddPortCall(replacement);
+        }
+
         public void AddBuilding(PlacedBuilding building)
         {
             buildings.Add(building);

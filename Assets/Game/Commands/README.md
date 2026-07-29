@@ -8,6 +8,9 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
   사용하는지 검증한다.
 - 새 호선을 생성할 때 경로에서 만난 항구를 지정 순서로 등록하고, 호선과 항구
   호출이 하나의 Command 실행 안에서 함께 추가되는지 검증한다.
+- 기존 호선 경로를 교체할 때 새 경로에 다시 포함된 항구의 화물 규칙을
+  유지하고, 제외된 항구 호출은 제거하며 새 항구는 빈 규칙으로 등록하는지
+  검증한다.
 - 선박 배정과 건물 건설이 모두 `GameApplication.Execute` 경로를 사용하는지
   검증한다.
 - 등록된 호선·항구의 화물 규칙을 교체하고 잘못된 최소·최대량이나 중복
@@ -57,6 +60,8 @@ var result = application.Execute(
 
 - `SetRouteCommand`: 수로 위의 인접한 폐쇄 타일열을 생성하거나 갱신한다.
 - `CreateRouteCommand`: 새 폐쇄 호선과 경유 항구 호출을 원자적으로 등록한다.
+- `ResetRouteCommand`: 기존 폐쇄 경로와 항구 호출을 원자적으로 교체한다.
+  다시 포함된 항구는 기존 화물 규칙을 유지한다.
 - `AssignVesselCommand`: 선박을 새 호선에 배정하고 연결된 수로의 최단 접근
   경로를 시작한다. 접근 경로가 없으면 새 호선 정보는 유지하되 선박을
   정지시킨다.
@@ -97,6 +102,7 @@ var result = application.Execute(
 | `GameApplication.cs` | UI와 디버그 도구의 단일 Command 실행 API |
 | `SetRouteCommand.cs` | 호선 검증·생성·수정 |
 | `CreateRouteCommand.cs` | 새 호선과 경유 항구 호출의 원자적 생성 |
+| `ResetRouteCommand.cs` | 기존 호선 경로 교체와 재포함 항구의 화물 규칙 보존 |
 | `VesselRoutePlanner.cs` | 새 호선의 비점유 타일까지 연결된 일반 수로 BFS 최단 경로 탐색 |
 | `AssignVesselCommand.cs` | 최단 접근 경로 또는 접근 불가 정지 상태로 선박 호선 배정 |
 | `BuildBuildingCommand.cs` | 건물 배치 검증, 점유와 기존 호선 항구 호출 반영 |

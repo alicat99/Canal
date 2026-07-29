@@ -31,6 +31,7 @@ namespace Canel.Game.PrototypeUI
         string draft_route_name;
         bool initialized;
         bool creation_flow_active;
+        DraftPurpose draft_purpose;
         RouteIdSequence route_id_sequence;
 
         public bool IsCreating { get; private set; }
@@ -81,6 +82,18 @@ namespace Canel.Game.PrototypeUI
                 draft.Tiles,
                 draft.EncounteredPorts,
                 draft.IsClosed);
+        }
+
+        public void BeginReset(RouteDefinition route)
+        {
+            if (creation_flow_active || route == null)
+                return;
+
+            draft_purpose = DraftPurpose.Reset;
+            draft_route_id = route.Id;
+            draft_route_name = route.DisplayName;
+            BeginDraftFlow(false);
+            StartDraftSession();
         }
 
         public void UndoDraftTile()
@@ -200,11 +213,8 @@ namespace Canel.Game.PrototypeUI
             if (creation_flow_active)
                 return;
 
-            creation_flow_active = true;
-            state.SelectRoute(null);
-            visibility.SetVisible(false);
-            mode_rail.SetVisible(false);
-            CreationStarted?.Invoke();
+            draft_purpose = DraftPurpose.Create;
+            BeginDraftFlow(true);
             name_modal.Open();
         }
 
@@ -212,13 +222,35 @@ namespace Canel.Game.PrototypeUI
         {
             draft_route_id = FindAvailableRouteId();
             draft_route_name = route_name;
+            StartDraftSession();
+        }
+
+        void BeginDraftFlow(bool clear_selection)
+        {
+            creation_flow_active = true;
+
+            if (clear_selection)
+                state.SelectRoute(null);
+
+            visibility.SetVisible(false);
+            mode_rail.SetVisible(false);
+            CreationStarted?.Invoke();
+        }
+
+        void StartDraftSession()
+        {
             draft = new RouteDraftSession(
                 world.Map,
                 world.GameState.Ports);
             IsCreating = true;
 
             name_modal.Close();
-            draft_panel.Show();
+
+            if (draft_purpose == DraftPurpose.Reset)
+                draft_panel.ShowReset();
+            else
+                draft_panel.ShowCreate();
+
             DraftStarted?.Invoke(draft_route_id);
             DraftChanged?.Invoke(
                 draft.Tiles,
@@ -233,12 +265,19 @@ namespace Canel.Game.PrototypeUI
             for (var index = 0; index < port_ids.Length; index++)
                 port_ids[index] = draft.EncounteredPorts[index].InstanceId;
 
-            var result = world.Application.Execute(
-                new CreateRouteCommand(
-                    draft_route_id.Value,
-                    draft_route_name,
-                    draft.Tiles,
-                    port_ids));
+            var result = draft_purpose == DraftPurpose.Reset
+                ? world.Application.Execute(
+                    new ResetRouteCommand(
+                        draft_route_id.Value,
+                        draft_route_name,
+                        draft.Tiles,
+                        port_ids))
+                : world.Application.Execute(
+                    new CreateRouteCommand(
+                        draft_route_id.Value,
+                        draft_route_name,
+                        draft.Tiles,
+                        port_ids));
 
             if (!result.Succeeded)
             {
@@ -246,11 +285,11 @@ namespace Canel.Game.PrototypeUI
                 return;
             }
 
-            var created_route_id = draft_route_id;
+            var completed_route_id = draft_route_id;
             EndCreate();
             state.NotifyRoutesChanged();
 
-            world.GameState.TryGetRoute(created_route_id, out var route);
+            world.GameState.TryGetRoute(completed_route_id, out var route);
             state.SelectRoute(route);
         }
 
@@ -282,6 +321,12 @@ namespace Canel.Game.PrototypeUI
         DefinitionId FindAvailableRouteId()
         {
             return route_id_sequence.Next(world.GameState);
+        }
+
+        enum DraftPurpose
+        {
+            Create,
+            Reset
         }
     }
 }

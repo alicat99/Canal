@@ -430,6 +430,70 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void RouteResetFlow_KeepsSelectionAndShowsReplacementWarning()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var state = new PrototypeUiState();
+            state.SetMode(PrototypeUiMode.Routes);
+            var route = world.Routes[0];
+            state.SelectRoute(route);
+            var mode_rail = hud.transform.Find("Mode Rail")
+                .GetComponent<ModeRailView>();
+            var route_panel = hud.transform.Find("Route Panel")
+                .GetComponent<RoutePanelView>();
+            DefinitionId? draft_route_id = null;
+            mode_rail.Initialize(state);
+            route_panel.Initialize(world, state);
+            route_panel.DraftStarted += id => draft_route_id = id;
+
+            route_panel.BeginReset(route);
+
+            Assert.That(route_panel.IsCreating, Is.True);
+            Assert.That(state.SelectedRoute, Is.SameAs(route));
+            Assert.That(draft_route_id, Is.EqualTo(route.Id));
+            Assert.That(
+                hud.transform.Find("Route Draft Panel/Instruction")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("현재 경로로 기존 경로가 대체됩니다"));
+            Assert.That(
+                hud.transform.Find("Route Draft Panel/Create Route/Label")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("경로 교체"));
+
+            hud.transform.Find("Route Draft Panel/Cancel")
+                .GetComponent<UiButtonView>().Button.onClick.Invoke();
+
+            Assert.That(route_panel.IsCreating, Is.False);
+            Assert.That(state.SelectedRoute, Is.SameAs(route));
+
+            Object.DestroyImmediate(hud);
+        }
+
+        [Test]
+        public void RouteStopPanel_RequestsResetForSelectedRoute()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var state = new PrototypeUiState();
+            state.SetMode(PrototypeUiMode.Routes);
+            var route = world.Routes[0];
+            state.SelectRoute(route);
+            var stop_panel = hud.transform.Find("Route Stop Panel")
+                .GetComponent<RouteStopPanelView>();
+            RouteDefinition requested = null;
+            stop_panel.ResetRouteRequested += value => requested = value;
+            stop_panel.Initialize(world, state);
+
+            hud.transform.Find("Route Stop Panel/Reset Route")
+                .GetComponent<UiButtonView>().Button.onClick.Invoke();
+
+            Assert.That(requested, Is.SameAs(route));
+
+            Object.DestroyImmediate(hud);
+        }
+
+        [Test]
         public void HudPrefab_UsesTopLeftCardAndCommonNestedPrefabs()
         {
             var hud = LoadPrefab("PrototypeHud");
@@ -530,6 +594,10 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.Not.Null);
             Assert.That(
                 stop_panel.Find("Delete Route")
+                    .GetComponent<UiButtonView>(),
+                Is.Not.Null);
+            Assert.That(
+                stop_panel.Find("Reset Route")
                     .GetComponent<UiButtonView>(),
                 Is.Not.Null);
             Assert.That(
