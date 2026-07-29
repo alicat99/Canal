@@ -13,6 +13,7 @@ namespace Canel.Game.Commands
     {
         [SerializeField] string id;
         [SerializeField] string display_name;
+        [SerializeField, TextArea] string description;
         [SerializeField] BuildingCategory category;
         [SerializeField, Min(1)] int width = 1;
         [SerializeField, Min(1)] int height = 1;
@@ -36,6 +37,7 @@ namespace Canel.Game.Commands
             return new BuildingPlacementDefinition(
                 id,
                 display_name,
+                description,
                 category,
                 width,
                 height,

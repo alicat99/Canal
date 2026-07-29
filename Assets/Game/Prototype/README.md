@@ -126,7 +126,9 @@ Inkscape에서 SVG별로 `--export-width=256 --export-height=256` 옵션을 사�
 보유하면 첫 아이콘과 마지막 아이콘이 선박 폭 안에 들어오도록 간격을 줄여
 서로 겹쳐 배치한다. 아이콘 중심 배열은 선박 진행축을 따르되 아이콘 자체는
 선박이 회전해도 화면 기준 정방향을 유지한다. 렌더 순서는 선체 내부색,
-화물 아이콘, 가운데가 투명한 검은 외곽선 순서다.
+화물 아이콘, 가운데가 투명한 검은 외곽선 순서다. 각 선박 루트는 독립된
+`SortingGroup`이며 생성 순서대로 그룹 정렬값이 증가하므로, 교행 시 한 선박의
+선체와 화물 전체가 다른 선박 전체 위에 그려진다.
 Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosition`과
 `TryWorldToGrid`를 사용해 고정 셀 크기와 화면 좌표를 변환한다.
 `RoundedRoutePath.Segments`와 각 구간의 `Elements`는 선박과 호선 경로 UI가
@@ -140,7 +142,8 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 같은 건물 재고를 공유하며, `BuildBuildingCommand`는 항구 타일을 포함하는
 기존 호선에 빈 화물 규칙 호출을 즉시 등록한다.
 수출항의 재고는 `PrototypeWorld.PlayerInventory`와 같은 인스턴스이며, 채굴장,
-제련소와 창고의 데이터 기반 건설 비용도 이 재고에서 차감한다. 비용이
+제련소와 창고의 데이터 기반 설명·건설 비용을 UI에 제공한다. 건설 비용은
+이 재고에서 차감한다. 비용이
 부족하면 건설 Command가 실패하고 맵과 재고를 변경하지 않는다.
 수출 요구량을 채운 재고도 `ExportSystem.TryExportCurrentOrder()`를 호출하기
 전까지 플레이어 인벤토리에 남는다. 제한시간이 0이 되면 충족된 주문은 자동
@@ -154,7 +157,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `PrototypeMapFactory.cs` | 최소 재미 검증용 고정 맵 위상 구성 |
 | `PrototypeWorldFactory.cs` | 고정 맵 콘텐츠, 생산·호선·창고·수출 구성 연결 |
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
-| `PrototypeWorldView.cs` | 맵·자원·건물 Sprite와 tick별 선박 이동 경로를 실제 GameObject로 표현 |
+| `PrototypeWorldView.cs` | 맵·자원·건물 Sprite와 SortingGroup 단위 선박 이동 경로를 실제 GameObject로 표현 |
 | `TileVisuals/PrototypeTileVisualCatalog.cs` | 아이템·자원·건물 ID와 표시 Sprite의 데이터 기반 연결 |
 | `TileVisuals/PrototypeItemIconProvider.cs` | Prototype과 UI가 공유하는 아이템 아이콘 조회 |
 | `TileVisuals/BuildingAppearance.cs` | 건물 회전 각도와 검은 항구 삼각형 Sprite 생성 |

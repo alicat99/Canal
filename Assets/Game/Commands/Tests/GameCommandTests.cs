@@ -351,10 +351,13 @@ namespace Canel.Game.Commands.Tests
             var mine = new BuildingPlacementDefinition(
                 "mine",
                 "채굴장",
+                "인접 자원 지형에서 원료를 채굴합니다.",
                 BuildingCategory.Resource,
                 1,
                 1,
-                SurfaceType.Land);
+                SurfaceType.Land,
+                new BuildingPortDefinition[0],
+                new ItemAmount[0]);
             var state = new GameState(
                 new GridMapState(1, 1),
                 new[] { mine },
@@ -363,6 +366,9 @@ namespace Canel.Game.Commands.Tests
 
             Assert.That(state.BuildingDefinitions, Has.Count.EqualTo(1));
             Assert.That(mine.DisplayName, Is.EqualTo("채굴장"));
+            Assert.That(
+                mine.Description,
+                Is.EqualTo("인접 자원 지형에서 원료를 채굴합니다."));
             Assert.That(mine.Category, Is.EqualTo(BuildingCategory.Resource));
         }
 

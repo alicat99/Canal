@@ -89,6 +89,13 @@ namespace Canel.Game.PrototypeUI
 
             if (state.Mode == PrototypeUiMode.Build
                 && keyboard != null
+                && keyboard.escapeKey.wasPressedThisFrame)
+            {
+                build_panel.CancelSelection();
+            }
+
+            if (state.Mode == PrototypeUiMode.Build
+                && keyboard != null
                 && keyboard.rKey.wasPressedThisFrame)
             {
                 build_panel.RotateClockwise();

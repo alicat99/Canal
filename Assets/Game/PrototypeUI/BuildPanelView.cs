@@ -15,6 +15,7 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] UiAnimatedVisibility visibility;
         [SerializeField] RectTransform building_grid;
         [SerializeField] BuildingCardView building_card_prefab;
+        [SerializeField] BuildingDetailPanelView detail_panel;
         [SerializeField] TMP_Text status;
 
         readonly List<BuildingCardView> cards = new();
@@ -44,6 +45,7 @@ namespace Canel.Game.PrototypeUI
                 .GetComponent<BuildingGhostView>();
             ghost.transform.SetParent(world_view.transform, false);
             ghost.Initialize(world_view);
+            detail_panel.Initialize(world, world_view);
 
             resource_tab.Button.onClick.AddListener(
                 () => SetCategory(BuildingCategory.Resource));
@@ -104,6 +106,15 @@ namespace Canel.Game.PrototypeUI
                 ShowPreview(preview_tile);
         }
 
+        public void CancelSelection()
+        {
+            if (state.Mode == PrototypeUiMode.Build
+                && state.SelectedBuilding != null)
+            {
+                state.SelectBuilding(null);
+            }
+        }
+
         public void PlaceAt(GridPosition tile)
         {
             var definition = state.SelectedBuilding;
@@ -128,6 +139,7 @@ namespace Canel.Game.PrototypeUI
             {
                 world_view.RefreshBuildings();
                 state.NotifyRoutesChanged();
+                detail_panel.Refresh();
                 ShowPreview(tile);
             }
         }
@@ -141,7 +153,12 @@ namespace Canel.Game.PrototypeUI
             state.BuildingSelected -= OnBuildingSelected;
 
             if (ghost != null)
-                Destroy(ghost.gameObject);
+            {
+                if (Application.isPlaying)
+                    Destroy(ghost.gameObject);
+                else
+                    DestroyImmediate(ghost.gameObject);
+            }
         }
 
         void OnModeChanged(PrototypeUiMode mode)
@@ -159,6 +176,12 @@ namespace Canel.Game.PrototypeUI
             Rotation = BuildingRotation.Degrees0;
             HidePreview();
             UpdateStatus();
+
+            if (definition == null)
+                detail_panel.Hide();
+            else
+                detail_panel.Show(definition);
+
             RebuildGrid();
         }
 
@@ -190,7 +213,12 @@ namespace Canel.Game.PrototypeUI
         void RebuildGrid()
         {
             foreach (var card in cards)
-                Destroy(card.gameObject);
+            {
+                if (Application.isPlaying)
+                    Destroy(card.gameObject);
+                else
+                    DestroyImmediate(card.gameObject);
+            }
 
             cards.Clear();
             var index = 0;
@@ -215,10 +243,19 @@ namespace Canel.Game.PrototypeUI
                     CategoryColor(definition.Category),
                     state.SelectedBuilding != null
                         && state.SelectedBuilding.Id.Equals(definition.Id),
-                    state.SelectBuilding);
+                    ToggleBuildingSelection);
                 cards.Add(card);
                 index++;
             }
+        }
+
+        void ToggleBuildingSelection(
+            BuildingPlacementDefinition definition)
+        {
+            state.SelectBuilding(
+                object.ReferenceEquals(state.SelectedBuilding, definition)
+                    ? null
+                    : definition);
         }
 
         static Color CategoryColor(BuildingCategory building_category)

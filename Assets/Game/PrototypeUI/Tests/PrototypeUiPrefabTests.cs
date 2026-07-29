@@ -52,6 +52,14 @@ namespace Canel.Game.PrototypeUI.Tests
                 LoadPrefab("WorldInventoryPopup")
                     .GetComponent<WorldInventoryPopupView>(),
                 Is.Not.Null);
+            Assert.That(
+                LoadPrefab("BuildingDetailCost")
+                    .GetComponent<BuildingDetailCostView>(),
+                Is.Not.Null);
+            Assert.That(
+                LoadPrefab("BuildingDetailPanel")
+                    .GetComponent<BuildingDetailPanelView>(),
+                Is.Not.Null);
         }
 
         [Test]
@@ -274,6 +282,108 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void BuildingDetailPanel_ShowsSpriteDescriptionAndOwnedCosts()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var world_root = new GameObject("Building Detail World");
+            var world_view =
+                world_root.AddComponent<PrototypeWorldView>();
+            world_view.Initialize(world);
+            var instance = Object.Instantiate(
+                LoadPrefab("BuildingDetailPanel"));
+            var panel = instance.GetComponent<BuildingDetailPanelView>();
+            BuildingPlacementDefinition definition = null;
+
+            foreach (var candidate in world.GameState.BuildingDefinitions)
+            {
+                if (candidate.Id.Value == "smelter")
+                {
+                    definition = candidate;
+                    break;
+                }
+            }
+
+            panel.Initialize(world, world_view);
+            panel.Show(definition);
+
+            Assert.That(panel.IsVisible, Is.True);
+            Assert.That(
+                instance.transform.Find("Building Sprite")
+                    .GetComponent<Image>().sprite,
+                Is.Not.Null);
+            Assert.That(
+                instance.transform.Find("Building Name")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("제련소"));
+            Assert.That(
+                instance.transform.Find("Description")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo(definition.Description));
+            var cost_views = instance
+                .transform.Find("Construction Costs")
+                .GetComponentsInChildren<BuildingDetailCostView>();
+            Assert.That(
+                cost_views,
+                Has.Length.EqualTo(definition.ConstructionCost.Count));
+
+            for (var index = 0; index < cost_views.Length; index++)
+            {
+                var cost = definition.ConstructionCost[index];
+                Assert.That(
+                    cost_views[index].Amount.text,
+                    Is.EqualTo(
+                        $"{world.PlayerInventory.GetQuantity(cost.ItemId)}"
+                        + $" / {cost.Amount}"));
+            }
+
+            Object.DestroyImmediate(instance);
+            Object.DestroyImmediate(world_root);
+        }
+
+        [Test]
+        public void BuildPanel_SelectedCardAndCancelTogglePlacement()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var world_root = new GameObject("Build Panel World");
+            var world_view =
+                world_root.AddComponent<PrototypeWorldView>();
+            world_view.Initialize(world);
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var panel = hud.transform.Find("Build Panel")
+                .GetComponent<BuildPanelView>();
+            var state = new PrototypeUiState();
+            state.SetMode(PrototypeUiMode.Build);
+
+            panel.Initialize(world, world_view, state);
+            var card = hud.transform
+                .Find("Build Panel/Building Grid")
+                .GetComponentInChildren<BuildingCardView>();
+
+            card.GetComponent<UiButtonView>().Button.onClick.Invoke();
+            Assert.That(state.SelectedBuilding, Is.SameAs(card.Definition));
+            Assert.That(
+                hud.transform.Find("Build Panel/Building Detail Panel")
+                    .GetComponent<BuildingDetailPanelView>().IsVisible,
+                Is.True);
+
+            card = hud.transform
+                .Find("Build Panel/Building Grid")
+                .GetComponentInChildren<BuildingCardView>();
+            card.GetComponent<UiButtonView>().Button.onClick.Invoke();
+            Assert.That(state.SelectedBuilding, Is.Null);
+
+            card = hud.transform
+                .Find("Build Panel/Building Grid")
+                .GetComponentInChildren<BuildingCardView>();
+            card.GetComponent<UiButtonView>().Button.onClick.Invoke();
+            panel.CancelSelection();
+            Assert.That(state.SelectedBuilding, Is.Null);
+
+            Object.DestroyImmediate(hud);
+            Object.DestroyImmediate(world_root);
+        }
+
+        [Test]
         public void HudPrefab_UsesTopLeftCardAndCommonNestedPrefabs()
         {
             var hud = LoadPrefab("PrototypeHud");
@@ -289,6 +399,8 @@ namespace Canel.Game.PrototypeUI.Tests
             var stop_panel = hud.transform.Find("Route Stop Panel");
             var cargo_modal = hud.transform.Find("Cargo Rule Modal");
             var build_panel = hud.transform.Find("Build Panel");
+            var building_detail =
+                build_panel.Find("Building Detail Panel");
             var card_rect = (RectTransform)card;
             var route_rect = (RectTransform)route_panel;
             var build_rect = (RectTransform)build_panel;
@@ -378,6 +490,19 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 build_panel.GetComponent<UiAnimatedVisibility>(),
                 Is.Not.Null);
+            Assert.That(
+                building_detail.GetComponent<BuildingDetailPanelView>(),
+                Is.Not.Null);
+            Assert.That(
+                building_detail.GetComponent<UiAnimatedVisibility>(),
+                Is.Not.Null);
+            Assert.That(
+                ((RectTransform)building_detail).anchorMin,
+                Is.EqualTo(new Vector2(0.5f, 0f)));
+            Assert.That(
+                PrefabUtility.IsAnyPrefabInstanceRoot(
+                    building_detail.gameObject),
+                Is.True);
         }
 
         [Test]

@@ -21,8 +21,9 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
   검증한다.
 
 건물 배치 정의는 Create 메뉴의 `Canel/Commands/Building Placement`으로 저작할
-수 있으며 표시 이름, 대분류, 크기, 허용 표면, 항구의 기준 셀·방향과 아이템별
-건설 비용을 설정한 뒤 `ToDefinition()`으로 `GameState`에 등록한다. 항구
+수 있으며 표시 이름, 상세 설명, 대분류, 크기, 허용 표면, 항구의 기준
+셀·방향과 아이템별 건설 비용을 설정한 뒤 `ToDefinition()`으로
+`GameState`에 등록한다. 항구
 방향은 건물 영역 바깥을 향해야 한다. UI는
 `GameState.BuildingDefinitions`의 읽기 전용 카탈로그를 조회한다.
 
@@ -62,8 +63,8 @@ var result = application.Execute(
 | `BuildingRotation.cs` | 건물의 90도 단위 회전 상태 |
 | `BuildingPortDirection.cs` | 건물 항구의 동서남북 방향과 격자 오프셋 변환 |
 | `BuildingPortDefinition.cs` | 건물 모양에 고정된 항구 기준 셀과 방향 |
-| `BuildingPlacementDefinition.cs` | 건물 표시 이름, 분류, 크기, 허용 표면, 항구와 아이템별 건설 비용 정의 |
-| `BuildingPlacementDefinitionAsset.cs` | 건설 비용을 포함하는 건물 배치 저작 에셋 |
+| `BuildingPlacementDefinition.cs` | 건물 표시 이름, 설명, 분류, 크기, 허용 표면, 항구와 아이템별 건설 비용 정의 |
+| `BuildingPlacementDefinitionAsset.cs` | 설명과 건설 비용을 포함하는 건물 배치 저작 에셋 |
 | `PlacedBuilding.cs` | 건설된 건물의 회전·재고와 고정 항구 인스턴스 상태 |
 | `BuildingPlacementValidator.cs` | 회전된 점유 영역과 항구 수역 연결 검증 |
 | `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의·인스턴스와 플레이어 인벤토리 소유 |

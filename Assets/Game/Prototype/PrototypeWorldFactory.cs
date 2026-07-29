@@ -328,6 +328,7 @@ namespace Canel.Game.Prototype
                 new BuildingPlacementDefinition(
                     "mine",
                     "채굴장",
+                    "인접 자원 지형에서 원료를 채굴해 항구 재고에 저장합니다.",
                     BuildingCategory.Resource,
                     1,
                     1,
@@ -343,6 +344,7 @@ namespace Canel.Game.Prototype
                 new BuildingPlacementDefinition(
                     "smelter",
                     "제련소",
+                    "구리 원석과 석탄을 소비해 제련 구리를 생산합니다.",
                     BuildingCategory.Production,
                     2,
                     1,
@@ -358,6 +360,7 @@ namespace Canel.Game.Prototype
                 new BuildingPlacementDefinition(
                     "warehouse",
                     "창고",
+                    "운송 화물을 보관해 호선 사이의 환적 거점을 구성합니다.",
                     BuildingCategory.Logistics,
                     2,
                     1,

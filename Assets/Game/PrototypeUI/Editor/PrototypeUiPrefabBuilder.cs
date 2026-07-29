@@ -33,7 +33,9 @@ namespace Canel.Game.PrototypeUI.Editor
             + "자원 생산 물류 일반 수로 순서대로 직전 인접 이미 포함 시작점 완료 "
             + "화물 규칙을 편집합니다 왕복 순환 신규 배속 남은 실패 성공 전체 접기 "
             + "호선 이름 입력 생성할 설정할 한 칸 되돌리기 생성 "
-            + "개까지 남기고 하역 의 를 할 르 업";
+            + "개까지 남기고 하역 보유 필요 상세 설명 ESC 취소 "
+            + "인접 지형 원료 채굴 재고 저장 소비 운송 사이 환적 거점 구성 "
+            + "의 를 할 르 업";
 
         static TMP_FontAsset font_asset;
         static Sprite rounded_sprite;
@@ -55,6 +57,12 @@ namespace Canel.Game.PrototypeUI.Editor
                 BuildCargoRuleBadgePrefab(item_icon_prefab);
             var building_cost_prefab =
                 BuildBuildingCostPrefab(item_icon_prefab);
+            var building_detail_cost_prefab =
+                BuildBuildingDetailCostPrefab(item_icon_prefab);
+            var building_detail_panel_prefab =
+                BuildBuildingDetailPanelPrefab(
+                    panel_prefab,
+                    building_detail_cost_prefab);
             var inventory_item_row_prefab =
                 BuildInventoryItemRowPrefab(item_icon_prefab);
             var world_inventory_popup_prefab =
@@ -83,6 +91,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 port_stop_prefab,
                 cargo_rule_prefab,
                 building_card_prefab,
+                building_detail_panel_prefab,
                 world_inventory_popup_prefab);
 
             InstallScene(hud_prefab);
@@ -353,6 +362,149 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(view, "amount", amount);
 
             return SavePrefab(root, "BuildingCost.prefab");
+        }
+
+        static GameObject BuildBuildingDetailCostPrefab(
+            GameObject item_icon_prefab)
+        {
+            var root = CreateUiObject("Building Detail Cost", null);
+            SetRect(root, Vector2.zero, new Vector2(84f, 36f));
+            var layout = root.AddComponent<LayoutElement>();
+            layout.preferredWidth = 84f;
+            layout.preferredHeight = 36f;
+
+            var item_icon = InstantiatePrefab(item_icon_prefab, root.transform);
+            item_icon.name = "Item Icon";
+            SetRect(item_icon, new Vector2(-25f, 0f), new Vector2(30f, 30f));
+
+            var amount = CreateText(
+                "Amount",
+                root.transform,
+                "0 / 0",
+                14,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            SetRect(
+                amount.gameObject,
+                new Vector2(17f, 0f),
+                new Vector2(52f, 28f));
+
+            var view = root.AddComponent<BuildingDetailCostView>();
+            SetReference(
+                view,
+                "item_icon",
+                item_icon.GetComponent<ItemIconView>());
+            SetReference(view, "amount", amount);
+
+            return SavePrefab(root, "BuildingDetailCost.prefab");
+        }
+
+        static GameObject BuildBuildingDetailPanelPrefab(
+            GameObject panel_prefab,
+            GameObject building_detail_cost_prefab)
+        {
+            var root = InstantiatePrefab(panel_prefab, null);
+            root.name = "Building Detail Panel";
+            SetRect(root, Vector2.zero, new Vector2(308f, 250f));
+
+            var sprite_object = CreateUiObject(
+                "Building Sprite",
+                root.transform);
+            var sprite = sprite_object.AddComponent<Image>();
+            sprite.preserveAspect = true;
+            sprite.raycastTarget = false;
+            SetRect(
+                sprite_object,
+                new Vector2(-94f, 69f),
+                new Vector2(86f, 86f));
+
+            var name = CreateText(
+                "Building Name",
+                root.transform,
+                "건물",
+                20,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            SetRect(
+                name.gameObject,
+                new Vector2(49f, 93f),
+                new Vector2(174f, 30f));
+
+            var description = CreateText(
+                "Description",
+                root.transform,
+                "건물 상세 설명",
+                12,
+                FontStyles.Normal,
+                TextAlignmentOptions.TopLeft,
+                PrototypeUiPalette.MutedInk);
+            description.textWrappingMode = TextWrappingModes.Normal;
+            SetRect(
+                description.gameObject,
+                new Vector2(49f, 46f),
+                new Vector2(174f, 62f));
+
+            var costs_label = CreateText(
+                "Costs Label",
+                root.transform,
+                "건설 재료  ·  보유 / 필요",
+                12,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            SetRect(
+                costs_label.gameObject,
+                new Vector2(0f, -22f),
+                new Vector2(272f, 24f));
+
+            var costs = CreateUiObject("Construction Costs", root.transform);
+            SetRect(
+                costs,
+                new Vector2(0f, -65f),
+                new Vector2(272f, 42f));
+            var costs_layout = costs.AddComponent<HorizontalLayoutGroup>();
+            costs_layout.spacing = 8f;
+            costs_layout.childAlignment = TextAnchor.MiddleLeft;
+            costs_layout.childControlWidth = false;
+            costs_layout.childControlHeight = false;
+            costs_layout.childForceExpandWidth = false;
+            costs_layout.childForceExpandHeight = false;
+
+            var controls = CreateText(
+                "Controls",
+                root.transform,
+                "R: 회전  ·  ESC: 선택 취소",
+                11,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            SetRect(
+                controls.gameObject,
+                new Vector2(0f, -101f),
+                new Vector2(272f, 22f));
+
+            var view = root.AddComponent<BuildingDetailPanelView>();
+            var visibility = AddVisibility(
+                root,
+                UiEntrance.SlideUp,
+                270f);
+            SetReference(view, "visibility", visibility);
+            SetReference(view, "building_sprite", sprite);
+            SetReference(view, "building_name", name);
+            SetReference(view, "description", description);
+            SetReference(
+                view,
+                "costs_root",
+                costs.GetComponent<RectTransform>());
+            SetReference(
+                view,
+                "cost_prefab",
+                building_detail_cost_prefab
+                    .GetComponent<BuildingDetailCostView>());
+
+            return SavePrefab(root, "BuildingDetailPanel.prefab");
         }
 
         static GameObject BuildInventoryItemRowPrefab(
@@ -887,6 +1039,7 @@ namespace Canel.Game.PrototypeUI.Editor
             GameObject port_stop_prefab,
             GameObject cargo_rule_prefab,
             GameObject building_card_prefab,
+            GameObject building_detail_panel_prefab,
             GameObject world_inventory_popup_prefab)
         {
             var root = CreateUiObject("Prototype HUD", null);
@@ -1115,6 +1268,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 panel_prefab,
                 button_prefab,
                 building_card_prefab,
+                building_detail_panel_prefab,
                 root.transform);
             var cargo_modal = BuildCargoModal(
                 panel_prefab,
@@ -1664,6 +1818,7 @@ namespace Canel.Game.PrototypeUI.Editor
             GameObject panel_prefab,
             GameObject button_prefab,
             GameObject building_card_prefab,
+            GameObject building_detail_panel_prefab,
             Transform parent)
         {
             var panel = InstantiatePrefab(panel_prefab, parent);
@@ -1744,6 +1899,17 @@ namespace Canel.Game.PrototypeUI.Editor
             grid_rect.offsetMin = new Vector2(24f, 78f);
             grid_rect.offsetMax = new Vector2(-24f, -162f);
 
+            var detail_panel = InstantiatePrefab(
+                building_detail_panel_prefab,
+                panel.transform);
+            detail_panel.name = "Building Detail Panel";
+            var detail_rect = (RectTransform)detail_panel.transform;
+            detail_rect.anchorMin = new Vector2(0.5f, 0f);
+            detail_rect.anchorMax = new Vector2(0.5f, 0f);
+            detail_rect.pivot = new Vector2(0.5f, 0f);
+            detail_rect.anchoredPosition = new Vector2(0f, 70f);
+            detail_rect.sizeDelta = new Vector2(308f, 250f);
+
             var status = CreateText(
                 "Status",
                 panel.transform,
@@ -1770,6 +1936,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 view,
                 "building_card_prefab",
                 building_card_prefab.GetComponent<BuildingCardView>());
+            SetReference(
+                view,
+                "detail_panel",
+                detail_panel.GetComponent<BuildingDetailPanelView>());
             SetReference(view, "status", status);
             return view;
         }

@@ -127,6 +127,11 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 한다. 그 수역을 기존 호선이 지나면 선택 호선 마커, 항구 수와 하단 순서
 목록이 건설 직후 갱신되어야 한다. 설치 불가 위치를 클릭하면 상태 문구에
 실패 이유가 표시되고 맵은 바뀌지 않아야 한다.
+선택된 건물 카드를 다시 누르거나 `ESC`를 누르면 배치 선택과 고스트가
+취소되어야 한다. 건물을 선택한 동안에는 오른쪽 패널 하단에서 상세 패널이
+올라오며 건물 스프라이트, 이름, 데이터 정의의 설명과 건설 재료별
+`현재 보유량 / 필요량`을 표시해야 한다. 건설 성공 후에는 차감된 현재
+보유량이 즉시 갱신되어야 한다.
 
 Game 뷰의 종횡비를 16:9, 16:10, 4:3으로 바꾸어도 카드는 왼쪽 위 여백을
 유지하고 잘리지 않아야 한다. Canvas는 1920×1080 기준,
@@ -256,10 +261,12 @@ application.Execute(
 | `RouteStopPanelView.cs` | 선택 호선의 항구 순서와 경로 반전 조작 |
 | `CargoRuleEditorRowView.cs` | 품목별 적재 목표량 또는 하역 후 잔량을 문장형 단일 입력으로 편집 |
 | `CargoRuleModalView.cs` | 항구 호출의 화물 규칙 편집과 Command 실행 |
+| `BuildingDetailCostView.cs` | 건설 재료 아이콘과 현재 보유량·필요량 표시 |
+| `BuildingDetailPanelView.cs` | 선택 건물 스프라이트, 이름, 설명과 건설 재료 상세 표시 |
 | `BuildingCostView.cs` | 건설 비용의 아이템 아이콘과 수량 표시 |
 | `BuildingCardView.cs` | 건물 카탈로그 카드의 이름, 크기, 건설 비용과 선택 상태 표시 |
 | `BuildingGhostView.cs` | 회전된 건물 셀·항구 방향과 배치 유효성 색상 미리보기 |
-| `BuildPanelView.cs` | 건물 대분류 탭, 카드 그리드, 고스트·회전과 Command 배치 |
+| `BuildPanelView.cs` | 건물 대분류 탭, 선택 토글, 상세 패널, 고스트·회전과 Command 배치 |
 | `PrototypeHudController.cs` | Prototype 월드, HUD, 포인터 고스트와 맵 클릭·회전 입력 연결 |
 | `Editor/PrototypeUiPrefabBuilder.cs` | TMP 폰트·슬라이스 Sprite·프리팹 생성과 Scene 설치 |
 | `Tests/PrototypeUiPrefabTests.cs` | prefab 재사용 구조와 해상도 대응 설정 검증 |

@@ -73,9 +73,33 @@ namespace Canel.Game.Commands
             SurfaceType allowed_surface,
             IReadOnlyList<BuildingPortDefinition> ports,
             IReadOnlyList<ItemAmount> construction_cost)
+            : this(
+                id,
+                display_name,
+                string.Empty,
+                category,
+                width,
+                height,
+                allowed_surface,
+                ports,
+                construction_cost)
+        {
+        }
+
+        public BuildingPlacementDefinition(
+            string id,
+            string display_name,
+            string description,
+            BuildingCategory category,
+            int width,
+            int height,
+            SurfaceType allowed_surface,
+            IReadOnlyList<BuildingPortDefinition> ports,
+            IReadOnlyList<ItemAmount> construction_cost)
         {
             Id = new DefinitionId(id);
             DisplayName = display_name;
+            Description = description;
             Category = category;
             Width = width;
             Height = height;
@@ -89,6 +113,7 @@ namespace Canel.Game.Commands
 
         public DefinitionId Id { get; }
         public string DisplayName { get; }
+        public string Description { get; }
         public BuildingCategory Category { get; }
         public int Width { get; }
         public int Height { get; }
