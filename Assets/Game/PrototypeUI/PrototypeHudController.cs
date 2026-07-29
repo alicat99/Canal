@@ -25,6 +25,7 @@ namespace Canel.Game.PrototypeUI
         PrototypeWorldView world_view;
         Camera world_camera;
         WorldInventoryPopupView inventory_popup;
+        readonly VesselClickPriority vessel_click_priority = new();
 
         void Start()
         {
@@ -150,10 +151,28 @@ namespace Canel.Game.PrototypeUI
             if (state.Mode == PrototypeUiMode.Routes)
             {
                 if (route_panel.IsCreating)
+                {
                     route_panel.AddDraftTile(tile);
-                else
-                    route_overlay.SelectAt(tile);
+                    return;
+                }
 
+                var world_position =
+                    world_camera.ScreenToWorldPoint(pointer);
+                world_position.z = 0f;
+                var vessel_id = world_view.TryGetVesselAtWorld(
+                    world_position,
+                    out var vessel)
+                    ? vessel.InstanceId
+                    : null;
+
+                if (vessel_click_priority.ShouldOpenVessel(vessel_id))
+                {
+                    inventory_popup.OpenVessel(vessel);
+                    return;
+                }
+
+                inventory_popup.Close();
+                route_overlay.SelectAt(tile);
                 return;
             }
 
@@ -206,6 +225,7 @@ namespace Canel.Game.PrototypeUI
 
         void OnModeChanged(PrototypeUiMode _)
         {
+            vessel_click_priority.Reset();
             inventory_popup.Close();
         }
 

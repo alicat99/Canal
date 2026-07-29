@@ -39,6 +39,19 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void VesselClickPriority_OpensVesselBeforeUnderlyingRoute()
+        {
+            var priority = new VesselClickPriority();
+
+            Assert.That(priority.ShouldOpenVessel("vessel-a"), Is.True);
+            Assert.That(priority.ShouldOpenVessel("vessel-a"), Is.False);
+            Assert.That(priority.ShouldOpenVessel("vessel-a"), Is.False);
+            Assert.That(priority.ShouldOpenVessel("vessel-b"), Is.True);
+            Assert.That(priority.ShouldOpenVessel(null), Is.False);
+            Assert.That(priority.ShouldOpenVessel("vessel-a"), Is.True);
+        }
+
+        [Test]
         public void RouteColor_IsStableForDefinitionId()
         {
             var route = Route("central_loop", new GridPosition(0, 0));
