@@ -327,6 +327,20 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
+        public void CameraPan_MatchesPointerPixelsAtCurrentZoom()
+        {
+            var translation =
+                PrototypeMapCameraController.CalculatePanTranslation(
+                    new Vector2(100f, -50f),
+                    5f,
+                    1000);
+
+            Assert.That(translation.x, Is.EqualTo(-1f).Within(0.001f));
+            Assert.That(translation.y, Is.EqualTo(0.5f).Within(0.001f));
+            Assert.That(translation.z, Is.Zero);
+        }
+
+        [Test]
         public void WorldView_ConvertsWorldPointToGridTile()
         {
             var root = new GameObject("World View Conversion Test");

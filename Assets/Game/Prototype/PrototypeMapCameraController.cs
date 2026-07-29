@@ -69,12 +69,10 @@ namespace Canel.Game.Prototype
 
         void Pan(Vector2 pointer_delta)
         {
-            var units_per_pixel =
-                controlled_camera.orthographicSize * 2f / Mathf.Max(Screen.height, 1);
-            transform.position -= new Vector3(
-                pointer_delta.x * units_per_pixel,
-                pointer_delta.y * units_per_pixel,
-                0f);
+            transform.position += CalculatePanTranslation(
+                pointer_delta,
+                controlled_camera.orthographicSize,
+                controlled_camera.pixelHeight);
         }
 
         void Zoom(float scroll)
@@ -97,6 +95,20 @@ namespace Canel.Game.Prototype
         {
             return Mathf.Min(bounds.extents.y, bounds.extents.x / aspect)
                 * maximum_coverage;
+        }
+
+        public static Vector3 CalculatePanTranslation(
+            Vector2 pointer_delta,
+            float orthographic_size,
+            int viewport_pixel_height)
+        {
+            var units_per_pixel =
+                orthographic_size * 2f
+                / Mathf.Max(viewport_pixel_height, 1);
+            return new Vector3(
+                -pointer_delta.x * units_per_pixel,
+                -pointer_delta.y * units_per_pixel,
+                0f);
         }
 
         public static Vector3 ClampPosition(
