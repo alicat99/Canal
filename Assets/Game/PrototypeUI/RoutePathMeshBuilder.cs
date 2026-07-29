@@ -7,7 +7,7 @@ namespace Canel.Game.PrototypeUI
 {
     public static class RoutePathMeshBuilder
     {
-        public const float RouteWidthRatio = 0.7f;
+        public const float RouteWidthRatio = 0.5f;
         public const float OverlapLineWidthRatio = 0.1f;
         public const float TriangleWidthRatio = 0.3f;
         public const float TriangleSpacingRatio = 0.6f;
@@ -15,6 +15,7 @@ namespace Canel.Game.PrototypeUI
 
         const float ArcStepDegrees = 12f;
         const float KeyPrecision = 10000f;
+        const int CapSections = 16;
 
         static readonly Color Paper = new Color32(0xFF, 0xFA, 0xF0, 0xFF);
 
@@ -41,6 +42,12 @@ namespace Canel.Game.PrototypeUI
                         route_color);
                 }
             }
+
+            AddReversalCaps(
+                data,
+                points,
+                canal_width * RouteWidthRatio,
+                route_color);
 
             var overlap_elements = new HashSet<ElementKey>();
 
@@ -70,19 +77,66 @@ namespace Canel.Game.PrototypeUI
                 }
             }
 
+            AddOverlapReversalCaps(
+                data,
+                points,
+                topology,
+                canal_width * OverlapLineWidthRatio,
+                WithAlpha(Paper, route_color.a));
+
             return data.CreateMesh();
         }
 
-        public static void SetAlpha(Mesh mesh, float alpha)
+        static void AddReversalCaps(
+            MeshData data,
+            IReadOnlyList<Vector3> points,
+            float width,
+            Color color)
         {
-            var colors = mesh.colors32;
-            var alpha_byte = (byte)Mathf.RoundToInt(
-                Mathf.Clamp01(alpha) * byte.MaxValue);
+            for (var index = 0; index < points.Count; index++)
+            {
+                if (IsReversal(points, index))
+                    data.AddCircle(points[index], width * 0.5f, color);
+            }
+        }
 
-            for (var index = 0; index < colors.Length; index++)
-                colors[index].a = alpha_byte;
+        static void AddOverlapReversalCaps(
+            MeshData data,
+            IReadOnlyList<Vector3> points,
+            RoutePathTopology topology,
+            float width,
+            Color color)
+        {
+            for (var index = 0; index < points.Count; index++)
+            {
+                var previous_segment =
+                    (index - 1 + topology.SegmentCount)
+                    % topology.SegmentCount;
 
-            mesh.colors32 = colors;
+                if (IsReversal(points, index)
+                    && topology.IsOverlapping(previous_segment)
+                    && topology.IsOverlapping(index))
+                {
+                    data.AddCircle(points[index], width * 0.5f, color);
+                }
+            }
+        }
+
+        static bool IsReversal(
+            IReadOnlyList<Vector3> points,
+            int index)
+        {
+            var previous =
+                points[(index - 1 + points.Count) % points.Count];
+            var current = points[index];
+            var next = points[(index + 1) % points.Count];
+            var incoming = (Vector2)(current - previous);
+            var outgoing = (Vector2)(next - current);
+
+            return incoming.sqrMagnitude > 0.000001f
+                && outgoing.sqrMagnitude > 0.000001f
+                && Vector2.Dot(incoming.normalized, outgoing.normalized)
+                    < -0.999f;
         }
 
         static Color WithAlpha(Color color, float alpha)
@@ -233,6 +287,33 @@ namespace Canel.Game.PrototypeUI
                     triangles.Add(start);
                     triangles.Add(start + 1);
                     triangles.Add(start + 2);
+                }
+            }
+
+            public void AddCircle(
+                Vector2 center,
+                float radius,
+                Color color)
+            {
+                var start = vertices.Count;
+                AddVertex(center, color);
+
+                for (var index = 0; index <= CapSections; index++)
+                {
+                    var angle =
+                        index / (float)CapSections * Mathf.PI * 2f;
+                    AddVertex(
+                        center + new Vector2(
+                            Mathf.Cos(angle),
+                            Mathf.Sin(angle)) * radius,
+                        color);
+                }
+
+                for (var index = 0; index < CapSections; index++)
+                {
+                    triangles.Add(start);
+                    triangles.Add(start + index + 1);
+                    triangles.Add(start + index + 2);
                 }
             }
 

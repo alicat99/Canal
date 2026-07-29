@@ -9,8 +9,7 @@ namespace Canel.Game.PrototypeUI
 {
     public sealed class RouteOverlayView : MonoBehaviour
     {
-        public const float DefaultRouteAlpha = 0.5f;
-        public const float SelectedRouteAlpha = 0.9f;
+        public const float RouteAlpha = 1f;
         public const int RouteSortingOrder =
             PrototypeWorldView.VesselOutlineSortingOrder - 1;
 
@@ -47,7 +46,6 @@ namespace Canel.Game.PrototypeUI
             };
 
             state.ModeChanged += OnModeChanged;
-            state.RouteSelected += OnRouteSelected;
             state.RoutesChanged += RebuildRoutes;
 
             RebuildRoutes();
@@ -60,8 +58,6 @@ namespace Canel.Game.PrototypeUI
 
             foreach (var route in world.GameState.Routes)
                 route_visuals.Add(CreateRoute(route));
-
-            OnRouteSelected(state.SelectedRoute);
         }
 
         public void SetDraft(IReadOnlyList<GridPosition> tiles)
@@ -87,7 +83,6 @@ namespace Canel.Game.PrototypeUI
             if (state != null)
             {
                 state.ModeChanged -= OnModeChanged;
-                state.RouteSelected -= OnRouteSelected;
                 state.RoutesChanged -= RebuildRoutes;
             }
 
@@ -116,17 +111,6 @@ namespace Canel.Game.PrototypeUI
             route_world_root.gameObject.SetActive(route_mode);
         }
 
-        void OnRouteSelected(RouteDefinition route)
-        {
-            foreach (var visual in route_visuals)
-            {
-                var selected =
-                    route != null && visual.Route.Id.Equals(route.Id);
-                visual.SetAlpha(
-                    selected ? SelectedRouteAlpha : DefaultRouteAlpha);
-            }
-        }
-
         RouteVisual CreateRoute(RouteDefinition route)
         {
             var route_object = new GameObject(
@@ -142,7 +126,7 @@ namespace Canel.Game.PrototypeUI
 
             var topology = new RoutePathTopology(route.Tiles);
             var color = RouteColorProvider.Get(route.Id);
-            color.a = DefaultRouteAlpha;
+            color.a = RouteAlpha;
             var mesh = RoutePathMeshBuilder.Build(
                 points,
                 topology,
@@ -155,10 +139,7 @@ namespace Canel.Game.PrototypeUI
             renderer.sharedMaterial = route_material;
             renderer.sortingOrder = RouteSortingOrder;
 
-            return new RouteVisual(
-                route_object,
-                mesh,
-                route);
+            return new RouteVisual(route_object, mesh);
         }
 
         DraftTile CreateDraftTile(
@@ -236,22 +217,14 @@ namespace Canel.Game.PrototypeUI
         {
             public RouteVisual(
                 GameObject game_object,
-                Mesh mesh,
-                RouteDefinition route)
+                Mesh mesh)
             {
                 GameObject = game_object;
                 Mesh = mesh;
-                Route = route;
             }
 
             public GameObject GameObject { get; }
             public Mesh Mesh { get; }
-            public RouteDefinition Route { get; }
-
-            public void SetAlpha(float alpha)
-            {
-                RoutePathMeshBuilder.SetAlpha(Mesh, alpha);
-            }
         }
 
         sealed class DraftTile

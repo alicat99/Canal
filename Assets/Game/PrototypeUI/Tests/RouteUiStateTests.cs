@@ -3,6 +3,7 @@ using Canel.Game.GridMap;
 using Canel.Game.Prototype;
 using Canel.Game.Routes;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Canel.Game.PrototypeUI.Tests
 {
@@ -78,7 +79,7 @@ namespace Canel.Game.PrototypeUI.Tests
         [Test]
         public void RoutePathMesh_UsesApprovedCanalRatios()
         {
-            Assert.That(RoutePathMeshBuilder.RouteWidthRatio, Is.EqualTo(0.7f));
+            Assert.That(RoutePathMeshBuilder.RouteWidthRatio, Is.EqualTo(0.5f));
             Assert.That(
                 RoutePathMeshBuilder.OverlapLineWidthRatio,
                 Is.EqualTo(0.1f));
@@ -115,14 +116,40 @@ namespace Canel.Game.PrototypeUI.Tests
         public void RoutePaths_UseRequestedAlphaBelowVessels()
         {
             Assert.That(
-                RouteOverlayView.DefaultRouteAlpha,
-                Is.EqualTo(0.5f));
-            Assert.That(
-                RouteOverlayView.SelectedRouteAlpha,
-                Is.EqualTo(0.9f));
+                RouteOverlayView.RouteAlpha,
+                Is.EqualTo(1f));
             Assert.That(
                 RouteOverlayView.RouteSortingOrder,
                 Is.LessThan(PrototypeWorldView.VesselOutlineSortingOrder));
+        }
+
+        [Test]
+        public void RoutePathMesh_RoundsReversalEndpoints()
+        {
+            var points = new[]
+            {
+                new Vector3(0f, 0f),
+                new Vector3(1f, 0f),
+                new Vector3(2f, 0f),
+                new Vector3(1f, 0f)
+            };
+            var topology = new RoutePathTopology(new[]
+            {
+                new GridPosition(0, 0),
+                new GridPosition(1, 0),
+                new GridPosition(2, 0),
+                new GridPosition(1, 0)
+            });
+            var mesh = RoutePathMeshBuilder.Build(
+                points,
+                topology,
+                1f,
+                Color.red);
+
+            Assert.That(mesh.bounds.min.x, Is.EqualTo(-0.25f).Within(0.001f));
+            Assert.That(mesh.bounds.max.x, Is.EqualTo(2.25f).Within(0.001f));
+
+            Object.DestroyImmediate(mesh);
         }
 
         [Test]
