@@ -4,6 +4,7 @@
   "references": [
     "Canel.Game.GridMap",
     "Canel.Game.Logistics",
+    "Canel.Game.Production",
     "Canel.Game.Routes",
     "Canel.Game.Simulation"
   ],

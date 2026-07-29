@@ -13,7 +13,9 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 - 등록된 호선·항구의 화물 규칙을 교체하고 잘못된 최소·최대량이나 중복
   아이템 규칙을 거부하는지 검증한다.
 - 건물 크기·회전·표면·점유 조건과 고정 항구가 수역을 향하는지, 호선의
-  수로 조건이 잘못된 입력을 거부하는지 검증한다.
+  수로 조건이 잘못된 입력을 거부하는지 검증한다. 기존 호선 타일을 향해
+  건설된 항구는 빈 화물 규칙을 가진 호출로 자동 등록되고 호선 진행 순서에
+  맞게 정렬되는지도 함께 검증한다.
 
 건물 배치 정의는 Create 메뉴의 `Canel/Commands/Building Placement`으로 저작할
 수 있으며 표시 이름, 대분류, 크기, 허용 표면과 항구의 기준 셀·방향을 설정한
@@ -42,7 +44,7 @@ var result = application.Execute(
 - `CreateRouteCommand`: 새 폐쇄 호선과 경유 항구 호출을 원자적으로 등록한다.
 - `AssignVesselCommand`: 선박을 호선의 가장 가까운 타일 인덱스에 배정한다.
 - `BuildBuildingCommand`: 데이터 정의의 회전된 크기, 허용 표면과 고정 항구
-  방향에 따라 건설한다.
+  방향에 따라 건설하고, 항구 타일을 지나는 기존 호선에 호출을 등록한다.
 - `SetCargoRulesCommand`: 호선과 항구 ID로 호출을 찾아 아이템별 적재·하역
   최소·최대량을 검증하고 교체한다.
 
@@ -58,16 +60,17 @@ var result = application.Execute(
 | `BuildingPortDefinition.cs` | 건물 모양에 고정된 항구 기준 셀과 방향 |
 | `BuildingPlacementDefinition.cs` | 건물 표시 이름, 분류, 크기, 허용 표면과 항구 정의 |
 | `BuildingPlacementDefinitionAsset.cs` | 건물 배치 저작 에셋 |
-| `PlacedBuilding.cs` | 건설된 건물 인스턴스 상태 |
+| `PlacedBuilding.cs` | 건설된 건물의 회전·재고와 고정 항구 인스턴스 상태 |
 | `BuildingPlacementValidator.cs` | 회전된 점유 영역과 항구 수역 연결 검증 |
 | `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의와 인스턴스 소유 |
 | `GameApplication.cs` | UI와 디버그 도구의 단일 Command 실행 API |
 | `SetRouteCommand.cs` | 호선 검증·생성·수정 |
 | `CreateRouteCommand.cs` | 새 호선과 경유 항구 호출의 원자적 생성 |
 | `AssignVesselCommand.cs` | 선박 호선 배정 |
-| `BuildBuildingCommand.cs` | 건물 배치 검증과 점유 반영 |
+| `BuildBuildingCommand.cs` | 건물 배치 검증, 점유와 기존 호선 항구 호출 반영 |
 | `SetCargoRulesCommand.cs` | 항구 화물 규칙 검증·교체 |
 | `Tests/GameCommandTests.cs` | 공개 Command 경로와 입력 검증 |
 
-의존 방향은 `Commands → GridMap/Logistics/Routes/Simulation`이다. 표현 계층은
+의존 방향은 `Commands → GridMap/Logistics/Production/Routes/Simulation`이다.
+건설된 건물의 모든 항구는 같은 건물 재고를 공유한다. 표현 계층은
 `GameApplication.Execute`만 호출하며 도메인 객체를 직접 수정하지 않는다.

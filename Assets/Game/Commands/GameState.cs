@@ -12,6 +12,7 @@ namespace Canel.Game.Commands
             new();
         readonly Dictionary<DefinitionId, RouteDefinition> routes = new();
         readonly Dictionary<string, VesselState> vessels = new();
+        readonly Dictionary<string, PortState> ports = new();
         readonly List<PlacedBuilding> buildings = new();
         readonly List<RoutePortCall> port_calls = new();
 
@@ -47,7 +48,8 @@ namespace Canel.Game.Commands
             foreach (var vessel in vessels)
                 this.vessels.Add(vessel.InstanceId, vessel);
 
-            this.port_calls.AddRange(port_calls);
+            foreach (var port_call in port_calls)
+                AddPortCall(port_call);
         }
 
         public GridMapState Map { get; }
@@ -55,6 +57,7 @@ namespace Canel.Game.Commands
             building_definitions.Values;
         public IReadOnlyCollection<RouteDefinition> Routes => routes.Values;
         public IReadOnlyCollection<VesselState> Vessels => vessels.Values;
+        public IReadOnlyCollection<PortState> Ports => ports.Values;
         public IReadOnlyList<PlacedBuilding> Buildings => buildings;
         public IReadOnlyList<RoutePortCall> PortCalls => port_calls;
 
@@ -96,17 +99,7 @@ namespace Canel.Game.Commands
 
         public bool TryGetPort(string port_id, out PortState port)
         {
-            foreach (var port_call in port_calls)
-            {
-                if (port_call.Port.InstanceId != port_id)
-                    continue;
-
-                port = port_call.Port;
-                return true;
-            }
-
-            port = null;
-            return false;
+            return ports.TryGetValue(port_id, out port);
         }
 
         public void SetRoute(RouteDefinition route)
@@ -116,12 +109,63 @@ namespace Canel.Game.Commands
 
         public void AddPortCall(RoutePortCall port_call)
         {
+            if (!ports.ContainsKey(port_call.Port.InstanceId))
+                ports.Add(port_call.Port.InstanceId, port_call.Port);
+
             port_calls.Add(port_call);
+        }
+
+        internal void AddPortCallInRouteOrder(RoutePortCall port_call)
+        {
+            if (!ports.ContainsKey(port_call.Port.InstanceId))
+                ports.Add(port_call.Port.InstanceId, port_call.Port);
+
+            var route_index = GetRouteTileIndex(
+                port_call.Route,
+                port_call.Port.DockingTile);
+            var insert_index = port_calls.Count;
+
+            for (var index = 0; index < port_calls.Count; index++)
+            {
+                var existing = port_calls[index];
+
+                if (!existing.Route.Id.Equals(port_call.Route.Id))
+                    continue;
+
+                insert_index = index + 1;
+                var existing_route_index = GetRouteTileIndex(
+                    existing.Route,
+                    existing.Port.DockingTile);
+
+                if (existing_route_index > route_index)
+                {
+                    insert_index = index;
+                    break;
+                }
+            }
+
+            port_calls.Insert(insert_index, port_call);
         }
 
         public void AddBuilding(PlacedBuilding building)
         {
             buildings.Add(building);
+
+            foreach (var port in building.Ports)
+                ports.Add(port.InstanceId, port);
+        }
+
+        static int GetRouteTileIndex(
+            RouteDefinition route,
+            GridPosition tile)
+        {
+            for (var index = 0; index < route.Tiles.Count; index++)
+            {
+                if (route.Tiles[index].Equals(tile))
+                    return index;
+            }
+
+            return int.MaxValue;
         }
     }
 }

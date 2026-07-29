@@ -1,4 +1,7 @@
+using System;
 using Canel.Game.GridMap;
+using Canel.Game.Logistics;
+using Canel.Game.Routes;
 using Canel.Game.Simulation;
 
 namespace Canel.Game.Commands
@@ -56,13 +59,51 @@ namespace Canel.Game.Commands
                     instance_id);
             }
 
-            state.AddBuilding(
-                new PlacedBuilding(
-                    instance_id,
-                    definition,
-                    origin,
-                    rotation));
+            var building = new PlacedBuilding(
+                instance_id,
+                definition,
+                origin,
+                rotation);
+            state.AddBuilding(building);
+            RegisterRouteCalls(state, building);
             return new CommandResult(true, $"건물 '{instance_id}'을 건설했습니다.");
+        }
+
+        static void RegisterRouteCalls(
+            GameState state,
+            PlacedBuilding building)
+        {
+            foreach (var route in state.Routes)
+            foreach (var port in building.Ports)
+            {
+                if (!ContainsTile(route, port.DockingTile)
+                    || state.TryGetPortCall(
+                        route.Id,
+                        port.InstanceId,
+                        out _))
+                {
+                    continue;
+                }
+
+                state.AddPortCallInRouteOrder(
+                    new RoutePortCall(
+                        route,
+                        port,
+                        Array.Empty<CargoRule>()));
+            }
+        }
+
+        static bool ContainsTile(
+            RouteDefinition route,
+            GridPosition tile)
+        {
+            foreach (var route_tile in route.Tiles)
+            {
+                if (route_tile.Equals(tile))
+                    return true;
+            }
+
+            return false;
         }
     }
 }

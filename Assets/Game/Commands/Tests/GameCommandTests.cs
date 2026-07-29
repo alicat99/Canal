@@ -151,6 +151,87 @@ namespace Canel.Game.Commands.Tests
             Assert.That(
                 state.Buildings[0].Rotation,
                 Is.EqualTo(BuildingRotation.Clockwise90));
+            Assert.That(
+                state.Buildings[0].Ports[0].DockingTile,
+                Is.EqualTo(new GridPosition(0, 1)));
+            Assert.That(
+                state.TryGetPort(
+                    "warehouse-1-port-0",
+                    out var placed_port),
+                Is.True);
+            Assert.That(
+                placed_port,
+                Is.SameAs(state.Buildings[0].Ports[0]));
+        }
+
+        [Test]
+        public void BuildBuilding_RegistersPortOnExistingRouteInRouteOrder()
+        {
+            var map = new GridMapState(3, 3);
+            var route_tiles = new[]
+            {
+                new GridPosition(0, 0),
+                new GridPosition(1, 0),
+                new GridPosition(2, 0),
+                new GridPosition(2, 1),
+                new GridPosition(1, 1),
+                new GridPosition(0, 1)
+            };
+
+            foreach (var tile in route_tiles)
+                map.SetSurface(tile, SurfaceType.Water);
+
+            var route = Route("loop", route_tiles);
+            var first_port = new PortState(
+                "first-port",
+                new GridPosition(0, 0),
+                new Inventory(10));
+            var warehouse = new BuildingPlacementDefinition(
+                "warehouse",
+                "창고",
+                BuildingCategory.Logistics,
+                1,
+                1,
+                SurfaceType.Land,
+                new[]
+                {
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.South)
+                });
+            var state = new GameState(
+                map,
+                new[] { warehouse },
+                new[] { route },
+                new VesselState[0],
+                new[]
+                {
+                    new RoutePortCall(
+                        route,
+                        first_port,
+                        new CargoRule[0])
+                });
+
+            var result = new GameApplication(state).Execute(
+                new BuildBuildingCommand(
+                    "warehouse-1",
+                    "warehouse",
+                    new GridPosition(1, 2)));
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(state.PortCalls, Has.Count.EqualTo(2));
+            Assert.That(
+                state.PortCalls[0].Port,
+                Is.SameAs(first_port));
+            Assert.That(
+                state.PortCalls[1].Port.DockingTile,
+                Is.EqualTo(new GridPosition(1, 1)));
+            Assert.That(
+                state.PortCalls[1].Port.InstanceId,
+                Is.EqualTo("warehouse-1-port-0"));
+            Assert.That(
+                state.PortCalls[1].CargoRules,
+                Is.Empty);
         }
 
         [Test]
