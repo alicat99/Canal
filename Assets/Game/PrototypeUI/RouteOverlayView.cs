@@ -10,6 +10,7 @@ namespace Canel.Game.PrototypeUI
     public sealed class RouteOverlayView : MonoBehaviour
     {
         public const float RouteAlpha = 1f;
+        public const float IdleRouteBrightness = 0.75f;
         public const float UnselectedRouteBrightness = 0.45f;
         public const int RouteSortingOrder =
             PrototypeWorldView.VesselOutlineSortingOrder - 1;
@@ -122,8 +123,12 @@ namespace Canel.Game.PrototypeUI
         {
             foreach (var visual in route_visuals)
             {
-                visual.SetDimmed(
-                    route != null && !visual.Route.Id.Equals(route.Id));
+                var brightness = route == null
+                    ? IdleRouteBrightness
+                    : visual.Route.Id.Equals(route.Id)
+                        ? 1f
+                        : UnselectedRouteBrightness;
+                visual.SetBrightness(brightness);
             }
         }
 
@@ -250,10 +255,8 @@ namespace Canel.Game.PrototypeUI
             public MeshRenderer Renderer { get; }
             public RouteDefinition Route { get; }
 
-            public void SetDimmed(bool dimmed)
+            public void SetBrightness(float brightness)
             {
-                var brightness =
-                    dimmed ? UnselectedRouteBrightness : 1f;
                 properties.Clear();
                 properties.SetColor(
                     TintProperty,

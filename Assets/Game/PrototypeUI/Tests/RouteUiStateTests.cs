@@ -113,11 +113,14 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
-        public void RoutePaths_UseRequestedAlphaBelowVessels()
+        public void RoutePaths_UseRequestedStyleBelowVessels()
         {
             Assert.That(
                 RouteOverlayView.RouteAlpha,
                 Is.EqualTo(1f));
+            Assert.That(
+                RouteOverlayView.IdleRouteBrightness,
+                Is.EqualTo(0.75f));
             Assert.That(
                 RouteOverlayView.UnselectedRouteBrightness,
                 Is.EqualTo(0.45f));
