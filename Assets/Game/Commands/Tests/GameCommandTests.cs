@@ -44,6 +44,49 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void SetRoute_DoesNotMoveVesselsOntoSameNearestTile()
+        {
+            var map = WaterMap(4, 3);
+            var old_route = Route(
+                "route",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0)
+                });
+            var first = new VesselState(
+                "first",
+                new VesselDefinition("barge", 1f, 10),
+                old_route);
+            var second = new VesselState(
+                "second",
+                new VesselDefinition("barge", 1f, 10),
+                old_route,
+                1);
+            var application = Application(
+                map,
+                new[] { old_route },
+                new[] { first, second });
+            var updated_tiles = new[]
+            {
+                new GridPosition(2, 1),
+                new GridPosition(3, 1),
+                new GridPosition(3, 2),
+                new GridPosition(2, 2)
+            };
+
+            var result = application.Execute(
+                new SetRouteCommand("route", "Updated", updated_tiles));
+
+            Assert.That(result.Succeeded, Is.True);
+            Assert.That(first.Position, Is.EqualTo(new GridPosition(0, 0)));
+            Assert.That(second.Position, Is.EqualTo(new GridPosition(1, 0)));
+            Assert.That(first.Position, Is.Not.EqualTo(second.Position));
+            Assert.That(first.IsChangingRoute, Is.True);
+            Assert.That(second.IsChangingRoute, Is.True);
+        }
+
+        [Test]
         public void AssignVessel_UsesSameApplicationCommandPath()
         {
             var map = WaterMap(2, 2);

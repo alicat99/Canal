@@ -278,9 +278,6 @@ namespace Canel.Game.Traffic
             if (!vessels_by_position.TryGetValue(vessel.NextPosition, out var occupant))
                 return false;
 
-            if (occupant.NextPosition.Equals(vessel.Position))
-                return false;
-
             var occupant_is_entering = false;
 
             foreach (var candidate in entering)

@@ -36,7 +36,19 @@ namespace Canel.Game.Commands
                 if (!vessel.Route.Id.Equals(route_id))
                     continue;
 
-                vessel.AssignRoute(route, FindNearestTile(vessel.Position));
+                if (VesselRoutePlanner.TryPlan(
+                        state,
+                        vessel,
+                        route,
+                        out var path,
+                        out var route_index))
+                {
+                    vessel.BeginRouteChange(route, route_index, path);
+                }
+                else
+                {
+                    vessel.SetRouteUnreachable(route);
+                }
             }
 
             return new CommandResult(true, $"호선 '{display_name}'을 저장했습니다.");
@@ -67,26 +79,6 @@ namespace Canel.Game.Commands
             }
 
             return new CommandResult(true, string.Empty);
-        }
-
-        int FindNearestTile(GridPosition position)
-        {
-            var nearest_index = 0;
-            var nearest_distance = int.MaxValue;
-
-            for (var i = 0; i < tiles.Count; i++)
-            {
-                var distance = System.Math.Abs(position.X - tiles[i].X)
-                    + System.Math.Abs(position.Y - tiles[i].Y);
-
-                if (distance >= nearest_distance)
-                    continue;
-
-                nearest_index = i;
-                nearest_distance = distance;
-            }
-
-            return nearest_index;
         }
     }
 }

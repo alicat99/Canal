@@ -88,6 +88,50 @@ namespace Canel.Game.Traffic.Tests
         }
 
         [Test]
+        public void OppositeDirections_WithDifferentProgressNeverShareTile()
+        {
+            var map = WaterMap(2, 1);
+            var eastbound = Vessel(
+                "eastbound",
+                1f,
+                new RouteDefinition(
+                    "east",
+                    "East",
+                    new[]
+                    {
+                        new GridPosition(0, 0),
+                        new GridPosition(1, 0)
+                    }));
+            var westbound = Vessel(
+                "westbound",
+                1f,
+                new RouteDefinition(
+                    "west",
+                    "West",
+                    new[]
+                    {
+                        new GridPosition(1, 0),
+                        new GridPosition(0, 0)
+                    }));
+            eastbound.Advance(0.99f);
+            var traffic = System(
+                map,
+                new DockingRegistry(),
+                eastbound,
+                westbound);
+
+            for (var tick = 1; tick <= 25; tick++)
+            {
+                traffic.Tick(tick);
+
+                Assert.That(
+                    eastbound.Position,
+                    Is.Not.EqualTo(westbound.Position),
+                    $"tick {tick}에서 선박 위치가 중복되었습니다.");
+            }
+        }
+
+        [Test]
         public void MergeSelection_AlternatesInboundDirections()
         {
             var target = new GridPosition(1, 1);
