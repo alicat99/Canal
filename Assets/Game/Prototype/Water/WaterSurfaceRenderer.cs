@@ -11,6 +11,10 @@ namespace Canel.Game.Prototype.Water
         const string TileResourcePath = "WaterSdfTile";
         const string LandTileResourcePath = "WaterSdfLandTile";
         const string MaterialResourcePath = "WaterSurfaceMaterial";
+        public const string SimulationTimePropertyName = "_SimulationTime";
+
+        static readonly int SimulationTimeProperty =
+            Shader.PropertyToID(SimulationTimePropertyName);
 
         readonly HashSet<Vector3Int> open_sea_tiles = new();
 
@@ -18,10 +22,25 @@ namespace Canel.Game.Prototype.Water
         WaterSdfTile water_tile;
         WaterSdfLandTile land_tile;
         Tilemap tilemap;
+        TilemapRenderer tilemap_renderer;
+        MaterialPropertyBlock material_properties;
 
         public Tilemap Tilemap => tilemap;
         public int WaterTileCount { get; private set; }
         public int LandTransitionTileCount { get; private set; }
+
+        public void SetSimulationTime(float elapsed_seconds)
+        {
+            if (tilemap_renderer == null)
+                return;
+
+            material_properties ??= new MaterialPropertyBlock();
+            tilemap_renderer.GetPropertyBlock(material_properties);
+            material_properties.SetFloat(
+                SimulationTimeProperty,
+                elapsed_seconds);
+            tilemap_renderer.SetPropertyBlock(material_properties);
+        }
 
         public void Initialize(
             GridMapState grid_map,
@@ -104,8 +123,7 @@ namespace Canel.Game.Prototype.Water
             tilemap = tilemap_object.GetComponent<Tilemap>();
             tilemap.tileAnchor = new Vector3(0.5f, 0.5f, 0f);
 
-            var tilemap_renderer =
-                tilemap_object.GetComponent<TilemapRenderer>();
+            tilemap_renderer = tilemap_object.GetComponent<TilemapRenderer>();
             tilemap_renderer.sharedMaterial = material;
             tilemap_renderer.sortingOrder = 1;
             tilemap_renderer.mode = TilemapRenderer.Mode.Chunk;

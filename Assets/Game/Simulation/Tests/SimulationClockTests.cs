@@ -40,6 +40,24 @@ namespace Canel.Game.Simulation.Tests
             clock.SetSpeed(4f);
 
             Assert.That(clock.Advance(0.05f), Is.EqualTo(2));
+            Assert.That(clock.ElapsedSeconds, Is.EqualTo(0.2f));
+        }
+
+        [Test]
+        public void Pause_FreezesElapsedTime()
+        {
+            var clock = new SimulationClock(0.1f, new List<ISimulationSystem>());
+            clock.Advance(0.05f);
+            clock.SetPaused(true);
+
+            clock.Advance(1f);
+
+            Assert.That(clock.ElapsedSeconds, Is.EqualTo(0.05f));
+
+            clock.SetPaused(false);
+            clock.Advance(0.05f);
+
+            Assert.That(clock.ElapsedSeconds, Is.EqualTo(0.1f));
         }
 
         [Test]

@@ -181,6 +181,29 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
+        public void WaterSurface_WritesSimulationTimeToRendererProperties()
+        {
+            var map = PrototypeMapFactory.Create();
+            var root = new GameObject(
+                "Water Shader Time Test",
+                typeof(Grid),
+                typeof(WaterSurfaceRenderer));
+            var surface = root.GetComponent<WaterSurfaceRenderer>();
+            surface.Initialize(map, 1f);
+
+            surface.SetSimulationTime(12.5f);
+
+            var properties = new MaterialPropertyBlock();
+            root.GetComponentInChildren<TilemapRenderer>()
+                .GetPropertyBlock(properties);
+            Assert.That(
+                properties.GetFloat("_SimulationTime"),
+                Is.EqualTo(12.5f));
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
         public void WaterSurface_RendersConcaveWaterOnThreeSidedLandTile()
         {
             var map = new GridMapState(2, 2);

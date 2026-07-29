@@ -81,6 +81,10 @@ namespace Canel.Game.Prototype
 
         void LateUpdate()
         {
+            if (water_surface != null && runner != null)
+                water_surface.SetSimulationTime(
+                    runner.Clock.ElapsedSeconds);
+
             var simulation_seconds =
                 runner == null || runner.Clock.IsPaused
                     ? 0f
