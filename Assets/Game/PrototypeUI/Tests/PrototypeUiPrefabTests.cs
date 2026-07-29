@@ -4,6 +4,7 @@ using Canel.Game.GridMap;
 using Canel.Game.Logistics;
 using Canel.Game.Production;
 using Canel.Game.Prototype;
+using Canel.Game.Routes;
 using Canel.Game.Simulation;
 using NUnit.Framework;
 using TMPro;
@@ -63,7 +64,7 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
-        public void WorldInventoryPopup_ShowsMultipleItemAmountsWithoutRaycasts()
+        public void WorldInventoryPopup_ShowsCargoAndInteractiveVesselControls()
         {
             var world = PrototypeWorldFactory.Create();
             var vessel = world.Vessels[0];
@@ -78,6 +79,12 @@ namespace Canel.Game.PrototypeUI.Tests
             var instance = Object.Instantiate(
                 LoadPrefab("WorldInventoryPopup"));
             var popup = instance.GetComponent<WorldInventoryPopupView>();
+            VesselState route_request = null;
+            VesselState destroy_request = null;
+            popup.RouteChangeRequested +=
+                requested => route_request = requested;
+            popup.DestroyRequested +=
+                requested => destroy_request = requested;
 
             popup.Initialize(world, world_view, camera);
             popup.OpenVessel(vessel);
@@ -89,10 +96,27 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.EqualTo(RenderMode.WorldSpace));
             Assert.That(
                 instance.GetComponent<CanvasGroup>().blocksRaycasts,
-                Is.False);
+                Is.True);
+            Assert.That(
+                instance.GetComponent<GraphicRaycaster>(),
+                Is.Not.Null);
+            Assert.That(
+                instance.transform.Find("Vessel Controls/Change Route")
+                    .GetComponent<UiButtonView>(),
+                Is.Not.Null);
+            Assert.That(
+                instance.transform.Find("Vessel Controls/Destroy Vessel")
+                    .GetComponent<UiButtonView>(),
+                Is.Not.Null);
             Assert.That(
                 instance.GetComponentsInChildren<InventoryItemRowView>(),
                 Has.Length.EqualTo(2));
+            instance.transform.Find("Vessel Controls/Change Route")
+                .GetComponent<UiButtonView>().Button.onClick.Invoke();
+            instance.transform.Find("Vessel Controls/Destroy Vessel")
+                .GetComponent<UiButtonView>().Button.onClick.Invoke();
+            Assert.That(route_request, Is.SameAs(vessel));
+            Assert.That(destroy_request, Is.SameAs(vessel));
 
             Object.DestroyImmediate(instance);
             Object.DestroyImmediate(camera_object);
@@ -503,6 +527,14 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 stop_panel.Find("Add Vessel")
                     .GetComponent<UiButtonView>(),
+                Is.Not.Null);
+            Assert.That(
+                stop_panel.Find("Delete Route")
+                    .GetComponent<UiButtonView>(),
+                Is.Not.Null);
+            Assert.That(
+                hud.transform.Find("Vessel Route Modal")
+                    .GetComponent<VesselRouteModalView>(),
                 Is.Not.Null);
             Assert.That(
                 cargo_modal.GetComponent<CargoRuleModalView>(),

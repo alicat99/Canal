@@ -20,6 +20,7 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] RouteStopPanelView route_stop_panel;
         [SerializeField] CargoRuleModalView cargo_rule_modal;
         [SerializeField] BuildPanelView build_panel;
+        [SerializeField] VesselRouteModalView vessel_route_modal;
         [SerializeField] WorldInventoryPopupView inventory_popup_prefab;
 
         PrototypeUiState state;
@@ -44,6 +45,10 @@ namespace Canel.Game.PrototypeUI
             inventory_popup = Instantiate(inventory_popup_prefab);
             inventory_popup.name = "World Inventory Popup";
             inventory_popup.Initialize(world, world_view, world_camera);
+            vessel_route_modal.Initialize(world, world_view, state);
+            inventory_popup.RouteChangeRequested += OpenVesselRouteModal;
+            inventory_popup.DestroyRequested += DestroyVessel;
+            vessel_route_modal.VesselAssigned += OnVesselAssigned;
             vessel_placement_ghost = new GameObject(
                     "Vessel Placement Ghost",
                     typeof(VesselPlacementGhostView))
@@ -98,7 +103,15 @@ namespace Canel.Game.PrototypeUI
                 world_view.SetVesselAlpha(1f);
 
             if (inventory_popup != null)
+            {
+                inventory_popup.RouteChangeRequested -=
+                    OpenVesselRouteModal;
+                inventory_popup.DestroyRequested -= DestroyVessel;
                 Destroy(inventory_popup.gameObject);
+            }
+
+            if (vessel_route_modal != null)
+                vessel_route_modal.VesselAssigned -= OnVesselAssigned;
 
             if (vessel_placement_ghost != null)
                 Destroy(vessel_placement_ghost.gameObject);
@@ -279,6 +292,7 @@ namespace Canel.Game.PrototypeUI
             CancelVesselPlacement();
             vessel_click_priority.Reset();
             inventory_popup.Close();
+            vessel_route_modal.Close();
         }
 
         void OnRouteSelected(RouteDefinition route)
@@ -352,6 +366,31 @@ namespace Canel.Game.PrototypeUI
         {
             vessel_placement_route = null;
             HideVesselPlacementPreview();
+        }
+
+        void OpenVesselRouteModal(VesselState vessel)
+        {
+            inventory_popup.Close();
+            vessel_route_modal.Open(vessel);
+        }
+
+        void OnVesselAssigned(VesselState vessel)
+        {
+            inventory_popup.OpenVessel(vessel);
+        }
+
+        void DestroyVessel(VesselState vessel)
+        {
+            var result = world.Application.Execute(
+                new DestroyVesselCommand(vessel.InstanceId));
+            route_stop_panel.SetStatus(result.Message);
+
+            if (!result.Succeeded)
+                return;
+
+            inventory_popup.Close();
+            world_view.RefreshVessels();
+            state.NotifyVesselsChanged();
         }
 
         void OnRouteCreationStarted()

@@ -13,6 +13,7 @@ namespace Canel.Game.PrototypeUI
         const float HeaderHeight = 46f;
         const float RowHeight = 28f;
         const float BottomPadding = 10f;
+        const float VesselControlsHeight = 64f;
         const float ReferenceResolutionHeight = 1080f;
 
         [SerializeField] RectTransform panel;
@@ -20,6 +21,10 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] RectTransform items_root;
         [SerializeField] InventoryItemRowView item_row_prefab;
         [SerializeField] TMP_Text empty_inventory;
+        [SerializeField] RectTransform vessel_controls;
+        [SerializeField] TMP_Text vessel_route;
+        [SerializeField] UiButtonView change_route_button;
+        [SerializeField] UiButtonView destroy_vessel_button;
 
         readonly List<InventoryItemRowView> rows = new();
 
@@ -29,7 +34,11 @@ namespace Canel.Game.PrototypeUI
         Inventory inventory;
         string title_prefix;
         string followed_vessel_id;
+        VesselState selected_vessel;
         int content_hash;
+
+        public event System.Action<VesselState> RouteChangeRequested;
+        public event System.Action<VesselState> DestroyRequested;
 
         public bool IsVisible => gameObject.activeSelf;
         public int VisibleItemCount { get; private set; }
@@ -42,6 +51,11 @@ namespace Canel.Game.PrototypeUI
             world = prototype_world;
             world_view = prototype_world_view;
             world_camera = camera;
+            GetComponent<Canvas>().worldCamera = camera;
+            change_route_button.Button.onClick.AddListener(
+                RequestRouteChange);
+            destroy_vessel_button.Button.onClick.AddListener(
+                RequestDestroy);
             gameObject.SetActive(false);
         }
 
@@ -50,6 +64,7 @@ namespace Canel.Game.PrototypeUI
             inventory = vessel.Cargo;
             title_prefix = "선박 화물";
             followed_vessel_id = vessel.InstanceId;
+            selected_vessel = vessel;
             content_hash = int.MinValue;
             gameObject.SetActive(true);
             UpdateScale();
@@ -62,6 +77,7 @@ namespace Canel.Game.PrototypeUI
             inventory = building.Inventory;
             title_prefix = building.DisplayName;
             followed_vessel_id = null;
+            selected_vessel = null;
             content_hash = int.MinValue;
             transform.position = anchor;
             gameObject.SetActive(true);
@@ -71,7 +87,14 @@ namespace Canel.Game.PrototypeUI
 
         public void Close()
         {
+            selected_vessel = null;
             gameObject.SetActive(false);
+        }
+
+        public void RefreshNow()
+        {
+            content_hash = int.MinValue;
+            Refresh();
         }
 
         void LateUpdate()
@@ -112,6 +135,9 @@ namespace Canel.Game.PrototypeUI
             foreach (var item in world.Items)
                 next_hash = next_hash * 31 + inventory.GetQuantity(item.Id);
 
+            if (selected_vessel != null)
+                next_hash = next_hash * 31 + selected_vessel.Route.Id.GetHashCode();
+
             if (next_hash == content_hash)
                 return;
 
@@ -130,7 +156,12 @@ namespace Canel.Game.PrototypeUI
                 var row = GetRow(VisibleItemCount);
                 row.Bind(item, amount);
                 row.gameObject.SetActive(true);
-                ((RectTransform)row.transform).anchoredPosition =
+                var row_rect = (RectTransform)row.transform;
+                row_rect.anchorMin = new Vector2(0f, 1f);
+                row_rect.anchorMax = new Vector2(1f, 1f);
+                row_rect.pivot = new Vector2(0.5f, 1f);
+                row_rect.sizeDelta = new Vector2(0f, 24f);
+                row_rect.anchoredPosition =
                     new Vector2(0f, -VisibleItemCount * RowHeight);
                 VisibleItemCount++;
             }
@@ -140,9 +171,24 @@ namespace Canel.Game.PrototypeUI
 
             empty_inventory.gameObject.SetActive(VisibleItemCount == 0);
             var content_rows = Mathf.Max(1, VisibleItemCount);
+            var has_vessel = selected_vessel != null;
+            vessel_controls.gameObject.SetActive(has_vessel);
+
+            if (has_vessel)
+            {
+                vessel_route.text =
+                    $"현재 호선  {selected_vessel.Route.DisplayName}";
+                vessel_controls.anchoredPosition = new Vector2(
+                    vessel_controls.anchoredPosition.x,
+                    -HeaderHeight - content_rows * RowHeight);
+            }
+
             panel.sizeDelta = new Vector2(
                 panel.sizeDelta.x,
-                HeaderHeight + content_rows * RowHeight + BottomPadding);
+                HeaderHeight
+                + content_rows * RowHeight
+                + BottomPadding
+                + (has_vessel ? VesselControlsHeight : 0f));
         }
 
         InventoryItemRowView GetRow(int index)
@@ -155,6 +201,16 @@ namespace Canel.Game.PrototypeUI
             PrototypeUiFont.ApplyTo(row.gameObject);
             rows.Add(row);
             return row;
+        }
+
+        void RequestRouteChange()
+        {
+            RouteChangeRequested?.Invoke(selected_vessel);
+        }
+
+        void RequestDestroy()
+        {
+            DestroyRequested?.Invoke(selected_vessel);
         }
     }
 }

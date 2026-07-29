@@ -23,6 +23,7 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] PortStopButtonView stop_prefab;
         [SerializeField] UiButtonView reverse_button;
         [SerializeField] UiButtonView add_vessel_button;
+        [SerializeField] UiButtonView delete_route_button;
         [SerializeField] CargoRuleModalView cargo_modal;
 
         readonly List<PortStopButtonView> stops = new();
@@ -39,6 +40,7 @@ namespace Canel.Game.PrototypeUI
             state = ui_state;
             reverse_button.Button.onClick.AddListener(ReverseRoute);
             add_vessel_button.Button.onClick.AddListener(RequestAddVessel);
+            delete_route_button.Button.onClick.AddListener(DeleteRoute);
             state.ModeChanged += OnModeChanged;
             state.RouteSelected += OnRouteSelected;
             state.CargoRulesChanged += Refresh;
@@ -182,6 +184,20 @@ namespace Canel.Game.PrototypeUI
         void RequestAddVessel()
         {
             AddVesselRequested?.Invoke(state.SelectedRoute);
+        }
+
+        void DeleteRoute()
+        {
+            var route = state.SelectedRoute;
+            var result = world.Application.Execute(
+                new DeleteRouteCommand(route.Id.Value));
+            status.text = result.Message;
+
+            if (!result.Succeeded)
+                return;
+
+            state.SelectRoute(null);
+            state.NotifyRoutesChanged();
         }
 
         void RefreshVesselButton()
