@@ -25,7 +25,7 @@ namespace Canel.Game.PrototypeUI.Editor
         const string UiGlyphs =
             "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 "
             + "[]()+-x/:,.<>"
-            + "버튼 검색 화물 호선 운행 선박 척 항구 규칙 아이템 적재 "
+            + "버튼 검색 화물 호선 운행 선박 척 항구 규칙 아이템 선적 "
             + "광산 육지 수면 첫 제련 구리 수출선 출항 전 목표량 투입 "
             + "수출 제한 시간 제어 기본 건설 모드 색상 숨김 운영 상태 확인 "
             + "경로 타일 클릭 중첩 반복 선택 건물 맵 배치 목록 또는 신규 추가 "
@@ -33,7 +33,7 @@ namespace Canel.Game.PrototypeUI.Editor
             + "자원 생산 물류 일반 수로 순서대로 직전 인접 이미 포함 시작점 완료 "
             + "화물 규칙을 편집합니다 왕복 순환 신규 배속 남은 실패 성공 전체 접기 "
             + "호선 이름 입력 생성할 설정할 한 칸 되돌리기 생성 "
-            + "개까지 남기고 하역 보유 필요 상세 설명 ESC 취소 "
+            + "개까지 남기고 하적 보유 필요 상세 설명 ESC 취소 "
             + "인접 지형 원료 채굴 재고 저장 소비 운송 사이 환적 거점 구성 "
             + "의 를 할 르 업";
 
@@ -913,7 +913,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 button_prefab,
                 root.transform,
                 "Operation",
-                "적재",
+                "선적",
                 Vector2.zero,
                 new Vector2(138f, 38f));
             SetRect(
@@ -1552,7 +1552,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var columns = CreateText(
                 "Columns",
                 panel.transform,
-                "사용   화물 규칙 · 작업 버튼을 눌러 적재/하역 전환",
+                "사용   화물 규칙 · 작업 버튼을 눌러 선적/하적 전환",
                 12,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,

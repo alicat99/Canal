@@ -100,9 +100,9 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 
 호선을 선택하면 화면 아래에 호선 이름과 항구 순서가 표시되어야 한다.
 각 항구 버튼의 화물 규칙은 품목 아이콘으로 요약되며, 아이콘 오른쪽 아래의
-`+`는 선박 적재, `-`는 선박 하역을 뜻한다. 규칙이 없으면 `화물 규칙 없음`을
-표시한다. 항구 버튼을 눌러 연 편집 행에도 같은 아이콘과 적재·하역 기호가
-표시되고, 적재·하역 버튼을 바꾸면 기호 색과 부호가 함께 갱신되어야 한다.
+`+`는 선박 선적, `-`는 선박 하적을 뜻한다. 규칙이 없으면 `화물 규칙 없음`을
+표시한다. 항구 버튼을 눌러 연 편집 행에도 같은 아이콘과 선적·하적 기호가
+표시되고, 선적·하적 버튼을 바꾸면 기호 색과 부호가 함께 갱신되어야 한다.
 선택 호선의 각 항구에는 전체 지름 `0.5` 안에 두께 `0.1`의 호선색 외곽선과
 흰 중심을 가진 원형 마커가 표시되어야 한다. 흰 중심에는 하단 항구 순서
 목록과 같은 호출 순서 번호가 Cafe24 TMP의 짙은 회색 텍스트로 표시되어야
@@ -110,9 +110,9 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 부드럽게 원래 크기로 커져야 한다.
 `진행 방향 반전`은 `SetRouteCommand`를 통해 타일 순서를 반대로 저장하고 기존
 항구 호출은 같은 호선 ID를 계속 참조해야 한다. 항구 버튼을 누르면 화물 규칙
-팝업이 열린다. 각 행은 `[아이템]을 [수량]개까지 적재` 또는
-`[아이템]을 [수량]개까지 남기고 하역` 문장으로 표시한다. 작업 버튼으로
-적재·하역을 전환하고 수량 하나를 바꾼 뒤 `저장`을 누르면
+팝업이 열린다. 각 행은 `[아이템]을 [수량]개까지 선적` 또는
+`[아이템]을 [수량]개까지 남기고 하적` 문장으로 표시한다. 작업 버튼으로
+선적·하적을 전환하고 수량 하나를 바꾼 뒤 `저장`을 누르면
 `SetCargoRulesCommand` 검증을 거쳐 해당 항구 호출에 반영되어야 한다.
 
 건설 모드에서는 오른쪽 패널에 `자원`, `생산`, `물류` 대분류 탭과 해당
@@ -200,7 +200,7 @@ Sprite를 사용한다. 빌더의 `ApplyRounded`가 모든 Image를 `Sliced`로 
 순서대로 표시한다. `CargoRuleModalView`는 각 품목을
 `CargoRuleEditorRow.prefab`으로 만들고 저장 시 아래처럼 Command를 실행한다.
 `ItemIcon.prefab`은 아이템 ID를 `PrototypeItemIconProvider`에 전달해 공통
-아이콘을 표시하고, `CargoRuleBadge.prefab`은 이 아이콘에 적재·하역 부호를
+아이콘을 표시하고, `CargoRuleBadge.prefab`은 이 아이콘에 선적·하적 부호를
 덧붙인다.
 
 ```csharp
@@ -236,7 +236,7 @@ application.Execute(
 | `UiInputFieldView.cs` | 공통 검색 입력 필드 접근 |
 | `UiProgressBar.cs` | 0~1 진행률과 애니메이션·즉시 반영 방식 지원 |
 | `ItemIconView.cs` | 공통 아이템 ID를 카탈로그 Sprite로 표시 |
-| `CargoRuleBadgeView.cs` | 아이템 아이콘과 적재·하역 부호를 한 배지로 표시 |
+| `CargoRuleBadgeView.cs` | 아이템 아이콘과 선적·하적 부호를 한 배지로 표시 |
 | `InventoryItemRowView.cs` | 월드 재고 팝업의 아이템 아이콘·이름·수량 행 표시 |
 | `WorldInventoryPopupView.cs` | 선택 선박을 추적하거나 건물 위에 고정되는 읽기 전용 재고 팝업 |
 | `UiAnimatedVisibility.cs` | 패널의 페이드·슬라이드·스케일 전환 |
@@ -259,7 +259,7 @@ application.Execute(
 | `RouteOverlayView.cs` | 호선별 월드 경로와 열린 생성 초안의 길이·항구 마커 애니메이션 |
 | `PortStopButtonView.cs` | 항구 순서 버튼의 이름과 화물 규칙 요약 표시 |
 | `RouteStopPanelView.cs` | 선택 호선의 항구 순서와 경로 반전 조작 |
-| `CargoRuleEditorRowView.cs` | 품목별 적재 목표량 또는 하역 후 잔량을 문장형 단일 입력으로 편집 |
+| `CargoRuleEditorRowView.cs` | 품목별 선적 목표량 또는 하적 후 잔량을 문장형 단일 입력으로 편집 |
 | `CargoRuleModalView.cs` | 항구 호출의 화물 규칙 편집과 Command 실행 |
 | `BuildingDetailCostView.cs` | 건설 재료 아이콘과 현재 보유량·필요량 표시 |
 | `BuildingDetailPanelView.cs` | 선택 건물 스프라이트, 이름, 설명과 건설 재료 상세 표시 |

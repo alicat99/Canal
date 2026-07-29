@@ -66,8 +66,8 @@ namespace Canel.Game.PrototypeUI
             item_badge.Bind(item.Id, operation);
             operation_button.SetLabel(
                 operation == CargoOperation.Load
-                    ? "적재"
-                    : "남기고 하역");
+                    ? "선적"
+                    : "남기고 하적");
             operation_button.SetSelected(operation == CargoOperation.Unload);
         }
 

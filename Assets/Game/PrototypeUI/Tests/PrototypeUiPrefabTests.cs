@@ -193,6 +193,10 @@ namespace Canel.Game.PrototypeUI.Tests
                     .GetComponent<UiInputFieldView>().InputField.text,
                 Is.EqualTo("2"));
             Assert.That(
+                instance.transform.Find("Operation/Label")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("남기고 하적"));
+            Assert.That(
                 instance.GetComponentInChildren<ItemIconView>().Image.sprite,
                 Is.Not.Null);
             Assert.That(
@@ -230,6 +234,10 @@ namespace Canel.Game.PrototypeUI.Tests
                 instance.transform.Find("Target Amount")
                     .GetComponent<UiInputFieldView>().InputField.text,
                 Is.EqualTo("7"));
+            Assert.That(
+                instance.transform.Find("Operation/Label")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("선적"));
 
             Object.DestroyImmediate(instance);
         }
