@@ -14,6 +14,16 @@
 
 각 시스템은 Unity 장면 없이 실행 가능한 단위 테스트를 제공한다. 특히 반복 타일 경로, 왕복 경로, 최소·최대 적하 조건, 재고 부족, 정박 타일 점유, 동일 방향 추종, 반대 방향 감속, 합류 라운드 로빈 및 다중 항구 공유 재고를 테스트한다.
 
+## Codex Unity 작업
+
+Unity MCP의 에셋 새로고침이나 도메인 리로드 대기가 60초를 넘기거나
+`ping not answered`가 반환되면, 먼저 Computer Use로 Unity 창에 외부 파일 변경
+확인 대화상자가 떠 있는지 확인한다. `The open scene(s) have been modified
+externally` 대화상자가 있고 디스크의 Scene 변경이 현재 작업에서 만든 것이라면
+`Reload`를 선택한 뒤 MCP 작업을 재시도한다. 저장되지 않은 사용자 Scene 변경을
+덮을 가능성이 있으면 `Reload`나 `Ignore`를 임의로 선택하지 않고 사용자에게
+확인한다.
+
 ## 기능 단위 폴더
 
 코드 작업 전에 `Assets/README.md`를 읽고 파일 및 네임스페이스 컨벤션을 확인한다.
