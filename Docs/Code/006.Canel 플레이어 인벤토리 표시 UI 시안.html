@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canel 플레이어 인벤토리 표시 UI 시안</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --cream: #FDF0D5;
+      --surface: #fffaf0;
+      --surface-strong: #fffdf8;
+      --line: #ddc9a1;
+      --line-soft: #eadbbd;
+      --ink: #334640;
+      --muted: #718079;
+      --teal: #249D8F;
+      --teal-soft: #d9eee8;
+      --coral: #E76F51;
+      --coral-soft: #f8d9ce;
+      --gold: #E9C46A;
+      --gold-soft: #f8e9bc;
+      --blue: #6ea5bd;
+      --land: #9CD77E;
+      --water: #59c8ec;
+      --water-deep: #279ed7;
+      --shadow: 0 22px 64px rgb(76 57 28 / 22%);
+      font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% -12%, rgb(36 157 143 / 18%), transparent 36rem),
+        linear-gradient(180deg, #fff9eb, #eed7aa);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    .page {
+      width: min(1500px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 64px;
+    }
+
+    .document-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--teal);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1;
+      letter-spacing: -.045em;
+    }
+
+    .description {
+      max-width: 760px;
+      margin: 11px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .prototype-badge {
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgb(253 240 213 / 84%);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .mockup-frame {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--cream);
+      box-shadow: var(--shadow);
+    }
+
+    .game {
+      position: relative;
+      min-width: 1120px;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        linear-gradient(rgb(49 68 63 / 5%) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(49 68 63 / 5%) 1px, transparent 1px),
+        var(--land);
+      background-size: 28px 28px;
+    }
+
+    .canal {
+      position: absolute;
+      border: 9px solid white;
+      background:
+        linear-gradient(165deg, transparent 34%, rgb(255 255 255 / 38%) 35% 45%, transparent 46%),
+        linear-gradient(180deg, var(--water), var(--water-deep));
+      box-shadow: inset 0 0 0 5px rgb(116 218 247 / 68%);
+    }
+
+    .canal.one {
+      left: 7%;
+      bottom: 12%;
+      width: 49%;
+      height: 23%;
+      border-radius: 74px;
+    }
+
+    .canal.two {
+      top: 17%;
+      right: 7%;
+      width: 34%;
+      height: 17%;
+      border-radius: 60px;
+    }
+
+    .canal.three {
+      right: 23%;
+      bottom: 17%;
+      width: 15%;
+      height: 43%;
+      border-radius: 60px;
+    }
+
+    .building {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border: 2px solid rgb(51 70 64 / 72%);
+      border-radius: 12px;
+      background: var(--gold);
+      box-shadow: 0 6px 0 rgb(51 70 64 / 18%);
+    }
+
+    .building::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -9px;
+      translate: -50% 0;
+      border: 6px solid transparent;
+      border-top-color: #263632;
+    }
+
+    .building.b1 { left: 14%; bottom: 31%; }
+    .building.b2 { left: 28%; bottom: 31%; background: var(--coral); }
+    .building.b3 { right: 29%; bottom: 27%; background: var(--teal); }
+    .building.b4 { right: 16%; top: 30%; background: #8fa4aa; }
+
+    .export-card,
+    .mode-rail,
+    .inventory {
+      border: 1px solid rgb(51 70 64 / 13%);
+      background: rgb(255 250 240 / 96%);
+      box-shadow: 0 12px 34px rgb(57 62 44 / 14%);
+      backdrop-filter: blur(12px);
+    }
+
+    .export-card {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 250px;
+      padding: 14px;
+      border-radius: 15px;
+    }
+
+    .export-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .export-head strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .export-head small {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .order-chip {
+      padding: 5px 7px;
+      border-radius: 7px;
+      background: var(--gold-soft);
+      color: #705b21;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .export-row {
+      display: grid;
+      grid-template-columns: 20px 1fr auto;
+      align-items: center;
+      gap: 6px;
+      margin-top: 11px;
+      font-size: 10px;
+    }
+
+    .export-row img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+    }
+
+    .progress {
+      grid-column: 2 / 4;
+      height: 4px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #eadfc8;
+    }
+
+    .progress i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--teal);
+    }
+
+    .export-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .export-now {
+      flex: 1;
+      border: 0;
+      border-radius: 8px;
+      padding: 7px;
+      background: var(--teal);
+      color: white;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .time {
+      color: #a26b48;
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mode-rail {
+      position: absolute;
+      top: 42%;
+      left: 16px;
+      display: grid;
+      gap: 6px;
+      width: 56px;
+      padding: 6px;
+      border-radius: 13px;
+    }
+
+    .mode-rail button {
+      height: 42px;
+      border: 0;
+      border-radius: 9px;
+      background: #f7e9ca;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .mode-rail button:first-child {
+      background: var(--teal-soft);
+      color: #14766d;
+    }
+
+    .inventory {
+      position: absolute;
+      z-index: 20;
+      top: 16px;
+      left: 50%;
+      width: min(760px, calc(100% - 590px));
+      min-width: 570px;
+      translate: -50% 0;
+      overflow: hidden;
+      border-radius: 17px;
+      transition:
+        width .26s ease,
+        border-radius .26s ease,
+        box-shadow .26s ease;
+    }
+
+    .inventory.expanded {
+      width: min(850px, calc(100% - 410px));
+      border-radius: 20px;
+      box-shadow: 0 26px 70px rgb(57 62 44 / 28%);
+    }
+
+    .inventory-head {
+      display: flex;
+      align-items: center;
+      min-height: 46px;
+      padding: 8px 10px 8px 14px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .inventory-title {
+      min-width: 172px;
+    }
+
+    .inventory-title strong {
+      display: block;
+      font-size: 13px;
+      letter-spacing: -.02em;
+    }
+
+    .inventory-title span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .capacity {
+      display: grid;
+      grid-template-columns: auto 92px auto;
+      align-items: center;
+      gap: 7px;
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .capacity-bar {
+      height: 5px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #eadfc8;
+    }
+
+    .capacity-bar i {
+      display: block;
+      width: 71%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--teal);
+    }
+
+    .expand-button {
+      width: 30px;
+      height: 30px;
+      margin-left: 10px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--cream);
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 900;
+      transition: rotate .22s ease, background .2s ease;
+    }
+
+    .inventory.expanded .expand-button {
+      rotate: 180deg;
+      background: var(--teal-soft);
+    }
+
+    .compact-list {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(72px, 1fr)) 52px;
+      gap: 6px;
+      padding: 8px 10px 10px;
+    }
+
+    .compact-item {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      align-items: center;
+      min-width: 0;
+      padding: 5px 7px;
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      background: var(--surface-strong);
+    }
+
+    .compact-item img,
+    .item-icon {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+    }
+
+    .compact-item span {
+      min-width: 0;
+    }
+
+    .compact-item small {
+      display: block;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 8px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .compact-item b {
+      display: block;
+      margin-top: 1px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .more-count {
+      display: grid;
+      place-items: center;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      color: var(--teal);
+      background: var(--teal-soft);
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .inventory-drawer {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height .32s ease, opacity .2s ease;
+    }
+
+    .inventory.expanded .inventory-drawer {
+      max-height: 430px;
+      opacity: 1;
+    }
+
+    .inventory.expanded .compact-list {
+      display: none;
+    }
+
+    .drawer-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px 8px;
+    }
+
+    .search {
+      flex: 1;
+      height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+      padding: 0 11px;
+      color: var(--ink);
+      background: white;
+      font-size: 10px;
+    }
+
+    .search:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgb(36 157 143 / 13%);
+    }
+
+    .filter {
+      height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 0 10px;
+      background: var(--cream);
+      cursor: pointer;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .filter.active {
+      border-color: var(--teal);
+      color: #14766d;
+      background: var(--teal-soft);
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding: 0 12px 13px;
+    }
+
+    .item-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid var(--line-soft);
+      border-radius: 12px;
+      background: var(--surface-strong);
+      transition: translate .18s ease, box-shadow .18s ease;
+    }
+
+    .item-card:hover {
+      translate: 0 -2px;
+      box-shadow: 0 7px 18px rgb(66 60 39 / 12%);
+    }
+
+    .item-card.hidden {
+      display: none;
+    }
+
+    .icon-shell {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--cream);
+    }
+
+    .letter-icon {
+      display: grid;
+      place-items: center;
+      width: 27px;
+      height: 27px;
+      border: 2px solid rgb(51 70 64 / 62%);
+      border-radius: 8px;
+      color: var(--ink);
+      background: var(--icon, var(--gold));
+      font-size: 9px;
+      font-weight: 900;
+    }
+
+    .item-meta {
+      min-width: 0;
+    }
+
+    .item-name {
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 9px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-quantity {
+      margin-top: 1px;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-unit {
+      margin-left: 2px;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 600;
+    }
+
+    .item-tags {
+      grid-column: 1 / 3;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-height: 17px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      padding: 3px 5px;
+      border-radius: 5px;
+      font-size: 8px;
+      font-weight: 800;
+    }
+
+    .tag.export {
+      color: #14766d;
+      background: var(--teal-soft);
+    }
+
+    .tag.build {
+      color: #9a503c;
+      background: var(--coral-soft);
+    }
+
+    .tag.incoming {
+      color: #775f19;
+      background: var(--gold-soft);
+    }
+
+    .inventory-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 38px;
+      padding: 7px 12px;
+      border-top: 1px solid var(--line-soft);
+      background: #fbefd7;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .demo-build {
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 9px;
+      color: white;
+      background: var(--coral);
+      cursor: pointer;
+      font-size: 9px;
+      font-weight: 900;
+    }
+
+    .toast {
+      position: absolute;
+      z-index: 40;
+      left: 50%;
+      bottom: 24px;
+      translate: -50% 18px;
+      padding: 9px 13px;
+      border-radius: 10px;
+      color: white;
+      background: rgb(51 70 64 / 92%);
+      box-shadow: 0 10px 24px rgb(31 41 37 / 22%);
+      opacity: 0;
+      pointer-events: none;
+      font-size: 10px;
+      transition: opacity .2s ease, translate .2s ease;
+    }
+
+    .toast.show {
+      translate: -50% 0;
+      opacity: 1;
+    }
+
+    .notes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .note {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgb(255 250 240 / 76%);
+    }
+
+    .note b {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--teal);
+      font-size: 12px;
+    }
+
+    .note p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    @media (max-width: 840px) {
+      .document-head {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .notes {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="document-head">
+      <div>
+        <p class="eyebrow">Player inventory / UI draft 01</p>
+        <h1>플레이어 인벤토리 표시 시안</h1>
+        <p class="description">
+          수출항 공용 재고가 건설 비용과 수출 요구량에 동시에 쓰인다는 점을 명확히 보여준다.
+          평소에는 여러 품목을 한 줄에서 빠르게 훑고, 펼치면 모든 품목과 현재 사용처를 한 번에 비교한다.
+        </p>
+      </div>
+      <div class="prototype-badge">상단 중앙 스트립 + 확장 그리드</div>
+    </header>
+
+    <section class="mockup-frame" aria-label="플레이어 인벤토리 게임 UI 시안">
+      <div class="game">
+        <div class="canal one"></div>
+        <div class="canal two"></div>
+        <div class="canal three"></div>
+        <div class="building b1"></div>
+        <div class="building b2"></div>
+        <div class="building b3"></div>
+        <div class="building b4"></div>
+
+        <aside class="export-card">
+          <div class="export-head">
+            <span>
+              <strong>원료 구리</strong>
+              <small>수출 요청 전에는 공용 재고 유지</small>
+            </span>
+            <span class="order-chip">수출 1 / 3</span>
+          </div>
+          <div class="export-row">
+            <img src="../../Assets/Game/Prototype/TileVisuals/Resources/PrototypeTileVisuals/ItemCopperOre.png" alt="">
+            <span>구리 원석</span>
+            <b>17 / 8</b>
+            <div class="progress"><i></i></div>
+          </div>
+          <div class="export-actions">
+            <button class="export-now">수출하기</button>
+            <span class="time">제한 00:42</span>
+          </div>
+        </aside>
+
+        <nav class="mode-rail" aria-label="게임 모드">
+          <button>기본</button>
+          <button>호선</button>
+          <button>건설</button>
+        </nav>
+
+        <section class="inventory" id="inventory">
+          <header class="inventory-head">
+            <div class="inventory-title">
+              <strong>플레이어 인벤토리</strong>
+              <span>수출항 공용 재고 · 건설과 수출에 사용</span>
+            </div>
+            <div class="capacity">
+              <span>용량</span>
+              <span class="capacity-bar"><i></i></span>
+              <b>354 / 500</b>
+            </div>
+            <button class="expand-button" id="expandButton" aria-expanded="false" aria-label="인벤토리 펼치기">⌄</button>
+          </header>
+
+          <div class="compact-list">
+            <div class="compact-item">
+              <img src="../../Assets/Game/Prototype/TileVisuals/Resources/PrototypeTileVisuals/ItemCopperOre.png" alt="">
+              <span><small>구리 원석</small><b data-item="구리 원석">17</b></span>
+            </div>
+            <div class="compact-item">
+              <img src="../../Assets/Game/Prototype/TileVisuals/Resources/PrototypeTileVisuals/ItemRefinedCopper.png" alt="">
+              <span><small>제련 구리</small><b data-item="제련 구리">5</b></span>
+            </div>
+            <div class="compact-item">
+              <img src="../../Assets/Game/Prototype/TileVisuals/Resources/PrototypeTileVisuals/ItemCoal.png" alt="">
+              <span><small>석탄</small><b data-item="석탄">12</b></span>
+            </div>
+            <div class="compact-item">
+              <span class="letter-icon" style="--icon:#d99d68">목</span>
+              <span><small>목재</small><b>86</b></span>
+            </div>
+            <div class="compact-item">
+              <span class="letter-icon" style="--icon:#aeb5ad">석</span>
+              <span><small>석재</small><b>143</b></span>
+            </div>
+            <div class="compact-item">
+              <span class="letter-icon" style="--icon:#91a7b3">철</span>
+              <span><small>철재</small><b>48</b></span>
+            </div>
+            <div class="more-count">+6</div>
+          </div>
+
+          <div class="inventory-drawer">
+            <div class="drawer-tools">
+              <input class="search" id="search" type="search" placeholder="아이템 검색" aria-label="아이템 검색">
+              <button class="filter active" data-filter="all">전체 12</button>
+              <button class="filter" data-filter="export">수출 사용</button>
+              <button class="filter" data-filter="build">건설 사용</button>
+            </div>
+
+            <div class="item-grid" id="itemGrid">
+              <article class="item-card" data-name="구리 원석" data-uses="export build">
+                <span class="icon-shell"><img class="item-icon" src="../../Assets/Game/Prototype/TileVisuals/Resources/PrototypeTileVisuals/ItemCopperOre.png" alt=""></span>
+                <span class="item-meta"><span class="item-name">구리 원석</span><span class="item-quantity" data-item="구리 원석">17</span><span class="item-unit">개</span></span>
+                <span class="item-tags"><span class="tag export">현재 수출 8</span><span class="tag build">채굴장 2</span></span>
+              </article>
+              <article class="item-card" data-name="제련 구리" data-uses="export build">
+                <span class="icon-shell"><img class="item-icon" src="../../Assets/Game/Prototype/TileVisuals/Resources/PrototypeTileVisuals/ItemRefinedCopper.png" alt=""></span>
+                <span class="item-meta"><span class="item-name">제련 구리</span><span class="item-quantity" data-item="제련 구리">5</span><span class="item-unit">개</span></span>
+                <span class="item-tags"><span class="tag export">다음 수출 4</span><span class="tag build">창고 2</span></span>
+              </article>
+              <article class="item-card" data-name="석탄" data-uses="build">
+                <span class="icon-shell"><img class="item-icon" src="../../Assets/Game/Prototype/TileVisuals/Resources/PrototypeTileVisuals/ItemCoal.png" alt=""></span>
+                <span class="item-meta"><span class="item-name">석탄</span><span class="item-quantity" data-item="석탄">12</span><span class="item-unit">개</span></span>
+                <span class="item-tags"><span class="tag build">제련소 2</span><span class="tag incoming">+3 예상</span></span>
+              </article>
+              <article class="item-card" data-name="목재" data-uses="build">
+                <span class="icon-shell"><span class="letter-icon" style="--icon:#d99d68">목</span></span>
+                <span class="item-meta"><span class="item-name">목재</span><span class="item-quantity">86</span><span class="item-unit">개</span></span>
+                <span class="item-tags"><span class="tag build">부두 12</span></span>
+              </article>
+              <article class="item-card" data-name="석재" data-uses="build">
+                <span class="icon-shell"><span class="letter-icon" style="--icon:#aeb5ad">석</span></span>
+                <span class="item-meta"><span class="item-name">석재</span><span class="item-quantity">143</span><span class="item-unit">개</span></span>
+                <span class="item-tags"><span class="tag build">창고 8</span></span>
+              </article>
+              <article class="item-card" data-name="철광석" data-uses="export">
+                <span class="icon-shell"><span class="letter-icon" style="--icon:#91a7b3">철</span></span>
+                <span class="item-meta"><span class="item-name">철광석</span><span class="item-quantity">48</span><span class="item-unit">개</span></span>
+                <span class="item-tags"><span class="tag export">수출 후보</span></span>
+              </article>
+              <article class="item-card" data-name="강철" data-uses="export build">
+                <span class="icon-shell"><span class="letter-icon" style="--icon:#7f919a">강</span></span>
+                <span class="item-meta"><span class="item-name">강철</span><span class="item-quantity">21</span><span class="item-unit">개</span></span>
+                <span class="item-tags"><span class="tag export">다음 수출 12</span><span class="tag build">조선소 6</span></span>
+              </article>
+              <article class="item-card" data-name="모래" data-uses="">
+                <span class="icon-shell"><span class="letter-icon" style="--icon:#e4c786">모</span></span>
+                <span class="item-meta"><span class="item-name">모래</span><span class="item-quantity">9</span><span class="item-unit">개</span></span>
+                <span class="item-tags"><span class="tag incoming">+5 예상</span></span>
+              </article>
+              <article class="item-card" data-name="유리" data-uses="build">
+                <span class="icon-shell"><span class="letter-icon" style="--icon:#8fd1cf">유</span></span>
+                <span class="item-meta"><span class="item-name">유리</span><span class="item-quantity">4</span><span class="item-unit">개</span></span>
+                <span class="item-tags"><span class="tag build">관제소 4</span></span>
+              </article>
+              <article class="item-card" data-name="기계 부품" data-uses="export build">
+                <span class="icon-shell"><span class="letter-icon" style="--icon:#d7a9c6">기</span></span>
+                <span class="item-meta"><span class="item-name">기계 부품</span><span class="item-quantity">31</span><span class="item-unit">개</span></span>
+                <span class="item-tags"><span class="tag export">수출 후보</span><span class="tag build">공장 5</span></span>
+              </article>
+              <article class="item-card" data-name="연료" data-uses="export">
+                <span class="icon-shell"><span class="letter-icon" style="--icon:#e4aa61">연</span></span>
+                <span class="item-meta"><span class="item-name">연료</span><span class="item-quantity">7</span><span class="item-unit">개</span></span>
+                <span class="item-tags"><span class="tag export">다음 수출 6</span></span>
+              </article>
+              <article class="item-card" data-name="도구" data-uses="build">
+                <span class="icon-shell"><span class="letter-icon" style="--icon:#b6a3d5">도</span></span>
+                <span class="item-meta"><span class="item-name">도구</span><span class="item-quantity">6</span><span class="item-unit">개</span></span>
+                <span class="item-tags"><span class="tag build">채굴장 1</span></span>
+              </article>
+            </div>
+
+            <footer class="inventory-foot">
+              <span>수출 요구량은 예약 재고가 아닙니다. 수출하기 전까지 건설에 사용할 수 있습니다.</span>
+              <button class="demo-build" id="demoBuild">제련소 건설 시연 · 구리 4 / 석탄 2</button>
+            </footer>
+          </div>
+        </section>
+
+        <div class="toast" id="toast" role="status">제련소 건설: 구리 원석 4, 석탄 2를 사용했습니다.</div>
+      </div>
+    </section>
+
+    <section class="notes">
+      <article class="note">
+        <b>평소에는 밀도 높게</b>
+        <p>가장 자주 쓰는 여섯 품목을 이름·아이콘·수량으로 고정 노출하고 나머지 수를 알려, 패널을 열지 않아도 주요 자원을 비교한다.</p>
+      </article>
+      <article class="note">
+        <b>사용처를 색으로 구분</b>
+        <p>청록은 현재·예정 수출 수요, 코랄은 건설 비용, 골드는 유입 예측이다. 수출 수요는 예약이 아님을 하단 문구로 분명히 한다.</p>
+      </article>
+      <article class="note">
+        <b>많아져도 탐색 가능</b>
+        <p>확장 시 4열 그리드, 검색과 사용처 필터를 제공한다. 카드 위치는 고정되어 수량 자릿수가 달라져도 한눈에 세로 비교할 수 있다.</p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const inventory = document.querySelector("#inventory");
+    const expandButton = document.querySelector("#expandButton");
+    const search = document.querySelector("#search");
+    const filters = [...document.querySelectorAll(".filter")];
+    const cards = [...document.querySelectorAll(".item-card")];
+    const toast = document.querySelector("#toast");
+    let activeFilter = "all";
+    let built = false;
+
+    function setExpanded(expanded) {
+      inventory.classList.toggle("expanded", expanded);
+      expandButton.setAttribute("aria-expanded", String(expanded));
+      expandButton.setAttribute("aria-label", expanded ? "인벤토리 접기" : "인벤토리 펼치기");
+    }
+
+    function applyFilter() {
+      const query = search.value.trim().toLowerCase();
+      cards.forEach(card => {
+        const matchesName = card.dataset.name.toLowerCase().includes(query);
+        const matchesUse = activeFilter === "all" || card.dataset.uses.split(" ").includes(activeFilter);
+        card.classList.toggle("hidden", !matchesName || !matchesUse);
+      });
+    }
+
+    expandButton.addEventListener("click", () => {
+      setExpanded(!inventory.classList.contains("expanded"));
+    });
+
+    search.addEventListener("input", applyFilter);
+
+    filters.forEach(button => {
+      button.addEventListener("click", () => {
+        filters.forEach(candidate => candidate.classList.remove("active"));
+        button.classList.add("active");
+        activeFilter = button.dataset.filter;
+        applyFilter();
+      });
+    });
+
+    document.querySelector("#demoBuild").addEventListener("click", () => {
+      if (built) return;
+      built = true;
+      const changes = { "구리 원석": 13, "석탄": 10 };
+      Object.entries(changes).forEach(([name, value]) => {
+        document.querySelectorAll(`[data-item="${name}"]`).forEach(node => {
+          node.animate(
+            [{ transform: "translateY(-5px)", color: "#E76F51" }, { transform: "translateY(0)", color: "inherit" }],
+            { duration: 420, easing: "ease-out" }
+          );
+          node.textContent = value;
+        });
+      });
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    });
+
+    document.addEventListener("click", event => {
+      if (!inventory.contains(event.target) && inventory.classList.contains("expanded")) {
+        setExpanded(false);
+      }
+    });
+  </script>
+</body>
+</html>
