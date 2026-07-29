@@ -339,10 +339,11 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
-        public void TileVisualCatalog_CoversPrototypeResourceAndBuildingIds()
+        public void TileVisualCatalog_CoversPrototypeItemResourceAndBuildingIds()
         {
             var catalog = Resources.Load<PrototypeTileVisualCatalog>(
                 PrototypeTileVisualCatalog.ResourcePath);
+            var item_ids = new[] { "copper_ore", "refined_copper", "coal" };
             var resource_ids = new[] { "copper_ore", "coal" };
             var building_ids = new[]
             {
@@ -359,6 +360,15 @@ namespace Canel.Game.Prototype.Tests
             };
 
             Assert.That(catalog, Is.Not.Null);
+
+            foreach (var id in item_ids)
+            {
+                var sprite = catalog.GetItem(id);
+                Assert.That(sprite, Is.Not.Null, id);
+                Assert.That(sprite.texture.width, Is.EqualTo(256), id);
+                Assert.That(sprite.texture.height, Is.EqualTo(256), id);
+                Assert.That(sprite.pixelsPerUnit, Is.EqualTo(256f), id);
+            }
 
             foreach (var id in resource_ids)
                 Assert.That(catalog.GetResource(id), Is.Not.Null, id);

@@ -109,12 +109,15 @@ clock.Advance(frame_seconds);
 선박의 누적 승인 이동량이 시간 구간으로 기록되어 배속 중에도 속력과 경로
 순서를 보존한다. 호선 ID별 색은 `RouteColorProvider.Get(route.Id)`로 얻으며
 월드 선박과 호선 UI가 같은 색상표를 사용한다.
-`PrototypeTileVisualCatalog`는 자원·건물 ID와 Sprite의 연결을 소유한다.
+`PrototypeTileVisualCatalog`는 아이템·자원·건물 ID와 Sprite의 연결을 소유한다.
 기본 에셋은 `Resources/PrototypeTileVisualCatalog`에서 로드되며, Scene에서
 다른 카탈로그를 `PrototypeWorldView`에 연결해 교체할 수 있다. SVG 원본은
 `TileVisuals/Source`, 256×256 PNG는
 `TileVisuals/Resources/PrototypeTileVisuals`에 둔다. PNG를 다시 만들 때는
 Inkscape에서 SVG별로 `--export-width=256 --export-height=256` 옵션을 사용한다.
+`ItemCopperOre`, `ItemRefinedCopper`, `ItemCoal`은 배경이 투명한 아이템 전용
+아이콘이며 타일 배경을 포함하는 자원 Sprite와 구분해 UI와 선박 화물 표시에
+사용한다.
 호선 생성처럼 월드 입력을 강조하는 동안에는
 `PrototypeWorldView.SetVesselAlpha(0.5f)`로 외곽선과 내부색을 함께 흐리게
 표시하고, 종료 시 `SetVesselAlpha(1f)`로 복원한다.
@@ -140,9 +143,9 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `PrototypeWorldFactory.cs` | 고정 맵 콘텐츠, 생산·호선·창고·수출 구성 연결 |
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
 | `PrototypeWorldView.cs` | 맵·자원·건물 Sprite와 tick별 선박 이동 경로를 실제 GameObject로 표현 |
-| `TileVisuals/PrototypeTileVisualCatalog.cs` | 자원·건물 ID와 표시 Sprite의 데이터 기반 연결 |
+| `TileVisuals/PrototypeTileVisualCatalog.cs` | 아이템·자원·건물 ID와 표시 Sprite의 데이터 기반 연결 |
 | `TileVisuals/BuildingAppearance.cs` | 건물 회전 각도와 검은 항구 삼각형 Sprite 생성 |
-| `TileVisuals/Source/*.svg` | 2종 자원과 8종 건물 임시 Sprite의 벡터 원본 |
+| `TileVisuals/Source/*.svg` | 3종 아이템 아이콘, 2종 자원과 8종 건물 임시 Sprite의 벡터 원본 |
 | `RouteColorProvider.cs` | 월드와 UI가 공유하는 호선 ID별 안정적인 표시 색 결정 |
 | `RoundedRoutePath.cs` | 격자 경로를 공유 가능한 직선·90도 원호 요소와 가속도 기반 180도 전환 구간으로 변환 |
 | `VesselMotionPath.cs` | tick 이동량을 보간 버퍼가 있는 고정 시간 구간으로 소비하고 경로 자세 계산 |

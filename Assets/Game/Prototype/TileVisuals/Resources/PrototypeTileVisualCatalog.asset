@@ -38,3 +38,10 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 1d5f5193a6dfbf84584294a11e1acdac, type: 3}
   - id: warehouse
     sprite: {fileID: 21300000, guid: 127231fab6d3b83478772d53c05d71d2, type: 3}
+  items:
+  - id: copper_ore
+    sprite: {fileID: 21300000, guid: 67bd58773b44cea429163cce78bd3033, type: 3}
+  - id: refined_copper
+    sprite: {fileID: 21300000, guid: 9e10f42b87e135145b37b53597c9bb15, type: 3}
+  - id: coal
+    sprite: {fileID: 21300000, guid: 275ca57fab6697a4781c9777d8d29ce4, type: 3}

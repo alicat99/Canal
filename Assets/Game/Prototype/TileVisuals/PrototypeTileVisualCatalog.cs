@@ -22,6 +22,7 @@ namespace Canel.Game.Prototype
 
         [SerializeField] Entry[] resources = Array.Empty<Entry>();
         [SerializeField] Entry[] buildings = Array.Empty<Entry>();
+        [SerializeField] Entry[] items = Array.Empty<Entry>();
 
         public Sprite GetResource(string id)
         {
@@ -31,6 +32,11 @@ namespace Canel.Game.Prototype
         public Sprite GetBuilding(string id)
         {
             return Find(buildings, id);
+        }
+
+        public Sprite GetItem(string id)
+        {
+            return Find(items, id);
         }
 
         static Sprite Find(Entry[] entries, string id)
