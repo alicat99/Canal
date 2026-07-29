@@ -72,6 +72,23 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void RouteIdSequence_DoesNotReuseDeletedRouteOrdinal()
+        {
+            var state = new GameState(
+                new GridMapState(1, 1),
+                new BuildingPlacementDefinition[0],
+                new RouteDefinition[0],
+                new VesselState[0]);
+            var sequence = new RouteIdSequence(7);
+
+            var first = sequence.Next(state);
+            var second = sequence.Next(state);
+
+            Assert.That(first.Value, Is.EqualTo("player_route_7"));
+            Assert.That(second.Value, Is.EqualTo("player_route_8"));
+        }
+
+        [Test]
         public void RouteColor_IsStableForDefinitionId()
         {
             var route = Route("central_loop", new GridPosition(0, 0));

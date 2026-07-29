@@ -31,6 +31,7 @@ namespace Canel.Game.PrototypeUI
         string draft_route_name;
         bool initialized;
         bool creation_flow_active;
+        RouteIdSequence route_id_sequence;
 
         public bool IsCreating { get; private set; }
 
@@ -47,6 +48,8 @@ namespace Canel.Game.PrototypeUI
         {
             world = prototype_world;
             state = ui_state;
+            route_id_sequence = new RouteIdSequence(
+                world.GameState.Routes.Count + 1);
 
             search_field.onValueChanged.AddListener(_ => RebuildList());
             add_button.Button.onClick.AddListener(BeginCreate);
@@ -278,16 +281,7 @@ namespace Canel.Game.PrototypeUI
 
         DefinitionId FindAvailableRouteId()
         {
-            var ordinal = world.GameState.Routes.Count + 1;
-            var route_id = new DefinitionId($"player_route_{ordinal}");
-
-            while (world.GameState.TryGetRoute(route_id, out _))
-            {
-                ordinal++;
-                route_id = new DefinitionId($"player_route_{ordinal}");
-            }
-
-            return route_id;
+            return route_id_sequence.Next(world.GameState);
         }
     }
 }

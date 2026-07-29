@@ -75,6 +75,35 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void AssignVessel_ToCurrentRouteDoesNotResetTravel()
+        {
+            var map = WaterMap(2, 1);
+            var route = Route(
+                "route",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0)
+                });
+            var vessel = new VesselState(
+                "vessel-1",
+                new VesselDefinition("barge", 0.5f, 10),
+                route);
+            vessel.Advance();
+            var application = Application(
+                map,
+                new[] { route },
+                new[] { vessel });
+
+            var result = application.Execute(
+                new AssignVesselCommand("vessel-1", "route"));
+
+            Assert.That(result.Succeeded, Is.True);
+            Assert.That(vessel.TravelProgress, Is.EqualTo(0.5f));
+            Assert.That(vessel.TotalTravelDistance, Is.EqualTo(0.5f));
+        }
+
+        [Test]
         public void BuildBuilding_UsesDefinitionFootprintAndSurface()
         {
             var map = new GridMapState(3, 2);

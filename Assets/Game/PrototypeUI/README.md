@@ -259,6 +259,7 @@ application.Execute(
 | `VesselRouteModalView.cs` | 선택 선박의 현재 호선과 전체 호선 목록을 표시하고 배정 Command 실행 |
 | `VesselClickPriority.cs` | 호선 모드에서 첫 클릭은 선박, 후속 클릭은 아래 호선으로 분기 |
 | `RouteTileSnap.cs` | 포인터에서 가장 가까운 선택 호선 경로 타일 계산 |
+| `RouteIdSequence.cs` | 삭제된 호선 ID를 재사용하지 않는 플레이어 호선 ID 순번 관리 |
 | `VesselPlacementGhostView.cs` | 선박 추가 위치와 배치 가능 여부를 월드 고스트로 표시 |
 | `UiAnimatedVisibility.cs` | 패널의 페이드·슬라이드·스케일 전환 |
 | `ExportGoalCardLayout.cs` | 품목 수와 펼침 상태에 따른 카드 높이·그룹 위치 계산 |
