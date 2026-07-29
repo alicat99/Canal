@@ -30,9 +30,12 @@ namespace Canel.Game.PrototypeUI
         DefinitionId draft_route_id;
         string draft_route_name;
         bool initialized;
+        bool creation_flow_active;
 
         public bool IsCreating { get; private set; }
 
+        public event Action CreationStarted;
+        public event Action CreationEnded;
         public event Action<DefinitionId> DraftStarted;
         public event Action<
             IReadOnlyList<GridPosition>,
@@ -103,7 +106,7 @@ namespace Canel.Game.PrototypeUI
             initialized = true;
 
             if (mode != PrototypeUiMode.Routes
-                && (IsCreating || name_modal.IsOpen))
+                && creation_flow_active)
             {
                 CancelCreate();
             }
@@ -182,9 +185,14 @@ namespace Canel.Game.PrototypeUI
 
         void BeginCreate()
         {
+            if (creation_flow_active)
+                return;
+
+            creation_flow_active = true;
             state.SelectRoute(null);
             visibility.SetVisible(false);
             mode_rail.SetVisible(false);
+            CreationStarted?.Invoke();
             name_modal.Open();
         }
 
@@ -238,6 +246,9 @@ namespace Canel.Game.PrototypeUI
 
         void EndCreate()
         {
+            if (!creation_flow_active)
+                return;
+
             name_modal.Close();
             draft_panel.Hide();
             IsCreating = false;
@@ -248,6 +259,8 @@ namespace Canel.Game.PrototypeUI
             DraftEnded?.Invoke();
             mode_rail.SetVisible(true);
             visibility.SetVisible(state.Mode == PrototypeUiMode.Routes);
+            creation_flow_active = false;
+            CreationEnded?.Invoke();
         }
 
         DefinitionId FindAvailableRouteId()

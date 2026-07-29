@@ -15,11 +15,10 @@ namespace Canel.Game.PrototypeUI
         public const float RouteAlpha = 1f;
         public const float IdleRouteBrightness = 0.75f;
         public const float UnselectedRouteBrightness = 0.45f;
-        public const int RouteSortingOrder =
-            PrototypeWorldView.VesselOutlineSortingOrder - 3;
-        public const int PortMarkerSortingOrder = RouteSortingOrder + 1;
-        public const int PortMarkerTextSortingOrder =
-            PortMarkerSortingOrder + 1;
+        public const int RouteSortingOrder = 100;
+        public const int DraftRouteSortingOrder = 32763;
+        public const int PortMarkerSortingOrder = 32764;
+        public const int PortMarkerTextSortingOrder = 32765;
         public const float PortMarkerAnimationDuration = 0.24f;
         public const float PortMarkerTextBoxRatio = 0.28f;
         public const float DraftPathAnimationDuration = 0.2f;
@@ -34,6 +33,7 @@ namespace Canel.Game.PrototypeUI
         readonly List<GridPosition> draft_tiles = new();
         readonly List<Transform> port_markers = new();
         readonly Dictionary<string, DraftPortMarker> draft_port_markers = new();
+        readonly Dictionary<DefinitionId, int> route_sort_ordinals = new();
         readonly RouteTileSelection tile_selection = new();
 
         PrototypeWorld world;
@@ -82,7 +82,17 @@ namespace Canel.Game.PrototypeUI
             ClearRoutes();
 
             foreach (var route in world.GameState.Routes)
-                route_visuals.Add(CreateRoute(route));
+            {
+                if (!route_sort_ordinals.TryGetValue(
+                        route.Id,
+                        out var sort_ordinal))
+                {
+                    sort_ordinal = route_sort_ordinals.Count;
+                    route_sort_ordinals.Add(route.Id, sort_ordinal);
+                }
+
+                route_visuals.Add(CreateRoute(route, sort_ordinal));
+            }
 
             OnRouteSelected(state.SelectedRoute);
         }
@@ -107,7 +117,7 @@ namespace Canel.Game.PrototypeUI
             draft_path_filter = path_object.GetComponent<MeshFilter>();
             var renderer = path_object.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = route_material;
-            renderer.sortingOrder = RouteSortingOrder;
+            renderer.sortingOrder = DraftRouteSortingOrder;
 
             draft_port_marker_mesh = RoutePortMarkerMeshBuilder.Build(
                 world_view.CellSize,
@@ -205,7 +215,9 @@ namespace Canel.Game.PrototypeUI
             ShowPortMarkers(route);
         }
 
-        RouteVisual CreateRoute(RouteDefinition route)
+        RouteVisual CreateRoute(
+            RouteDefinition route,
+            int sort_ordinal)
         {
             var route_object = new GameObject(
                 $"Route {route.Id.Value}",
@@ -231,9 +243,17 @@ namespace Canel.Game.PrototypeUI
             route_object.GetComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = route_object.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = route_material;
-            renderer.sortingOrder = RouteSortingOrder;
+            renderer.sortingOrder =
+                GetRouteSortingOrder(sort_ordinal);
 
             return new RouteVisual(route_object, mesh, renderer, route);
+        }
+
+        public static int GetRouteSortingOrder(int sort_ordinal)
+        {
+            return Mathf.Min(
+                RouteSortingOrder + sort_ordinal,
+                DraftRouteSortingOrder - 1);
         }
 
         void ShowPortMarkers(RouteDefinition route)
@@ -435,7 +455,7 @@ namespace Canel.Game.PrototypeUI
             if (draft_path_mesh != null)
                 Destroy(draft_path_mesh);
 
-            if (points.Count < 2)
+            if (points.Count == 0)
             {
                 draft_path_mesh = null;
                 draft_path_filter.sharedMesh = null;

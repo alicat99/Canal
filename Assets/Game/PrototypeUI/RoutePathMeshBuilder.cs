@@ -26,11 +26,24 @@ namespace Canel.Game.PrototypeUI
             Color route_color,
             bool closed = true)
         {
+            var data = new MeshData();
+
+            if (points.Count == 0)
+                return data.CreateMesh();
+
+            if (!closed && points.Count == 1)
+            {
+                data.AddCircle(
+                    points[0],
+                    canal_width * RouteWidthRatio * 0.5f,
+                    route_color);
+                return data.CreateMesh();
+            }
+
             var path = new RoundedRoutePath(
                 points,
                 canal_width * CornerRadiusRatio,
                 closed);
-            var data = new MeshData();
             var route_elements = new HashSet<ElementKey>();
 
             foreach (var segment in path.Segments)
@@ -46,6 +59,12 @@ namespace Canel.Game.PrototypeUI
             }
 
             AddReversalCaps(
+                data,
+                points,
+                canal_width * RouteWidthRatio,
+                route_color,
+                closed);
+            AddOpenCaps(
                 data,
                 points,
                 canal_width * RouteWidthRatio,
@@ -87,8 +106,47 @@ namespace Canel.Game.PrototypeUI
                 canal_width * OverlapLineWidthRatio,
                 WithAlpha(Paper, route_color.a),
                 closed);
+            AddOpenOverlapCaps(
+                data,
+                points,
+                topology,
+                canal_width * OverlapLineWidthRatio,
+                WithAlpha(Paper, route_color.a),
+                closed);
 
             return data.CreateMesh();
+        }
+
+        static void AddOpenCaps(
+            MeshData data,
+            IReadOnlyList<Vector3> points,
+            float width,
+            Color color,
+            bool closed)
+        {
+            if (closed)
+                return;
+
+            data.AddCircle(points[0], width * 0.5f, color);
+            data.AddCircle(points[points.Count - 1], width * 0.5f, color);
+        }
+
+        static void AddOpenOverlapCaps(
+            MeshData data,
+            IReadOnlyList<Vector3> points,
+            RoutePathTopology topology,
+            float width,
+            Color color,
+            bool closed)
+        {
+            if (closed || topology.SegmentCount == 0)
+                return;
+
+            if (topology.IsOverlapping(0))
+                data.AddCircle(points[0], width * 0.5f, color);
+
+            if (topology.IsOverlapping(topology.SegmentCount - 1))
+                data.AddCircle(points[points.Count - 1], width * 0.5f, color);
         }
 
         static void AddReversalCaps(

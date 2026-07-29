@@ -7,6 +7,10 @@ namespace Canel.Game.Prototype
     {
         public const int Width = 36;
         public const int Height = 24;
+        public const int RouteCreationTestMinX = 23;
+        public const int RouteCreationTestMaxX = 34;
+        public const int RouteCreationTestMinY = 15;
+        public const int RouteCreationTestMaxY = 22;
 
         public static GridMapState Create()
         {
@@ -17,6 +21,7 @@ namespace Canel.Game.Prototype
             AddCoalBranch(map);
             AddPassingDemoCanal(map);
             AddMixedRouteDemoCanal(map);
+            AddRouteCreationTestBasin(map);
             AddSeaAndExportPort(map);
             AddResourcesAndTerrain(map);
 
@@ -55,6 +60,21 @@ namespace Canel.Game.Prototype
             SetVerticalWater(map, 12, 16, 19);
         }
 
+        static void AddRouteCreationTestBasin(GridMapState map)
+        {
+            for (var y = RouteCreationTestMinY;
+                 y <= RouteCreationTestMaxY;
+                 y++)
+            for (var x = RouteCreationTestMinX;
+                 x <= RouteCreationTestMaxX;
+                 x++)
+            {
+                map.SetSurface(
+                    new GridPosition(x, y),
+                    SurfaceType.Water);
+            }
+        }
+
         static void AddSeaAndExportPort(GridMapState map)
         {
             for (var y = 0; y < 2; y++)
@@ -73,7 +93,7 @@ namespace Canel.Game.Prototype
             map.SetTerrain(new GridPosition(17, 4), new DefinitionId("rock"));
             map.SetTerrain(new GridPosition(22, 8), new DefinitionId("rock"));
             map.SetTerrain(new GridPosition(28, 13), new DefinitionId("rock"));
-            map.SetTerrain(new GridPosition(31, 19), new DefinitionId("rock"));
+            map.SetTerrain(new GridPosition(21, 19), new DefinitionId("rock"));
         }
 
         static void SetHorizontalWater(GridMapState map, int first_x, int last_x, int y)

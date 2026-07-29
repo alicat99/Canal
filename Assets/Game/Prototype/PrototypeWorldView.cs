@@ -9,8 +9,8 @@ namespace Canel.Game.Prototype
 {
     public sealed class PrototypeWorldView : MonoBehaviour
     {
-        public const int VesselOutlineSortingOrder = 7;
-        public const int VesselFillSortingOrder = 8;
+        public const int VesselOutlineSortingOrder = 32766;
+        public const int VesselFillSortingOrder = 32767;
 
         [SerializeField, Min(0.1f)] float cell_size = 1f;
         [SerializeField, Range(0f, 0.2f)] float tile_gap = 0.04f;
@@ -34,6 +34,7 @@ namespace Canel.Game.Prototype
         Transform visual_root;
         Transform building_root;
         WaterSurfaceRenderer water_surface;
+        float vessel_alpha = 1f;
 
         public Bounds WorldBounds { get; private set; }
         public Vector2 FocusPoint { get; private set; }
@@ -44,6 +45,7 @@ namespace Canel.Game.Prototype
             water_surface == null ? 0 : water_surface.WaterTileCount;
         public int BuildingObjectCount { get; private set; }
         public int VesselObjectCount => vessel_visuals.Count;
+        public float VesselAlpha => vessel_alpha;
 
         public void Initialize(
             PrototypeWorld prototype_world,
@@ -104,10 +106,12 @@ namespace Canel.Game.Prototype
                 }
 
                 visual.Root.localPosition = visual.Motion.Position;
-                visual.Fill.color = VesselAppearance.ResolveFillColor(
+                var fill_color = VesselAppearance.ResolveFillColor(
                     RouteColorProvider.Get(vessel.Route.Id),
                     world.Traffic.GetStatus(vessel.InstanceId),
                     Time.unscaledTime);
+                fill_color.a = vessel_alpha;
+                visual.Fill.color = fill_color;
             }
         }
 
@@ -135,6 +139,14 @@ namespace Canel.Game.Prototype
                     vessel.TotalTravelDistance,
                     runner.Clock.TickSeconds);
             }
+        }
+
+        public void SetVesselAlpha(float alpha)
+        {
+            vessel_alpha = Mathf.Clamp01(alpha);
+
+            foreach (var visual in vessel_visuals.Values)
+                visual.SetAlpha(vessel_alpha);
         }
 
         public bool TryWorldToGrid(Vector3 world_position, out GridPosition position)
@@ -264,14 +276,14 @@ namespace Canel.Game.Prototype
                 var motion = CreateVesselMotion(vessel);
                 root.localPosition = motion.Position;
 
-                CreateSpriteObject(
+                var outline = CreateSpriteObject(
                     "Outline",
                     root,
                     Vector3.zero,
                     new Vector3(cell_size, cell_size, 1f),
                     Color.black,
                     VesselOutlineSortingOrder,
-                    VesselAppearance.OutlineSprite);
+                    VesselAppearance.OutlineSprite).GetComponent<SpriteRenderer>();
                 var fill = CreateSpriteObject(
                     "Fill",
                     root,
@@ -281,13 +293,14 @@ namespace Canel.Game.Prototype
                     VesselFillSortingOrder,
                     VesselAppearance.FillSprite).GetComponent<SpriteRenderer>();
 
-                vessel_visuals.Add(
-                    vessel.InstanceId,
-                    new VesselVisual(
-                        root,
-                        fill,
-                        vessel.Route.Id,
-                        motion));
+                var visual = new VesselVisual(
+                    root,
+                    outline,
+                    fill,
+                    vessel.Route.Id,
+                    motion);
+                visual.SetAlpha(vessel_alpha);
+                vessel_visuals.Add(vessel.InstanceId, visual);
             }
         }
 
@@ -390,20 +403,34 @@ namespace Canel.Game.Prototype
         {
             public VesselVisual(
                 Transform root,
+                SpriteRenderer outline,
                 SpriteRenderer fill,
                 DefinitionId route_id,
                 VesselMotionPath motion)
             {
                 Root = root;
+                Outline = outline;
                 Fill = fill;
                 RouteId = route_id;
                 Motion = motion;
             }
 
             public Transform Root { get; }
+            public SpriteRenderer Outline { get; }
             public SpriteRenderer Fill { get; }
             public DefinitionId RouteId { get; private set; }
             public VesselMotionPath Motion { get; private set; }
+
+            public void SetAlpha(float alpha)
+            {
+                var outline_color = Outline.color;
+                outline_color.a = alpha;
+                Outline.color = outline_color;
+
+                var fill_color = Fill.color;
+                fill_color.a = alpha;
+                Fill.color = fill_color;
+            }
 
             public void ResetMotion(
                 DefinitionId route_id,

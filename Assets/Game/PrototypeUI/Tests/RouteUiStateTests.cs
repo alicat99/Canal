@@ -218,8 +218,19 @@ namespace Canel.Game.PrototypeUI.Tests
                 RouteOverlayView.RouteSortingOrder,
                 Is.LessThan(PrototypeWorldView.VesselOutlineSortingOrder));
             Assert.That(
-                RouteOverlayView.PortMarkerSortingOrder,
-                Is.GreaterThan(RouteOverlayView.RouteSortingOrder));
+                RouteOverlayView.GetRouteSortingOrder(1),
+                Is.GreaterThan(
+                    RouteOverlayView.GetRouteSortingOrder(0)));
+            Assert.That(
+                RouteOverlayView.GetRouteSortingOrder(100000),
+                Is.LessThan(RouteOverlayView.DraftRouteSortingOrder));
+            Assert.That(
+                RouteOverlayView.DraftRouteSortingOrder,
+                Is.GreaterThan(
+                    RouteOverlayView.GetRouteSortingOrder(100000)));
+            Assert.That(
+                RouteOverlayView.DraftRouteSortingOrder,
+                Is.LessThan(RouteOverlayView.PortMarkerSortingOrder));
             Assert.That(
                 RouteOverlayView.PortMarkerSortingOrder,
                 Is.LessThan(PrototypeWorldView.VesselOutlineSortingOrder));
@@ -238,6 +249,9 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 RouteOverlayView.DraftPathAnimationDuration,
                 Is.EqualTo(0.2f));
+            Assert.That(
+                PrototypeHudController.RouteCreationVesselAlpha,
+                Is.EqualTo(0.5f));
         }
 
         [Test]
@@ -284,6 +298,58 @@ namespace Canel.Game.PrototypeUI.Tests
 
             Assert.That(mesh.bounds.min.x, Is.EqualTo(-0.15f).Within(0.001f));
             Assert.That(mesh.bounds.max.x, Is.EqualTo(2.15f).Within(0.001f));
+
+            Object.DestroyImmediate(mesh);
+        }
+
+        [Test]
+        public void OpenRoutePath_RendersOneTileAsRoundSegment()
+        {
+            var mesh = RoutePathMeshBuilder.Build(
+                new[] { Vector3.zero },
+                new RoutePathTopology(
+                    new[] { new GridPosition(0, 0) },
+                    false),
+                1f,
+                Color.red,
+                false);
+
+            Assert.That(mesh.vertexCount, Is.GreaterThan(0));
+            Assert.That(
+                mesh.bounds.size.x,
+                Is.EqualTo(RoutePathMeshBuilder.RouteWidthRatio)
+                    .Within(0.001f));
+            Assert.That(
+                mesh.bounds.size.y,
+                Is.EqualTo(RoutePathMeshBuilder.RouteWidthRatio)
+                    .Within(0.001f));
+
+            Object.DestroyImmediate(mesh);
+        }
+
+        [Test]
+        public void OpenRoutePath_RoundsBothUnconnectedEnds()
+        {
+            var mesh = RoutePathMeshBuilder.Build(
+                new[]
+                {
+                    Vector3.zero,
+                    Vector3.right
+                },
+                new RoutePathTopology(
+                    new[]
+                    {
+                        new GridPosition(0, 0),
+                        new GridPosition(1, 0)
+                    },
+                    false),
+                1f,
+                Color.red,
+                false);
+
+            Assert.That(mesh.bounds.min.x, Is.EqualTo(-0.15f).Within(0.001f));
+            Assert.That(mesh.bounds.max.x, Is.EqualTo(1.15f).Within(0.001f));
+            Assert.That(mesh.bounds.size.y, Is.EqualTo(0.3f).Within(0.001f));
 
             Object.DestroyImmediate(mesh);
         }

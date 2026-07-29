@@ -59,6 +59,25 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(map.IsNavigable(new GridPosition(18, 9)), Is.True);
             Assert.That(map.IsNavigable(new GridPosition(11, 12)), Is.True);
             Assert.That(map.IsNavigable(new GridPosition(19, 16)), Is.True);
+            for (var y = PrototypeMapFactory.RouteCreationTestMinY;
+                 y <= PrototypeMapFactory.RouteCreationTestMaxY;
+                 y++)
+            for (var x = PrototypeMapFactory.RouteCreationTestMinX;
+                 x <= PrototypeMapFactory.RouteCreationTestMaxX;
+                 x++)
+            {
+                Assert.That(
+                    map.IsNavigable(new GridPosition(x, y)),
+                    Is.True,
+                    $"Route creation test tile ({x}, {y})");
+            }
+
+            Assert.That(
+                map.IsNavigable(
+                    new GridPosition(
+                        PrototypeMapFactory.RouteCreationTestMinX - 1,
+                        PrototypeMapFactory.RouteCreationTestMinY)),
+                Is.False);
             Assert.That(
                 map.GetResource(new GridPosition(0, 4)).Value.Value,
                 Is.EqualTo("copper_ore"));
@@ -90,7 +109,7 @@ namespace Canel.Game.Prototype.Tests
 
             Assert.That(view.SurfaceObjectCount, Is.EqualTo(2));
             Assert.That(view.LandObjectCount, Is.EqualTo(1));
-            Assert.That(view.WaterTileCount, Is.EqualTo(129));
+            Assert.That(view.WaterTileCount, Is.EqualTo(225));
             Assert.That(view.VesselObjectCount, Is.EqualTo(9));
             Assert.That(
                 root.GetComponentsInChildren<SpriteRenderer>().Length,
@@ -123,6 +142,12 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(
                 outline.sprite.texture.GetPixel(0, 0).a,
                 Is.LessThan(0.01f));
+
+            view.SetVesselAlpha(0.5f);
+
+            Assert.That(view.VesselAlpha, Is.EqualTo(0.5f));
+            Assert.That(outline.color.a, Is.EqualTo(0.5f));
+            Assert.That(fill.color.a, Is.EqualTo(0.5f));
 
             Object.DestroyImmediate(root);
         }

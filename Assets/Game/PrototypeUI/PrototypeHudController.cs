@@ -8,6 +8,8 @@ namespace Canel.Game.PrototypeUI
 {
     public sealed class PrototypeHudController : MonoBehaviour
     {
+        public const float RouteCreationVesselAlpha = 0.5f;
+
         [SerializeField] ExportGoalCardView export_goal_card;
         [SerializeField] ModeRailView mode_rail;
         [SerializeField] RoutePanelView route_panel;
@@ -38,6 +40,8 @@ namespace Canel.Game.PrototypeUI
             cargo_rule_modal.Initialize(world, state);
             route_stop_panel.Initialize(world, state);
             build_panel.Initialize(world, world_view, state);
+            route_panel.CreationStarted += OnRouteCreationStarted;
+            route_panel.CreationEnded += OnRouteCreationEnded;
             route_panel.DraftStarted += route_overlay.BeginDraft;
             route_panel.DraftChanged += route_overlay.SetDraft;
             route_panel.DraftEnded += route_overlay.EndDraft;
@@ -52,6 +56,11 @@ namespace Canel.Game.PrototypeUI
             route_panel.DraftStarted -= route_overlay.BeginDraft;
             route_panel.DraftChanged -= route_overlay.SetDraft;
             route_panel.DraftEnded -= route_overlay.EndDraft;
+            route_panel.CreationStarted -= OnRouteCreationStarted;
+            route_panel.CreationEnded -= OnRouteCreationEnded;
+
+            if (world_view != null)
+                world_view.SetVesselAlpha(1f);
         }
 
         void Update()
@@ -101,6 +110,16 @@ namespace Canel.Game.PrototypeUI
             }
 
             build_panel.PlaceAt(tile);
+        }
+
+        void OnRouteCreationStarted()
+        {
+            world_view.SetVesselAlpha(RouteCreationVesselAlpha);
+        }
+
+        void OnRouteCreationEnded()
+        {
+            world_view.SetVesselAlpha(1f);
         }
     }
 }
