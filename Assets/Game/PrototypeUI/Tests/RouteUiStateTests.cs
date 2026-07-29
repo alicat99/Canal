@@ -134,8 +134,17 @@ namespace Canel.Game.PrototypeUI.Tests
                 RouteOverlayView.PortMarkerSortingOrder,
                 Is.LessThan(PrototypeWorldView.VesselOutlineSortingOrder));
             Assert.That(
+                RouteOverlayView.PortMarkerTextSortingOrder,
+                Is.GreaterThan(RouteOverlayView.PortMarkerSortingOrder));
+            Assert.That(
+                RouteOverlayView.PortMarkerTextSortingOrder,
+                Is.LessThan(PrototypeWorldView.VesselOutlineSortingOrder));
+            Assert.That(
                 RouteOverlayView.PortMarkerAnimationDuration,
                 Is.EqualTo(0.24f));
+            Assert.That(
+                RouteOverlayView.PortMarkerTextBoxRatio,
+                Is.EqualTo(0.28f));
         }
 
         [Test]
