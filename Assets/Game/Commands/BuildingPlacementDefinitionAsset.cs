@@ -20,6 +20,9 @@ namespace Canel.Game.Commands
         [SerializeField] SurfaceType allowed_surface = SurfaceType.Land;
         [SerializeField] Port[] ports = Array.Empty<Port>();
         [SerializeField] Cost[] construction_cost = Array.Empty<Cost>();
+        [SerializeField, Min(0)] int inventory_capacity;
+        [SerializeField] ProductionVariant[] production_variants =
+            Array.Empty<ProductionVariant>();
 
         public BuildingPlacementDefinition ToDefinition()
         {
@@ -34,6 +37,12 @@ namespace Canel.Game.Commands
             for (var index = 0; index < construction_cost.Length; index++)
                 costs[index] = construction_cost[index].ToDefinition();
 
+            var production =
+                new BuildingProductionVariant[production_variants.Length];
+
+            for (var index = 0; index < production_variants.Length; index++)
+                production[index] = production_variants[index].ToDefinition();
+
             return new BuildingPlacementDefinition(
                 id,
                 display_name,
@@ -43,7 +52,9 @@ namespace Canel.Game.Commands
                 height,
                 allowed_surface,
                 port_definitions,
-                costs);
+                costs,
+                inventory_capacity,
+                production);
         }
 
         [Serializable]
@@ -72,6 +83,20 @@ namespace Canel.Game.Commands
                 return new ItemAmount(
                     new DefinitionId(item_id),
                     amount);
+            }
+        }
+
+        [Serializable]
+        sealed class ProductionVariant
+        {
+            [SerializeField] string required_resource_id;
+            [SerializeField] ProductionBuildingDefinitionAsset production;
+
+            public BuildingProductionVariant ToDefinition()
+            {
+                return new BuildingProductionVariant(
+                    production.ToDefinition(),
+                    required_resource_id);
             }
         }
     }

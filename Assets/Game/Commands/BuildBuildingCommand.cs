@@ -1,6 +1,7 @@
 using System;
 using Canel.Game.GridMap;
 using Canel.Game.Logistics;
+using Canel.Game.Production;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
 
@@ -51,6 +52,14 @@ namespace Canel.Game.Commands
             if (!validation.Succeeded)
                 return validation;
 
+            var production_result = ResolveProduction(
+                state.Map,
+                definition,
+                out var production);
+
+            if (!production_result.Succeeded)
+                return production_result;
+
             foreach (var cost in definition.ConstructionCost)
             {
                 if (state.PlayerInventory.GetQuantity(cost.ItemId) < cost.Amount)
@@ -64,6 +73,10 @@ namespace Canel.Game.Commands
             foreach (var cost in definition.ConstructionCost)
                 state.PlayerInventory.Remove(cost.ItemId, cost.Amount);
 
+            var production_building = production == null
+                ? null
+                : new ProductionBuilding(instance_id, production);
+
             for (var y = 0; y < definition.GetHeight(rotation); y++)
             for (var x = 0; x < definition.GetWidth(rotation); x++)
             {
@@ -72,14 +85,66 @@ namespace Canel.Game.Commands
                     instance_id);
             }
 
-            var building = new PlacedBuilding(
-                instance_id,
-                definition,
-                origin,
-                rotation);
+            var building = production_building == null
+                ? new PlacedBuilding(
+                    instance_id,
+                    definition,
+                    origin,
+                    rotation)
+                : new PlacedBuilding(
+                    instance_id,
+                    definition.DisplayName,
+                    definition,
+                    origin,
+                    rotation,
+                    production_building.Inventory);
             state.AddBuilding(building);
+
+            if (production_building != null)
+                state.AddProductionBuilding(production_building);
+
             RegisterRouteCalls(state, building);
             return new CommandResult(true, $"건물 '{instance_id}'을 건설했습니다.");
+        }
+
+        CommandResult ResolveProduction(
+            GridMapState map,
+            BuildingPlacementDefinition definition,
+            out ProductionBuildingDefinition production)
+        {
+            if (definition.ProductionVariants.Count == 0)
+            {
+                production = null;
+                return new CommandResult(true, string.Empty);
+            }
+
+            var resource_id = GetFootprintResource(map, definition);
+
+            if (definition.TryGetProduction(resource_id, out production))
+                return new CommandResult(true, string.Empty);
+
+            return new CommandResult(
+                false,
+                resource_id.HasValue
+                    ? $"자원 '{resource_id.Value}'에 맞는 생산 정의가 없습니다."
+                    : "이 건물은 생산 자원 위에 건설해야 합니다.");
+        }
+
+        DefinitionId? GetFootprintResource(
+            GridMapState map,
+            BuildingPlacementDefinition definition)
+        {
+            for (var y = 0; y < definition.GetHeight(rotation); y++)
+            for (var x = 0; x < definition.GetWidth(rotation); x++)
+            {
+                var resource = map.GetResource(
+                    new GridPosition(origin.X + x, origin.Y + y));
+
+                if (resource.HasValue)
+                    return resource;
+            }
+
+            return null;
         }
 
         static void RegisterRouteCalls(

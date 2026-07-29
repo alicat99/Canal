@@ -95,7 +95,9 @@ namespace Canel.Game.Commands
             int height,
             SurfaceType allowed_surface,
             IReadOnlyList<BuildingPortDefinition> ports,
-            IReadOnlyList<ItemAmount> construction_cost)
+            IReadOnlyList<ItemAmount> construction_cost,
+            int inventory_capacity = 0,
+            IReadOnlyList<BuildingProductionVariant> production_variants = null)
         {
             Id = new DefinitionId(id);
             DisplayName = display_name;
@@ -106,9 +108,13 @@ namespace Canel.Game.Commands
             AllowedSurface = allowed_surface;
             Ports = ports;
             ConstructionCost = construction_cost;
+            InventoryCapacity = inventory_capacity;
+            ProductionVariants = production_variants
+                ?? Array.Empty<BuildingProductionVariant>();
 
             ValidatePorts();
             ValidateConstructionCost();
+            ValidateProductionVariants();
         }
 
         public DefinitionId Id { get; }
@@ -120,6 +126,25 @@ namespace Canel.Game.Commands
         public SurfaceType AllowedSurface { get; }
         public IReadOnlyList<BuildingPortDefinition> Ports { get; }
         public IReadOnlyList<ItemAmount> ConstructionCost { get; }
+        public int InventoryCapacity { get; }
+        public IReadOnlyList<BuildingProductionVariant> ProductionVariants { get; }
+
+        public bool TryGetProduction(
+            DefinitionId? resource_id,
+            out ProductionBuildingDefinition production)
+        {
+            foreach (var variant in ProductionVariants)
+            {
+                if (!variant.Matches(resource_id))
+                    continue;
+
+                production = variant.Production;
+                return true;
+            }
+
+            production = null;
+            return false;
+        }
 
         public int GetWidth(BuildingRotation rotation)
         {
@@ -235,6 +260,35 @@ namespace Canel.Game.Commands
                     throw new ArgumentException(
                         "건설 비용에 같은 아이템을 중복 지정할 수 없습니다.",
                         nameof(ConstructionCost));
+                }
+            }
+        }
+
+        void ValidateProductionVariants()
+        {
+            var resource_ids = new HashSet<DefinitionId>();
+            var has_fallback = false;
+
+            foreach (var variant in ProductionVariants)
+            {
+                if (!variant.RequiredResourceId.HasValue)
+                {
+                    if (has_fallback)
+                    {
+                        throw new ArgumentException(
+                            "자원 조건이 없는 생산 변형은 하나만 지정할 수 있습니다.",
+                            nameof(ProductionVariants));
+                    }
+
+                    has_fallback = true;
+                    continue;
+                }
+
+                if (!resource_ids.Add(variant.RequiredResourceId.Value))
+                {
+                    throw new ArgumentException(
+                        "같은 자원에 대한 생산 변형을 중복 지정할 수 없습니다.",
+                        nameof(ProductionVariants));
                 }
             }
         }

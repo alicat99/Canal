@@ -17,6 +17,7 @@ namespace Canel.Game.Commands
         readonly List<RouteDefinition> routes = new();
         readonly List<VesselState> vessels = new();
         readonly List<PlacedBuilding> buildings = new();
+        readonly List<ProductionBuilding> production_buildings = new();
         readonly List<RoutePortCall> port_calls = new();
 
         public GameState(
@@ -73,7 +74,8 @@ namespace Canel.Game.Commands
             IEnumerable<VesselState> vessels,
             IEnumerable<RoutePortCall> port_calls,
             Inventory player_inventory,
-            VesselPurchaseDefinition vessel_purchase = null)
+            VesselPurchaseDefinition vessel_purchase = null,
+            IEnumerable<ProductionBuilding> production_buildings = null)
         {
             Map = map;
             PlayerInventory = player_inventory;
@@ -94,6 +96,12 @@ namespace Canel.Game.Commands
                 this.vessels.Add(vessel);
             }
 
+            if (production_buildings != null)
+            {
+                foreach (var building in production_buildings)
+                    this.production_buildings.Add(building);
+            }
+
             foreach (var port_call in port_calls)
                 AddPortCall(port_call);
         }
@@ -110,6 +118,8 @@ namespace Canel.Game.Commands
         public IReadOnlyList<VesselState> Vessels => vessels;
         public IReadOnlyCollection<PortState> Ports => ports.Values;
         public IReadOnlyList<PlacedBuilding> Buildings => buildings;
+        public IReadOnlyList<ProductionBuilding> ProductionBuildings =>
+            production_buildings;
         public IReadOnlyList<RoutePortCall> PortCalls => port_calls;
 
         public bool TryGetBuildingDefinition(
@@ -212,6 +222,11 @@ namespace Canel.Game.Commands
 
             foreach (var port in building.Ports)
                 ports.Add(port.InstanceId, port);
+        }
+
+        internal void AddProductionBuilding(ProductionBuilding building)
+        {
+            production_buildings.Add(building);
         }
 
         internal void SetCurrentTick(long tick)

@@ -22,7 +22,8 @@ namespace Canel.Game.Prototype
             AddBuildingOccupancy(map);
 
             var items = CreateItemDefinitions();
-            var production_buildings = CreateProductionBuildings();
+            var production_buildings =
+                new List<ProductionBuilding>(CreateProductionBuildings());
             var warehouses = CreateWarehouses();
             var routes = new List<RouteDefinition>(CreateRoutes());
             var vessels = new List<VesselState>(CreateVessels(routes));
@@ -33,7 +34,6 @@ namespace Canel.Game.Prototype
                 production_buildings,
                 warehouses,
                 export_inventory);
-            var production = new ProductionSystem(production_buildings);
             var game_state = new GameState(
                 map,
                 building_definitions,
@@ -41,7 +41,10 @@ namespace Canel.Game.Prototype
                 vessels,
                 System.Array.Empty<RoutePortCall>(),
                 export_inventory,
-                CreateVesselPurchaseDefinition());
+                CreateVesselPurchaseDefinition(),
+                production_buildings);
+            var production = new ProductionSystem(
+                game_state.ProductionBuildings);
 
             foreach (var building in initial_buildings)
                 game_state.AddBuilding(building);
@@ -354,6 +357,26 @@ namespace Canel.Game.Prototype
                     {
                         new ItemAmount(Copper, 2),
                         new ItemAmount(Coal, 1)
+                    },
+                    1000,
+                    new[]
+                    {
+                        new BuildingProductionVariant(
+                            CreateProducerDefinition(
+                                "copper_mining_building",
+                                "copper_mining",
+                                Copper,
+                                1,
+                                2),
+                            Copper.Value),
+                        new BuildingProductionVariant(
+                            CreateProducerDefinition(
+                                "coal_mining_building",
+                                "coal_mining",
+                                Coal,
+                                1,
+                                3),
+                            Coal.Value)
                     }),
                 new BuildingPlacementDefinition(
                     "smelter",
@@ -370,6 +393,12 @@ namespace Canel.Game.Prototype
                     {
                         new ItemAmount(Copper, 4),
                         new ItemAmount(Coal, 2)
+                    },
+                    1000,
+                    new[]
+                    {
+                        new BuildingProductionVariant(
+                            CreateSmelterDefinition())
                     }),
                 new BuildingPlacementDefinition(
                     "warehouse",
@@ -382,7 +411,8 @@ namespace Canel.Game.Prototype
                     OnePort(
                         new GridPosition(0, 0),
                         BuildingPortDirection.South),
-                    new[] { new ItemAmount(RefinedCopper, 2) })
+                    new[] { new ItemAmount(RefinedCopper, 2) },
+                    1000)
             };
         }
 
@@ -538,19 +568,42 @@ namespace Canel.Game.Prototype
             int amount,
             int duration_ticks)
         {
+            return new ProductionBuilding(
+                instance_id,
+                CreateProducerDefinition(
+                    $"{recipe_id}_building",
+                    recipe_id,
+                    output,
+                    amount,
+                    duration_ticks));
+        }
+
+        static ProductionBuilding CreateSmelter()
+        {
+            return new ProductionBuilding(
+                "smelter",
+                CreateSmelterDefinition());
+        }
+
+        static ProductionBuildingDefinition CreateProducerDefinition(
+            string building_id,
+            string recipe_id,
+            DefinitionId output,
+            int amount,
+            int duration_ticks)
+        {
             var recipe = new RecipeDefinition(
                 recipe_id,
                 duration_ticks,
                 new ItemAmount[0],
                 new[] { new ItemAmount(output, amount) });
-            var definition = new ProductionBuildingDefinition(
-                $"{recipe_id}_building",
+            return new ProductionBuildingDefinition(
+                building_id,
                 1000,
                 recipe);
-            return new ProductionBuilding(instance_id, definition);
         }
 
-        static ProductionBuilding CreateSmelter()
+        static ProductionBuildingDefinition CreateSmelterDefinition()
         {
             var recipe = new RecipeDefinition(
                 "copper_smelting",
@@ -561,9 +614,10 @@ namespace Canel.Game.Prototype
                     new ItemAmount(Coal, 1)
                 },
                 new[] { new ItemAmount(RefinedCopper, 1) });
-            return new ProductionBuilding(
+            return new ProductionBuildingDefinition(
                 "smelter",
-                new ProductionBuildingDefinition("smelter", 1000, recipe));
+                1000,
+                recipe);
         }
 
         static WarehouseState CreateWarehouse(

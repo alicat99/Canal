@@ -17,7 +17,7 @@ namespace Canel.Game.Commands
                 definition,
                 origin,
                 BuildingRotation.Degrees0,
-                new Inventory(0))
+                new Inventory(definition.InventoryCapacity))
         {
         }
 
@@ -32,7 +32,7 @@ namespace Canel.Game.Commands
                 definition,
                 origin,
                 rotation,
-                new Inventory(0))
+                new Inventory(definition.InventoryCapacity))
         {
         }
 

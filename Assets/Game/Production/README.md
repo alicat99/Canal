@@ -9,6 +9,9 @@ EditMode에서 `Canel.Game.Production.Tests`를 실행한다.
 - 제련 조합법이 구리 원석과 석탄을 소비하고 제련된 구리를 생산하는지 검증한다.
 - 재고가 부족하거나 결과물을 저장할 공간이 없을 때 입력을 소비하지 않고
   대기하는지 검증한다.
+- 건설 Command와의 통합은 `Canel.Game.Commands.Tests`에서 시뮬레이션 시작
+  후 추가된 생산 건물이 같은 `ProductionSystem`에 의해 다음 tick부터
+  처리되는지 검증한다.
 
 Scene 구성은 필요하지 않다. `ProductionSystem`은 고정 tick을 직접 받아 실행되는
 순수 C# 시뮬레이션이다. 에셋 저작을 확인하려면 Project 창의 Create 메뉴에서
@@ -31,6 +34,10 @@ var definition = new ProductionBuildingDefinition("copper_mine", 100, recipe);
 var mine = new ProductionBuilding("mine-1", definition);
 var production = new ProductionSystem(new[] { mine });
 ```
+
+런타임 건설을 지원할 때는 생성 시점부터 유지되는 읽기 전용 목록 뷰를
+`ProductionSystem`에 전달하고, 그 목록의 소유자가 새 `ProductionBuilding`을
+추가한다. 프로토타입에서는 `GameState.ProductionBuildings`가 이 목록이다.
 
 Unity 에셋을 사용할 때는 `ItemDefinitionAsset`, `RecipeDefinitionAsset`,
 `ProductionBuildingDefinitionAsset` 순서로 참조를 구성하고

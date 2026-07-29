@@ -89,6 +89,8 @@ namespace Canel.Game.Prototype
             map.SetResource(new GridPosition(0, 4), new DefinitionId("copper_ore"));
             map.SetResource(new GridPosition(0, 6), new DefinitionId("copper_ore"));
             map.SetResource(new GridPosition(14, 5), new DefinitionId("coal"));
+            map.SetResource(new GridPosition(22, 17), new DefinitionId("copper_ore"));
+            map.SetResource(new GridPosition(35, 18), new DefinitionId("coal"));
             map.SetTerrain(new GridPosition(2, 9), new DefinitionId("rock"));
             map.SetTerrain(new GridPosition(17, 4), new DefinitionId("rock"));
             map.SetTerrain(new GridPosition(22, 8), new DefinitionId("rock"));

@@ -175,6 +175,166 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void BuildBuilding_RegistersResourceProductionWithLiveSystem()
+        {
+            var copper = new DefinitionId("copper_ore");
+            var recipe = new RecipeDefinition(
+                "copper_mining",
+                2,
+                new ItemAmount[0],
+                new[] { new ItemAmount(copper, 1) });
+            var definition = new BuildingPlacementDefinition(
+                "mine",
+                "채굴장",
+                string.Empty,
+                BuildingCategory.Resource,
+                1,
+                1,
+                SurfaceType.Land,
+                new BuildingPortDefinition[0],
+                new ItemAmount[0],
+                20,
+                new[]
+                {
+                    new BuildingProductionVariant(
+                        new ProductionBuildingDefinition(
+                            "copper_mine",
+                            20,
+                            recipe),
+                        copper.Value)
+                });
+            var map = new GridMapState(1, 1);
+            map.SetResource(new GridPosition(0, 0), copper);
+            var state = new GameState(
+                map,
+                new[] { definition },
+                new RouteDefinition[0],
+                new VesselState[0]);
+            var production = new ProductionSystem(state.ProductionBuildings);
+
+            var result = new GameApplication(state).Execute(
+                new BuildBuildingCommand(
+                    "mine-1",
+                    "mine",
+                    new GridPosition(0, 0)));
+            production.Tick(1);
+            production.Tick(2);
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(state.ProductionBuildings, Has.Count.EqualTo(1));
+            Assert.That(
+                state.Buildings[0].Inventory,
+                Is.SameAs(state.ProductionBuildings[0].Inventory));
+            Assert.That(
+                state.Buildings[0].Inventory.GetQuantity(copper),
+                Is.EqualTo(1));
+        }
+
+        [Test]
+        public void BuildBuilding_RegistersInputRecipeProduction()
+        {
+            var copper = new DefinitionId("copper_ore");
+            var coal = new DefinitionId("coal");
+            var refined = new DefinitionId("refined_copper");
+            var recipe = new RecipeDefinition(
+                "smelting",
+                3,
+                new[]
+                {
+                    new ItemAmount(copper, 1),
+                    new ItemAmount(coal, 1)
+                },
+                new[] { new ItemAmount(refined, 1) });
+            var definition = new BuildingPlacementDefinition(
+                "smelter",
+                "제련소",
+                string.Empty,
+                BuildingCategory.Production,
+                1,
+                1,
+                SurfaceType.Land,
+                new BuildingPortDefinition[0],
+                new ItemAmount[0],
+                20,
+                new[]
+                {
+                    new BuildingProductionVariant(
+                        new ProductionBuildingDefinition(
+                            "smelter",
+                            20,
+                            recipe))
+                });
+            var state = new GameState(
+                new GridMapState(1, 1),
+                new[] { definition },
+                new RouteDefinition[0],
+                new VesselState[0]);
+            var production = new ProductionSystem(state.ProductionBuildings);
+
+            var result = new GameApplication(state).Execute(
+                new BuildBuildingCommand(
+                    "smelter-1",
+                    "smelter",
+                    new GridPosition(0, 0)));
+            state.Buildings[0].Inventory.Add(copper, 1);
+            state.Buildings[0].Inventory.Add(coal, 1);
+
+            for (var tick = 1; tick <= 3; tick++)
+                production.Tick(tick);
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(
+                state.Buildings[0].Inventory.GetQuantity(refined),
+                Is.EqualTo(1));
+        }
+
+        [Test]
+        public void BuildBuilding_RejectsResourceProducerWithoutMatchingResource()
+        {
+            var copper = new DefinitionId("copper_ore");
+            var recipe = new RecipeDefinition(
+                "copper_mining",
+                1,
+                new ItemAmount[0],
+                new[] { new ItemAmount(copper, 1) });
+            var definition = new BuildingPlacementDefinition(
+                "mine",
+                "채굴장",
+                string.Empty,
+                BuildingCategory.Resource,
+                1,
+                1,
+                SurfaceType.Land,
+                new BuildingPortDefinition[0],
+                new ItemAmount[0],
+                20,
+                new[]
+                {
+                    new BuildingProductionVariant(
+                        new ProductionBuildingDefinition(
+                            "copper_mine",
+                            20,
+                            recipe),
+                        copper.Value)
+                });
+            var state = new GameState(
+                new GridMapState(1, 1),
+                new[] { definition },
+                new RouteDefinition[0],
+                new VesselState[0]);
+
+            var result = new GameApplication(state).Execute(
+                new BuildBuildingCommand(
+                    "mine-1",
+                    "mine",
+                    new GridPosition(0, 0)));
+
+            Assert.That(result.Succeeded, Is.False);
+            Assert.That(state.Buildings, Is.Empty);
+            Assert.That(state.ProductionBuildings, Is.Empty);
+        }
+
+        [Test]
         public void BuildBuilding_RejectsInsufficientCostWithoutMutation()
         {
             var copper = new DefinitionId("copper_ore");

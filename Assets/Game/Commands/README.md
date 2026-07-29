@@ -19,13 +19,18 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 - 건물 정의의 아이템별 건설 비용이 `GameState.PlayerInventory`에서 한 번만
   차감되고, 한 품목이라도 부족하면 재고·맵·건물 목록이 전혀 변경되지 않는지
   검증한다.
+- 생산 변형이 있는 건물을 건설하면 `GameState.ProductionBuildings`에 즉시
+  등록되고, 생산 인벤토리와 건물 항구 인벤토리가 같은 인스턴스인지 검증한다.
+  자원 생산 건물은 배치 타일의 자원 ID에 맞는 변형만 선택하며, 제련소처럼
+  자원 조건이 없는 조합법도 같은 실행 경로에서 검증한다.
 - 선박 추가가 선택 호선의 정확한 타일에서 이루어지고, 누적 구매 수에 따라
   정의된 비용이 증가하며, 점유 타일·자원 부족에서는 상태를 변경하지 않는지
   검증한다.
 
 건물 배치 정의는 Create 메뉴의 `Canel/Commands/Building Placement`으로 저작할
 수 있으며 표시 이름, 상세 설명, 대분류, 크기, 허용 표면, 항구의 기준
-셀·방향과 아이템별 건설 비용을 설정한 뒤 `ToDefinition()`으로
+셀·방향, 아이템별 건설 비용, 재고 용량과 자원별 생산 변형을 설정한 뒤
+`ToDefinition()`으로
 `GameState`에 등록한다. 항구
 방향은 건물 영역 바깥을 향해야 한다. UI는
 `GameState.BuildingDefinitions`의 읽기 전용 카탈로그를 조회한다.
@@ -58,7 +63,8 @@ var result = application.Execute(
 - `DeleteRouteCommand`: 배정 선박이 없는 호선과 그 항구 호출을 제거한다.
 - `BuildBuildingCommand`: 데이터 정의의 건설 비용을 플레이어 인벤토리에서
   차감한 뒤 회전된 크기, 허용 표면과 고정 항구 방향에 따라 건설하고, 항구
-  타일을 지나는 기존 호선에 호출을 등록한다.
+  타일을 지나는 기존 호선에 호출을 등록한다. 생산 변형이 있으면 배치 자원에
+  맞는 `ProductionBuilding`을 만들고 라이브 생산 목록에도 등록한다.
 - `SetCargoRulesCommand`: 호선과 항구 ID로 호출을 찾아 아이템별 적재·하역
   최소·최대량을 검증하고 교체한다.
 
@@ -72,11 +78,12 @@ var result = application.Execute(
 | `BuildingRotation.cs` | 건물의 90도 단위 회전 상태 |
 | `BuildingPortDirection.cs` | 건물 항구의 동서남북 방향과 격자 오프셋 변환 |
 | `BuildingPortDefinition.cs` | 건물 모양에 고정된 항구 기준 셀과 방향 |
-| `BuildingPlacementDefinition.cs` | 건물 표시 이름, 설명, 분류, 크기, 허용 표면, 항구와 아이템별 건설 비용 정의 |
-| `BuildingPlacementDefinitionAsset.cs` | 설명과 건설 비용을 포함하는 건물 배치 저작 에셋 |
+| `BuildingProductionVariant.cs` | 선택 자원 ID와 생산 건물 정의의 데이터 기반 연결 |
+| `BuildingPlacementDefinition.cs` | 건물 표시 이름, 설명, 분류, 크기, 허용 표면, 항구, 재고, 건설 비용과 생산 변형 정의 |
+| `BuildingPlacementDefinitionAsset.cs` | 배치·비용·재고·생산 변형을 포함하는 건물 저작 에셋 |
 | `PlacedBuilding.cs` | 건설된 건물의 회전·재고와 고정 항구 인스턴스 상태 |
 | `BuildingPlacementValidator.cs` | 회전된 점유 영역과 항구 수역 연결 검증 |
-| `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의·인스턴스와 플레이어 인벤토리 소유 |
+| `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의·인스턴스, 동적 생산 목록과 플레이어 인벤토리 소유 |
 | `GameTimeSystem.cs` | 생명주기 명령이 재건조 대기 시간을 판단할 수 있도록 현재 tick 기록 |
 | `VesselPurchaseDefinition.cs` | 구매 선박과 누적 구매 횟수별 자원 비용 정의 |
 | `AddVesselCommand.cs` | 호선 타일 점유·가격을 검증하고 선박 추가 |
@@ -91,7 +98,9 @@ var result = application.Execute(
 | `Tests/GameCommandTests.cs` | 공개 Command 경로와 입력 검증 |
 
 의존 방향은 `Commands → GridMap/Logistics/Production/Routes/Simulation`이다.
-건설된 건물의 모든 항구는 같은 건물 재고를 공유한다. 표현 계층은
+건설된 생산 건물과 모든 항구는 같은 재고를 공유한다. 생산 시스템은
+`GameState.ProductionBuildings`의 라이브 목록을 읽으므로 시뮬레이션 시작
+후 건설한 건물도 다음 tick부터 처리한다. 표현 계층은
 `GameApplication.Execute`만 호출하며 도메인 객체를 직접 수정하지 않는다.
 프로토타입에서는 수출항 건물 재고와 `GameState.PlayerInventory`가 같은
 `Inventory` 인스턴스다.
