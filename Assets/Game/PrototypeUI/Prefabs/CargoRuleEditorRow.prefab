@@ -371,7 +371,7 @@ RectTransform:
   - {fileID: 6012421032467223180}
   - {fileID: 4365873746943608726}
   - {fileID: 215748456465224873}
-  - {fileID: 8432064778190276437}
+  - {fileID: 5151835061521735459}
   - {fileID: 4899711899875325827}
   - {fileID: 7937070063905562965}
   m_Father: {fileID: 0}
@@ -434,7 +434,7 @@ MonoBehaviour:
   enabled_toggle: {fileID: 5032627360530560193}
   item_badge: {fileID: 3565915320224888208}
   item_name: {fileID: 9108954139906225153}
-  operation_button: {fileID: 4297361187480887805}
+  operation_button: {fileID: 709602503874050443}
   minimum_input: {fileID: 5902978939838142702}
   maximum_input: {fileID: 8949493838846807608}
 --- !u!1001 &723653391213657549
@@ -925,7 +925,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a42562cf5e498cd4dabd789f079bdd2d, type: 3}
---- !u!114 &4297361187480887805 stripped
+--- !u!114 &709602503874050443 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3571550241732776009, guid: a42562cf5e498cd4dabd789f079bdd2d, type: 3}
   m_PrefabInstance: {fileID: 4055968318171032002}
@@ -936,7 +936,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9511f52fddf10c42a94c8802169fb94, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Canel.Game.PrototypeUI::Canel.Game.PrototypeUI.UiButtonView
---- !u!224 &8432064778190276437 stripped
+--- !u!224 &5151835061521735459 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 9166882442847811297, guid: a42562cf5e498cd4dabd789f079bdd2d, type: 3}
   m_PrefabInstance: {fileID: 4055968318171032002}

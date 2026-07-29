@@ -18,11 +18,13 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] RouteStopPanelView route_stop_panel;
         [SerializeField] CargoRuleModalView cargo_rule_modal;
         [SerializeField] BuildPanelView build_panel;
+        [SerializeField] WorldInventoryPopupView inventory_popup_prefab;
 
         PrototypeUiState state;
         PrototypeWorld world;
         PrototypeWorldView world_view;
         Camera world_camera;
+        WorldInventoryPopupView inventory_popup;
 
         void Start()
         {
@@ -33,6 +35,9 @@ namespace Canel.Game.PrototypeUI
             world_view = bootstrap.GetComponent<PrototypeWorldView>();
             world_camera = Camera.main;
             state = new PrototypeUiState();
+            inventory_popup = Instantiate(inventory_popup_prefab);
+            inventory_popup.name = "World Inventory Popup";
+            inventory_popup.Initialize(world, world_view, world_camera);
 
             export_goal_card.Initialize(world, runner);
             mode_rail.Initialize(state);
@@ -46,22 +51,29 @@ namespace Canel.Game.PrototypeUI
             route_panel.DraftStarted += route_overlay.BeginDraft;
             route_panel.DraftChanged += route_overlay.SetDraft;
             route_panel.DraftEnded += route_overlay.EndDraft;
+            state.ModeChanged += OnModeChanged;
             PrototypeUiFont.ApplyTo(gameObject);
         }
 
         void OnDestroy()
         {
-            if (route_panel == null || route_overlay == null)
-                return;
+            if (route_panel != null && route_overlay != null)
+            {
+                route_panel.DraftStarted -= route_overlay.BeginDraft;
+                route_panel.DraftChanged -= route_overlay.SetDraft;
+                route_panel.DraftEnded -= route_overlay.EndDraft;
+                route_panel.CreationStarted -= OnRouteCreationStarted;
+                route_panel.CreationEnded -= OnRouteCreationEnded;
+            }
 
-            route_panel.DraftStarted -= route_overlay.BeginDraft;
-            route_panel.DraftChanged -= route_overlay.SetDraft;
-            route_panel.DraftEnded -= route_overlay.EndDraft;
-            route_panel.CreationStarted -= OnRouteCreationStarted;
-            route_panel.CreationEnded -= OnRouteCreationEnded;
+            if (state != null)
+                state.ModeChanged -= OnModeChanged;
 
             if (world_view != null)
                 world_view.SetVesselAlpha(1f);
+
+            if (inventory_popup != null)
+                Destroy(inventory_popup.gameObject);
         }
 
         void Update()
@@ -113,7 +125,17 @@ namespace Canel.Game.PrototypeUI
             }
 
             if (state.Mode == PrototypeUiMode.Basic)
+            {
+                if (pointer_over_ui)
+                    return;
+
+                if (has_tile)
+                    InspectWorld(pointer, tile);
+                else
+                    inventory_popup.Close();
+
                 return;
+            }
 
             if (pointer_over_ui || !has_tile)
                 return;
@@ -140,6 +162,44 @@ namespace Canel.Game.PrototypeUI
             return world_view.TryWorldToGrid(
                 world_position,
                 out tile);
+        }
+
+        void InspectWorld(Vector2 pointer, GridPosition tile)
+        {
+            var world_position =
+                world_camera.ScreenToWorldPoint(pointer);
+            world_position.z = 0f;
+
+            if (world_view.TryGetVesselAtWorld(
+                    world_position,
+                    out var vessel))
+            {
+                inventory_popup.OpenVessel(vessel);
+                return;
+            }
+
+            var instance_id = world.Map.GetBuilding(tile);
+
+            if (instance_id != null)
+            {
+                foreach (var building in world.GameState.Buildings)
+                {
+                    if (building.InstanceId != instance_id)
+                        continue;
+
+                    inventory_popup.OpenBuilding(
+                        building,
+                        world_view.GetBuildingPopupAnchor(instance_id));
+                    return;
+                }
+            }
+
+            inventory_popup.Close();
+        }
+
+        void OnModeChanged(PrototypeUiMode _)
+        {
+            inventory_popup.Close();
         }
 
         void OnRouteCreationStarted()

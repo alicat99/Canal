@@ -122,6 +122,8 @@ namespace Canel.Game.Prototype.Tests
         public void WorldView_CreatesUnifiedLandWaterAndVesselObjects()
         {
             var world = PrototypeWorldFactory.Create();
+            world.Vessels[0].Cargo.Add(world.Items[0].Id, 2);
+            world.Vessels[0].Cargo.Add(world.Items[2].Id, 3);
             var root = new GameObject("World View Test");
             var view = root.AddComponent<PrototypeWorldView>();
 
@@ -144,6 +146,8 @@ namespace Canel.Game.Prototype.Tests
                 "World/Vessels/Vessel copper-a-1");
             var outline = vessel.Find("Outline").GetComponent<SpriteRenderer>();
             var fill = vessel.Find("Fill").GetComponent<SpriteRenderer>();
+            var cargo_icons = vessel.Find("Cargo Icons")
+                .GetComponent<VesselCargoIconView>();
 
             Assert.That(outline.color, Is.EqualTo(Color.black));
             Assert.That(
@@ -162,12 +166,25 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(
                 outline.sprite.texture.GetPixel(0, 0).a,
                 Is.LessThan(0.01f));
+            Assert.That(cargo_icons.VisibleIconCount, Is.EqualTo(2));
+            Assert.That(
+                vessel.Find("Cargo Icons")
+                    .GetComponentsInChildren<SpriteRenderer>().Length,
+                Is.EqualTo(2));
+            Assert.That(
+                view.TryGetVesselAtWorld(vessel.position, out var hit_vessel),
+                Is.True);
+            Assert.That(hit_vessel, Is.SameAs(world.Vessels[0]));
 
             view.SetVesselAlpha(0.5f);
 
             Assert.That(view.VesselAlpha, Is.EqualTo(0.5f));
             Assert.That(outline.color.a, Is.EqualTo(0.5f));
             Assert.That(fill.color.a, Is.EqualTo(0.5f));
+            Assert.That(
+                vessel.Find("Cargo Icons")
+                    .GetComponentInChildren<SpriteRenderer>().color.a,
+                Is.EqualTo(0.5f));
 
             Object.DestroyImmediate(root);
         }

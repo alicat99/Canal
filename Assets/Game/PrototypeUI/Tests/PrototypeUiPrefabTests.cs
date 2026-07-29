@@ -3,6 +3,7 @@ using Canel.Game.Commands;
 using Canel.Game.GridMap;
 using Canel.Game.Logistics;
 using Canel.Game.Production;
+using Canel.Game.Prototype;
 using Canel.Game.Simulation;
 using NUnit.Framework;
 using TMPro;
@@ -43,6 +44,51 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 cargo_badge.GetComponent<CargoRuleBadgeView>(),
                 Is.Not.Null);
+            Assert.That(
+                LoadPrefab("InventoryItemRow")
+                    .GetComponent<InventoryItemRowView>(),
+                Is.Not.Null);
+            Assert.That(
+                LoadPrefab("WorldInventoryPopup")
+                    .GetComponent<WorldInventoryPopupView>(),
+                Is.Not.Null);
+        }
+
+        [Test]
+        public void WorldInventoryPopup_ShowsMultipleItemAmountsWithoutRaycasts()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var vessel = world.Vessels[0];
+            vessel.Cargo.Add(world.Items[0].Id, 2);
+            vessel.Cargo.Add(world.Items[2].Id, 3);
+            var world_root = new GameObject("Popup World");
+            var world_view = world_root.AddComponent<PrototypeWorldView>();
+            world_view.Initialize(world);
+            var camera_object = new GameObject("Popup Camera");
+            var camera = camera_object.AddComponent<Camera>();
+            camera.orthographic = true;
+            var instance = Object.Instantiate(
+                LoadPrefab("WorldInventoryPopup"));
+            var popup = instance.GetComponent<WorldInventoryPopupView>();
+
+            popup.Initialize(world, world_view, camera);
+            popup.OpenVessel(vessel);
+
+            Assert.That(popup.IsVisible, Is.True);
+            Assert.That(popup.VisibleItemCount, Is.EqualTo(2));
+            Assert.That(
+                instance.GetComponent<Canvas>().renderMode,
+                Is.EqualTo(RenderMode.WorldSpace));
+            Assert.That(
+                instance.GetComponent<CanvasGroup>().blocksRaycasts,
+                Is.False);
+            Assert.That(
+                instance.GetComponentsInChildren<InventoryItemRowView>(),
+                Has.Length.EqualTo(2));
+
+            Object.DestroyImmediate(instance);
+            Object.DestroyImmediate(camera_object);
+            Object.DestroyImmediate(world_root);
         }
 
         [Test]

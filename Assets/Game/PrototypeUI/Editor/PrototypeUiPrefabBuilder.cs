@@ -53,6 +53,10 @@ namespace Canel.Game.PrototypeUI.Editor
             var item_icon_prefab = BuildItemIconPrefab();
             var cargo_rule_badge_prefab =
                 BuildCargoRuleBadgePrefab(item_icon_prefab);
+            var inventory_item_row_prefab =
+                BuildInventoryItemRowPrefab(item_icon_prefab);
+            var world_inventory_popup_prefab =
+                BuildWorldInventoryPopupPrefab(inventory_item_row_prefab);
             var requirement_prefab = BuildRequirementPrefab(
                 progress_prefab,
                 item_icon_prefab);
@@ -74,7 +78,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 route_row_prefab,
                 port_stop_prefab,
                 cargo_rule_prefab,
-                building_card_prefab);
+                building_card_prefab,
+                world_inventory_popup_prefab);
 
             InstallScene(hud_prefab);
             AssetDatabase.SaveAssets();
@@ -309,6 +314,147 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(view, "operation_sign", sign);
 
             return SavePrefab(root, "CargoRuleBadge.prefab");
+        }
+
+        static GameObject BuildInventoryItemRowPrefab(
+            GameObject item_icon_prefab)
+        {
+            var root = CreateUiObject("Inventory Item Row", null);
+            AnchorTopLeft(
+                (RectTransform)root.transform,
+                Vector2.zero,
+                new Vector2(156f, 28f));
+
+            var item_icon = InstantiatePrefab(item_icon_prefab, root.transform);
+            item_icon.name = "Item Icon";
+            SetRect(item_icon, new Vector2(-67f, 0f), new Vector2(22f, 22f));
+
+            var item_name = CreateText(
+                "Item Name",
+                root.transform,
+                "아이템",
+                13,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            SetRect(
+                item_name.gameObject,
+                new Vector2(-13f, 0f),
+                new Vector2(82f, 24f));
+
+            var quantity = CreateText(
+                "Quantity",
+                root.transform,
+                "0",
+                14,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineRight,
+                PrototypeUiPalette.MutedInk);
+            SetRect(
+                quantity.gameObject,
+                new Vector2(59f, 0f),
+                new Vector2(42f, 24f));
+
+            var view = root.AddComponent<InventoryItemRowView>();
+            SetReference(
+                view,
+                "item_icon",
+                item_icon.GetComponent<ItemIconView>());
+            SetReference(view, "item_name", item_name);
+            SetReference(view, "quantity", quantity);
+
+            return SavePrefab(root, "InventoryItemRow.prefab");
+        }
+
+        static GameObject BuildWorldInventoryPopupPrefab(
+            GameObject inventory_item_row_prefab)
+        {
+            var root = CreateUiObject("World Inventory Popup", null);
+            var rect = (RectTransform)root.transform;
+            SetRect(root, Vector2.zero, new Vector2(180f, 112f));
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.localScale = Vector3.one * 0.006f;
+
+            var canvas = root.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = short.MaxValue;
+            var scaler = root.AddComponent<CanvasScaler>();
+            scaler.dynamicPixelsPerUnit = 16f;
+            var canvas_group = root.AddComponent<CanvasGroup>();
+            canvas_group.interactable = false;
+            canvas_group.blocksRaycasts = false;
+
+            var background = root.AddComponent<Image>();
+            background.color = new Color(
+                PrototypeUiPalette.Surface.r,
+                PrototypeUiPalette.Surface.g,
+                PrototypeUiPalette.Surface.b,
+                0.96f);
+            background.raycastTarget = false;
+            ApplyRounded(background, 12f);
+            var outline = root.AddComponent<Outline>();
+            outline.effectColor = new Color(
+                PrototypeUiPalette.Ink.r,
+                PrototypeUiPalette.Ink.g,
+                PrototypeUiPalette.Ink.b,
+                0.22f);
+            outline.effectDistance = new Vector2(1f, -1f);
+
+            var title = CreateText(
+                "Title",
+                root.transform,
+                "화물 0/0",
+                15,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            AnchorTopLeft(
+                title.rectTransform,
+                new Vector2(12f, -8f),
+                new Vector2(156f, 24f));
+
+            var separator = CreateUiObject("Separator", root.transform);
+            var separator_image = separator.AddComponent<Image>();
+            separator_image.color = PrototypeUiPalette.Line;
+            separator_image.raycastTarget = false;
+            AnchorTopLeft(
+                (RectTransform)separator.transform,
+                new Vector2(12f, -39f),
+                new Vector2(156f, 1f));
+
+            var items_root = CreateUiObject("Items", root.transform);
+            var items_rect = (RectTransform)items_root.transform;
+            AnchorTopLeft(
+                items_rect,
+                new Vector2(12f, -46f),
+                new Vector2(156f, 84f));
+
+            var empty = CreateText(
+                "Empty Inventory",
+                root.transform,
+                "비어 있음",
+                13,
+                FontStyles.Normal,
+                TextAlignmentOptions.Center,
+                PrototypeUiPalette.MutedInk);
+            AnchorTopLeft(
+                empty.rectTransform,
+                new Vector2(12f, -48f),
+                new Vector2(156f, 28f));
+
+            var view = root.AddComponent<WorldInventoryPopupView>();
+            SetReference(view, "panel", rect);
+            SetReference(view, "title", title);
+            SetReference(view, "items_root", items_rect);
+            SetReference(
+                view,
+                "item_row_prefab",
+                inventory_item_row_prefab
+                    .GetComponent<InventoryItemRowView>());
+            SetReference(view, "empty_inventory", empty);
+
+            return SavePrefab(root, "WorldInventoryPopup.prefab");
         }
 
         static GameObject BuildRequirementPrefab(
@@ -671,7 +817,8 @@ namespace Canel.Game.PrototypeUI.Editor
             GameObject route_row_prefab,
             GameObject port_stop_prefab,
             GameObject cargo_rule_prefab,
-            GameObject building_card_prefab)
+            GameObject building_card_prefab,
+            GameObject world_inventory_popup_prefab)
         {
             var root = CreateUiObject("Prototype HUD", null);
             Stretch((RectTransform)root.transform, Vector2.zero, Vector2.one);
@@ -918,6 +1065,11 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(controller, "route_stop_panel", route_stop_panel);
             SetReference(controller, "cargo_rule_modal", cargo_modal);
             SetReference(controller, "build_panel", build_panel);
+            SetReference(
+                controller,
+                "inventory_popup_prefab",
+                world_inventory_popup_prefab
+                    .GetComponent<WorldInventoryPopupView>());
 
             return SavePrefab(root, "PrototypeHud.prefab");
         }

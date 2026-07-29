@@ -121,6 +121,9 @@ Inkscape에서 SVG별로 `--export-width=256 --export-height=256` 옵션을 사�
 호선 생성처럼 월드 입력을 강조하는 동안에는
 `PrototypeWorldView.SetVesselAlpha(0.5f)`로 외곽선과 내부색을 함께 흐리게
 표시하고, 종료 시 `SetVesselAlpha(1f)`로 복원한다.
+선박 화물이 하나 이상이면 선체 중앙의 `Cargo Icons`가 카탈로그 아이콘을
+표시해야 한다. 여러 품목을 동시에 보유하면 아이콘을 선체 안에서 가로로
+정렬하고, 선박이 회전해도 아이콘 자체는 화면 기준 정방향을 유지한다.
 Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosition`과
 `TryWorldToGrid`를 사용해 고정 셀 크기와 화면 좌표를 변환한다.
 `RoundedRoutePath.Segments`와 각 구간의 `Elements`는 선박과 호선 경로 UI가
@@ -151,6 +154,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `RoundedRoutePath.cs` | 격자 경로를 공유 가능한 직선·90도 원호 요소와 가속도 기반 180도 전환 구간으로 변환 |
 | `VesselMotionPath.cs` | tick 이동량을 보간 버퍼가 있는 고정 시간 구간으로 소비하고 경로 자세 계산 |
 | `VesselAppearance.cs` | 둥근 선체 Sprite 생성, `0.1` 외곽선과 교행 점멸 색 결정 |
+| `VesselCargoIconView.cs` | 선박이 보유한 여러 화물 종류를 선체 안의 Sprite 아이콘으로 표시 |
 | `PrototypeMapCameraController.cs` | 카메라 뷰포트 픽셀과 드래그 앵커 기준 우클릭 패닝, 휠 줌과 맵 경계 제한 |
 | `Water/WaterCornerRadiusPolicy.cs` | 3×3 단순 굴곡 판정과 볼록 모서리의 두 단계 반지름 결정 |
 | `Water/WaterSdfTileSet.cs` | 기본 512개와 볼록 굴곡 변형 4개를 패킹한 SDF Sprite 설정 소유 |

@@ -111,6 +111,8 @@ namespace Canel.Game.Prototype
                 }
 
                 visual.Root.localPosition = visual.Motion.Position;
+                visual.CargoIcons.FaceCamera();
+                visual.CargoIcons.Refresh();
                 var fill_color = VesselAppearance.ResolveFillColor(
                     RouteColorProvider.Get(vessel.Route.Id),
                     world.Traffic.GetStatus(vessel.InstanceId),
@@ -172,6 +174,72 @@ namespace Canel.Game.Prototype
         public Vector3 GridToWorldPosition(GridPosition position)
         {
             return GridToWorld(position);
+        }
+
+        public bool TryGetVesselAtWorld(
+            Vector3 world_position,
+            out VesselState vessel)
+        {
+            var hit_radius = cell_size * 0.45f;
+            var hit_radius_squared = hit_radius * hit_radius;
+            VesselState closest = null;
+            var closest_distance = float.MaxValue;
+
+            foreach (var candidate in world.Vessels)
+            {
+                var visual = vessel_visuals[candidate.InstanceId];
+                var distance = (
+                    visual.Root.position
+                    - world_position).sqrMagnitude;
+
+                if (distance > hit_radius_squared
+                    || distance >= closest_distance)
+                {
+                    continue;
+                }
+
+                closest = candidate;
+                closest_distance = distance;
+            }
+
+            vessel = closest;
+            return vessel != null;
+        }
+
+        public bool TryGetVesselWorldPosition(
+            string instance_id,
+            out Vector3 world_position)
+        {
+            if (vessel_visuals.TryGetValue(instance_id, out var visual))
+            {
+                world_position = visual.Root.position;
+                return true;
+            }
+
+            world_position = default;
+            return false;
+        }
+
+        public Vector3 GetBuildingPopupAnchor(string instance_id)
+        {
+            var minimum_x = int.MaxValue;
+            var maximum_x = int.MinValue;
+            var maximum_y = int.MinValue;
+
+            foreach (var position in world.Map.Positions)
+            {
+                if (world.Map.GetBuilding(position) != instance_id)
+                    continue;
+
+                minimum_x = Mathf.Min(minimum_x, position.X);
+                maximum_x = Mathf.Max(maximum_x, position.X);
+                maximum_y = Mathf.Max(maximum_y, position.Y);
+            }
+
+            return new Vector3(
+                (minimum_x + maximum_x) * cell_size * 0.5f,
+                (maximum_y + 0.55f) * cell_size,
+                -0.1f);
         }
 
         public Sprite GetBuildingSprite(string id)
@@ -396,11 +464,19 @@ namespace Canel.Game.Prototype
                     RouteColorProvider.Get(vessel.Route.Id),
                     VesselFillSortingOrder,
                     VesselAppearance.FillSprite).GetComponent<SpriteRenderer>();
+                var cargo_icons_object = new GameObject(
+                    "Cargo Icons",
+                    typeof(VesselCargoIconView));
+                cargo_icons_object.transform.SetParent(root, false);
+                var cargo_icons =
+                    cargo_icons_object.GetComponent<VesselCargoIconView>();
+                cargo_icons.Initialize(vessel.Cargo, world.Items, cell_size);
 
                 var visual = new VesselVisual(
                     root,
                     outline,
                     fill,
+                    cargo_icons,
                     vessel.Route.Id,
                     motion);
                 visual.SetAlpha(vessel_alpha);
@@ -509,12 +585,14 @@ namespace Canel.Game.Prototype
                 Transform root,
                 SpriteRenderer outline,
                 SpriteRenderer fill,
+                VesselCargoIconView cargo_icons,
                 DefinitionId route_id,
                 VesselMotionPath motion)
             {
                 Root = root;
                 Outline = outline;
                 Fill = fill;
+                CargoIcons = cargo_icons;
                 RouteId = route_id;
                 Motion = motion;
             }
@@ -522,6 +600,7 @@ namespace Canel.Game.Prototype
             public Transform Root { get; }
             public SpriteRenderer Outline { get; }
             public SpriteRenderer Fill { get; }
+            public VesselCargoIconView CargoIcons { get; }
             public DefinitionId RouteId { get; private set; }
             public VesselMotionPath Motion { get; private set; }
 
@@ -534,6 +613,7 @@ namespace Canel.Game.Prototype
                 var fill_color = Fill.color;
                 fill_color.a = alpha;
                 Fill.color = fill_color;
+                CargoIcons.SetAlpha(alpha);
             }
 
             public void ResetMotion(

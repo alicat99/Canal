@@ -35,6 +35,15 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 `Art/RoundedRectangle.png`를 사용하는 `Sliced` Image여야 하며 크기를 바꿔도
 모서리가 찌그러지지 않아야 한다.
 
+기본 모드에서 선박을 좌클릭하면 이동 중인 선박을 따라가는 작은 World Space
+화물 팝업이 열리고, 건물을 좌클릭하면 건물 위에 재고 팝업이 열려야 한다.
+팝업에는 보유량이 1 이상인 모든 품목의 아이콘·이름·수량과 전체량/용량을
+표시한다. 빈 재고는 `비어 있음`으로 표시한다. 빈 맵을 클릭하거나 다른 모드로
+전환하면 팝업이 닫혀야 한다. 팝업 Canvas는 레이캐스트를 차단하지 않으므로
+호선 타일 선택, 건설 배치, 카메라 패닝과 줌 입력에 영향을 주지 않아야 한다.
+팝업 위치는 월드 오브젝트를 따르되 크기는 카메라 직교 크기와 기준 해상도
+1080 높이로 보정되어 줌·가변 해상도에서도 비슷한 가독성을 유지해야 한다.
+
 왼쪽 중앙의 `기본`, `호선`, `건설` 버튼으로 모드를 바꾼다. 기본 모드에서는
 호선 색이 보이지 않아야 한다. 호선 모드에서는 실제 호선 타일이 각 호선의
 고유 색으로 표시되고 오른쪽에 검색 가능한 호선 목록이 나타나야 한다. 같은
@@ -152,6 +161,9 @@ Sprite를 사용한다. 빌더의 `ApplyRounded`가 모든 Image를 `Sliced`로 
 `PrototypeHudController`가 `Start`에서 `PrototypeBootstrap`과
 `SimulationRunner`를 찾아 수출 카드를 초기화한다. 카드는 수출 시스템의
 읽기 전용 API만 조회하며, 시간 제어는 Runner의 공개 API를 사용한다.
+같은 컨트롤러는 기본 모드 좌클릭만 `PrototypeWorldView`의 실제 보간 선박
+위치와 맵 건물 점유 정보로 검사하고 `WorldInventoryPopup.prefab`을 연다.
+호선·건설 모드의 기존 입력 분기는 변경하지 않는다.
 
 `PrototypeUiState`가 현재 모드와 선택 호선을 소유한다. `ModeRailView`,
 `RoutePanelView`, `RouteOverlayView`는 이 상태의 이벤트를 구독한다.
@@ -213,6 +225,8 @@ application.Execute(
 | `UiProgressBar.cs` | 0~1 진행률과 애니메이션·즉시 반영 방식 지원 |
 | `ItemIconView.cs` | 공통 아이템 ID를 카탈로그 Sprite로 표시 |
 | `CargoRuleBadgeView.cs` | 아이템 아이콘과 적재·하역 부호를 한 배지로 표시 |
+| `InventoryItemRowView.cs` | 월드 재고 팝업의 아이템 아이콘·이름·수량 행 표시 |
+| `WorldInventoryPopupView.cs` | 선택 선박을 추적하거나 건물 위에 고정되는 읽기 전용 재고 팝업 |
 | `UiAnimatedVisibility.cs` | 패널의 페이드·슬라이드·스케일 전환 |
 | `ExportGoalCardLayout.cs` | 품목 수와 펼침 상태에 따른 카드 높이·그룹 위치 계산 |
 | `ExportRequirementOrdering.cs` | 수출 품목을 달성률과 ID로 안정적으로 정렬 |
