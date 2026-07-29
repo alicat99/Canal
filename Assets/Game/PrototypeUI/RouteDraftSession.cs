@@ -28,9 +28,16 @@ namespace Canel.Game.PrototypeUI
 
         public IReadOnlyList<GridPosition> Tiles => tiles;
         public IReadOnlyList<PortState> EncounteredPorts => encountered_ports;
+        public bool IsClosed { get; private set; }
 
         public bool TryAdd(GridPosition tile, out string error)
         {
+            if (IsClosed)
+            {
+                error = "이미 닫힌 경로입니다. Z로 다시 열 수 있습니다.";
+                return false;
+            }
+
             if (!map.IsNavigable(tile))
             {
                 error = "일반 수로 타일만 선택할 수 있습니다.";
@@ -50,6 +57,13 @@ namespace Canel.Game.PrototypeUI
                 }
             }
 
+            if (tiles.Count > 1 && tile.Equals(tiles[0]))
+            {
+                IsClosed = true;
+                error = string.Empty;
+                return true;
+            }
+
             tiles.Add(tile);
             RebuildEncounteredPorts();
             error = string.Empty;
@@ -58,6 +72,12 @@ namespace Canel.Game.PrototypeUI
 
         public bool Undo()
         {
+            if (IsClosed)
+            {
+                IsClosed = false;
+                return true;
+            }
+
             if (tiles.Count == 0)
                 return false;
 

@@ -115,11 +115,13 @@ namespace Canel.Game.PrototypeUI
         void OnRouteCreationStarted()
         {
             world_view.SetVesselAlpha(RouteCreationVesselAlpha);
+            route_overlay.SetCreationGridVisible(true);
         }
 
         void OnRouteCreationEnded()
         {
             world_view.SetVesselAlpha(1f);
+            route_overlay.SetCreationGridVisible(false);
         }
     }
 }

@@ -167,6 +167,49 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void RouteDraft_ClickingFirstTileClosesWithoutDuplicatingIt()
+        {
+            var map = new GridMapState(3, 3);
+
+            foreach (var position in map.Positions)
+                map.SetSurface(position, SurfaceType.Water);
+
+            var draft = new RouteDraftSession(
+                map,
+                new RoutePortCall[0]);
+            var first = new GridPosition(0, 0);
+            draft.TryAdd(first, out _);
+            draft.TryAdd(new GridPosition(1, 0), out _);
+            draft.TryAdd(new GridPosition(1, 1), out _);
+            draft.TryAdd(new GridPosition(0, 1), out _);
+
+            var closed = draft.TryAdd(first, out var error);
+
+            Assert.That(closed, Is.True, error);
+            Assert.That(draft.IsClosed, Is.True);
+            Assert.That(draft.Tiles, Has.Count.EqualTo(4));
+            Assert.That(draft.Tiles[0], Is.EqualTo(first));
+            Assert.That(draft.Tiles[3], Is.EqualTo(new GridPosition(0, 1)));
+
+            var state = new GameState(
+                map,
+                new BuildingPlacementDefinition[0],
+                new RouteDefinition[0],
+                new VesselState[0]);
+            var result = new GameApplication(state).Execute(
+                new CreateRouteCommand(
+                    "closed-draft",
+                    "폐쇄 초안",
+                    draft.Tiles,
+                    new string[0]));
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(draft.Undo(), Is.True);
+            Assert.That(draft.IsClosed, Is.False);
+            Assert.That(draft.Tiles, Has.Count.EqualTo(4));
+        }
+
+        [Test]
         public void RoutePathMesh_UsesApprovedCanalRatios()
         {
             Assert.That(RoutePathMeshBuilder.RouteWidthRatio, Is.EqualTo(0.3f));
@@ -218,6 +261,9 @@ namespace Canel.Game.PrototypeUI.Tests
                 RouteOverlayView.RouteSortingOrder,
                 Is.LessThan(PrototypeWorldView.VesselOutlineSortingOrder));
             Assert.That(
+                RouteOverlayView.CreationGridSortingOrder,
+                Is.LessThan(RouteOverlayView.RouteSortingOrder));
+            Assert.That(
                 RouteOverlayView.GetRouteSortingOrder(1),
                 Is.GreaterThan(
                     RouteOverlayView.GetRouteSortingOrder(0)));
@@ -252,6 +298,27 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 PrototypeHudController.RouteCreationVesselAlpha,
                 Is.EqualTo(0.5f));
+        }
+
+        [Test]
+        public void RouteCreationGrid_CoversMapWithThinTransparentLines()
+        {
+            var mesh = RouteCreationGridMeshBuilder.Build(3, 2, 1f);
+
+            Assert.That(
+                RouteCreationGridMeshBuilder.LineWidthRatio,
+                Is.EqualTo(0.02f));
+            Assert.That(mesh.vertexCount, Is.EqualTo(28));
+            Assert.That(mesh.bounds.min.x, Is.EqualTo(-0.5f).Within(0.001f));
+            Assert.That(mesh.bounds.min.y, Is.EqualTo(-0.5f).Within(0.001f));
+            Assert.That(mesh.bounds.max.x, Is.EqualTo(2.5f).Within(0.001f));
+            Assert.That(mesh.bounds.max.y, Is.EqualTo(1.5f).Within(0.001f));
+            Assert.That(
+                mesh.colors32[0].a,
+                Is.EqualTo(RouteCreationGridMeshBuilder.LineColor.a));
+            Assert.That(mesh.colors32[0].a, Is.LessThan(byte.MaxValue));
+
+            Object.DestroyImmediate(mesh);
         }
 
         [Test]

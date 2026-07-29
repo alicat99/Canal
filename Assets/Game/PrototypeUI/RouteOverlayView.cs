@@ -15,6 +15,7 @@ namespace Canel.Game.PrototypeUI
         public const float RouteAlpha = 1f;
         public const float IdleRouteBrightness = 0.75f;
         public const float UnselectedRouteBrightness = 0.45f;
+        public const int CreationGridSortingOrder = 50;
         public const int RouteSortingOrder = 100;
         public const int DraftRouteSortingOrder = 32763;
         public const int PortMarkerSortingOrder = 32764;
@@ -41,7 +42,9 @@ namespace Canel.Game.PrototypeUI
         PrototypeUiState state;
         Transform route_world_root;
         Transform draft_world_root;
+        GameObject creation_grid_object;
         Material route_material;
+        Mesh creation_grid_mesh;
         Mesh port_marker_mesh;
         Mesh draft_path_mesh;
         Mesh draft_port_marker_mesh;
@@ -51,6 +54,7 @@ namespace Canel.Game.PrototypeUI
         DefinitionId draft_route_id;
         Color draft_color;
         bool has_draft;
+        bool draft_closed;
 
         public void Initialize(
             PrototypeWorld prototype_world,
@@ -67,6 +71,7 @@ namespace Canel.Game.PrototypeUI
                 name = "Route Path Material",
                 hideFlags = HideFlags.HideAndDontSave
             };
+            BuildCreationGrid();
 
             state.ModeChanged += OnModeChanged;
             state.RouteSelected += OnRouteSelected;
@@ -128,7 +133,8 @@ namespace Canel.Game.PrototypeUI
 
         public void SetDraft(
             IReadOnlyList<GridPosition> tiles,
-            IReadOnlyList<PortState> ports)
+            IReadOnlyList<PortState> ports,
+            bool closed)
         {
             if (!has_draft)
                 return;
@@ -143,6 +149,7 @@ namespace Canel.Game.PrototypeUI
             var previous_tiles = new List<GridPosition>(draft_tiles);
             draft_tiles.Clear();
             draft_tiles.AddRange(tiles);
+            draft_closed = closed;
             SyncDraftPortMarkers(ports);
 
             if (IsAddedStep(previous_tiles, draft_tiles))
@@ -167,6 +174,11 @@ namespace Canel.Game.PrototypeUI
             has_draft = false;
         }
 
+        public void SetCreationGridVisible(bool visible)
+        {
+            creation_grid_object.SetActive(visible);
+        }
+
         public void SelectAt(GridPosition tile)
         {
             state.SelectRoute(
@@ -185,6 +197,9 @@ namespace Canel.Game.PrototypeUI
             ClearRoutes();
             EndDraft();
             ClearPortMarkers();
+
+            if (creation_grid_mesh != null)
+                Destroy(creation_grid_mesh);
 
             if (route_world_root != null)
                 Destroy(route_world_root.gameObject);
@@ -213,6 +228,28 @@ namespace Canel.Game.PrototypeUI
             }
 
             ShowPortMarkers(route);
+        }
+
+        void BuildCreationGrid()
+        {
+            creation_grid_object = new GameObject(
+                "Route Creation Grid",
+                typeof(MeshFilter),
+                typeof(MeshRenderer));
+            creation_grid_object.transform.SetParent(
+                route_world_root,
+                false);
+            creation_grid_mesh = RouteCreationGridMeshBuilder.Build(
+                world.Map.Width,
+                world.Map.Height,
+                world_view.CellSize);
+            creation_grid_object.GetComponent<MeshFilter>().sharedMesh =
+                creation_grid_mesh;
+            var renderer =
+                creation_grid_object.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = route_material;
+            renderer.sortingOrder = CreationGridSortingOrder;
+            creation_grid_object.SetActive(false);
         }
 
         RouteVisual CreateRoute(
@@ -464,13 +501,13 @@ namespace Canel.Game.PrototypeUI
 
             var topology = new RoutePathTopology(
                 topology_tiles,
-                false);
+                draft_closed);
             draft_path_mesh = RoutePathMeshBuilder.Build(
                 points,
                 topology,
                 world_view.CellSize,
                 draft_color,
-                false);
+                draft_closed);
             draft_path_mesh.name =
                 $"Route Draft Path {draft_route_id.Value}";
             draft_path_filter.sharedMesh = draft_path_mesh;
@@ -632,6 +669,7 @@ namespace Canel.Game.PrototypeUI
             }
 
             draft_tiles.Clear();
+            draft_closed = false;
 
             foreach (var marker in draft_port_markers.Values)
             {

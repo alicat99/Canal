@@ -39,7 +39,8 @@ namespace Canel.Game.PrototypeUI
         public event Action<DefinitionId> DraftStarted;
         public event Action<
             IReadOnlyList<GridPosition>,
-            IReadOnlyList<PortState>> DraftChanged;
+            IReadOnlyList<PortState>,
+            bool> DraftChanged;
         public event Action DraftEnded;
 
         public void Initialize(PrototypeWorld prototype_world, PrototypeUiState ui_state)
@@ -72,7 +73,10 @@ namespace Canel.Game.PrototypeUI
             }
 
             draft_panel.SetProgress(draft.Tiles.Count);
-            DraftChanged?.Invoke(draft.Tiles, draft.EncounteredPorts);
+            DraftChanged?.Invoke(
+                draft.Tiles,
+                draft.EncounteredPorts,
+                draft.IsClosed);
         }
 
         public void UndoDraftTile()
@@ -81,7 +85,10 @@ namespace Canel.Game.PrototypeUI
                 return;
 
             draft_panel.SetProgress(draft.Tiles.Count);
-            DraftChanged?.Invoke(draft.Tiles, draft.EncounteredPorts);
+            DraftChanged?.Invoke(
+                draft.Tiles,
+                draft.EncounteredPorts,
+                draft.IsClosed);
         }
 
         void OnDestroy()
@@ -208,7 +215,10 @@ namespace Canel.Game.PrototypeUI
             name_modal.Close();
             draft_panel.Show();
             DraftStarted?.Invoke(draft_route_id);
-            DraftChanged?.Invoke(draft.Tiles, draft.EncounteredPorts);
+            DraftChanged?.Invoke(
+                draft.Tiles,
+                draft.EncounteredPorts,
+                draft.IsClosed);
         }
 
         void FinishCreate()
@@ -255,7 +265,8 @@ namespace Canel.Game.PrototypeUI
             draft = null;
             DraftChanged?.Invoke(
                 Array.Empty<GridPosition>(),
-                Array.Empty<PortState>());
+                Array.Empty<PortState>(),
+                false);
             DraftEnded?.Invoke();
             mode_rail.SetVisible(true);
             visibility.SetVisible(state.Mode == PrototypeUiMode.Routes);
