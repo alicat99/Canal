@@ -39,18 +39,17 @@ namespace Canel.Game.Prototype
                     OuterRadius - OutlineThickness);
 
         public static Color ResolveFillColor(
-            Color route_color,
             TrafficStatus status,
             float unscaled_time)
         {
             if (status != TrafficStatus.OpposingTraffic)
-                return route_color;
+                return Color.white;
 
             var flash_phase = Mathf.FloorToInt(
                 unscaled_time * FlashCyclesPerSecond * 2f);
             return flash_phase % 2 == 0
                 ? OpposingColor
-                : route_color;
+                : Color.white;
         }
 
         static Sprite CreateSprite(

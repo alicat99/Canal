@@ -164,7 +164,7 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(outline.color, Is.EqualTo(Color.black));
             Assert.That(
                 fill.color,
-                Is.EqualTo(RouteColorProvider.Get(world.Vessels[0].Route.Id)));
+                Is.EqualTo(Color.white));
             Assert.That(
                 outline.sprite.bounds.size.y
                 / outline.sprite.bounds.size.x,

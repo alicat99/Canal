@@ -21,8 +21,8 @@ Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 
 고정 항구는 건물 자식 오브젝트인 검은 삼각형으로 표시되며, 삼각형 끝은
 연결 수역 방향을 향해야 한다. 선박은
 가로 `0.72 tile`, 세로 `0.54 tile`이고 두께 `0.1`의 검은 외곽선을 가진
-둥근 사각형이며 내부 색은 배정된 호선 색을 따른다. `OpposingTraffic`으로
-교행 감속 중일 때만 호선 색과 주황색이 초당 3회 교대해 깜빡여야 한다.
+둥근 사각형이며 내부 색은 흰색이다. `OpposingTraffic`으로 교행 감속 중일
+때만 흰색과 주황색이 초당 3회 교대해 깜빡여야 한다.
 맵 북동쪽 `x=23..34`, `y=15..22`에는 다른 시설이나 지형이 없는 12×8 일반
 수로 구역이 있어야 한다. 호선 생성 모드의 단일 타일, 굴곡, 반복 경로와
 되돌리기를 이 구역에서 자유롭게 검증한다.
@@ -107,8 +107,8 @@ clock.Advance(frame_seconds);
 비율과 직교 카메라 크기를 사용해 이동 범위를 매 프레임 제한한다.
 `PrototypeWorldView.Initialize(world, runner)`에 Runner를 전달하면 tick마다
 선박의 누적 승인 이동량이 시간 구간으로 기록되어 배속 중에도 속력과 경로
-순서를 보존한다. 호선 ID별 색은 `RouteColorProvider.Get(route.Id)`로 얻으며
-월드 선박과 호선 UI가 같은 색상표를 사용한다.
+순서를 보존한다. 호선 ID별 색은 `RouteColorProvider.Get(route.Id)`로 얻어
+호선 경로와 관련 UI에 사용한다.
 `PrototypeTileVisualCatalog`는 아이템·자원·건물 ID와 Sprite의 연결을 소유한다.
 기본 에셋은 `Resources/PrototypeTileVisualCatalog`에서 로드되며, Scene에서
 다른 카탈로그를 `PrototypeWorldView`에 연결해 교체할 수 있다. SVG 원본은
@@ -162,7 +162,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `RouteColorProvider.cs` | 월드와 UI가 공유하는 호선 ID별 안정적인 표시 색 결정 |
 | `RoundedRoutePath.cs` | 격자 경로를 공유 가능한 직선·90도 원호 요소와 가속도 기반 180도 전환 구간으로 변환 |
 | `VesselMotionPath.cs` | tick 이동량을 보간 버퍼가 있는 고정 시간 구간으로 소비하고 경로 자세 계산 |
-| `VesselAppearance.cs` | 둥근 선체 Sprite 생성, `0.1` 외곽선과 교행 점멸 색 결정 |
+| `VesselAppearance.cs` | 흰색 둥근 선체 Sprite 생성, `0.1` 외곽선과 교행 점멸 색 결정 |
 | `VesselCargoIconView.cs` | 선박이 보유한 여러 화물 종류를 선체 안의 Sprite 아이콘으로 표시 |
 | `PrototypeMapCameraController.cs` | 카메라 뷰포트 픽셀과 드래그 앵커 기준 우클릭 패닝, 휠 줌과 맵 경계 제한 |
 | `Water/WaterCornerRadiusPolicy.cs` | 3×3 단순 굴곡 판정과 볼록 모서리의 두 단계 반지름 결정 |

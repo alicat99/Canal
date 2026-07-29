@@ -115,7 +115,6 @@ namespace Canel.Game.Prototype
                 visual.CargoIcons.FaceCamera();
                 visual.CargoIcons.Refresh();
                 var fill_color = VesselAppearance.ResolveFillColor(
-                    RouteColorProvider.Get(vessel.Route.Id),
                     world.Traffic.GetStatus(vessel.InstanceId),
                     Time.unscaledTime);
                 fill_color.a = vessel_alpha;
@@ -462,7 +461,7 @@ namespace Canel.Game.Prototype
                     root,
                     Vector3.zero,
                     new Vector3(cell_size, cell_size, 1f),
-                    RouteColorProvider.Get(vessel.Route.Id),
+                    Color.white,
                     VesselFillSortingOrder,
                     VesselAppearance.FillSprite).GetComponent<SpriteRenderer>();
                 var cargo_icons_object = new GameObject(

@@ -223,28 +223,22 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
-        public void OpposingTraffic_FlashesBetweenRouteColorAndOrange()
+        public void OpposingTraffic_FlashesBetweenWhiteAndOrange()
         {
-            Color route_color =
-                new Color32(0x24, 0x9D, 0x8F, 0xFF);
-
             var orange = VesselAppearance.ResolveFillColor(
-                route_color,
                 TrafficStatus.OpposingTraffic,
                 0f);
-            var route = VesselAppearance.ResolveFillColor(
-                route_color,
+            var white = VesselAppearance.ResolveFillColor(
                 TrafficStatus.OpposingTraffic,
                 0.2f);
 
-            Assert.That(orange, Is.Not.EqualTo(route_color));
-            Assert.That(route, Is.EqualTo(route_color));
+            Assert.That(orange, Is.Not.EqualTo(Color.white));
+            Assert.That(white, Is.EqualTo(Color.white));
             Assert.That(
                 VesselAppearance.ResolveFillColor(
-                    route_color,
                     TrafficStatus.Moving,
                     0f),
-                Is.EqualTo(route_color));
+                Is.EqualTo(Color.white));
         }
 
         static VesselMotionPath StraightMotion(
