@@ -4189,8 +4189,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC0AC\uC6A9   \uC544\uC774\uD15C                         \uCD5C\uC18C      
-    \uCD5C\uB300        \uC791\uC5C5"
+  m_text: "\uC0AC\uC6A9   \uD654\uBB3C \uADDC\uCE59 \u00B7 \uC791\uC5C5 \uBC84\uD2BC\uC744 \uB20C\uB7EC \uC801\uC7AC/\uD558\uC5ED \uC804\uD658"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b52b9cfcae727264baac80d870fc681b, type: 2}
   m_sharedMaterial: {fileID: 8100671467966799061, guid: b52b9cfcae727264baac80d870fc681b, type: 2}

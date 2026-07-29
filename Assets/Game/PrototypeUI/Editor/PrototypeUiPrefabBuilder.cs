@@ -33,7 +33,7 @@ namespace Canel.Game.PrototypeUI.Editor
             + "자원 생산 물류 일반 수로 순서대로 직전 인접 이미 포함 시작점 완료 "
             + "화물 규칙을 편집합니다 왕복 순환 신규 배속 남은 실패 성공 전체 접기 "
             + "호선 이름 입력 생성할 설정할 한 칸 되돌리기 생성 "
-            + "의 를 할 르 업";
+            + "개까지 남기고 하역 의 를 할 르 업";
 
         static TMP_FontAsset font_asset;
         static Sprite rounded_sprite;
@@ -747,42 +747,47 @@ namespace Canel.Game.PrototypeUI.Editor
             var item_name = CreateText(
                 "Item Name",
                 root.transform,
-                "아이템",
+                "아이템을",
                 14,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
             SetRect(
                 item_name.gameObject,
-                new Vector2(-128f, 0f),
-                new Vector2(86f, 30f));
+                new Vector2(-132f, 0f),
+                new Vector2(96f, 30f));
 
             var operation = CreateButton(
                 button_prefab,
                 root.transform,
                 "Operation",
                 "적재",
-                new Vector2(136f, -7f),
-                new Vector2(74f, 38f));
-            var operation_rect = (RectTransform)operation.transform;
-            operation_rect.anchorMin = new Vector2(0f, 0.5f);
-            operation_rect.anchorMax = new Vector2(0f, 0.5f);
-            operation_rect.pivot = new Vector2(0f, 0.5f);
-            operation_rect.anchoredPosition = new Vector2(136f, 0f);
+                Vector2.zero,
+                new Vector2(138f, 38f));
+            SetRect(
+                operation.gameObject,
+                new Vector2(157f, 0f),
+                new Vector2(138f, 38f));
 
-            var minimum = InstantiatePrefab(input_field_prefab, root.transform);
-            minimum.name = "Minimum";
-            SetRect(minimum, new Vector2(12f, 0f), new Vector2(64f, 38f));
-            var minimum_input = minimum.GetComponent<UiInputFieldView>().InputField;
-            minimum_input.contentType = TMP_InputField.ContentType.IntegerNumber;
-            minimum_input.text = "0";
+            var target = InstantiatePrefab(input_field_prefab, root.transform);
+            target.name = "Target Amount";
+            SetRect(target, new Vector2(-47f, 0f), new Vector2(64f, 38f));
+            var target_input = target.GetComponent<UiInputFieldView>().InputField;
+            target_input.contentType = TMP_InputField.ContentType.IntegerNumber;
+            target_input.text = "0";
 
-            var maximum = InstantiatePrefab(input_field_prefab, root.transform);
-            maximum.name = "Maximum";
-            SetRect(maximum, new Vector2(88f, 0f), new Vector2(64f, 38f));
-            var maximum_input = maximum.GetComponent<UiInputFieldView>().InputField;
-            maximum_input.contentType = TMP_InputField.ContentType.IntegerNumber;
-            maximum_input.text = "0";
+            var unit = CreateText(
+                "Unit",
+                root.transform,
+                "개까지",
+                13,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            SetRect(
+                unit.gameObject,
+                new Vector2(19f, 0f),
+                new Vector2(58f, 30f));
 
             var view = root.AddComponent<CargoRuleEditorRowView>();
             SetReference(view, "enabled_toggle", toggle);
@@ -792,8 +797,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 item_badge.GetComponent<CargoRuleBadgeView>());
             SetReference(view, "item_name", item_name);
             SetReference(view, "operation_button", operation);
-            SetReference(view, "minimum_input", minimum_input);
-            SetReference(view, "maximum_input", maximum_input);
+            SetReference(view, "target_input", target_input);
 
             return SavePrefab(root, "CargoRuleEditorRow.prefab");
         }
@@ -1394,7 +1398,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var columns = CreateText(
                 "Columns",
                 panel.transform,
-                "사용   아이템                         최소       최대        작업",
+                "사용   화물 규칙 · 작업 버튼을 눌러 적재/하역 전환",
                 12,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,

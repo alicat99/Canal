@@ -157,7 +157,7 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
-        public void CargoRuleRow_BuildsBoundRule()
+        public void CargoRuleRow_BuildsUnloadRuleFromSingleTarget()
         {
             var instance = Object.Instantiate(LoadPrefab("CargoRuleEditorRow"));
             var row = instance.GetComponent<CargoRuleEditorRowView>();
@@ -175,7 +175,15 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(result.ItemId, Is.EqualTo(item.Id));
             Assert.That(result.Operation, Is.EqualTo(CargoOperation.Unload));
             Assert.That(result.MinimumOnVessel, Is.EqualTo(2));
-            Assert.That(result.MaximumOnVessel, Is.EqualTo(7));
+            Assert.That(result.MaximumOnVessel, Is.EqualTo(2));
+            Assert.That(
+                instance.transform.Find("Item Name")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("구리 원석을"));
+            Assert.That(
+                instance.transform.Find("Target Amount")
+                    .GetComponent<UiInputFieldView>().InputField.text,
+                Is.EqualTo("2"));
             Assert.That(
                 instance.GetComponentInChildren<ItemIconView>().Image.sprite,
                 Is.Not.Null);
@@ -183,6 +191,37 @@ namespace Canel.Game.PrototypeUI.Tests
                 instance.transform.Find("Item Badge/Operation/Sign")
                     .GetComponent<TMP_Text>().text,
                 Is.EqualTo("-"));
+
+            Object.DestroyImmediate(instance);
+        }
+
+        [Test]
+        public void CargoRuleRow_BuildsLoadRuleFromSingleTarget()
+        {
+            var instance = Object.Instantiate(LoadPrefab("CargoRuleEditorRow"));
+            var row = instance.GetComponent<CargoRuleEditorRowView>();
+            var item = new ItemDefinition("refined_copper", "제련 구리");
+            var source = new CargoRule(
+                item.Id,
+                CargoOperation.Load,
+                3,
+                7);
+
+            row.Bind(item, source);
+            var succeeded = row.TryBuildRule(out var result, out var error);
+
+            Assert.That(succeeded, Is.True, error);
+            Assert.That(result.Operation, Is.EqualTo(CargoOperation.Load));
+            Assert.That(result.MinimumOnVessel, Is.Zero);
+            Assert.That(result.MaximumOnVessel, Is.EqualTo(7));
+            Assert.That(
+                instance.transform.Find("Item Name")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("제련 구리를"));
+            Assert.That(
+                instance.transform.Find("Target Amount")
+                    .GetComponent<UiInputFieldView>().InputField.text,
+                Is.EqualTo("7"));
 
             Object.DestroyImmediate(instance);
         }

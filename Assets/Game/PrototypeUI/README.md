@@ -110,7 +110,9 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 부드럽게 원래 크기로 커져야 한다.
 `진행 방향 반전`은 `SetRouteCommand`를 통해 타일 순서를 반대로 저장하고 기존
 항구 호출은 같은 호선 ID를 계속 참조해야 한다. 항구 버튼을 누르면 화물 규칙
-팝업이 열린다. 품목별 적재·하역, 최소량과 최대량을 바꾼 뒤 `저장`을 누르면
+팝업이 열린다. 각 행은 `[아이템]을 [수량]개까지 적재` 또는
+`[아이템]을 [수량]개까지 남기고 하역` 문장으로 표시한다. 작업 버튼으로
+적재·하역을 전환하고 수량 하나를 바꾼 뒤 `저장`을 누르면
 `SetCargoRulesCommand` 검증을 거쳐 해당 항구 호출에 반영되어야 한다.
 
 건설 모드에서는 오른쪽 패널에 `자원`, `생산`, `물류` 대분류 탭과 해당
@@ -252,7 +254,7 @@ application.Execute(
 | `RouteOverlayView.cs` | 호선별 월드 경로와 열린 생성 초안의 길이·항구 마커 애니메이션 |
 | `PortStopButtonView.cs` | 항구 순서 버튼의 이름과 화물 규칙 요약 표시 |
 | `RouteStopPanelView.cs` | 선택 호선의 항구 순서와 경로 반전 조작 |
-| `CargoRuleEditorRowView.cs` | 품목별 적재·하역 및 최소·최대 입력 편집 |
+| `CargoRuleEditorRowView.cs` | 품목별 적재 목표량 또는 하역 후 잔량을 문장형 단일 입력으로 편집 |
 | `CargoRuleModalView.cs` | 항구 호출의 화물 규칙 편집과 Command 실행 |
 | `BuildingCostView.cs` | 건설 비용의 아이템 아이콘과 수량 표시 |
 | `BuildingCardView.cs` | 건물 카탈로그 카드의 이름, 크기, 건설 비용과 선택 상태 표시 |
