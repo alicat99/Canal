@@ -11,6 +11,8 @@ EditMode에서 `Canel.Game.Logistics.Tests`를 실행한다.
 - 항구 서비스가 한 tick 동안 정박시키고 다음 tick에 해제하는지 검증한다.
 - 한 번 서비스한 항구 타일을 완전히 떠나기 전에는 같은 방문에서 재정박하지
   않는지 검증한다.
+- 항구의 저장 공간 부족으로 하역이 일부만 처리되어도 같은 방문 중 다음
+  tick에 추가 하역하지 않는지 검증한다.
 - 호선 정의가 갱신되어 객체가 교체되어도 같은 정의 ID의 항구 호출을 계속
   서비스하는지 검증한다.
 
@@ -57,7 +59,7 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 | `PortServiceSystem.cs` | 정박 수명, 방문별 중복 정박 방지와 항구 화물 작업 실행 |
 | `WarehouseDefinitionAsset.cs` | 창고 종류 저작 에셋 |
 | `Tests/CargoTransferTests.cs` | 최소·최대 및 부족 조건 검증 |
-| `Tests/PortWarehouseTests.cs` | 공유 재고와 정박 수명 검증 |
+| `Tests/PortWarehouseTests.cs` | 공유 재고, 정박 수명과 방문별 단일 서비스 검증 |
 
 의존 방향은 `Logistics → Production/Routes/Traffic/GridMap/Simulation`이다.
 항구 작업은 공용 `Inventory`와 `DockingRegistry`를 사용하므로 UI나 테스트를

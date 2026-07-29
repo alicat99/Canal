@@ -112,6 +112,49 @@ namespace Canel.Game.Logistics.Tests
         }
 
         [Test]
+        public void PortService_UnloadsOnlyOnceWhileVesselRemainsOnPortTile()
+        {
+            var port_tile = new GridPosition(0, 0);
+            var route = new RouteDefinition(
+                "route",
+                "Route",
+                new[] { port_tile, new GridPosition(1, 0) });
+            var vessel = new VesselState(
+                "vessel-1",
+                new VesselDefinition("barge", 1f, 100),
+                route);
+            vessel.Cargo.Add(Copper, 70);
+            var port = new PortState(
+                "port-1",
+                port_tile,
+                new Inventory(15));
+            var service = new PortServiceSystem(
+                new[] { vessel },
+                new[]
+                {
+                    new RoutePortCall(
+                        route,
+                        port,
+                        new[]
+                        {
+                            new CargoRule(
+                                Copper,
+                                CargoOperation.Unload,
+                                20,
+                                60)
+                        })
+                },
+                new DockingRegistry());
+
+            service.Tick(1);
+            service.Tick(2);
+            service.Tick(3);
+
+            Assert.That(port.Inventory.GetQuantity(Copper), Is.EqualTo(15));
+            Assert.That(vessel.Cargo.GetQuantity(Copper), Is.EqualTo(55));
+        }
+
+        [Test]
         public void PortService_MatchesUpdatedRouteByDefinitionId()
         {
             var tile = new GridPosition(0, 0);
