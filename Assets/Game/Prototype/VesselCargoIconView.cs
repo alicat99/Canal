@@ -6,9 +6,10 @@ namespace Canel.Game.Prototype
 {
     public sealed class VesselCargoIconView : MonoBehaviour
     {
-        const float IconSize = 0.16f;
-        const float IconSpacing = 0.18f;
         const float IconDepth = -0.05f;
+
+        public const float IconSize =
+            VesselAppearance.Height * 0.9f;
 
         readonly List<IconEntry> entries = new();
 
@@ -36,7 +37,7 @@ namespace Canel.Game.Prototype
                 var renderer = icon_object.GetComponent<SpriteRenderer>();
                 renderer.sprite = PrototypeItemIconProvider.Get(item.Id);
                 renderer.sortingOrder =
-                    PrototypeWorldView.VesselFillSortingOrder;
+                    PrototypeWorldView.VesselCargoSortingOrder;
                 entries.Add(new IconEntry(item, renderer));
             }
 
@@ -56,6 +57,12 @@ namespace Canel.Game.Prototype
                     VisibleIconCount++;
             }
 
+            var center_span =
+                Mathf.Max(0f, VesselAppearance.Width - IconSize)
+                * cell_size;
+            var spacing = VisibleIconCount <= 1
+                ? 0f
+                : center_span / (VisibleIconCount - 1);
             var visible_index = 0;
 
             foreach (var entry in entries)
@@ -65,8 +72,7 @@ namespace Canel.Game.Prototype
 
                 var x =
                     (visible_index - (VisibleIconCount - 1) * 0.5f)
-                    * IconSpacing
-                    * cell_size;
+                    * spacing;
                 entry.Renderer.transform.localPosition =
                     new Vector3(x, 0f, IconDepth);
                 visible_index++;
@@ -75,7 +81,11 @@ namespace Canel.Game.Prototype
 
         public void FaceCamera()
         {
-            transform.rotation = Quaternion.identity;
+            foreach (var entry in entries)
+            {
+                if (entry.Renderer.gameObject.activeSelf)
+                    entry.Renderer.transform.rotation = Quaternion.identity;
+            }
         }
 
         public void SetAlpha(float alpha)

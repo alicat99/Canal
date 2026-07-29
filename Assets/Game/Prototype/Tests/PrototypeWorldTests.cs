@@ -123,6 +123,7 @@ namespace Canel.Game.Prototype.Tests
         {
             var world = PrototypeWorldFactory.Create();
             world.Vessels[0].Cargo.Add(world.Items[0].Id, 2);
+            world.Vessels[0].Cargo.Add(world.Items[1].Id, 1);
             world.Vessels[0].Cargo.Add(world.Items[2].Id, 3);
             var root = new GameObject("World View Test");
             var view = root.AddComponent<PrototypeWorldView>();
@@ -166,11 +167,60 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(
                 outline.sprite.texture.GetPixel(0, 0).a,
                 Is.LessThan(0.01f));
-            Assert.That(cargo_icons.VisibleIconCount, Is.EqualTo(2));
             Assert.That(
-                vessel.Find("Cargo Icons")
-                    .GetComponentsInChildren<SpriteRenderer>().Length,
-                Is.EqualTo(2));
+                outline.sprite.texture.GetPixel(
+                    outline.sprite.texture.width / 2,
+                    outline.sprite.texture.height / 2).a,
+                Is.LessThan(0.01f));
+            Assert.That(cargo_icons.VisibleIconCount, Is.EqualTo(3));
+            var icon_renderers = vessel.Find("Cargo Icons")
+                .GetComponentsInChildren<SpriteRenderer>();
+            Assert.That(icon_renderers, Has.Length.EqualTo(3));
+            System.Array.Sort(
+                icon_renderers,
+                (left, right) => left.transform.localPosition.x.CompareTo(
+                    right.transform.localPosition.x));
+
+            foreach (var icon in icon_renderers)
+            {
+                Assert.That(
+                    icon.transform.localScale.x,
+                    Is.EqualTo(VesselCargoIconView.IconSize)
+                        .Within(0.001f));
+                Assert.That(
+                    icon.sortingOrder,
+                    Is.EqualTo(
+                        PrototypeWorldView.VesselCargoSortingOrder));
+                Assert.That(
+                    Mathf.Abs(icon.transform.localPosition.x)
+                    + VesselCargoIconView.IconSize * 0.5f,
+                    Is.LessThanOrEqualTo(
+                        VesselAppearance.Width * 0.5f + 0.001f));
+            }
+
+            Assert.That(
+                icon_renderers[1].transform.localPosition.x
+                - icon_renderers[0].transform.localPosition.x,
+                Is.LessThan(VesselCargoIconView.IconSize));
+            Assert.That(
+                fill.sortingOrder,
+                Is.LessThan(icon_renderers[0].sortingOrder));
+            Assert.That(
+                icon_renderers[0].sortingOrder,
+                Is.LessThan(outline.sortingOrder));
+
+            vessel.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            cargo_icons.FaceCamera();
+
+            foreach (var icon in icon_renderers)
+            {
+                Assert.That(
+                    Quaternion.Angle(
+                        icon.transform.rotation,
+                        Quaternion.identity),
+                    Is.LessThan(0.01f));
+            }
+
             Assert.That(
                 view.TryGetVesselAtWorld(vessel.position, out var hit_vessel),
                 Is.True);

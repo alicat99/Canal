@@ -26,7 +26,8 @@ namespace Canel.Game.Prototype
                     "Vessel Outline",
                     Width,
                     Height,
-                    OuterRadius);
+                    OuterRadius,
+                    OutlineThickness);
 
         public static Sprite FillSprite =>
             fill_sprite != null
@@ -56,7 +57,8 @@ namespace Canel.Game.Prototype
             string name,
             float width,
             float height,
-            float radius)
+            float radius,
+            float outline_thickness = 0f)
         {
             var pixel_width = Mathf.RoundToInt(width * PixelsPerUnit);
             var pixel_height = Mathf.RoundToInt(height * PixelsPerUnit);
@@ -74,7 +76,11 @@ namespace Canel.Game.Prototype
             };
             var pixels = new Color32[pixel_width * pixel_height];
             var half_size = new Vector2(pixel_width, pixel_height) * 0.5f;
-            var inner_half_size = half_size - Vector2.one * pixel_radius;
+            var outline_pixels = outline_thickness * PixelsPerUnit;
+            var cutout_half_size =
+                half_size - Vector2.one * outline_pixels;
+            var cutout_radius =
+                Mathf.Max(0f, pixel_radius - outline_pixels);
 
             for (var y = 0; y < pixel_height; y++)
             for (var x = 0; x < pixel_width; x++)
@@ -82,18 +88,22 @@ namespace Canel.Game.Prototype
                 var point = new Vector2(
                     x + 0.5f - half_size.x,
                     y + 0.5f - half_size.y);
-                var offset = new Vector2(
-                    Mathf.Abs(point.x),
-                    Mathf.Abs(point.y)) - inner_half_size;
-                var outside = new Vector2(
-                    Mathf.Max(offset.x, 0f),
-                    Mathf.Max(offset.y, 0f));
-                var signed_distance =
-                    outside.magnitude
-                    + Mathf.Min(Mathf.Max(offset.x, offset.y), 0f)
-                    - pixel_radius;
+                var outer_alpha = Mathf.Clamp01(
+                    0.5f
+                    - RoundedRectangleDistance(
+                        point,
+                        half_size,
+                        pixel_radius));
+                var inner_alpha = outline_thickness <= 0f
+                    ? 0f
+                    : Mathf.Clamp01(
+                        0.5f
+                        - RoundedRectangleDistance(
+                            point,
+                            cutout_half_size,
+                            cutout_radius));
                 var alpha = (byte)Mathf.RoundToInt(
-                    Mathf.Clamp01(0.5f - signed_distance) * 255f);
+                    outer_alpha * (1f - inner_alpha) * 255f);
                 pixels[y * pixel_width + x] =
                     new Color32(0xFF, 0xFF, 0xFF, alpha);
             }
@@ -109,6 +119,23 @@ namespace Canel.Game.Prototype
             sprite.name = name;
             sprite.hideFlags = HideFlags.HideAndDontSave;
             return sprite;
+        }
+
+        static float RoundedRectangleDistance(
+            Vector2 point,
+            Vector2 half_size,
+            float radius)
+        {
+            var corner_center = half_size - Vector2.one * radius;
+            var offset = new Vector2(
+                Mathf.Abs(point.x),
+                Mathf.Abs(point.y)) - corner_center;
+            var outside = new Vector2(
+                Mathf.Max(offset.x, 0f),
+                Mathf.Max(offset.y, 0f));
+            return outside.magnitude
+                + Mathf.Min(Mathf.Max(offset.x, offset.y), 0f)
+                - radius;
         }
     }
 }

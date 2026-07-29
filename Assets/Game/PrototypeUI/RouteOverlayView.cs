@@ -17,10 +17,10 @@ namespace Canel.Game.PrototypeUI
         public const float UnselectedRouteBrightness = 0.45f;
         public const int CreationGridSortingOrder = 50;
         public const int RouteSortingOrder = 100;
-        public const int SelectedRouteSortingOrder = 32762;
-        public const int DraftRouteSortingOrder = 32763;
-        public const int PortMarkerSortingOrder = 32764;
-        public const int PortMarkerTextSortingOrder = 32765;
+        public const int SelectedRouteSortingOrder = 32761;
+        public const int DraftRouteSortingOrder = 32762;
+        public const int PortMarkerSortingOrder = 32763;
+        public const int PortMarkerTextSortingOrder = 32764;
         public const float PortMarkerAnimationDuration = 0.24f;
         public const float PortMarkerTextBoxRatio = 0.28f;
         public const float DraftPathAnimationDuration = 0.2f;

@@ -122,8 +122,11 @@ Inkscape에서 SVG별로 `--export-width=256 --export-height=256` 옵션을 사�
 `PrototypeWorldView.SetVesselAlpha(0.5f)`로 외곽선과 내부색을 함께 흐리게
 표시하고, 종료 시 `SetVesselAlpha(1f)`로 복원한다.
 선박 화물이 하나 이상이면 선체 중앙의 `Cargo Icons`가 카탈로그 아이콘을
-표시해야 한다. 여러 품목을 동시에 보유하면 아이콘을 선체 안에서 가로로
-정렬하고, 선박이 회전해도 아이콘 자체는 화면 기준 정방향을 유지한다.
+표시해야 한다. 각 아이콘 한 변은 선박 높이의 `0.9`이며, 여러 품목을 동시에
+보유하면 첫 아이콘과 마지막 아이콘이 선박 폭 안에 들어오도록 간격을 줄여
+서로 겹쳐 배치한다. 아이콘 중심 배열은 선박 진행축을 따르되 아이콘 자체는
+선박이 회전해도 화면 기준 정방향을 유지한다. 렌더 순서는 선체 내부색,
+화물 아이콘, 가운데가 투명한 검은 외곽선 순서다.
 Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosition`과
 `TryWorldToGrid`를 사용해 고정 셀 크기와 화면 좌표를 변환한다.
 `RoundedRoutePath.Segments`와 각 구간의 `Elements`는 선박과 호선 경로 UI가

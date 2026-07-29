@@ -10,8 +10,9 @@ namespace Canel.Game.Prototype
 {
     public sealed class PrototypeWorldView : MonoBehaviour
     {
-        public const int VesselOutlineSortingOrder = 32766;
-        public const int VesselFillSortingOrder = 32767;
+        public const int VesselFillSortingOrder = 32765;
+        public const int VesselCargoSortingOrder = 32766;
+        public const int VesselOutlineSortingOrder = 32767;
         public const int BuildingSortingOrder = 3;
         public const int BuildingPortSortingOrder = 4;
 

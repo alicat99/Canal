@@ -258,7 +258,7 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.EqualTo(0.45f));
             Assert.That(
                 RouteOverlayView.RouteSortingOrder,
-                Is.LessThan(PrototypeWorldView.VesselOutlineSortingOrder));
+                Is.LessThan(PrototypeWorldView.VesselFillSortingOrder));
             Assert.That(
                 RouteOverlayView.CreationGridSortingOrder,
                 Is.LessThan(RouteOverlayView.RouteSortingOrder));
@@ -285,12 +285,18 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.LessThan(RouteOverlayView.PortMarkerSortingOrder));
             Assert.That(
                 RouteOverlayView.PortMarkerSortingOrder,
-                Is.LessThan(PrototypeWorldView.VesselOutlineSortingOrder));
+                Is.LessThan(PrototypeWorldView.VesselFillSortingOrder));
             Assert.That(
                 RouteOverlayView.PortMarkerTextSortingOrder,
                 Is.GreaterThan(RouteOverlayView.PortMarkerSortingOrder));
             Assert.That(
                 RouteOverlayView.PortMarkerTextSortingOrder,
+                Is.LessThan(PrototypeWorldView.VesselFillSortingOrder));
+            Assert.That(
+                PrototypeWorldView.VesselFillSortingOrder,
+                Is.LessThan(PrototypeWorldView.VesselCargoSortingOrder));
+            Assert.That(
+                PrototypeWorldView.VesselCargoSortingOrder,
                 Is.LessThan(PrototypeWorldView.VesselOutlineSortingOrder));
             Assert.That(
                 RouteOverlayView.PortMarkerAnimationDuration,
