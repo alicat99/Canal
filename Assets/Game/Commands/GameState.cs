@@ -109,8 +109,6 @@ namespace Canel.Game.Commands
         public GridMapState Map { get; }
         public Inventory PlayerInventory { get; }
         public VesselPurchaseDefinition VesselPurchase { get; }
-        public long CurrentTick { get; private set; }
-        public long VesselPurchaseAvailableTick { get; private set; }
         public int PurchasedVesselCount { get; private set; }
         public IReadOnlyCollection<BuildingPlacementDefinition> BuildingDefinitions =>
             building_definitions.Values;
@@ -240,11 +238,6 @@ namespace Canel.Game.Commands
             production_buildings.Add(building);
         }
 
-        internal void SetCurrentTick(long tick)
-        {
-            CurrentTick = tick;
-        }
-
         internal void AddPurchasedVessel(VesselState vessel)
         {
             vessels_by_id.Add(vessel.InstanceId, vessel);
@@ -252,11 +245,10 @@ namespace Canel.Game.Commands
             PurchasedVesselCount++;
         }
 
-        internal void RemoveVessel(VesselState vessel, long available_tick)
+        internal void RemoveVessel(VesselState vessel)
         {
             vessels_by_id.Remove(vessel.InstanceId);
             vessels.Remove(vessel);
-            VesselPurchaseAvailableTick = available_tick;
         }
 
         internal void RemoveRoute(RouteDefinition route)

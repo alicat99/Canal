@@ -17,10 +17,7 @@ namespace Canel.Game.Commands
             if (state.Map.GetVessel(vessel.Position) == vessel.InstanceId)
                 state.Map.SetVessel(vessel.Position, null);
 
-            var cooldown = state.VesselPurchase == null
-                ? 0
-                : state.VesselPurchase.DestructionCooldownTicks;
-            state.RemoveVessel(vessel, state.CurrentTick + cooldown);
+            state.RemoveVessel(vessel);
 
             return new CommandResult(true, $"선박 '{vessel_id}'을 파괴했습니다.");
         }

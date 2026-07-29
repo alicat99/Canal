@@ -279,7 +279,7 @@ namespace Canel.Game.Prototype.Tests
                 Is.EqualTo(Canel.Game.Traffic.TrafficStatus.OpposingTraffic));
             Assert.That(
                 world.Traffic.GetSpeedMultiplier("passing-east"),
-                Is.EqualTo(0.05f));
+                Is.EqualTo(0.1f));
         }
 
         [Test]
@@ -684,6 +684,25 @@ namespace Canel.Game.Prototype.Tests
                 Is.Not.Null);
 
             Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void PurchasedVessel_JoinsLiveTrafficSimulation()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var start = new GridPosition(11, 12);
+            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 2);
+            world.PlayerInventory.Add(new DefinitionId("coal"), 1);
+            var result = world.Application.Execute(
+                new AddVesselCommand("mixed_overlap_demo", start));
+
+            for (var tick = 1; tick <= 4; tick++)
+                world.Traffic.Tick(tick);
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(
+                world.Vessels[world.Vessels.Count - 1].Position,
+                Is.Not.EqualTo(start));
         }
     }
 }

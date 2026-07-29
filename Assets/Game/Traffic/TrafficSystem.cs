@@ -7,7 +7,7 @@ namespace Canel.Game.Traffic
 {
     public sealed class TrafficSystem : ISimulationSystem
     {
-        const float OpposingSpeedMultiplier = 0.05f;
+        const float OpposingSpeedMultiplier = 0.1f;
 
         readonly GridMapState map;
         readonly IReadOnlyList<VesselState> vessels;
@@ -226,7 +226,14 @@ namespace Canel.Game.Traffic
                             denied))
                     {
                         denied.Add(vessel.InstanceId);
-                        statuses[vessel.InstanceId] = TrafficStatus.WaitingForOccupancy;
+
+                        if (statuses[vessel.InstanceId]
+                            != TrafficStatus.OpposingTraffic)
+                        {
+                            statuses[vessel.InstanceId] =
+                                TrafficStatus.WaitingForOccupancy;
+                        }
+
                         changed = true;
                     }
                 }

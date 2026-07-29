@@ -30,7 +30,8 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
   자원 조건이 없는 조합법도 같은 실행 경로에서 검증한다.
 - 선박 추가가 선택 호선의 정확한 타일에서 이루어지고, 누적 구매 수에 따라
   정의된 비용이 증가하며, 점유 타일·자원 부족에서는 상태를 변경하지 않는지
-  검증한다.
+  검증한다. 파괴한 선박의 비용은 환불되지 않으며 별도 대기 시간 없이 다음
+  선박을 구매할 수 있는지도 함께 검증한다.
 - 선박 호선 변경은 현재 이동 구간을 보존한 뒤 연결된 일반 수로의 BFS 최단
   경로로 새 호선의 비점유 타일까지 이동하며, 접근 불가능하면 순간이동하지
   않고 정지 상태로 전환되는지 검증한다.
@@ -71,8 +72,9 @@ var result = application.Execute(
 - `AddVesselCommand`: 선택 호선 타일에 구매 선박을 추가하고 플레이어
   인벤토리에서 현재 누적 구매 비용을 차감한다.
 - `VesselPurchaseDefinition`: 선박 종류, 기본 비용, 구매 1회당 추가 비용과
-  파괴 후 재건조 대기 tick을 정의한다.
-- `DestroyVesselCommand`: 선박을 제거하고 정의된 재건조 대기 시간을 시작한다.
+  누적 구매 횟수별 비용을 정의한다.
+- `DestroyVesselCommand`: 선박을 제거한다. 이미 사용한 구매 자원은 환불하지
+  않는다.
 - `DeleteRouteCommand`: 배정 선박이 없는 호선과 그 항구 호출을 제거한다.
 - `BuildBuildingCommand`: 데이터 정의의 건설 비용을 플레이어 인벤토리에서
   차감한 뒤 회전된 크기, 허용 표면과 고정 항구 방향에 따라 건설하고, 항구
@@ -97,7 +99,6 @@ var result = application.Execute(
 | `PlacedBuilding.cs` | 건설된 건물의 회전·재고와 고정 항구 인스턴스 상태 |
 | `BuildingPlacementValidator.cs` | 회전된 점유 영역과 항구 수역 연결 검증 |
 | `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의·인스턴스, 동적 생산 목록과 플레이어 인벤토리 소유 |
-| `GameTimeSystem.cs` | 생명주기 명령이 재건조 대기 시간을 판단할 수 있도록 현재 tick 기록 |
 | `VesselPurchaseDefinition.cs` | 구매 선박과 누적 구매 횟수별 자원 비용 정의 |
 | `AddVesselCommand.cs` | 호선 타일 점유·가격을 검증하고 선박 추가 |
 | `DestroyVesselCommand.cs` | 선박 점유·상태 제거와 재건조 대기 시작 |

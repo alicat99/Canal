@@ -13,17 +13,14 @@ namespace Canel.Game.Commands
         public VesselPurchaseDefinition(
             VesselDefinition vessel,
             IReadOnlyList<ItemAmount> base_cost,
-            IReadOnlyList<ItemAmount> additional_cost,
-            int destruction_cooldown_ticks)
+            IReadOnlyList<ItemAmount> additional_cost)
         {
             Vessel = vessel;
             this.base_cost = base_cost;
             this.additional_cost = additional_cost;
-            DestructionCooldownTicks = destruction_cooldown_ticks;
         }
 
         public VesselDefinition Vessel { get; }
-        public int DestructionCooldownTicks { get; }
 
         public IReadOnlyList<ItemAmount> GetCost(int purchased_vessel_count)
         {

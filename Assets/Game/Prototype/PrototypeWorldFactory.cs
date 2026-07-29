@@ -57,18 +57,17 @@ namespace Canel.Game.Prototype
             }
 
             var service = new PortServiceSystem(
-                vessels,
+                game_state.Vessels,
                 game_state.PortCalls,
                 docking);
             var traffic = new TrafficSystem(
                 map,
-                vessels,
+                game_state.Vessels,
                 docking,
                 new MergeRoundRobin());
             var exports = new ExportSystem(CreateCampaign(), export_inventory);
             var systems = new ISimulationSystem[]
             {
-                new GameTimeSystem(game_state),
                 production,
                 service,
                 traffic,
@@ -93,8 +92,7 @@ namespace Canel.Game.Prototype
                     new ItemAmount(Copper, 2),
                     new ItemAmount(Coal, 1)
                 },
-                new[] { new ItemAmount(Copper, 1) },
-                600);
+                new[] { new ItemAmount(Copper, 1) });
         }
 
         static IReadOnlyList<ProductionBuilding> CreateProductionBuildings()

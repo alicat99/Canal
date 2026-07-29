@@ -65,9 +65,6 @@ namespace Canel.Game.Commands
                     return new CommandResult(false, "다른 선박이 있는 타일입니다.");
             }
 
-            if (state.CurrentTick < state.VesselPurchaseAvailableTick)
-                return new CommandResult(false, "파괴한 선박의 재건조 대기 시간이 남았습니다.");
-
             var cost = state.VesselPurchase.GetCost(
                 state.PurchasedVesselCount);
 
