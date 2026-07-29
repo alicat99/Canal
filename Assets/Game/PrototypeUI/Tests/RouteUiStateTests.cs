@@ -52,6 +52,26 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void RouteTileSnap_UsesClosestPathTile()
+        {
+            var route = new RouteDefinition(
+                "route",
+                "Route",
+                new[]
+                {
+                    new GridPosition(1, 1),
+                    new GridPosition(4, 1),
+                    new GridPosition(4, 4)
+                });
+
+            var snapped = RouteTileSnap.FindNearest(
+                route,
+                new Vector2(3.8f, 2.2f));
+
+            Assert.That(snapped, Is.EqualTo(new GridPosition(4, 1)));
+        }
+
+        [Test]
         public void RouteColor_IsStableForDefinitionId()
         {
             var route = Route("central_loop", new GridPosition(0, 0));

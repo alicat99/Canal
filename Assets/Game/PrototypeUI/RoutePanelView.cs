@@ -59,6 +59,7 @@ namespace Canel.Game.PrototypeUI
             state.ModeChanged += OnModeChanged;
             state.RouteSelected += OnRouteSelected;
             state.RoutesChanged += RebuildList;
+            state.VesselsChanged += RebuildList;
 
             OnModeChanged(state.Mode);
             RebuildList();
@@ -103,6 +104,7 @@ namespace Canel.Game.PrototypeUI
             state.ModeChanged -= OnModeChanged;
             state.RouteSelected -= OnRouteSelected;
             state.RoutesChanged -= RebuildList;
+            state.VesselsChanged -= RebuildList;
         }
 
         void OnModeChanged(PrototypeUiMode mode)

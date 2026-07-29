@@ -1,5 +1,7 @@
+using Canel.Game.Commands;
 using Canel.Game.GridMap;
 using Canel.Game.Prototype;
+using Canel.Game.Routes;
 using Canel.Game.Simulation;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -25,6 +27,9 @@ namespace Canel.Game.PrototypeUI
         PrototypeWorldView world_view;
         Camera world_camera;
         WorldInventoryPopupView inventory_popup;
+        VesselPlacementGhostView vessel_placement_ghost;
+        RouteDefinition vessel_placement_route;
+        GridPosition vessel_placement_tile;
         readonly VesselClickPriority vessel_click_priority = new();
 
         void Start()
@@ -39,6 +44,14 @@ namespace Canel.Game.PrototypeUI
             inventory_popup = Instantiate(inventory_popup_prefab);
             inventory_popup.name = "World Inventory Popup";
             inventory_popup.Initialize(world, world_view, world_camera);
+            vessel_placement_ghost = new GameObject(
+                    "Vessel Placement Ghost",
+                    typeof(VesselPlacementGhostView))
+                .GetComponent<VesselPlacementGhostView>();
+            vessel_placement_ghost.transform.SetParent(
+                world_view.transform,
+                false);
+            vessel_placement_ghost.Initialize(world_view);
 
             export_goal_card.Initialize(world, runner);
             mode_rail.Initialize(state);
@@ -53,6 +66,8 @@ namespace Canel.Game.PrototypeUI
             route_panel.DraftChanged += route_overlay.SetDraft;
             route_panel.DraftEnded += route_overlay.EndDraft;
             state.ModeChanged += OnModeChanged;
+            state.RouteSelected += OnRouteSelected;
+            route_stop_panel.AddVesselRequested += ToggleVesselPlacement;
             PrototypeUiFont.ApplyTo(gameObject);
         }
 
@@ -68,18 +83,37 @@ namespace Canel.Game.PrototypeUI
             }
 
             if (state != null)
+            {
                 state.ModeChanged -= OnModeChanged;
+                state.RouteSelected -= OnRouteSelected;
+            }
+
+            if (route_stop_panel != null)
+            {
+                route_stop_panel.AddVesselRequested -=
+                    ToggleVesselPlacement;
+            }
 
             if (world_view != null)
                 world_view.SetVesselAlpha(1f);
 
             if (inventory_popup != null)
                 Destroy(inventory_popup.gameObject);
+
+            if (vessel_placement_ghost != null)
+                Destroy(vessel_placement_ghost.gameObject);
         }
 
         void Update()
         {
             var keyboard = Keyboard.current;
+
+            if (vessel_placement_route != null
+                && keyboard != null
+                && keyboard.escapeKey.wasPressedThisFrame)
+            {
+                CancelVesselPlacement();
+            }
 
             if (route_panel.IsCreating
                 && keyboard != null
@@ -107,6 +141,7 @@ namespace Canel.Game.PrototypeUI
             if (mouse == null)
             {
                 build_panel.HidePreview();
+                HideVesselPlacementPreview();
                 return;
             }
 
@@ -123,6 +158,11 @@ namespace Canel.Game.PrototypeUI
             else
                 build_panel.HidePreview();
 
+            if (vessel_placement_route != null && !pointer_over_ui)
+                ShowVesselPlacementPreview(pointer);
+            else
+                HideVesselPlacementPreview();
+
             if (!mouse.leftButton.wasPressedThisFrame)
                 return;
 
@@ -130,6 +170,17 @@ namespace Canel.Game.PrototypeUI
                 && !export_goal_card.ContainsScreenPoint(pointer))
             {
                 export_goal_card.Collapse();
+            }
+
+            if (vessel_placement_route != null)
+            {
+                if (!pointer_over_ui
+                    && vessel_placement_ghost.IsVisible)
+                {
+                    PlaceVessel();
+                }
+
+                return;
             }
 
             if (state.Mode == PrototypeUiMode.Basic)
@@ -225,12 +276,87 @@ namespace Canel.Game.PrototypeUI
 
         void OnModeChanged(PrototypeUiMode _)
         {
+            CancelVesselPlacement();
             vessel_click_priority.Reset();
             inventory_popup.Close();
         }
 
+        void OnRouteSelected(RouteDefinition route)
+        {
+            if (vessel_placement_route == null
+                || ReferenceEquals(route, vessel_placement_route))
+            {
+                return;
+            }
+
+            CancelVesselPlacement();
+        }
+
+        void ToggleVesselPlacement(RouteDefinition route)
+        {
+            if (ReferenceEquals(vessel_placement_route, route))
+            {
+                CancelVesselPlacement();
+                return;
+            }
+
+            vessel_placement_route = route;
+            inventory_popup.Close();
+            vessel_click_priority.Reset();
+            route_stop_panel.SetStatus(
+                "선박을 배치할 위치를 클릭하세요. ESC: 취소");
+        }
+
+        void ShowVesselPlacementPreview(Vector2 pointer)
+        {
+            var world_position =
+                world_camera.ScreenToWorldPoint(pointer);
+            var grid_position = new Vector2(
+                world_position.x / world_view.CellSize,
+                world_position.y / world_view.CellSize);
+            vessel_placement_tile = RouteTileSnap.FindNearest(
+                vessel_placement_route,
+                grid_position);
+            var validation = AddVesselCommand.Validate(
+                world.GameState,
+                vessel_placement_route.Id,
+                vessel_placement_tile);
+            vessel_placement_ghost.Show(
+                vessel_placement_tile,
+                validation.Succeeded);
+        }
+
+        void HideVesselPlacementPreview()
+        {
+            if (vessel_placement_ghost != null)
+                vessel_placement_ghost.Hide();
+        }
+
+        void PlaceVessel()
+        {
+            var result = world.Application.Execute(
+                new AddVesselCommand(
+                    vessel_placement_route.Id.Value,
+                    vessel_placement_tile));
+            route_stop_panel.SetStatus(result.Message);
+
+            if (!result.Succeeded)
+                return;
+
+            world_view.RefreshVessels();
+            state.NotifyVesselsChanged();
+            CancelVesselPlacement();
+        }
+
+        void CancelVesselPlacement()
+        {
+            vessel_placement_route = null;
+            HideVesselPlacementPreview();
+        }
+
         void OnRouteCreationStarted()
         {
+            CancelVesselPlacement();
             world_view.SetVesselAlpha(RouteCreationVesselAlpha);
             route_overlay.SetCreationGridVisible(true);
         }

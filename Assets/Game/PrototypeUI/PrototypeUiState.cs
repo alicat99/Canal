@@ -13,6 +13,7 @@ namespace Canel.Game.PrototypeUI
         public event Action<PrototypeUiMode> ModeChanged;
         public event Action<RouteDefinition> RouteSelected;
         public event Action RoutesChanged;
+        public event Action VesselsChanged;
         public event Action CargoRulesChanged;
         public event Action<BuildingPlacementDefinition> BuildingSelected;
 
@@ -53,6 +54,11 @@ namespace Canel.Game.PrototypeUI
         public void NotifyRoutesChanged()
         {
             RoutesChanged?.Invoke();
+        }
+
+        public void NotifyVesselsChanged()
+        {
+            VesselsChanged?.Invoke();
         }
 
         public void NotifyCargoRulesChanged()

@@ -501,6 +501,10 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.EqualTo(new Vector2(-184f, 24f)));
             Assert.That(stop_rect.sizeDelta.x, Is.EqualTo(-416f));
             Assert.That(
+                stop_panel.Find("Add Vessel")
+                    .GetComponent<UiButtonView>(),
+                Is.Not.Null);
+            Assert.That(
                 cargo_modal.GetComponent<CargoRuleModalView>(),
                 Is.Not.Null);
             Assert.That(

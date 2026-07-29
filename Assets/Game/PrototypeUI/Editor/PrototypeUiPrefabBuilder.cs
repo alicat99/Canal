@@ -1661,8 +1661,22 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.MutedInk);
             AnchorTopRight(
                 status.rectTransform,
-                new Vector2(-146f, -14f),
-                new Vector2(280f, 28f));
+                new Vector2(-278f, -14f),
+                new Vector2(240f, 28f));
+
+            var add_vessel = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Add Vessel",
+                "선박 추가",
+                new Vector2(0f, -12f),
+                new Vector2(124f, 38f));
+            var add_vessel_rect = (RectTransform)add_vessel.transform;
+            add_vessel_rect.anchorMin = new Vector2(1f, 1f);
+            add_vessel_rect.anchorMax = new Vector2(1f, 1f);
+            add_vessel_rect.pivot = new Vector2(1f, 1f);
+            add_vessel_rect.anchoredPosition =
+                new Vector2(-148f, -12f);
 
             var reverse = CreateButton(
                 button_prefab,
@@ -1721,6 +1735,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 "stop_prefab",
                 port_stop_prefab.GetComponent<PortStopButtonView>());
             SetReference(view, "reverse_button", reverse);
+            SetReference(view, "add_vessel_button", add_vessel);
             SetReference(view, "cargo_modal", cargo_modal);
             return view;
         }

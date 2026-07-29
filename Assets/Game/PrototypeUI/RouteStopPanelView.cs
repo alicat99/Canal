@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using Canel.Game.Commands;
 using Canel.Game.GridMap;
 using Canel.Game.Logistics;
 using Canel.Game.Prototype;
 using Canel.Game.Routes;
+using Canel.Game.Simulation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,6 +22,7 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] RectTransform stops_root;
         [SerializeField] PortStopButtonView stop_prefab;
         [SerializeField] UiButtonView reverse_button;
+        [SerializeField] UiButtonView add_vessel_button;
         [SerializeField] CargoRuleModalView cargo_modal;
 
         readonly List<PortStopButtonView> stops = new();
@@ -28,15 +31,19 @@ namespace Canel.Game.PrototypeUI
         PrototypeUiState state;
         bool initialized;
 
+        public event Action<RouteDefinition> AddVesselRequested;
+
         public void Initialize(PrototypeWorld prototype_world, PrototypeUiState ui_state)
         {
             world = prototype_world;
             state = ui_state;
             reverse_button.Button.onClick.AddListener(ReverseRoute);
+            add_vessel_button.Button.onClick.AddListener(RequestAddVessel);
             state.ModeChanged += OnModeChanged;
             state.RouteSelected += OnRouteSelected;
             state.CargoRulesChanged += Refresh;
             state.RoutesChanged += RefreshSelectedRoute;
+            state.VesselsChanged += Refresh;
             Refresh();
         }
 
@@ -49,6 +56,7 @@ namespace Canel.Game.PrototypeUI
             state.RouteSelected -= OnRouteSelected;
             state.CargoRulesChanged -= Refresh;
             state.RoutesChanged -= RefreshSelectedRoute;
+            state.VesselsChanged -= Refresh;
         }
 
         void OnModeChanged(PrototypeUiMode mode)
@@ -86,6 +94,7 @@ namespace Canel.Game.PrototypeUI
             route_color.color = RouteColorProvider.Get(route.Id);
             flow_line.color = RouteColorProvider.Get(route.Id);
             route_name.text = route.DisplayName;
+            RefreshVesselButton();
 
             foreach (var stop in stops)
                 Destroy(stop.gameObject);
@@ -112,6 +121,11 @@ namespace Canel.Game.PrototypeUI
 
             status.text = $"선박 {CountVessels(route)}척 / 항구 {stops.Count}곳";
             PositionStops();
+        }
+
+        public void SetStatus(string message)
+        {
+            status.text = message;
         }
 
         void PositionStops()
@@ -163,6 +177,54 @@ namespace Canel.Game.PrototypeUI
 
             if (result.Succeeded)
                 state.NotifyRoutesChanged();
+        }
+
+        void RequestAddVessel()
+        {
+            AddVesselRequested?.Invoke(state.SelectedRoute);
+        }
+
+        void RefreshVesselButton()
+        {
+            var purchase = world.GameState.VesselPurchase;
+
+            if (purchase == null)
+            {
+                add_vessel_button.SetLabel("추가 불가");
+                add_vessel_button.Button.interactable = false;
+                return;
+            }
+
+            var cost = purchase.GetCost(
+                world.GameState.PurchasedVesselCount);
+            var label = "선박 추가";
+
+            if (cost.Count > 0)
+            {
+                label += "\n";
+
+                for (var index = 0; index < cost.Count; index++)
+                {
+                    if (index > 0)
+                        label += " · ";
+
+                    label += $"{GetItemName(cost[index].ItemId)} {cost[index].Amount}";
+                }
+            }
+
+            add_vessel_button.SetLabel(label);
+            add_vessel_button.Button.interactable = true;
+        }
+
+        string GetItemName(DefinitionId item_id)
+        {
+            foreach (var item in world.Items)
+            {
+                if (item.Id.Equals(item_id))
+                    return item.DisplayName;
+            }
+
+            return item_id.Value;
         }
     }
 }
