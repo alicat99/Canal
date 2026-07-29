@@ -14,6 +14,11 @@ namespace Canel.Game.Prototype
 
         Camera controlled_camera;
         Bounds map_bounds;
+        Vector2 pan_anchor_pointer;
+        Vector3 pan_anchor_camera_position;
+        float pan_anchor_orthographic_size;
+        int pan_anchor_pixel_height;
+        bool is_panning;
 
         public void Initialize(Bounds bounds, Vector2 focus_point)
         {
@@ -48,16 +53,21 @@ namespace Canel.Game.Prototype
             var pointer_over_ui =
                 EventSystem.current != null
                 && EventSystem.current.IsPointerOverGameObject();
+            var pointer = mouse.position.ReadValue();
+
+            UpdatePanning(mouse, pointer, pointer_over_ui);
+
+            var zoomed = false;
 
             if (!pointer_over_ui)
             {
-                if (mouse.rightButton.isPressed)
-                    Pan(mouse.delta.ReadValue());
-
                 var scroll = mouse.scroll.ReadValue().y;
 
                 if (!Mathf.Approximately(scroll, 0f))
+                {
                     Zoom(scroll);
+                    zoomed = true;
+                }
             }
 
             transform.position = ClampPosition(
@@ -65,14 +75,49 @@ namespace Canel.Game.Prototype
                 controlled_camera.orthographicSize,
                 controlled_camera.aspect,
                 transform.position);
+
+            if (zoomed && is_panning)
+                SetPanAnchor(pointer);
         }
 
-        void Pan(Vector2 pointer_delta)
+        void UpdatePanning(
+            Mouse mouse,
+            Vector2 pointer,
+            bool pointer_over_ui)
         {
-            transform.position += CalculatePanTranslation(
-                pointer_delta,
-                controlled_camera.orthographicSize,
-                controlled_camera.pixelHeight);
+            if (!mouse.rightButton.isPressed)
+            {
+                is_panning = false;
+                return;
+            }
+
+            if (!is_panning)
+            {
+                if (!mouse.rightButton.wasPressedThisFrame
+                    || pointer_over_ui)
+                {
+                    return;
+                }
+
+                is_panning = true;
+                SetPanAnchor(pointer);
+            }
+
+            transform.position = CalculateAnchoredPanPosition(
+                pan_anchor_camera_position,
+                pan_anchor_pointer,
+                pointer,
+                pan_anchor_orthographic_size,
+                pan_anchor_pixel_height);
+        }
+
+        void SetPanAnchor(Vector2 pointer)
+        {
+            pan_anchor_pointer = pointer;
+            pan_anchor_camera_position = transform.position;
+            pan_anchor_orthographic_size =
+                controlled_camera.orthographicSize;
+            pan_anchor_pixel_height = controlled_camera.pixelHeight;
         }
 
         void Zoom(float scroll)
@@ -109,6 +154,19 @@ namespace Canel.Game.Prototype
                 -pointer_delta.x * units_per_pixel,
                 -pointer_delta.y * units_per_pixel,
                 0f);
+        }
+
+        public static Vector3 CalculateAnchoredPanPosition(
+            Vector3 camera_anchor,
+            Vector2 pointer_anchor,
+            Vector2 pointer,
+            float orthographic_size,
+            int viewport_pixel_height)
+        {
+            return camera_anchor + CalculatePanTranslation(
+                pointer - pointer_anchor,
+                orthographic_size,
+                viewport_pixel_height);
         }
 
         public static Vector3 ClampPosition(

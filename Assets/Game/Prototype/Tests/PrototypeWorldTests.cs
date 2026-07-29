@@ -340,6 +340,53 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(translation.z, Is.Zero);
         }
 
+        [TestCase(4f)]
+        [TestCase(5.25f)]
+        [TestCase(6.5f)]
+        [TestCase(7.5f)]
+        [TestCase(8.60625f)]
+        public void CameraPan_ReturningToAnchorRestoresBoundaryPosition(
+            float orthographic_size)
+        {
+            var bounds = new Bounds(
+                new Vector3(17.5f, 11.5f),
+                new Vector3(36f, 24f));
+            const float aspect = 16f / 9f;
+            var camera_anchor = new Vector3(
+                bounds.min.x + orthographic_size * aspect,
+                bounds.center.y,
+                -10f);
+            var pointer_anchor = new Vector2(500f, 500f);
+            var outward_position =
+                PrototypeMapCameraController.CalculateAnchoredPanPosition(
+                    camera_anchor,
+                    pointer_anchor,
+                    pointer_anchor + new Vector2(200f, 0f),
+                    orthographic_size,
+                    1000);
+            var clipped_position =
+                PrototypeMapCameraController.ClampPosition(
+                    bounds,
+                    orthographic_size,
+                    aspect,
+                    outward_position);
+            var returned_position =
+                PrototypeMapCameraController.ClampPosition(
+                    bounds,
+                    orthographic_size,
+                    aspect,
+                    PrototypeMapCameraController
+                        .CalculateAnchoredPanPosition(
+                            camera_anchor,
+                            pointer_anchor,
+                            pointer_anchor,
+                            orthographic_size,
+                            1000));
+
+            Assert.That(clipped_position.x, Is.EqualTo(camera_anchor.x));
+            Assert.That(returned_position, Is.EqualTo(camera_anchor));
+        }
+
         [Test]
         public void WorldView_ConvertsWorldPointToGridTile()
         {

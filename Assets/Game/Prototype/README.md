@@ -35,8 +35,11 @@ Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 
 어느 방향으로 이동하거나 화면 비율이 바뀌어도 카메라 배경이 드러나지 않아야
 한다. 패닝은 현재 `Camera.pixelHeight`와 직교 크기로 화면 픽셀당 월드 이동량을
 계산해, 경계 제한에 닿지 않은 동안 마우스와 맵이 화면에서 같은 픽셀 거리만큼
-움직여야 한다. `EventSystem`이 UI 위 포인터를 감지하는 동안에는 패닝과 줌
-입력을 처리하지 않는다.
+움직여야 한다. 우클릭 시작 시의 포인터와 카메라 위치를 앵커로 유지해 경계에
+닿은 뒤 포인터가 시작점으로 돌아오더라도 카메라가 정확히 원래 위치로
+복구되어야 한다. UI 위에서는 패닝을 시작할 수 없지만, 맵에서 시작한 패닝은
+UI 위를 지나더라도 입력 프레임을 누락하지 않고 이어져야 한다. `EventSystem`이
+UI 위 포인터를 감지하는 동안에는 줌 입력을 처리하지 않는다.
 
 `x4`로 배속하면 한 프레임에 여러 tick이 실행되어도 선박이 각 tick에서 승인된
 이동량을 같은 시뮬레이션 시간 동안 순서대로 소비해야 한다. 직선에서 멈춤 없이
@@ -115,7 +118,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `RoundedRoutePath.cs` | 격자 경로를 공유 가능한 직선·90도 원호 요소와 가속도 기반 180도 전환 구간으로 변환 |
 | `VesselMotionPath.cs` | tick 이동량을 보간 버퍼가 있는 고정 시간 구간으로 소비하고 경로 자세 계산 |
 | `VesselAppearance.cs` | 둥근 선체 Sprite 생성, `0.1` 외곽선과 교행 점멸 색 결정 |
-| `PrototypeMapCameraController.cs` | 카메라 뷰포트 픽셀 기준 우클릭 패닝, 휠 줌과 맵 경계 제한 |
+| `PrototypeMapCameraController.cs` | 카메라 뷰포트 픽셀과 드래그 앵커 기준 우클릭 패닝, 휠 줌과 맵 경계 제한 |
 | `Water/WaterCornerRadiusPolicy.cs` | 3×3 단순 굴곡 판정과 볼록 모서리의 두 단계 반지름 결정 |
 | `Water/WaterSdfTileSet.cs` | 기본 512개와 볼록 굴곡 변형 4개를 패킹한 SDF Sprite 설정 소유 |
 | `Water/WaterSdfTile.cs` | 8방향 마스크와 단순 굴곡 중심을 문맥별 SDF Sprite로 변환 |
