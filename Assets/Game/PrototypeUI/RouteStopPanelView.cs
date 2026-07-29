@@ -4,7 +4,6 @@ using Canel.Game.Commands;
 using Canel.Game.Logistics;
 using Canel.Game.Prototype;
 using Canel.Game.Routes;
-using Canel.Game.Simulation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -197,45 +196,15 @@ namespace Canel.Game.PrototypeUI
 
         void RefreshVesselButton()
         {
-            var purchase = world.GameState.VesselPurchase;
-
-            if (purchase == null)
+            if (world.GameState.VesselPurchases.Count == 0)
             {
                 add_vessel_button.SetLabel("추가 불가");
                 add_vessel_button.Button.interactable = false;
                 return;
             }
 
-            var cost = purchase.GetCost(
-                world.GameState.PurchasedVesselCount);
-            var label = "선박 추가";
-
-            if (cost.Count > 0)
-            {
-                label += "\n";
-
-                for (var index = 0; index < cost.Count; index++)
-                {
-                    if (index > 0)
-                        label += " · ";
-
-                    label += $"{GetItemName(cost[index].ItemId)} {cost[index].Amount}";
-                }
-            }
-
-            add_vessel_button.SetLabel(label);
+            add_vessel_button.SetLabel("선박 추가");
             add_vessel_button.Button.interactable = true;
-        }
-
-        string GetItemName(DefinitionId item_id)
-        {
-            foreach (var item in world.Items)
-            {
-                if (item.Id.Equals(item_id))
-                    return item.DisplayName;
-            }
-
-            return item_id.Value;
         }
     }
 }

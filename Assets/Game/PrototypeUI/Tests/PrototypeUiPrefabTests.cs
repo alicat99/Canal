@@ -494,6 +494,43 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void VesselPurchasePanel_ShowsDataDrivenCatalogAndDetail()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var panel = hud.transform.Find("Vessel Purchase Panel")
+                .GetComponent<VesselPurchasePanelView>();
+            panel.Initialize(world);
+
+            panel.Open(world.Routes[0]);
+
+            Assert.That(panel.IsVisible, Is.True);
+            Assert.That(
+                hud.transform.Find("Vessel Purchase Panel/Category Tabs")
+                    .childCount,
+                Is.EqualTo(1));
+            var card = hud.transform
+                .Find("Vessel Purchase Panel/Vessel Grid")
+                .GetComponentInChildren<VesselPurchaseCardView>();
+            Assert.That(card.Definition.DisplayName, Is.EqualTo("일반 선박"));
+
+            card.GetComponent<UiButtonView>().Button.onClick.Invoke();
+
+            Assert.That(
+                panel.SelectedPurchase.DisplayName,
+                Is.EqualTo("일반 선박"));
+            Assert.That(
+                hud.transform
+                    .Find(
+                        "Vessel Purchase Panel/Vessel Detail Panel")
+                    .GetComponent<VesselDetailPanelView>()
+                    .IsVisible,
+                Is.True);
+
+            Object.DestroyImmediate(hud);
+        }
+
+        [Test]
         public void HudPrefab_UsesTopLeftCardAndCommonNestedPrefabs()
         {
             var hud = LoadPrefab("PrototypeHud");
@@ -511,6 +548,10 @@ namespace Canel.Game.PrototypeUI.Tests
             var build_panel = hud.transform.Find("Build Panel");
             var building_detail =
                 build_panel.Find("Building Detail Panel");
+            var vessel_purchase_panel =
+                hud.transform.Find("Vessel Purchase Panel");
+            var vessel_detail =
+                vessel_purchase_panel.Find("Vessel Detail Panel");
             var card_rect = (RectTransform)card;
             var route_rect = (RectTransform)route_panel;
             var build_rect = (RectTransform)build_panel;
@@ -622,6 +663,18 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.Not.Null);
             Assert.That(
                 building_detail.GetComponent<UiAnimatedVisibility>(),
+                Is.Not.Null);
+            Assert.That(
+                vessel_purchase_panel.GetComponent<VesselPurchasePanelView>(),
+                Is.Not.Null);
+            Assert.That(
+                vessel_purchase_panel.GetComponent<UiAnimatedVisibility>(),
+                Is.Not.Null);
+            Assert.That(
+                vessel_detail.GetComponent<VesselDetailPanelView>(),
+                Is.Not.Null);
+            Assert.That(
+                vessel_detail.GetComponent<UiAnimatedVisibility>(),
                 Is.Not.Null);
             var detail_visibility = new SerializedObject(
                 building_detail.GetComponent<UiAnimatedVisibility>());

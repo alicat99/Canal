@@ -29,7 +29,7 @@ namespace Canel.Game.PrototypeUI.Editor
             + "광산 육지 수면 첫 제련 구리 수출선 출항 전 목표량 투입 "
             + "수출 제한 시간 제어 기본 건설 모드 색상 숨김 운영 상태 확인 "
             + "경로 타일 클릭 중첩 반복 선택 건물 맵 배치 목록 또는 신규 추가 "
-            + "선택하세요 대분류 고른 뒤 진행 방향 반전 저장 취소 사용 최소 최대 "
+            + "선택하세요 대분류 고른 뒤 저장 취소 사용 최소 최대 "
             + "자원 생산 물류 일반 수로 순서대로 직전 인접 이미 포함 시작점 완료 "
             + "화물 규칙을 편집합니다 왕복 순환 신규 배속 남은 실패 성공 전체 접기 "
             + "호선 이름 입력 생성할 설정할 한 칸 되돌리기 생성 "
@@ -37,6 +37,7 @@ namespace Canel.Game.PrototypeUI.Editor
             + "인접 지형 원료 채굴 재고 저장 소비 운송 사이 환적 거점 구성 "
             + "현재 변경 파괴 위치 비용 부족 대기 "
             + "경로 재설정 현재 경로로 기존 경로가 대체됩니다 교체 "
+            + "구매 재료 화물칸 속력 "
             + "의 를 할 르 업";
 
         static TMP_FontAsset font_asset;
@@ -85,6 +86,13 @@ namespace Canel.Game.PrototypeUI.Editor
             var building_card_prefab = BuildBuildingCardPrefab(
                 button_prefab,
                 building_cost_prefab);
+            var vessel_card_prefab = BuildVesselPurchaseCardPrefab(
+                button_prefab,
+                building_cost_prefab);
+            var vessel_detail_panel_prefab =
+                BuildVesselDetailPanelPrefab(
+                    panel_prefab,
+                    building_detail_cost_prefab);
             var hud_prefab = BuildHudPrefab(
                 panel_prefab,
                 button_prefab,
@@ -96,6 +104,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 cargo_rule_prefab,
                 building_card_prefab,
                 building_detail_panel_prefab,
+                vessel_card_prefab,
+                vessel_detail_panel_prefab,
                 world_inventory_popup_prefab);
 
             InstallScene(hud_prefab);
@@ -1083,6 +1093,234 @@ namespace Canel.Game.PrototypeUI.Editor
             return SavePrefab(root, "BuildingCard.prefab");
         }
 
+        static GameObject BuildVesselPurchaseCardPrefab(
+            GameObject button_prefab,
+            GameObject building_cost_prefab)
+        {
+            var root = InstantiatePrefab(button_prefab, null);
+            root.name = "Vessel Purchase Card";
+            SetRect(root, Vector2.zero, new Vector2(144f, 106f));
+            ApplyRounded(root.GetComponent<Image>(), 10f);
+            root.transform.Find("Label").gameObject.SetActive(false);
+
+            var category = CreateUiObject("Category Color", root.transform);
+            var category_image = category.AddComponent<Image>();
+            category_image.color = PrototypeUiPalette.Teal;
+            category_image.raycastTarget = false;
+            SetRect(category, new Vector2(-66f, 0f), new Vector2(8f, 82f));
+
+            var preview = CreateVesselPreview(
+                root.transform,
+                "Vessel Preview",
+                new Vector2(-40f, 23f),
+                new Vector2(46f, 38f));
+
+            var vessel_name = CreateText(
+                "Vessel Name",
+                root.transform,
+                "일반 선박",
+                15,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            SetRect(
+                vessel_name.gameObject,
+                new Vector2(29f, 31f),
+                new Vector2(78f, 24f));
+
+            var specifications = CreateText(
+                "Specifications",
+                root.transform,
+                "화물 18 · 속력 0.25",
+                10,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            SetRect(
+                specifications.gameObject,
+                new Vector2(29f, 11f),
+                new Vector2(78f, 18f));
+
+            var costs = CreateUiObject("Purchase Costs", root.transform);
+            SetRect(
+                costs,
+                new Vector2(8f, -31f),
+                new Vector2(108f, 24f));
+            var costs_layout = costs.AddComponent<HorizontalLayoutGroup>();
+            costs_layout.spacing = 4f;
+            costs_layout.childAlignment = TextAnchor.MiddleLeft;
+            costs_layout.childControlWidth = false;
+            costs_layout.childControlHeight = false;
+            costs_layout.childForceExpandWidth = false;
+            costs_layout.childForceExpandHeight = false;
+
+            var view = root.AddComponent<VesselPurchaseCardView>();
+            SetReference(view, "button", root.GetComponent<UiButtonView>());
+            SetReference(view, "category_color", category_image);
+            SetReference(view, "vessel_preview", preview);
+            SetReference(view, "vessel_name", vessel_name);
+            SetReference(view, "specifications", specifications);
+            SetReference(
+                view,
+                "costs_root",
+                costs.GetComponent<RectTransform>());
+            SetReference(
+                view,
+                "cost_prefab",
+                building_cost_prefab.GetComponent<BuildingCostView>());
+
+            return SavePrefab(root, "VesselPurchaseCard.prefab");
+        }
+
+        static GameObject BuildVesselDetailPanelPrefab(
+            GameObject panel_prefab,
+            GameObject building_detail_cost_prefab)
+        {
+            var root = InstantiatePrefab(panel_prefab, null);
+            root.name = "Vessel Detail Panel";
+            SetRect(root, Vector2.zero, new Vector2(308f, 250f));
+
+            var preview = CreateVesselPreview(
+                root.transform,
+                "Vessel Preview",
+                new Vector2(-94f, 69f),
+                new Vector2(86f, 86f));
+
+            var name = CreateText(
+                "Vessel Name",
+                root.transform,
+                "일반 선박",
+                20,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            SetRect(
+                name.gameObject,
+                new Vector2(49f, 93f),
+                new Vector2(174f, 30f));
+
+            var specifications = CreateText(
+                "Specifications",
+                root.transform,
+                "화물칸 18 · 속력 0.25칸/tick",
+                11,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Teal);
+            SetRect(
+                specifications.gameObject,
+                new Vector2(49f, 68f),
+                new Vector2(174f, 22f));
+
+            var description = CreateText(
+                "Description",
+                root.transform,
+                "선택한 호선을 따라 화물을 운송하는 기본 선박입니다.",
+                12,
+                FontStyles.Normal,
+                TextAlignmentOptions.TopLeft,
+                PrototypeUiPalette.MutedInk);
+            description.textWrappingMode = TextWrappingModes.Normal;
+            SetRect(
+                description.gameObject,
+                new Vector2(49f, 31f),
+                new Vector2(174f, 48f));
+
+            var costs_label = CreateText(
+                "Costs Label",
+                root.transform,
+                "구매 재료  ·  보유 / 필요",
+                12,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            SetRect(
+                costs_label.gameObject,
+                new Vector2(0f, -22f),
+                new Vector2(272f, 24f));
+
+            var costs = CreateUiObject("Purchase Costs", root.transform);
+            SetRect(
+                costs,
+                new Vector2(0f, -65f),
+                new Vector2(272f, 42f));
+            var costs_layout = costs.AddComponent<HorizontalLayoutGroup>();
+            costs_layout.spacing = 8f;
+            costs_layout.childAlignment = TextAnchor.MiddleLeft;
+            costs_layout.childControlWidth = false;
+            costs_layout.childControlHeight = false;
+            costs_layout.childForceExpandWidth = false;
+            costs_layout.childForceExpandHeight = false;
+
+            var controls = CreateText(
+                "Controls",
+                root.transform,
+                "호선 위 클릭: 배치  ·  ESC: 선택 취소",
+                11,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            SetRect(
+                controls.gameObject,
+                new Vector2(0f, -101f),
+                new Vector2(272f, 22f));
+
+            var view = root.AddComponent<VesselDetailPanelView>();
+            var visibility = AddVisibility(
+                root,
+                UiEntrance.SlideUp,
+                180f);
+            SetReference(view, "visibility", visibility);
+            SetReference(view, "vessel_preview", preview);
+            SetReference(view, "vessel_name", name);
+            SetReference(view, "description", description);
+            SetReference(view, "specifications", specifications);
+            SetReference(
+                view,
+                "costs_root",
+                costs.GetComponent<RectTransform>());
+            SetReference(
+                view,
+                "cost_prefab",
+                building_detail_cost_prefab
+                    .GetComponent<BuildingDetailCostView>());
+
+            return SavePrefab(root, "VesselDetailPanel.prefab");
+        }
+
+        static VesselVisualPreviewView CreateVesselPreview(
+            Transform parent,
+            string name,
+            Vector2 position,
+            Vector2 size)
+        {
+            var root = CreateUiObject(name, parent);
+            SetRect(root, position, size);
+
+            var fill_object = CreateUiObject("Fill", root.transform);
+            Stretch(
+                (RectTransform)fill_object.transform,
+                Vector2.zero,
+                Vector2.one);
+            var fill = fill_object.AddComponent<Image>();
+            fill.raycastTarget = false;
+            fill.preserveAspect = true;
+
+            var outline_object = CreateUiObject("Outline", root.transform);
+            Stretch(
+                (RectTransform)outline_object.transform,
+                Vector2.zero,
+                Vector2.one);
+            var outline = outline_object.AddComponent<Image>();
+            outline.raycastTarget = false;
+            outline.preserveAspect = true;
+
+            var view = root.AddComponent<VesselVisualPreviewView>();
+            SetReference(view, "fill", fill);
+            SetReference(view, "outline", outline);
+            return view;
+        }
+
         static GameObject BuildHudPrefab(
             GameObject panel_prefab,
             GameObject button_prefab,
@@ -1094,6 +1332,8 @@ namespace Canel.Game.PrototypeUI.Editor
             GameObject cargo_rule_prefab,
             GameObject building_card_prefab,
             GameObject building_detail_panel_prefab,
+            GameObject vessel_card_prefab,
+            GameObject vessel_detail_panel_prefab,
             GameObject world_inventory_popup_prefab)
         {
             var root = CreateUiObject("Prototype HUD", null);
@@ -1324,6 +1564,12 @@ namespace Canel.Game.PrototypeUI.Editor
                 building_card_prefab,
                 building_detail_panel_prefab,
                 root.transform);
+            var vessel_purchase_panel = BuildVesselPurchasePanel(
+                panel_prefab,
+                button_prefab,
+                vessel_card_prefab,
+                vessel_detail_panel_prefab,
+                root.transform);
             var cargo_modal = BuildCargoModal(
                 panel_prefab,
                 button_prefab,
@@ -1357,6 +1603,10 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(controller, "route_stop_panel", route_stop_panel);
             SetReference(controller, "cargo_rule_modal", cargo_modal);
             SetReference(controller, "build_panel", build_panel);
+            SetReference(
+                controller,
+                "vessel_purchase_panel",
+                vessel_purchase_panel);
             SetReference(
                 controller,
                 "vessel_route_modal",
@@ -2145,6 +2395,137 @@ namespace Canel.Game.PrototypeUI.Editor
                 view,
                 "detail_panel",
                 detail_panel.GetComponent<BuildingDetailPanelView>());
+            SetReference(view, "status", status);
+            return view;
+        }
+
+        static VesselPurchasePanelView BuildVesselPurchasePanel(
+            GameObject panel_prefab,
+            GameObject button_prefab,
+            GameObject vessel_card_prefab,
+            GameObject vessel_detail_panel_prefab,
+            Transform parent)
+        {
+            var panel = InstantiatePrefab(panel_prefab, parent);
+            panel.name = "Vessel Purchase Panel";
+            var panel_rect = (RectTransform)panel.transform;
+            panel_rect.anchorMin = new Vector2(1f, 0f);
+            panel_rect.anchorMax = Vector2.one;
+            panel_rect.pivot = new Vector2(1f, 0.5f);
+            panel_rect.anchoredPosition = new Vector2(-24f, 0f);
+            panel_rect.sizeDelta = new Vector2(344f, -48f);
+
+            var title = CreateText(
+                "Title",
+                panel.transform,
+                "선박 추가",
+                22,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            AnchorTopLeft(
+                title.rectTransform,
+                new Vector2(18f, -16f),
+                new Vector2(160f, 32f));
+
+            var subtitle = CreateText(
+                "Subtitle",
+                panel.transform,
+                "대분류를 선택한 뒤 배치할 선박을 고르세요.",
+                11,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            AnchorTopLeft(
+                subtitle.rectTransform,
+                new Vector2(18f, -47f),
+                new Vector2(308f, 18f));
+
+            var category_tabs = CreateUiObject(
+                "Category Tabs",
+                panel.transform);
+            var category_tabs_rect =
+                (RectTransform)category_tabs.transform;
+            AnchorTopLeft(
+                category_tabs_rect,
+                new Vector2(18f, -76f),
+                new Vector2(308f, 40f));
+            var category_layout =
+                category_tabs.AddComponent<HorizontalLayoutGroup>();
+            category_layout.spacing = 8f;
+            category_layout.childAlignment = TextAnchor.MiddleLeft;
+            category_layout.childControlWidth = true;
+            category_layout.childControlHeight = true;
+            category_layout.childForceExpandWidth = true;
+            category_layout.childForceExpandHeight = false;
+
+            var hint = CreateText(
+                "Hint",
+                panel.transform,
+                "선박 선택 후 선택 호선 위를 클릭하세요.",
+                12,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            AnchorTopLeft(
+                hint.rectTransform,
+                new Vector2(20f, -126f),
+                new Vector2(304f, 24f));
+
+            var grid = CreateUiObject("Vessel Grid", panel.transform);
+            var grid_rect = (RectTransform)grid.transform;
+            grid_rect.anchorMin = new Vector2(0f, 0f);
+            grid_rect.anchorMax = Vector2.one;
+            grid_rect.pivot = new Vector2(0f, 1f);
+            grid_rect.offsetMin = new Vector2(24f, 78f);
+            grid_rect.offsetMax = new Vector2(-24f, -162f);
+
+            var detail_panel = InstantiatePrefab(
+                vessel_detail_panel_prefab,
+                panel.transform);
+            detail_panel.name = "Vessel Detail Panel";
+            var detail_rect = (RectTransform)detail_panel.transform;
+            detail_rect.anchorMin = new Vector2(0.5f, 0f);
+            detail_rect.anchorMax = new Vector2(0.5f, 0f);
+            detail_rect.pivot = new Vector2(0.5f, 0f);
+            detail_rect.anchoredPosition = new Vector2(0f, 70f);
+            detail_rect.sizeDelta = new Vector2(308f, 250f);
+
+            var status = CreateText(
+                "Status",
+                panel.transform,
+                "배치할 선박을 선택하세요.",
+                12,
+                FontStyles.Normal,
+                TextAlignmentOptions.TopLeft,
+                PrototypeUiPalette.Coral);
+            var status_rect = status.rectTransform;
+            status_rect.anchorMin = new Vector2(0f, 0f);
+            status_rect.anchorMax = new Vector2(1f, 0f);
+            status_rect.pivot = new Vector2(0.5f, 0f);
+            status_rect.anchoredPosition = new Vector2(0f, 18f);
+            status_rect.sizeDelta = new Vector2(-40f, 48f);
+
+            var view = panel.AddComponent<VesselPurchasePanelView>();
+            var visibility = AddVisibility(panel, UiEntrance.SlideRight);
+            SetReference(view, "visibility", visibility);
+            SetReference(
+                view,
+                "category_tabs_root",
+                category_tabs_rect);
+            SetReference(
+                view,
+                "category_tab_prefab",
+                button_prefab.GetComponent<UiButtonView>());
+            SetReference(view, "vessel_grid", grid_rect);
+            SetReference(
+                view,
+                "vessel_card_prefab",
+                vessel_card_prefab.GetComponent<VesselPurchaseCardView>());
+            SetReference(
+                view,
+                "detail_panel",
+                detail_panel.GetComponent<VesselDetailPanelView>());
             SetReference(view, "status", status);
             return view;
         }

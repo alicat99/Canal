@@ -11,11 +11,14 @@ namespace Canel.Game.Commands
     {
         readonly Dictionary<DefinitionId, BuildingPlacementDefinition> building_definitions =
             new();
+        readonly Dictionary<DefinitionId, VesselPurchaseDefinition> vessel_purchases_by_id =
+            new();
         readonly Dictionary<DefinitionId, RouteDefinition> routes_by_id = new();
         readonly Dictionary<string, VesselState> vessels_by_id = new();
         readonly Dictionary<string, PortState> ports = new();
         readonly List<RouteDefinition> routes = new();
         readonly List<VesselState> vessels = new();
+        readonly List<VesselPurchaseDefinition> vessel_purchases = new();
         readonly List<PlacedBuilding> buildings = new();
         readonly List<ProductionBuilding> production_buildings = new();
         readonly List<RoutePortCall> port_calls = new();
@@ -74,12 +77,11 @@ namespace Canel.Game.Commands
             IEnumerable<VesselState> vessels,
             IEnumerable<RoutePortCall> port_calls,
             Inventory player_inventory,
-            VesselPurchaseDefinition vessel_purchase = null,
+            IEnumerable<VesselPurchaseDefinition> vessel_purchases = null,
             IEnumerable<ProductionBuilding> production_buildings = null)
         {
             Map = map;
             PlayerInventory = player_inventory;
-            VesselPurchase = vessel_purchase;
 
             foreach (var definition in building_definitions)
                 this.building_definitions.Add(definition.Id, definition);
@@ -96,6 +98,15 @@ namespace Canel.Game.Commands
                 this.vessels.Add(vessel);
             }
 
+            if (vessel_purchases != null)
+            {
+                foreach (var purchase in vessel_purchases)
+                {
+                    vessel_purchases_by_id.Add(purchase.Id, purchase);
+                    this.vessel_purchases.Add(purchase);
+                }
+            }
+
             if (production_buildings != null)
             {
                 foreach (var building in production_buildings)
@@ -108,12 +119,13 @@ namespace Canel.Game.Commands
 
         public GridMapState Map { get; }
         public Inventory PlayerInventory { get; }
-        public VesselPurchaseDefinition VesselPurchase { get; }
         public int PurchasedVesselCount { get; private set; }
         public IReadOnlyCollection<BuildingPlacementDefinition> BuildingDefinitions =>
             building_definitions.Values;
         public IReadOnlyList<RouteDefinition> Routes => routes;
         public IReadOnlyList<VesselState> Vessels => vessels;
+        public IReadOnlyList<VesselPurchaseDefinition> VesselPurchases =>
+            vessel_purchases;
         public IReadOnlyCollection<PortState> Ports => ports.Values;
         public IReadOnlyList<PlacedBuilding> Buildings => buildings;
         public IReadOnlyList<ProductionBuilding> ProductionBuildings =>
@@ -130,6 +142,13 @@ namespace Canel.Game.Commands
         public bool TryGetRoute(DefinitionId id, out RouteDefinition route)
         {
             return routes_by_id.TryGetValue(id, out route);
+        }
+
+        public bool TryGetVesselPurchase(
+            DefinitionId id,
+            out VesselPurchaseDefinition purchase)
+        {
+            return vessel_purchases_by_id.TryGetValue(id, out purchase);
         }
 
         public bool TryGetVessel(string id, out VesselState vessel)

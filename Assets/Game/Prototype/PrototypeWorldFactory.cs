@@ -41,7 +41,7 @@ namespace Canel.Game.Prototype
                 vessels,
                 System.Array.Empty<RoutePortCall>(),
                 export_inventory,
-                CreateVesselPurchaseDefinition(),
+                new[] { CreateVesselPurchaseDefinition() },
                 production_buildings);
             var production = new ProductionSystem(
                 game_state.ProductionBuildings);
@@ -86,6 +86,11 @@ namespace Canel.Game.Prototype
         static VesselPurchaseDefinition CreateVesselPurchaseDefinition()
         {
             return new VesselPurchaseDefinition(
+                "general_vessel",
+                "일반 선박",
+                "선택한 호선을 따라 화물을 운송하는 기본 선박입니다.",
+                "general",
+                "일반",
                 new VesselDefinition("player_barge", 0.25f, 18),
                 new[]
                 {

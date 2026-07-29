@@ -363,6 +363,16 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 PrototypeHudController.RouteCreationVesselAlpha,
                 Is.EqualTo(0.5f));
+            Assert.That(
+                PrototypeHudController.VesselPlacementWorldAlpha,
+                Is.EqualTo(0.5f));
+            Assert.That(
+                VesselPlacementGhostView.SortingOrder,
+                Is.GreaterThan(
+                    PrototypeWorldView.VesselGroupSortingOrder));
+            Assert.That(
+                VesselPlacementGhostView.SortingOrder,
+                Is.LessThanOrEqualTo(short.MaxValue));
         }
 
         [Test]

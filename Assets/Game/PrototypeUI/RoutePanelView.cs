@@ -31,6 +31,7 @@ namespace Canel.Game.PrototypeUI
         string draft_route_name;
         bool initialized;
         bool creation_flow_active;
+        bool suppressed;
         DraftPurpose draft_purpose;
         RouteIdSequence route_id_sequence;
 
@@ -44,6 +45,18 @@ namespace Canel.Game.PrototypeUI
             IReadOnlyList<PortState>,
             bool> DraftChanged;
         public event Action DraftEnded;
+
+        public void SetSuppressed(bool value)
+        {
+            suppressed = value;
+
+            if (!creation_flow_active)
+            {
+                visibility.SetVisible(
+                    state.Mode == PrototypeUiMode.Routes
+                    && !suppressed);
+            }
+        }
 
         public void Initialize(PrototypeWorld prototype_world, PrototypeUiState ui_state)
         {
@@ -126,7 +139,7 @@ namespace Canel.Game.PrototypeUI
         void OnModeChanged(PrototypeUiMode mode)
         {
             visibility.SetVisible(
-                mode == PrototypeUiMode.Routes,
+                mode == PrototypeUiMode.Routes && !suppressed,
                 !initialized);
             initialized = true;
 
@@ -313,7 +326,9 @@ namespace Canel.Game.PrototypeUI
                 false);
             DraftEnded?.Invoke();
             mode_rail.SetVisible(true);
-            visibility.SetVisible(state.Mode == PrototypeUiMode.Routes);
+            visibility.SetVisible(
+                state.Mode == PrototypeUiMode.Routes
+                && !suppressed);
             creation_flow_active = false;
             CreationEnded?.Invoke();
         }

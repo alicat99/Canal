@@ -7,6 +7,8 @@ namespace Canel.Game.PrototypeUI
 {
     public sealed class VesselPlacementGhostView : MonoBehaviour
     {
+        public const int SortingOrder = 32000;
+
         static readonly Color ValidFill =
             new(1f, 1f, 1f, 0.74f);
         static readonly Color InvalidFill =
@@ -23,8 +25,7 @@ namespace Canel.Game.PrototypeUI
         {
             world_view = prototype_world_view;
             var sorting_group = gameObject.AddComponent<SortingGroup>();
-            sorting_group.sortingOrder =
-                PrototypeWorldView.VesselGroupSortingOrder + 100000;
+            sorting_group.sortingOrder = SortingOrder;
             outline = CreateRenderer(
                 "Outline",
                 VesselAppearance.OutlineSprite,

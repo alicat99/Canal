@@ -5,21 +5,36 @@ using Canel.Game.Simulation;
 
 namespace Canel.Game.Commands
 {
-    public sealed class VesselPurchaseDefinition
+    public sealed class VesselPurchaseDefinition : IDefinition
     {
         readonly IReadOnlyList<ItemAmount> base_cost;
         readonly IReadOnlyList<ItemAmount> additional_cost;
 
         public VesselPurchaseDefinition(
+            string id,
+            string display_name,
+            string description,
+            string category_id,
+            string category_name,
             VesselDefinition vessel,
             IReadOnlyList<ItemAmount> base_cost,
             IReadOnlyList<ItemAmount> additional_cost)
         {
+            Id = new DefinitionId(id);
+            DisplayName = display_name;
+            Description = description;
+            CategoryId = new DefinitionId(category_id);
+            CategoryName = category_name;
             Vessel = vessel;
             this.base_cost = base_cost;
             this.additional_cost = additional_cost;
         }
 
+        public DefinitionId Id { get; }
+        public string DisplayName { get; }
+        public string Description { get; }
+        public DefinitionId CategoryId { get; }
+        public string CategoryName { get; }
         public VesselDefinition Vessel { get; }
 
         public IReadOnlyList<ItemAmount> GetCost(int purchased_vessel_count)

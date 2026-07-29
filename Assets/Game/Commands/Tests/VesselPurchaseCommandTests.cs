@@ -62,6 +62,43 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void AddVessel_UsesSelectedCatalogDefinition()
+        {
+            var route = Route();
+            var inventory = new Inventory(100);
+            inventory.Add(Copper, 20);
+            var general = Purchase(
+                "general",
+                "일반 선박",
+                new VesselDefinition("general_barge", 0.25f, 10),
+                3);
+            var cargo = Purchase(
+                "cargo",
+                "대형 화물선",
+                new VesselDefinition("cargo_barge", 0.15f, 30),
+                7);
+            var state = new GameState(
+                WaterMap(),
+                new BuildingPlacementDefinition[0],
+                new[] { route },
+                new VesselState[0],
+                new Canel.Game.Logistics.RoutePortCall[0],
+                inventory,
+                new[] { general, cargo });
+            var application = new GameApplication(state);
+
+            var result = application.Execute(
+                new AddVesselCommand(
+                    route.Id.Value,
+                    cargo.Id.Value,
+                    route.Tiles[0]));
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(state.Vessels[0].Definition, Is.SameAs(cargo.Vessel));
+            Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(13));
+        }
+
+        [Test]
         public void DestroyVessel_DoesNotRefundAndAllowsImmediateReplacement()
         {
             var route = Route();
@@ -133,10 +170,31 @@ namespace Canel.Game.Commands.Tests
                 new VesselState[0],
                 new Canel.Game.Logistics.RoutePortCall[0],
                 inventory,
-                new VesselPurchaseDefinition(
-                    new VesselDefinition("barge", 0.25f, 10),
-                    new[] { new ItemAmount(Copper, 3) },
-                    new[] { new ItemAmount(Copper, 1) }));
+                new[]
+                {
+                    Purchase(
+                        "general",
+                        "일반 선박",
+                        new VesselDefinition("barge", 0.25f, 10),
+                        3)
+                });
+        }
+
+        static VesselPurchaseDefinition Purchase(
+            string id,
+            string display_name,
+            VesselDefinition vessel,
+            int cost)
+        {
+            return new VesselPurchaseDefinition(
+                id,
+                display_name,
+                "테스트 선박",
+                "general",
+                "일반",
+                vessel,
+                new[] { new ItemAmount(Copper, cost) },
+                new[] { new ItemAmount(Copper, 1) });
         }
 
         static RouteDefinition Route()

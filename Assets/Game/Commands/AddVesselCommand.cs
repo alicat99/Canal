@@ -8,6 +8,7 @@ namespace Canel.Game.Commands
     public sealed class AddVesselCommand : IGameCommand
     {
         readonly DefinitionId route_id;
+        readonly DefinitionId? purchase_id;
         readonly GridPosition position;
 
         public AddVesselCommand(string route_id, GridPosition position)
@@ -16,15 +17,29 @@ namespace Canel.Game.Commands
             this.position = position;
         }
 
+        public AddVesselCommand(
+            string route_id,
+            string purchase_id,
+            GridPosition position)
+        {
+            this.route_id = new DefinitionId(route_id);
+            this.purchase_id = new DefinitionId(purchase_id);
+            this.position = position;
+        }
+
         public CommandResult Execute(GameState state)
         {
-            var validation = Validate(state, route_id, position);
+            var validation = Validate(
+                state,
+                route_id,
+                purchase_id,
+                position);
 
             if (!validation.Succeeded)
                 return validation;
 
             state.TryGetRoute(route_id, out var route);
-            var purchase = state.VesselPurchase;
+            ResolvePurchase(state, purchase_id, out var purchase);
             var cost = purchase.GetCost(state.PurchasedVesselCount);
 
             foreach (var item in cost)
@@ -50,7 +65,29 @@ namespace Canel.Game.Commands
             DefinitionId route_id,
             GridPosition position)
         {
-            if (state.VesselPurchase == null)
+            return Validate(state, route_id, null, position);
+        }
+
+        public static CommandResult Validate(
+            GameState state,
+            DefinitionId route_id,
+            DefinitionId purchase_id,
+            GridPosition position)
+        {
+            return Validate(
+                state,
+                route_id,
+                (DefinitionId?)purchase_id,
+                position);
+        }
+
+        static CommandResult Validate(
+            GameState state,
+            DefinitionId route_id,
+            DefinitionId? purchase_id,
+            GridPosition position)
+        {
+            if (!ResolvePurchase(state, purchase_id, out var purchase))
                 return new CommandResult(false, "구매 가능한 선박이 없습니다.");
 
             if (!state.TryGetRoute(route_id, out var route))
@@ -65,7 +102,7 @@ namespace Canel.Game.Commands
                     return new CommandResult(false, "다른 선박이 있는 타일입니다.");
             }
 
-            var cost = state.VesselPurchase.GetCost(
+            var cost = purchase.GetCost(
                 state.PurchasedVesselCount);
 
             if (!state.PlayerInventory.CanApply(
@@ -76,6 +113,28 @@ namespace Canel.Game.Commands
             }
 
             return new CommandResult(true, string.Empty);
+        }
+
+        static bool ResolvePurchase(
+            GameState state,
+            DefinitionId? purchase_id,
+            out VesselPurchaseDefinition purchase)
+        {
+            if (purchase_id.HasValue)
+            {
+                return state.TryGetVesselPurchase(
+                    purchase_id.Value,
+                    out purchase);
+            }
+
+            if (state.VesselPurchases.Count == 1)
+            {
+                purchase = state.VesselPurchases[0];
+                return true;
+            }
+
+            purchase = null;
+            return false;
         }
 
         static int FindRouteIndex(
