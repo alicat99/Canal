@@ -5,14 +5,16 @@ using Canel.Game.Routes;
 using Canel.Game.Simulation;
 using Canel.Game.Prototype.Water;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Canel.Game.Prototype
 {
     public sealed class PrototypeWorldView : MonoBehaviour
     {
-        public const int VesselFillSortingOrder = 32765;
-        public const int VesselCargoSortingOrder = 32766;
-        public const int VesselOutlineSortingOrder = 32767;
+        public const int VesselFillSortingOrder = 2000;
+        public const int VesselCargoSortingOrder = 2001;
+        public const int VesselOutlineSortingOrder = 2002;
+        public const int VesselGroupSortingOrder = 3000;
         public const int BuildingSortingOrder = 3;
         public const int BuildingPortSortingOrder = 4;
 
@@ -445,6 +447,10 @@ namespace Canel.Game.Prototype
             {
                 var root = new GameObject($"Vessel {vessel.InstanceId}").transform;
                 root.SetParent(vessel_root, false);
+                var sorting_group =
+                    root.gameObject.AddComponent<SortingGroup>();
+                sorting_group.sortingOrder =
+                    VesselGroupSortingOrder + vessel_visuals.Count;
                 var motion = CreateVesselMotion(vessel);
                 root.localPosition = motion.Position;
 

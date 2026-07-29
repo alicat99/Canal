@@ -6,6 +6,7 @@ using Canel.Game.Simulation;
 using Canel.Game.Prototype.Water;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Tilemaps;
 
 namespace Canel.Game.Prototype.Tests
@@ -160,8 +161,20 @@ namespace Canel.Game.Prototype.Tests
             var fill = vessel.Find("Fill").GetComponent<SpriteRenderer>();
             var cargo_icons = vessel.Find("Cargo Icons")
                 .GetComponent<VesselCargoIconView>();
+            var sorting_group = vessel.GetComponent<SortingGroup>();
+            var next_vessel = root.transform.Find(
+                "World/Vessels/Vessel copper-b-1");
+            var next_sorting_group =
+                next_vessel.GetComponent<SortingGroup>();
 
             Assert.That(outline.color, Is.EqualTo(Color.black));
+            Assert.That(sorting_group, Is.Not.Null);
+            Assert.That(
+                sorting_group.sortingOrder,
+                Is.EqualTo(PrototypeWorldView.VesselGroupSortingOrder));
+            Assert.That(
+                next_sorting_group.sortingOrder,
+                Is.GreaterThan(sorting_group.sortingOrder));
             Assert.That(
                 fill.color,
                 Is.EqualTo(Color.white));
