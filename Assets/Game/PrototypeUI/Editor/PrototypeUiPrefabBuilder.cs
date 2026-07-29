@@ -53,6 +53,8 @@ namespace Canel.Game.PrototypeUI.Editor
             var item_icon_prefab = BuildItemIconPrefab();
             var cargo_rule_badge_prefab =
                 BuildCargoRuleBadgePrefab(item_icon_prefab);
+            var building_cost_prefab =
+                BuildBuildingCostPrefab(item_icon_prefab);
             var inventory_item_row_prefab =
                 BuildInventoryItemRowPrefab(item_icon_prefab);
             var world_inventory_popup_prefab =
@@ -68,7 +70,9 @@ namespace Canel.Game.PrototypeUI.Editor
                 button_prefab,
                 input_field_prefab,
                 cargo_rule_badge_prefab);
-            var building_card_prefab = BuildBuildingCardPrefab(button_prefab);
+            var building_card_prefab = BuildBuildingCardPrefab(
+                button_prefab,
+                building_cost_prefab);
             var hud_prefab = BuildHudPrefab(
                 panel_prefab,
                 button_prefab,
@@ -314,6 +318,41 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(view, "operation_sign", sign);
 
             return SavePrefab(root, "CargoRuleBadge.prefab");
+        }
+
+        static GameObject BuildBuildingCostPrefab(GameObject item_icon_prefab)
+        {
+            var root = CreateUiObject("Building Cost", null);
+            SetRect(root, Vector2.zero, new Vector2(44f, 22f));
+            var layout = root.AddComponent<LayoutElement>();
+            layout.preferredWidth = 44f;
+            layout.preferredHeight = 22f;
+
+            var item_icon = InstantiatePrefab(item_icon_prefab, root.transform);
+            item_icon.name = "Item Icon";
+            SetRect(item_icon, new Vector2(-11f, 0f), new Vector2(20f, 20f));
+
+            var amount = CreateText(
+                "Amount",
+                root.transform,
+                "0",
+                14,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            SetRect(
+                amount.gameObject,
+                new Vector2(12f, 0f),
+                new Vector2(20f, 22f));
+
+            var view = root.AddComponent<BuildingCostView>();
+            SetReference(
+                view,
+                "item_icon",
+                item_icon.GetComponent<ItemIconView>());
+            SetReference(view, "amount", amount);
+
+            return SavePrefab(root, "BuildingCost.prefab");
         }
 
         static GameObject BuildInventoryItemRowPrefab(
@@ -759,7 +798,9 @@ namespace Canel.Game.PrototypeUI.Editor
             return SavePrefab(root, "CargoRuleEditorRow.prefab");
         }
 
-        static GameObject BuildBuildingCardPrefab(GameObject button_prefab)
+        static GameObject BuildBuildingCardPrefab(
+            GameObject button_prefab,
+            GameObject building_cost_prefab)
         {
             var root = InstantiatePrefab(button_prefab, null);
             root.name = "Building Card";
@@ -783,8 +824,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.Ink);
             SetRect(
                 building_name.gameObject,
-                new Vector2(8f, 14f),
-                new Vector2(108f, 28f));
+                new Vector2(8f, 24f),
+                new Vector2(108f, 24f));
 
             var footprint = CreateText(
                 "Footprint",
@@ -796,14 +837,38 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.MutedInk);
             SetRect(
                 footprint.gameObject,
-                new Vector2(8f, -17f),
-                new Vector2(108f, 22f));
+                new Vector2(8f, 2f),
+                new Vector2(108f, 18f));
+
+            var construction_costs = CreateUiObject(
+                "Construction Costs",
+                root.transform);
+            SetRect(
+                construction_costs,
+                new Vector2(8f, -27f),
+                new Vector2(108f, 24f));
+            var costs_layout =
+                construction_costs.AddComponent<HorizontalLayoutGroup>();
+            costs_layout.spacing = 4f;
+            costs_layout.childAlignment = TextAnchor.MiddleLeft;
+            costs_layout.childControlWidth = false;
+            costs_layout.childControlHeight = false;
+            costs_layout.childForceExpandWidth = false;
+            costs_layout.childForceExpandHeight = false;
 
             var view = root.AddComponent<BuildingCardView>();
             SetReference(view, "button", root.GetComponent<UiButtonView>());
             SetReference(view, "category_color", category_image);
             SetReference(view, "building_name", building_name);
             SetReference(view, "footprint", footprint);
+            SetReference(
+                view,
+                "construction_costs",
+                construction_costs.GetComponent<RectTransform>());
+            SetReference(
+                view,
+                "construction_cost_prefab",
+                building_cost_prefab.GetComponent<BuildingCostView>());
 
             return SavePrefab(root, "BuildingCard.prefab");
         }

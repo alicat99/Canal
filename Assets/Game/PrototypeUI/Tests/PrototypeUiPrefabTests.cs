@@ -192,13 +192,20 @@ namespace Canel.Game.PrototypeUI.Tests
         {
             var instance = Object.Instantiate(LoadPrefab("BuildingCard"));
             var card = instance.GetComponent<BuildingCardView>();
+            var costs = new[]
+            {
+                new ItemAmount(new DefinitionId("copper_ore"), 4),
+                new ItemAmount(new DefinitionId("coal"), 2)
+            };
             var definition = new BuildingPlacementDefinition(
                 "warehouse",
                 "창고",
                 BuildingCategory.Logistics,
                 2,
                 1,
-                SurfaceType.Land);
+                SurfaceType.Land,
+                new BuildingPortDefinition[0],
+                costs);
 
             card.Bind(definition, PrototypeUiPalette.Teal, true, _ => { });
 
@@ -206,6 +213,22 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 instance.transform.Find("Building Name").GetComponent<TMP_Text>().text,
                 Is.EqualTo("창고"));
+            var cost_root = instance.transform.Find("Construction Costs");
+            var cost_views =
+                cost_root.GetComponentsInChildren<BuildingCostView>();
+            Assert.That(cost_views, Has.Length.EqualTo(2));
+            Assert.That(
+                cost_views[0].ItemIcon.Image.sprite,
+                Is.Not.Null);
+            Assert.That(cost_views[0].Amount.text, Is.EqualTo("4"));
+            Assert.That(
+                cost_views[1].ItemIcon.Image.sprite,
+                Is.Not.Null);
+            Assert.That(cost_views[1].Amount.text, Is.EqualTo("2"));
+            Assert.That(
+                cost_root.GetComponentsInChildren<TMP_Text>(),
+                Has.All.Matches<TMP_Text>(text =>
+                    text.text == "4" || text.text == "2"));
             Assert.That(instance.GetComponent<UiButtonView>(), Is.Not.Null);
 
             Object.DestroyImmediate(instance);

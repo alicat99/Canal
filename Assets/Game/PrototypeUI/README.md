@@ -114,7 +114,8 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 `SetCargoRulesCommand` 검증을 거쳐 해당 항구 호출에 반영되어야 한다.
 
 건설 모드에서는 오른쪽 패널에 `자원`, `생산`, `물류` 대분류 탭과 해당
-건물 카드가 2열 그리드로 표시되어야 한다. 건물을 선택하면 마우스가 가리키는
+건물 카드가 2열 그리드로 표시되고, 건설 비용은 아이템 이름 없이 아이콘과
+수량만 나열되어야 한다. 건물을 선택하면 마우스가 가리키는
 격자 위치에 반투명 건물 고스트와 검은 항구 방향 삼각형이 표시되어야 한다.
 점유·표면·맵 경계 또는 항구 수역 연결 조건을 만족하지 않으면 고스트 전체가
 빨간색으로 바뀌어야 한다. `R`을 누르면 건물 모양과 고정 항구가 함께 시계
@@ -253,7 +254,8 @@ application.Execute(
 | `RouteStopPanelView.cs` | 선택 호선의 항구 순서와 경로 반전 조작 |
 | `CargoRuleEditorRowView.cs` | 품목별 적재·하역 및 최소·최대 입력 편집 |
 | `CargoRuleModalView.cs` | 항구 호출의 화물 규칙 편집과 Command 실행 |
-| `BuildingCardView.cs` | 건물 카탈로그 카드의 이름, 크기와 선택 상태 표시 |
+| `BuildingCostView.cs` | 건설 비용의 아이템 아이콘과 수량 표시 |
+| `BuildingCardView.cs` | 건물 카탈로그 카드의 이름, 크기, 건설 비용과 선택 상태 표시 |
 | `BuildingGhostView.cs` | 회전된 건물 셀·항구 방향과 배치 유효성 색상 미리보기 |
 | `BuildPanelView.cs` | 건물 대분류 탭, 카드 그리드, 고스트·회전과 Command 배치 |
 | `PrototypeHudController.cs` | Prototype 월드, HUD, 포인터 고스트와 맵 클릭·회전 입력 연결 |
