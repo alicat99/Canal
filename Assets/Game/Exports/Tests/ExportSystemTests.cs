@@ -10,7 +10,41 @@ namespace Canel.Game.Exports.Tests
         static readonly DefinitionId RefinedCopper = new DefinitionId("refined_copper");
 
         [Test]
-        public void CompleteOrder_ConsumesAllRequirementsAndSucceeds()
+        public void ManualExport_ConsumesAllRequirementsAndSucceeds()
+        {
+            var inventory = new Inventory(100);
+            inventory.Add(Copper, 10);
+            var exports = System(
+                inventory,
+                Order("copper", 5, new ItemAmount(Copper, 10)));
+
+            var exported = exports.TryExportCurrentOrder();
+
+            Assert.That(exported, Is.True);
+            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Succeeded));
+            Assert.That(exports.CompletedOrderCount, Is.EqualTo(1));
+            Assert.That(inventory.GetQuantity(Copper), Is.Zero);
+        }
+
+        [Test]
+        public void ManualExport_RejectsPartialInventoryWithoutConsumption()
+        {
+            var inventory = new Inventory(100);
+            inventory.Add(Copper, 9);
+            var exports = System(
+                inventory,
+                Order("copper", 5, new ItemAmount(Copper, 10)));
+
+            var exported = exports.TryExportCurrentOrder();
+
+            Assert.That(exported, Is.False);
+            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Running));
+            Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(9));
+            Assert.That(exports.RemainingTicks, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void ReadyOrder_WaitsForManualExportWhileTimeRemains()
         {
             var inventory = new Inventory(100);
             inventory.Add(Copper, 10);
@@ -20,24 +54,10 @@ namespace Canel.Game.Exports.Tests
 
             exports.Tick(1);
 
-            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Succeeded));
-            Assert.That(exports.CompletedOrderCount, Is.EqualTo(1));
-            Assert.That(inventory.GetQuantity(Copper), Is.Zero);
-        }
-
-        [Test]
-        public void PartialInventory_IsNotConsumed()
-        {
-            var inventory = new Inventory(100);
-            inventory.Add(Copper, 9);
-            var exports = System(
-                inventory,
-                Order("copper", 5, new ItemAmount(Copper, 10)));
-
-            exports.Tick(1);
-
+            Assert.That(exports.CanExportCurrentOrder, Is.True);
             Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Running));
-            Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(9));
+            Assert.That(exports.CompletedOrderCount, Is.Zero);
+            Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(10));
             Assert.That(exports.RemainingTicks, Is.EqualTo(4));
         }
 
@@ -56,7 +76,24 @@ namespace Canel.Game.Exports.Tests
         }
 
         [Test]
-        public void CompletedOrder_AdvancesToHigherDataDrivenDemand()
+        public void TimeLimitExpires_AutomaticallyExportsReadyOrder()
+        {
+            var inventory = new Inventory(100);
+            inventory.Add(Copper, 10);
+            var exports = System(
+                inventory,
+                Order("copper", 2, new ItemAmount(Copper, 10)));
+
+            exports.Tick(1);
+            exports.Tick(2);
+
+            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Succeeded));
+            Assert.That(exports.CompletedOrderCount, Is.EqualTo(1));
+            Assert.That(inventory.GetQuantity(Copper), Is.Zero);
+        }
+
+        [Test]
+        public void ManualExport_AdvancesToHigherDataDrivenDemand()
         {
             var inventory = new Inventory(100);
             inventory.Add(Copper, 5);
@@ -68,7 +105,7 @@ namespace Canel.Game.Exports.Tests
                 new ItemAmount(RefinedCopper, 4));
             var exports = System(inventory, first, second);
 
-            exports.Tick(1);
+            exports.TryExportCurrentOrder();
 
             Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Running));
             Assert.That(exports.CurrentOrder, Is.SameAs(second));

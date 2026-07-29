@@ -142,6 +142,9 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 수출항의 재고는 `PrototypeWorld.PlayerInventory`와 같은 인스턴스이며, 채굴장,
 제련소와 창고의 데이터 기반 건설 비용도 이 재고에서 차감한다. 비용이
 부족하면 건설 Command가 실패하고 맵과 재고를 변경하지 않는다.
+수출 요구량을 채운 재고도 `ExportSystem.TryExportCurrentOrder()`를 호출하기
+전까지 플레이어 인벤토리에 남는다. 제한시간이 0이 되면 충족된 주문은 자동
+수출하고, 부족한 주문은 실패한다.
 
 ## 3. 코드 구조와 책임
 

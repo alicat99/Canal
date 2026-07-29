@@ -23,6 +23,9 @@ namespace Canel.Game.Exports
         public int CompletedOrderCount { get; private set; }
         public int OrderCount => campaign.Orders.Count;
         public ExportOrderDefinition CurrentOrder => campaign.Orders[CurrentOrderIndex];
+        public bool CanExportCurrentOrder =>
+            Status == ExportCampaignStatus.Running
+            && HasCurrentOrderRequirements();
 
         public int GetQuantity(DefinitionId item_id)
         {
@@ -34,19 +37,30 @@ namespace Canel.Game.Exports
             if (Status != ExportCampaignStatus.Running)
                 return;
 
-            if (CanFulfillCurrentOrder())
+            RemainingTicks--;
+
+            if (RemainingTicks > 0)
+                return;
+
+            if (CanExportCurrentOrder)
             {
                 FulfillCurrentOrder();
                 return;
             }
 
-            RemainingTicks--;
-
-            if (RemainingTicks == 0)
-                Status = ExportCampaignStatus.Failed;
+            Status = ExportCampaignStatus.Failed;
         }
 
-        bool CanFulfillCurrentOrder()
+        public bool TryExportCurrentOrder()
+        {
+            if (!CanExportCurrentOrder)
+                return false;
+
+            FulfillCurrentOrder();
+            return true;
+        }
+
+        bool HasCurrentOrderRequirements()
         {
             foreach (var requirement in CurrentOrder.Requirements)
             {

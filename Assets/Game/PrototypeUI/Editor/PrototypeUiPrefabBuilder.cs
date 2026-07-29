@@ -969,8 +969,16 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.MutedInk);
             AnchorTopLeft(
                 control_label.rectTransform,
+                new Vector2(150f, -57f),
+                new Vector2(72f, 32f));
+
+            var export_button = CreateButton(
+                button_prefab,
+                time_group.transform,
+                "Export",
+                "수출하기",
                 new Vector2(16f, -57f),
-                new Vector2(100f, 32f));
+                new Vector2(118f, 34f));
 
             var pause_button = CreateButton(
                 button_prefab,
@@ -1012,6 +1020,7 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(card_view, "pause_button", pause_button);
             SetReference(card_view, "play_button", play_button);
             SetReference(card_view, "fast_button", fast_button);
+            SetReference(card_view, "export_button", export_button);
 
             var mode_rail = BuildModeRail(panel_prefab, button_prefab, root.transform);
             card.transform.SetSiblingIndex(mode_rail.transform.GetSiblingIndex() + 1);

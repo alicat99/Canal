@@ -24,6 +24,7 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] UiButtonView pause_button;
         [SerializeField] UiButtonView play_button;
         [SerializeField] UiButtonView fast_button;
+        [SerializeField] UiButtonView export_button;
 
         readonly Dictionary<DefinitionId, RequirementEntry> requirement_entries = new();
         readonly List<RequirementEntry> ordered_entries = new();
@@ -54,6 +55,7 @@ namespace Canel.Game.PrototypeUI
             pause_button.Button.onClick.AddListener(Pause);
             play_button.Button.onClick.AddListener(Play);
             fast_button.Button.onClick.AddListener(PlayFast);
+            export_button.Button.onClick.AddListener(ExportCurrentOrder);
             runner.Ticked += OnTicked;
 
             PrototypeUiFont.ApplyTo(gameObject);
@@ -120,6 +122,9 @@ namespace Canel.Game.PrototypeUI
             pause_button.SetSelected(is_paused);
             play_button.SetSelected(!is_paused && !is_fast);
             fast_button.SetSelected(!is_paused && is_fast);
+            export_button.Button.interactable =
+                exports.CanExportCurrentOrder;
+            export_button.SetSelected(exports.CanExportCurrentOrder);
         }
 
         void RebuildRequirements(ExportOrderDefinition order)
@@ -323,6 +328,12 @@ namespace Canel.Game.PrototypeUI
         {
             runner.SetPaused(false);
             runner.SetFastMode(true);
+            Refresh();
+        }
+
+        void ExportCurrentOrder()
+        {
+            world.Exports.TryExportCurrentOrder();
             Refresh();
         }
 

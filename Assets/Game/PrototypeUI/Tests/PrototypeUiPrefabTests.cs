@@ -216,6 +216,7 @@ namespace Canel.Game.PrototypeUI.Tests
         {
             var hud = LoadPrefab("PrototypeHud");
             var card = hud.transform.Find("Export Goal Card");
+            var export = card.Find("Time Group/Export");
             var pause = card.Find("Time Group/Pause");
             var time_progress = card.Find("Time Group/Time Progress");
             var requirements = (RectTransform)card.Find("Requirements");
@@ -241,6 +242,7 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(card.Find("Time Group"), Is.Not.Null);
             Assert.That(requirements.pivot, Is.EqualTo(new Vector2(0f, 1f)));
             Assert.That(PrefabUtility.IsAnyPrefabInstanceRoot(card.gameObject), Is.True);
+            Assert.That(PrefabUtility.IsAnyPrefabInstanceRoot(export.gameObject), Is.True);
             Assert.That(PrefabUtility.IsAnyPrefabInstanceRoot(pause.gameObject), Is.True);
             Assert.That(
                 PrefabUtility.IsAnyPrefabInstanceRoot(time_progress.gameObject),
