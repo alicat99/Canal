@@ -14,16 +14,10 @@ namespace Canel.Game.PrototypeUI
 
         public RouteDraftSession(
             GridMapState grid_map,
-            IEnumerable<RoutePortCall> port_calls)
+            IEnumerable<PortState> ports)
         {
             map = grid_map;
-            var port_ids = new HashSet<string>();
-
-            foreach (var port_call in port_calls)
-            {
-                if (port_ids.Add(port_call.Port.InstanceId))
-                    available_ports.Add(port_call.Port);
-            }
+            available_ports.AddRange(ports);
         }
 
         public IReadOnlyList<GridPosition> Tiles => tiles;

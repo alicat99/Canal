@@ -127,6 +127,7 @@ namespace Canel.Game.PrototypeUI
             if (result.Succeeded)
             {
                 world_view.RefreshBuildings();
+                state.NotifyRoutesChanged();
                 ShowPreview(tile);
             }
         }

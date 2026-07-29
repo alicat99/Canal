@@ -66,7 +66,9 @@ tick과 프레임 경계가 어긋나도 잠시 멈추지 않아야 한다. 왕�
 임시 Sprite 적용 화면은 `Validation/prototype-tile-visuals.png`에 기록되어
 있다. 건설 고스트의 무효 위치 색상과 회전된 유효 배치는 각각
 `Validation/building-placement-invalid.png`,
-`Validation/building-placement-rotated-valid.png`에 기록되어 있다.
+`Validation/building-placement-rotated-valid.png`에 기록되어 있다. 중앙
+순환선의 실제 인접 항구와 건설 직후 추가된 3번 항구의 동기화 화면은
+`Validation/route-building-port-sync.png`에 기록되어 있다.
 
 자동 검증은 EditMode의 `Canel.Game.Prototype.Tests`를 실행한다. 최대 1,500
 tick 동안 생산·항구·교통·수출을 통합 실행해 세 수출 주문을 모두 완료하는지
@@ -76,7 +78,9 @@ tick 동안 생산·항구·교통·수출을 통합 실행해 세 수출 주문
 두 선박은 서로 마주 보는 위치에서 시작해 `OpposingTraffic`과 `0.05` 속도
 배율을 즉시 확인할 수 있어야 한다. 초기 건물은 회전과 항구 방향을 가진
 `PlacedBuilding`으로 등록되어 월드 Sprite와 항구 삼각형이 같은 배치 데이터를
-사용해야 한다. 프로토타입 선박의 기본 속력은 타일당
+사용해야 한다. 중앙 순환선의 초기 항구는 `(4,5)`, `(4,7)`, `(7,7)`,
+`(10,6)`, `(7,3)` 순서이며 모두 실제 건물의 검은 항구 삼각형이 향하는
+인접 수로여야 한다. 프로토타입 선박의 기본 속력은 타일당
 `0.25`이며 전체 기능 회귀 검증은 모든 EditMode 테스트를 실행한다.
 
 ## 2. 기능 사용법
@@ -123,7 +127,9 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 건설 Command가 성공한 뒤 `PrototypeWorldView.RefreshBuildings()`를 호출하면
 맵 점유 상태를 기준으로 건물 GameObject와 고정 항구 자식 마커를 다시
 생성한다. 건물 Sprite는 인스턴스 ID를 우선 조회하고, 플레이어가 건설한
-인스턴스는 정의 ID Sprite를 대체 경로로 사용한다.
+인스턴스는 정의 ID Sprite를 대체 경로로 사용한다. `PlacedBuilding.Ports`는
+같은 건물 재고를 공유하며, `BuildBuildingCommand`는 항구 타일을 포함하는
+기존 호선에 빈 화물 규칙 호출을 즉시 등록한다.
 
 ## 3. 코드 구조와 책임
 
@@ -157,5 +163,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 
 `PrototypeWorldFactory`의 콘텐츠 수치만 프로토타입 범위다. 생산, 재고, 호선,
 교통, 창고, Command와 수출 규칙은 각 정식 기능 어셈블리의 구현을 그대로
-사용한다. 현재 플레이어가 새로 배치한 건물은 점유 레이어와 Command 검증까지
-반영되며, 런타임 생산/항구 인스턴스 생성은 이 프로토타입 범위에 포함하지 않는다.
+사용한다. 현재 플레이어가 새로 배치한 건물은 점유 레이어, 고정 항구
+인스턴스와 기존 호선 호출까지 반영된다. 새 건물의 실제 생산 인스턴스와
+사용 가능한 재고 용량은 이 프로토타입 범위에 포함하지 않으므로 자동 등록
+호출의 화물 규칙은 비어 있고 건물 재고 용량은 `0`에서 시작한다.

@@ -121,7 +121,6 @@ namespace Canel.Game.PrototypeUI.Tests
             foreach (var position in map.Positions)
                 map.SetSurface(position, SurfaceType.Water);
 
-            var route = Route("ports", new GridPosition(0, 0));
             var inventory = new Inventory(100);
             var first = new PortState(
                 "first",
@@ -135,8 +134,8 @@ namespace Canel.Game.PrototypeUI.Tests
                 map,
                 new[]
                 {
-                    new RoutePortCall(route, second, new CargoRule[0]),
-                    new RoutePortCall(route, first, new CargoRule[0])
+                    second,
+                    first
                 });
 
             Assert.That(
@@ -176,7 +175,7 @@ namespace Canel.Game.PrototypeUI.Tests
 
             var draft = new RouteDraftSession(
                 map,
-                new RoutePortCall[0]);
+                new PortState[0]);
             var first = new GridPosition(0, 0);
             draft.TryAdd(first, out _);
             draft.TryAdd(new GridPosition(1, 0), out _);

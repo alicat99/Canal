@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Canel.Game.Exports;
 using Canel.Game.Commands;
 using Canel.Game.GridMap;
@@ -31,7 +32,26 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(world.Vessels.Count, Is.EqualTo(9));
             Assert.That(world.Items.Count, Is.EqualTo(3));
             Assert.That(world.PortCalls.Count, Is.EqualTo(11));
+            Assert.That(world.GameState.Ports, Has.Count.EqualTo(11));
             Assert.That(world.PortCalls[10].Port.DisplayName, Is.EqualTo("수출항"));
+            var central_ports = new List<GridPosition>();
+
+            foreach (var call in world.PortCalls)
+            {
+                if (call.Route.Id.Value == "central_loop")
+                    central_ports.Add(call.Port.DockingTile);
+            }
+
+            Assert.That(
+                central_ports,
+                Is.EqualTo(new[]
+                {
+                    new GridPosition(4, 5),
+                    new GridPosition(4, 7),
+                    new GridPosition(7, 7),
+                    new GridPosition(10, 6),
+                    new GridPosition(7, 3)
+                }));
             Assert.That(world.Items[2].DisplayName, Is.EqualTo("제련 구리"));
             Assert.That(world.GameState.BuildingDefinitions, Has.Count.EqualTo(3));
             Assert.That(world.Exports.CompletedOrderCount, Is.EqualTo(3));
@@ -278,6 +298,9 @@ namespace Canel.Game.Prototype.Tests
             var port = root.transform.Find(
                     "World/Buildings/Building copper-mine-a/Port 1")
                 .GetComponent<SpriteRenderer>();
+            var warehouse_renderers = root.transform.Find(
+                    "World/Buildings/Building copper-warehouse-a")
+                .GetComponentsInChildren<SpriteRenderer>();
 
             Assert.That(catalog, Is.Not.Null);
             Assert.That(
@@ -306,6 +329,11 @@ namespace Canel.Game.Prototype.Tests
                 Is.EqualTo(new Vector3(
                     BuildingAppearance.PortMarkerEdgeOffset,
                     4f)));
+            Assert.That(
+                warehouse_renderers,
+                Has.Exactly(2)
+                    .Matches<SpriteRenderer>(renderer =>
+                        renderer.name.StartsWith("Port ")));
 
             Object.DestroyImmediate(root);
         }
@@ -513,6 +541,13 @@ namespace Canel.Game.Prototype.Tests
 
             Assert.That(result.Succeeded, Is.True, result.Message);
             Assert.That(view.BuildingObjectCount, Is.EqualTo(initial_count + 2));
+            Assert.That(world.PortCalls, Has.Count.EqualTo(12));
+            Assert.That(
+                world.PortCalls[11].Port.DockingTile,
+                Is.EqualTo(new GridPosition(15, 12)));
+            Assert.That(
+                world.PortCalls[11].Route.Id.Value,
+                Is.EqualTo("mixed_overlap_demo"));
 
             Object.DestroyImmediate(root);
         }

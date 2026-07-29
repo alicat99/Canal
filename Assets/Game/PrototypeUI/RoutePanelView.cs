@@ -209,7 +209,7 @@ namespace Canel.Game.PrototypeUI
             draft_route_name = route_name;
             draft = new RouteDraftSession(
                 world.Map,
-                world.GameState.PortCalls);
+                world.GameState.Ports);
             IsCreating = true;
 
             name_modal.Close();

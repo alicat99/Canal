@@ -29,19 +29,27 @@ namespace Canel.Game.Prototype
             var building_definitions = CreateBuildingDefinitions();
             var docking = new DockingRegistry();
             var export_inventory = new Inventory(2000);
-            var port_calls = CreatePortCalls(
+            var initial_buildings = CreateInitialBuildingPlacements(
                 production_buildings,
                 warehouses,
-                routes,
                 export_inventory);
             var production = new ProductionSystem(production_buildings);
             var game_state = new GameState(
                 map,
                 building_definitions,
                 routes,
-                vessels,
-                port_calls);
-            AddInitialBuildingPlacements(game_state);
+                vessels);
+
+            foreach (var building in initial_buildings)
+                game_state.AddBuilding(building);
+
+            foreach (var port_call in CreatePortCalls(
+                         initial_buildings,
+                         routes))
+            {
+                game_state.AddPortCall(port_call);
+            }
+
             var service = new PortServiceSystem(
                 vessels,
                 game_state.PortCalls,
@@ -89,21 +97,15 @@ namespace Canel.Game.Prototype
                 CreateWarehouse(
                     "copper-warehouse-a",
                     "구리 창고 A",
-                    new GridPosition(3, 4),
-                    new GridPosition(0, 0),
-                    new GridPosition(1, 0)),
+                    new GridPosition(3, 5)),
                 CreateWarehouse(
                     "copper-warehouse-b",
                     "구리 창고 B",
-                    new GridPosition(3, 6),
-                    new GridPosition(0, 0),
-                    new GridPosition(1, 0)),
+                    new GridPosition(3, 7)),
                 CreateWarehouse(
                     "coal-warehouse",
                     "석탄 창고",
-                    new GridPosition(11, 5),
-                    new GridPosition(0, 0),
-                    new GridPosition(-1, 0))
+                    new GridPosition(11, 6))
             };
         }
 
@@ -161,10 +163,8 @@ namespace Canel.Game.Prototype
         }
 
         static IReadOnlyList<RoutePortCall> CreatePortCalls(
-            IReadOnlyList<ProductionBuilding> production,
-            IReadOnlyList<WarehouseState> warehouses,
-            IReadOnlyList<RouteDefinition> routes,
-            Inventory export_inventory)
+            IReadOnlyList<PlacedBuilding> buildings,
+            IReadOnlyList<RouteDefinition> routes)
         {
             var branch_load = new[]
             {
@@ -191,44 +191,66 @@ namespace Canel.Game.Prototype
             {
                 new RoutePortCall(
                     routes[0],
-                    new PortState(
-                        "copper-mine-a-port",
-                        "구리 광산 A",
-                        new GridPosition(1, 4),
-                        production[0].Inventory),
+                    FindPort(
+                        buildings,
+                        "copper-mine-a",
+                        new GridPosition(1, 4)),
                     branch_load),
-                new RoutePortCall(routes[0], warehouses[0].Ports[0], branch_unload_copper),
+                new RoutePortCall(
+                    routes[0],
+                    FindPort(
+                        buildings,
+                        "copper-warehouse-a",
+                        new GridPosition(3, 4)),
+                    branch_unload_copper),
                 new RoutePortCall(
                     routes[1],
-                    new PortState(
-                        "copper-mine-b-port",
-                        "구리 광산 B",
-                        new GridPosition(1, 6),
-                        production[1].Inventory),
+                    FindPort(
+                        buildings,
+                        "copper-mine-b",
+                        new GridPosition(1, 6)),
                     branch_load),
-                new RoutePortCall(routes[1], warehouses[1].Ports[0], branch_unload_copper),
+                new RoutePortCall(
+                    routes[1],
+                    FindPort(
+                        buildings,
+                        "copper-warehouse-b",
+                        new GridPosition(3, 6)),
+                    branch_unload_copper),
                 new RoutePortCall(
                     routes[2],
-                    new PortState(
-                        "coal-mine-port",
-                        "석탄 광산",
-                        new GridPosition(13, 5),
-                        production[2].Inventory),
+                    FindPort(
+                        buildings,
+                        "coal-mine",
+                        new GridPosition(13, 5)),
                     coal_load),
-                new RoutePortCall(routes[2], warehouses[2].Ports[0], branch_unload_coal),
-                new RoutePortCall(routes[3], warehouses[0].Ports[1], loop_load_copper),
-                new RoutePortCall(routes[3], warehouses[1].Ports[1], loop_load_copper),
+                new RoutePortCall(
+                    routes[2],
+                    FindPort(
+                        buildings,
+                        "coal-warehouse",
+                        new GridPosition(11, 5)),
+                    branch_unload_coal),
                 new RoutePortCall(
                     routes[3],
-                    warehouses[2].Ports[1],
-                    new[] { new CargoRule(Coal, CargoOperation.Load, 3, 6) }),
+                    FindPort(
+                        buildings,
+                        "copper-warehouse-a",
+                        new GridPosition(4, 5)),
+                    loop_load_copper),
                 new RoutePortCall(
                     routes[3],
-                    new PortState(
-                        "smelter-port",
-                        "구리 제련소",
-                        new GridPosition(7, 7),
-                        production[3].Inventory),
+                    FindPort(
+                        buildings,
+                        "copper-warehouse-b",
+                        new GridPosition(4, 7)),
+                    loop_load_copper),
+                new RoutePortCall(
+                    routes[3],
+                    FindPort(
+                        buildings,
+                        "smelter",
+                        new GridPosition(7, 7)),
                     new[]
                     {
                         new CargoRule(Copper, CargoOperation.Unload, 3, 6),
@@ -237,11 +259,17 @@ namespace Canel.Game.Prototype
                     }),
                 new RoutePortCall(
                     routes[3],
-                    new PortState(
-                        "export-port",
-                        "수출항",
-                        new GridPosition(7, 3),
-                        export_inventory),
+                    FindPort(
+                        buildings,
+                        "coal-warehouse",
+                        new GridPosition(10, 6)),
+                    new[] { new CargoRule(Coal, CargoOperation.Load, 3, 6) }),
+                new RoutePortCall(
+                    routes[3],
+                    FindPort(
+                        buildings,
+                        "export_port",
+                        new GridPosition(7, 3)),
                     new[]
                     {
                         new CargoRule(Copper, CargoOperation.Unload, 0, 6),
@@ -329,7 +357,11 @@ namespace Canel.Game.Prototype
             };
         }
 
-        static void AddInitialBuildingPlacements(GameState state)
+        static IReadOnlyList<PlacedBuilding>
+            CreateInitialBuildingPlacements(
+                IReadOnlyList<ProductionBuilding> production,
+                IReadOnlyList<WarehouseState> warehouses,
+                Inventory export_inventory)
         {
             var mine = new BuildingPlacementDefinition(
                 "mine",
@@ -358,9 +390,15 @@ namespace Canel.Game.Prototype
                 1,
                 1,
                 SurfaceType.Land,
-                OnePort(
-                    new GridPosition(0, 0),
-                    BuildingPortDirection.South));
+                new[]
+                {
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.South),
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.East)
+                });
             var export_port = new BuildingPlacementDefinition(
                 "export_port",
                 "수출항",
@@ -372,47 +410,65 @@ namespace Canel.Game.Prototype
                     new GridPosition(0, 0),
                     BuildingPortDirection.North));
 
-            state.AddBuilding(
+            return new[]
+            {
                 new PlacedBuilding(
                     "copper-mine-a",
+                    "구리 광산 A",
                     mine,
-                    new GridPosition(0, 4)));
-            state.AddBuilding(
+                    new GridPosition(0, 4),
+                    BuildingRotation.Degrees0,
+                    production[0].Inventory),
                 new PlacedBuilding(
                     "copper-mine-b",
+                    "구리 광산 B",
                     mine,
-                    new GridPosition(0, 6)));
-            state.AddBuilding(
+                    new GridPosition(0, 6),
+                    BuildingRotation.Degrees0,
+                    production[1].Inventory),
                 new PlacedBuilding(
                     "coal-mine",
+                    "석탄 광산",
                     mine,
                     new GridPosition(14, 5),
-                    BuildingRotation.Degrees180));
-            state.AddBuilding(
+                    BuildingRotation.Degrees180,
+                    production[2].Inventory),
                 new PlacedBuilding(
                     "smelter",
+                    "구리 제련소",
                     smelter,
-                    new GridPosition(7, 8)));
-            state.AddBuilding(
+                    new GridPosition(7, 8),
+                    BuildingRotation.Degrees0,
+                    production[3].Inventory),
                 new PlacedBuilding(
                     "copper-warehouse-a",
+                    "구리 창고 A",
                     warehouse,
-                    new GridPosition(3, 5)));
-            state.AddBuilding(
+                    new GridPosition(3, 5),
+                    BuildingRotation.Degrees0,
+                    warehouses[0].Inventory),
                 new PlacedBuilding(
                     "copper-warehouse-b",
+                    "구리 창고 B",
                     warehouse,
-                    new GridPosition(3, 7)));
-            state.AddBuilding(
+                    new GridPosition(3, 7),
+                    BuildingRotation.Degrees0,
+                    warehouses[1].Inventory),
                 new PlacedBuilding(
                     "coal-warehouse",
+                    "석탄 창고",
                     warehouse,
-                    new GridPosition(11, 6)));
-            state.AddBuilding(
+                    new GridPosition(11, 6),
+                    BuildingRotation.Clockwise90,
+                    warehouses[2].Inventory),
                 new PlacedBuilding(
                     "export_port",
+                    "수출항",
                     export_port,
-                    new GridPosition(7, 2)));
+                    new GridPosition(7, 2),
+                    BuildingRotation.Degrees0,
+                    export_inventory)
+            };
         }
 
         static IReadOnlyList<BuildingPortDefinition> OnePort(
@@ -423,6 +479,27 @@ namespace Canel.Game.Prototype
             {
                 new BuildingPortDefinition(cell_offset, direction)
             };
+        }
+
+        static PortState FindPort(
+            IReadOnlyList<PlacedBuilding> buildings,
+            string building_id,
+            GridPosition docking_tile)
+        {
+            foreach (var building in buildings)
+            {
+                if (building.InstanceId != building_id)
+                    continue;
+
+                foreach (var port in building.Ports)
+                {
+                    if (port.DockingTile.Equals(docking_tile))
+                        return port;
+                }
+            }
+
+            throw new KeyNotFoundException(
+                $"건물 '{building_id}'의 항구 {docking_tile}을 찾을 수 없습니다.");
         }
 
         static ProductionBuilding CreateProducer(
