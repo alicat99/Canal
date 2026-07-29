@@ -344,6 +344,20 @@ namespace Canel.Game.PrototypeUI.Tests
                         + $" / {cost.Amount}"));
             }
 
+            var first_cost = definition.ConstructionCost[0];
+            world.PlayerInventory.Add(first_cost.ItemId, first_cost.Amount);
+            typeof(BuildingDetailPanelView)
+                .GetMethod(
+                    "LateUpdate",
+                    System.Reflection.BindingFlags.Instance
+                        | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(panel, null);
+            Assert.That(
+                cost_views[0].Amount.text,
+                Is.EqualTo(
+                    $"{world.PlayerInventory.GetQuantity(first_cost.ItemId)}"
+                    + $" / {first_cost.Amount}"));
+
             Object.DestroyImmediate(instance);
             Object.DestroyImmediate(world_root);
         }
@@ -504,6 +518,11 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 building_detail.GetComponent<UiAnimatedVisibility>(),
                 Is.Not.Null);
+            var detail_visibility = new SerializedObject(
+                building_detail.GetComponent<UiAnimatedVisibility>());
+            Assert.That(
+                detail_visibility.FindProperty("distance").floatValue,
+                Is.EqualTo(180f));
             Assert.That(
                 ((RectTransform)building_detail).anchorMin,
                 Is.EqualTo(new Vector2(0.5f, 0f)));

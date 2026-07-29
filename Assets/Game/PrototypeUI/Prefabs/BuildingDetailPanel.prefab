@@ -868,7 +868,7 @@ MonoBehaviour:
   canvas_group: {fileID: 5334807851705747709}
   entrance: 3
   duration: 0.24
-  distance: 270
+  distance: 180
 --- !u!224 &4875810394793988179 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8482902153433357625, guid: a4697309c42e1bd4b8ef57e64b7d966b, type: 3}

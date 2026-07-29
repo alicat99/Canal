@@ -489,7 +489,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var visibility = AddVisibility(
                 root,
                 UiEntrance.SlideUp,
-                270f);
+                180f);
             SetReference(view, "visibility", visibility);
             SetReference(view, "building_sprite", sprite);
             SetReference(view, "building_name", name);

@@ -15,8 +15,13 @@ namespace Canel.Game.PrototypeUI
         public void Bind(ItemAmount cost, int owned_amount)
         {
             item_icon.Bind(cost.ItemId);
-            amount.text = $"{owned_amount} / {cost.Amount}";
-            amount.color = owned_amount >= cost.Amount
+            RefreshOwnedAmount(owned_amount, cost.Amount);
+        }
+
+        public void RefreshOwnedAmount(int owned_amount, int required_amount)
+        {
+            amount.text = $"{owned_amount} / {required_amount}";
+            amount.color = owned_amount >= required_amount
                 ? PrototypeUiPalette.Teal
                 : PrototypeUiPalette.Coral;
         }

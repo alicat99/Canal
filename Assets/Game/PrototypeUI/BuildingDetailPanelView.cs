@@ -54,7 +54,13 @@ namespace Canel.Game.PrototypeUI
         public void Refresh()
         {
             if (definition != null)
-                RefreshCosts();
+                RefreshOwnedAmounts();
+        }
+
+        void LateUpdate()
+        {
+            if (definition != null)
+                RefreshOwnedAmounts();
         }
 
         void RefreshCosts()
@@ -77,6 +83,17 @@ namespace Canel.Game.PrototypeUI
                     cost,
                     world.PlayerInventory.GetQuantity(cost.ItemId));
                 cost_views.Add(cost_view);
+            }
+        }
+
+        void RefreshOwnedAmounts()
+        {
+            for (var index = 0; index < cost_views.Count; index++)
+            {
+                var cost = definition.ConstructionCost[index];
+                cost_views[index].RefreshOwnedAmount(
+                    world.PlayerInventory.GetQuantity(cost.ItemId),
+                    cost.Amount);
             }
         }
     }
