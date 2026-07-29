@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Canel.Game.GridMap;
 using Canel.Game.Simulation;
 
@@ -16,7 +18,8 @@ namespace Canel.Game.Commands
                 BuildingCategory.Resource,
                 width,
                 height,
-                allowed_surface)
+                allowed_surface,
+                Array.Empty<BuildingPortDefinition>())
         {
         }
 
@@ -27,6 +30,25 @@ namespace Canel.Game.Commands
             int width,
             int height,
             SurfaceType allowed_surface)
+            : this(
+                id,
+                display_name,
+                category,
+                width,
+                height,
+                allowed_surface,
+                Array.Empty<BuildingPortDefinition>())
+        {
+        }
+
+        public BuildingPlacementDefinition(
+            string id,
+            string display_name,
+            BuildingCategory category,
+            int width,
+            int height,
+            SurfaceType allowed_surface,
+            IReadOnlyList<BuildingPortDefinition> ports)
         {
             Id = new DefinitionId(id);
             DisplayName = display_name;
@@ -34,6 +56,9 @@ namespace Canel.Game.Commands
             Width = width;
             Height = height;
             AllowedSurface = allowed_surface;
+            Ports = ports;
+
+            ValidatePorts();
         }
 
         public DefinitionId Id { get; }
@@ -42,5 +67,102 @@ namespace Canel.Game.Commands
         public int Width { get; }
         public int Height { get; }
         public SurfaceType AllowedSurface { get; }
+        public IReadOnlyList<BuildingPortDefinition> Ports { get; }
+
+        public int GetWidth(BuildingRotation rotation)
+        {
+            return rotation == BuildingRotation.Clockwise90
+                || rotation == BuildingRotation.Clockwise270
+                    ? Height
+                    : Width;
+        }
+
+        public int GetHeight(BuildingRotation rotation)
+        {
+            return rotation == BuildingRotation.Clockwise90
+                || rotation == BuildingRotation.Clockwise270
+                    ? Width
+                    : Height;
+        }
+
+        public GridPosition RotateCellOffset(
+            GridPosition offset,
+            BuildingRotation rotation)
+        {
+            switch (rotation)
+            {
+                case BuildingRotation.Clockwise90:
+                    return new GridPosition(offset.Y, Width - 1 - offset.X);
+                case BuildingRotation.Degrees180:
+                    return new GridPosition(
+                        Width - 1 - offset.X,
+                        Height - 1 - offset.Y);
+                case BuildingRotation.Clockwise270:
+                    return new GridPosition(Height - 1 - offset.Y, offset.X);
+                default:
+                    return offset;
+            }
+        }
+
+        public GridPosition RotateDirection(
+            BuildingPortDirection direction,
+            BuildingRotation rotation)
+        {
+            var offset = BuildingPortDirections.ToOffset(direction);
+
+            switch (rotation)
+            {
+                case BuildingRotation.Clockwise90:
+                    return new GridPosition(offset.Y, -offset.X);
+                case BuildingRotation.Degrees180:
+                    return new GridPosition(-offset.X, -offset.Y);
+                case BuildingRotation.Clockwise270:
+                    return new GridPosition(-offset.Y, offset.X);
+                default:
+                    return offset;
+            }
+        }
+
+        public GridPosition GetPortTile(
+            GridPosition origin,
+            BuildingPortDefinition port,
+            BuildingRotation rotation)
+        {
+            var cell = RotateCellOffset(port.CellOffset, rotation);
+            var direction = RotateDirection(port.Direction, rotation);
+            return new GridPosition(
+                origin.X + cell.X + direction.X,
+                origin.Y + cell.Y + direction.Y);
+        }
+
+        void ValidatePorts()
+        {
+            foreach (var port in Ports)
+            {
+                var cell = port.CellOffset;
+
+                if (cell.X < 0 || cell.X >= Width
+                    || cell.Y < 0 || cell.Y >= Height)
+                {
+                    throw new ArgumentOutOfRangeException(
+                        nameof(Ports),
+                        "항구 기준 셀은 건물 영역 안에 있어야 합니다.");
+                }
+
+                var direction =
+                    BuildingPortDirections.ToOffset(port.Direction);
+                var adjacent = new GridPosition(
+                    cell.X + direction.X,
+                    cell.Y + direction.Y);
+
+                if (adjacent.X >= 0 && adjacent.X < Width
+                    && adjacent.Y >= 0 && adjacent.Y < Height)
+                {
+                    throw new ArgumentException(
+                        "항구 방향은 건물 바깥쪽을 향해야 합니다.",
+                        nameof(Ports));
+                }
+            }
+        }
     }
 }

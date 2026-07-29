@@ -12,13 +12,14 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
   검증한다.
 - 등록된 호선·항구의 화물 규칙을 교체하고 잘못된 최소·최대량이나 중복
   아이템 규칙을 거부하는지 검증한다.
-- 건물 크기·표면·점유 조건과 호선의 수로 조건이 잘못된 입력을 거부하는지
-  검증한다.
+- 건물 크기·회전·표면·점유 조건과 고정 항구가 수역을 향하는지, 호선의
+  수로 조건이 잘못된 입력을 거부하는지 검증한다.
 
 건물 배치 정의는 Create 메뉴의 `Canel/Commands/Building Placement`으로 저작할
-수 있으며 표시 이름, 대분류, 크기와 허용 표면을 설정한 뒤 `ToDefinition()`으로
-`GameState`에 등록한다. UI는 `GameState.BuildingDefinitions`의 읽기 전용
-카탈로그를 조회한다.
+수 있으며 표시 이름, 대분류, 크기, 허용 표면과 항구의 기준 셀·방향을 설정한
+뒤 `ToDefinition()`으로 `GameState`에 등록한다. 항구 방향은 건물 영역 바깥을
+향해야 한다. UI는 `GameState.BuildingDefinitions`의 읽기 전용 카탈로그를
+조회한다.
 
 ## 2. 기능 사용법
 
@@ -28,7 +29,11 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 ```csharp
 var application = new GameApplication(game_state);
 var result = application.Execute(
-    new BuildBuildingCommand("warehouse-1", "warehouse", origin));
+    new BuildBuildingCommand(
+        "warehouse-1",
+        "warehouse",
+        origin,
+        BuildingRotation.Clockwise90));
 ```
 
 지원 Command는 다음과 같다.
@@ -36,7 +41,8 @@ var result = application.Execute(
 - `SetRouteCommand`: 수로 위의 인접한 폐쇄 타일열을 생성하거나 갱신한다.
 - `CreateRouteCommand`: 새 폐쇄 호선과 경유 항구 호출을 원자적으로 등록한다.
 - `AssignVesselCommand`: 선박을 호선의 가장 가까운 타일 인덱스에 배정한다.
-- `BuildBuildingCommand`: 데이터 정의의 크기와 허용 표면에 따라 건설한다.
+- `BuildBuildingCommand`: 데이터 정의의 회전된 크기, 허용 표면과 고정 항구
+  방향에 따라 건설한다.
 - `SetCargoRulesCommand`: 호선과 항구 ID로 호출을 찾아 아이템별 적재·하역
   최소·최대량을 검증하고 교체한다.
 
@@ -47,9 +53,13 @@ var result = application.Execute(
 | `CommandResult.cs` | 사용자 입력 처리 결과와 메시지 |
 | `IGameCommand.cs` | 상태 변경 Command 계약 |
 | `BuildingCategory.cs` | 건설 UI의 자원·생산·물류 대분류 |
-| `BuildingPlacementDefinition.cs` | 건물 표시 이름, 분류, 크기와 허용 표면 정의 |
+| `BuildingRotation.cs` | 건물의 90도 단위 회전 상태 |
+| `BuildingPortDirection.cs` | 건물 항구의 동서남북 방향과 격자 오프셋 변환 |
+| `BuildingPortDefinition.cs` | 건물 모양에 고정된 항구 기준 셀과 방향 |
+| `BuildingPlacementDefinition.cs` | 건물 표시 이름, 분류, 크기, 허용 표면과 항구 정의 |
 | `BuildingPlacementDefinitionAsset.cs` | 건물 배치 저작 에셋 |
 | `PlacedBuilding.cs` | 건설된 건물 인스턴스 상태 |
+| `BuildingPlacementValidator.cs` | 회전된 점유 영역과 항구 수역 연결 검증 |
 | `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의와 인스턴스 소유 |
 | `GameApplication.cs` | UI와 디버그 도구의 단일 Command 실행 API |
 | `SetRouteCommand.cs` | 호선 검증·생성·수정 |

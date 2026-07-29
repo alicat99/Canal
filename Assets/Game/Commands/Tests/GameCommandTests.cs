@@ -105,6 +105,83 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void BuildBuilding_RotatesFootprintAndFixedPort()
+        {
+            var map = new GridMapState(3, 3);
+            map.SetSurface(new GridPosition(0, 1), SurfaceType.Water);
+            var warehouse = new BuildingPlacementDefinition(
+                "warehouse",
+                "창고",
+                BuildingCategory.Logistics,
+                2,
+                1,
+                SurfaceType.Land,
+                new[]
+                {
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.South)
+                });
+            var state = new GameState(
+                map,
+                new[] { warehouse },
+                new RouteDefinition[0],
+                new VesselState[0]);
+
+            var result = new GameApplication(state).Execute(
+                new BuildBuildingCommand(
+                    "warehouse-1",
+                    "warehouse",
+                    new GridPosition(1, 0),
+                    BuildingRotation.Clockwise90));
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(
+                map.GetBuilding(new GridPosition(1, 0)),
+                Is.EqualTo("warehouse-1"));
+            Assert.That(
+                map.GetBuilding(new GridPosition(1, 1)),
+                Is.EqualTo("warehouse-1"));
+            Assert.That(
+                warehouse.GetPortTile(
+                    new GridPosition(1, 0),
+                    warehouse.Ports[0],
+                    BuildingRotation.Clockwise90),
+                Is.EqualTo(new GridPosition(0, 1)));
+            Assert.That(
+                state.Buildings[0].Rotation,
+                Is.EqualTo(BuildingRotation.Clockwise90));
+        }
+
+        [Test]
+        public void BuildingPlacement_RejectsPortFacingLand()
+        {
+            var map = new GridMapState(2, 2);
+            var mine = new BuildingPlacementDefinition(
+                "mine",
+                "채굴장",
+                BuildingCategory.Resource,
+                1,
+                1,
+                SurfaceType.Land,
+                new[]
+                {
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.East)
+                });
+
+            var result = BuildingPlacementValidator.Validate(
+                map,
+                mine,
+                new GridPosition(0, 0),
+                BuildingRotation.Degrees0);
+
+            Assert.That(result.Succeeded, Is.False);
+            Assert.That(result.Message, Does.Contain("수역"));
+        }
+
+        [Test]
         public void GameState_ExposesBuildingCatalogMetadata()
         {
             var mine = new BuildingPlacementDefinition(
