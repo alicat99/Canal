@@ -246,20 +246,32 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
-        public void WaterMaterial_ExposesDistanceAndReflectionControls()
+        public void WaterMaterial_ExposesSdfReflectionAndWaveControls()
         {
             var material = Resources.Load<Material>("WaterSurfaceMaterial");
 
             Assert.That(material, Is.Not.Null);
             Assert.That(
                 material.shader.name,
-                Is.EqualTo("Canel/Prototype/Water Surface"));
-            Assert.That(material.HasProperty("_SdfRange"), Is.True);
-            Assert.That(material.HasProperty("_BankWidth"), Is.True);
-            Assert.That(material.HasProperty("_ShallowWidth"), Is.True);
-            Assert.That(material.HasProperty("_ReflectionStrength"), Is.True);
+                Is.EqualTo("Shader Graphs/WaterSurface"));
+            Assert.That(material.HasProperty("_MainTex"), Is.True);
+            Assert.That(material.HasProperty("_MainTexCellSize"), Is.True);
+            Assert.That(material.HasProperty("_SDFRange"), Is.True);
+            Assert.That(material.HasProperty("_EdgeSoftness"), Is.True);
+            Assert.That(material.HasProperty("_ReflectionTex"), Is.True);
             Assert.That(material.HasProperty("_ReflectionScale"), Is.True);
             Assert.That(material.HasProperty("_ReflectionSpeed"), Is.True);
+            Assert.That(material.HasProperty("_ReflectionDirection"), Is.True);
+            Assert.That(material.HasProperty("_ReflectionColor"), Is.True);
+            Assert.That(material.HasProperty("_WaveScale"), Is.True);
+            Assert.That(material.HasProperty("_WaveMagnitude"), Is.True);
+            Assert.That(
+                material.HasProperty("_WaveReflectionMagnitude"),
+                Is.True);
+            Assert.That(
+                material.HasProperty(
+                    WaterSurfaceRenderer.SimulationTimePropertyName),
+                Is.True);
         }
     }
 }

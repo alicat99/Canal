@@ -18,7 +18,7 @@ namespace Canel.Game.Prototype.Water.Editor
             "Assets/Game/Prototype/Water/Resources/WaterSurfaceMaterial.mat";
 
         const string ShaderPath =
-            "Assets/Game/Prototype/Water/Shaders/WaterSurface.shader";
+            "Assets/Game/Prototype/Water/Shaders/WaterSurface.shadergraph";
         const int TileResolution = 128;
         const int Padding = 8;
         const int Columns = 16;
@@ -584,16 +584,7 @@ namespace Canel.Game.Prototype.Water.Editor
                 material.shader = shader;
             }
 
-            material.SetFloat("_SdfRange", SdfRange);
-            material.SetColor(
-                "_BankColor",
-                new Color(0.99f, 0.985f, 0.95f, 1f));
-            material.SetColor(
-                "_ShallowColor",
-                new Color(0.43f, 0.75f, 0.96f, 1f));
-            material.SetColor(
-                "_DeepColor",
-                new Color(0.17f, 0.43f, 0.79f, 1f));
+            material.SetFloat("_SDFRange", SdfRange);
             EditorUtility.SetDirty(material);
         }
 

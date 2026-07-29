@@ -253,8 +253,9 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(land.sortingOrder, Is.EqualTo(0));
             Assert.That(water.sortingOrder, Is.EqualTo(1));
             Assert.That(
-                water.sharedMaterial.shader.name,
-                Is.EqualTo("Canel/Prototype/Water Surface"));
+                water.sharedMaterial,
+                Is.SameAs(
+                    Resources.Load<Material>("WaterSurfaceMaterial")));
 
             Object.DestroyImmediate(root);
         }
