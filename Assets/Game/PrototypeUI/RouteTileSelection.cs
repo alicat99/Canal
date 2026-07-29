@@ -24,9 +24,6 @@ namespace Canel.Game.PrototypeUI
                     matches.Add(route);
             }
 
-            matches.Sort((left, right) =>
-                string.CompareOrdinal(left.Id.Value, right.Id.Value));
-
             if (matches.Count == 0)
             {
                 has_last_tile = false;
@@ -41,6 +38,13 @@ namespace Canel.Game.PrototypeUI
             last_tile = tile;
             has_last_tile = true;
             return matches[selected_index];
+        }
+
+        public void Reset()
+        {
+            matches.Clear();
+            has_last_tile = false;
+            selected_index = 0;
         }
 
         static bool Contains(RouteDefinition route, GridPosition tile)

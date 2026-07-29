@@ -17,6 +17,7 @@ namespace Canel.Game.PrototypeUI
         public const float UnselectedRouteBrightness = 0.45f;
         public const int CreationGridSortingOrder = 50;
         public const int RouteSortingOrder = 100;
+        public const int SelectedRouteSortingOrder = 32762;
         public const int DraftRouteSortingOrder = 32763;
         public const int PortMarkerSortingOrder = 32764;
         public const int PortMarkerTextSortingOrder = 32765;
@@ -31,6 +32,7 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] RectTransform overlay_root;
 
         readonly List<RouteVisual> route_visuals = new();
+        readonly List<RouteDefinition> route_selection_order = new();
         readonly List<GridPosition> draft_tiles = new();
         readonly List<Transform> port_markers = new();
         readonly Dictionary<string, DraftPortMarker> draft_port_markers = new();
@@ -85,6 +87,7 @@ namespace Canel.Game.PrototypeUI
         {
             ClearPortMarkers();
             ClearRoutes();
+            route_selection_order.Clear();
 
             foreach (var route in world.GameState.Routes)
             {
@@ -97,8 +100,13 @@ namespace Canel.Game.PrototypeUI
                 }
 
                 route_visuals.Add(CreateRoute(route, sort_ordinal));
+                route_selection_order.Add(route);
             }
 
+            route_selection_order.Sort((left, right) =>
+                route_sort_ordinals[right.Id].CompareTo(
+                    route_sort_ordinals[left.Id]));
+            tile_selection.Reset();
             OnRouteSelected(state.SelectedRoute);
         }
 
@@ -182,7 +190,7 @@ namespace Canel.Game.PrototypeUI
         public void SelectAt(GridPosition tile)
         {
             state.SelectRoute(
-                tile_selection.SelectNext(world.GameState.Routes, tile));
+                tile_selection.SelectNext(route_selection_order, tile));
         }
 
         void OnDestroy()
@@ -219,11 +227,16 @@ namespace Canel.Game.PrototypeUI
         {
             foreach (var visual in route_visuals)
             {
+                var selected = route != null
+                    && visual.Route.Id.Equals(route.Id);
                 var brightness = route == null
                     ? IdleRouteBrightness
-                    : visual.Route.Id.Equals(route.Id)
+                    : selected
                         ? 1f
                         : UnselectedRouteBrightness;
+                visual.Renderer.sortingOrder = selected
+                    ? SelectedRouteSortingOrder
+                    : visual.NormalSortingOrder;
                 visual.SetBrightness(brightness);
             }
 
@@ -280,17 +293,23 @@ namespace Canel.Game.PrototypeUI
             route_object.GetComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = route_object.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = route_material;
-            renderer.sortingOrder =
+            var normal_sorting_order =
                 GetRouteSortingOrder(sort_ordinal);
+            renderer.sortingOrder = normal_sorting_order;
 
-            return new RouteVisual(route_object, mesh, renderer, route);
+            return new RouteVisual(
+                route_object,
+                mesh,
+                renderer,
+                route,
+                normal_sorting_order);
         }
 
         public static int GetRouteSortingOrder(int sort_ordinal)
         {
             return Mathf.Min(
                 RouteSortingOrder + sort_ordinal,
-                DraftRouteSortingOrder - 1);
+                SelectedRouteSortingOrder - 1);
         }
 
         void ShowPortMarkers(RouteDefinition route)
@@ -724,18 +743,21 @@ namespace Canel.Game.PrototypeUI
                 GameObject game_object,
                 Mesh mesh,
                 MeshRenderer renderer,
-                RouteDefinition route)
+                RouteDefinition route,
+                int normal_sorting_order)
             {
                 GameObject = game_object;
                 Mesh = mesh;
                 Renderer = renderer;
                 Route = route;
+                NormalSortingOrder = normal_sorting_order;
             }
 
             public GameObject GameObject { get; }
             public Mesh Mesh { get; }
             public MeshRenderer Renderer { get; }
             public RouteDefinition Route { get; }
+            public int NormalSortingOrder { get; }
 
             public void SetBrightness(float brightness)
             {

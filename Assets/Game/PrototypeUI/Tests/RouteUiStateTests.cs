@@ -25,7 +25,7 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
-        public void RepeatedTileSelection_CyclesOverlappingRoutes()
+        public void RepeatedTileSelection_CyclesNewestRouteFirst()
         {
             var tile = new GridPosition(2, 3);
             var first = Route("alpha", tile);
@@ -33,9 +33,9 @@ namespace Canel.Game.PrototypeUI.Tests
             var selection = new RouteTileSelection();
             var routes = new[] { second, first };
 
-            Assert.That(selection.SelectNext(routes, tile), Is.SameAs(first));
             Assert.That(selection.SelectNext(routes, tile), Is.SameAs(second));
             Assert.That(selection.SelectNext(routes, tile), Is.SameAs(first));
+            Assert.That(selection.SelectNext(routes, tile), Is.SameAs(second));
         }
 
         [Test]
@@ -269,11 +269,18 @@ namespace Canel.Game.PrototypeUI.Tests
                     RouteOverlayView.GetRouteSortingOrder(0)));
             Assert.That(
                 RouteOverlayView.GetRouteSortingOrder(100000),
+                Is.LessThan(RouteOverlayView.SelectedRouteSortingOrder));
+            Assert.That(
+                RouteOverlayView.SelectedRouteSortingOrder,
+                Is.GreaterThan(
+                    RouteOverlayView.GetRouteSortingOrder(100000)));
+            Assert.That(
+                RouteOverlayView.SelectedRouteSortingOrder,
                 Is.LessThan(RouteOverlayView.DraftRouteSortingOrder));
             Assert.That(
                 RouteOverlayView.DraftRouteSortingOrder,
                 Is.GreaterThan(
-                    RouteOverlayView.GetRouteSortingOrder(100000)));
+                    RouteOverlayView.SelectedRouteSortingOrder));
             Assert.That(
                 RouteOverlayView.DraftRouteSortingOrder,
                 Is.LessThan(RouteOverlayView.PortMarkerSortingOrder));
