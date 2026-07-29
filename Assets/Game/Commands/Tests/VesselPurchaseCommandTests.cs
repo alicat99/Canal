@@ -72,6 +72,72 @@ namespace Canel.Game.Commands.Tests
             Assert.That(state.CurrentTick, Is.EqualTo(42));
         }
 
+        [Test]
+        public void DestroyVessel_RemovesVesselAndStartsRebuildCooldown()
+        {
+            var route = Route();
+            var inventory = new Inventory(100);
+            inventory.Add(Copper, 20);
+            var state = State(route, inventory);
+            var application = new GameApplication(state);
+            application.Execute(
+                new AddVesselCommand(route.Id.Value, route.Tiles[0]));
+            new GameTimeSystem(state).Tick(25);
+
+            var destroyed = application.Execute(
+                new DestroyVesselCommand("player-vessel-1"));
+            var rebuild = application.Execute(
+                new AddVesselCommand(route.Id.Value, route.Tiles[1]));
+
+            Assert.That(destroyed.Succeeded, Is.True);
+            Assert.That(rebuild.Succeeded, Is.False);
+            Assert.That(state.Vessels, Is.Empty);
+            Assert.That(state.VesselPurchaseAvailableTick, Is.EqualTo(625));
+
+            new GameTimeSystem(state).Tick(625);
+            Assert.That(
+                application.Execute(
+                    new AddVesselCommand(route.Id.Value, route.Tiles[1]))
+                    .Succeeded,
+                Is.True);
+        }
+
+        [Test]
+        public void DeleteRoute_RejectsAssignedVesselsAndRemovesEmptyRoute()
+        {
+            var first = Route();
+            var second = new RouteDefinition(
+                "second",
+                "빈 호선",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0)
+                });
+            var state = new GameState(
+                WaterMap(),
+                new BuildingPlacementDefinition[0],
+                new[] { first, second },
+                new[]
+                {
+                    new VesselState(
+                        "vessel",
+                        new VesselDefinition("barge", 1f, 10),
+                        first)
+                });
+            var application = new GameApplication(state);
+
+            var assigned = application.Execute(
+                new DeleteRouteCommand(first.Id.Value));
+            var empty = application.Execute(
+                new DeleteRouteCommand(second.Id.Value));
+
+            Assert.That(assigned.Succeeded, Is.False);
+            Assert.That(empty.Succeeded, Is.True);
+            Assert.That(state.Routes, Has.Count.EqualTo(1));
+            Assert.That(state.TryGetRoute(second.Id, out _), Is.False);
+        }
+
         static GameState State(
             RouteDefinition route,
             Inventory inventory)

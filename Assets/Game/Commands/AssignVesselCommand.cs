@@ -1,3 +1,4 @@
+using Canel.Game.GridMap;
 using Canel.Game.Simulation;
 
 namespace Canel.Game.Commands
@@ -21,11 +22,20 @@ namespace Canel.Game.Commands
             if (!state.TryGetRoute(route_id, out var route))
                 return new CommandResult(false, $"호선 '{route_id}'을 찾을 수 없습니다.");
 
-            var nearest_index = 0;
+            var previous_position = vessel.Position;
+            var nearest_index = -1;
             var nearest_distance = int.MaxValue;
 
             for (var i = 0; i < route.Tiles.Count; i++)
             {
+                if (IsOccupiedByOther(
+                        state,
+                        route.Tiles[i],
+                        vessel.InstanceId))
+                {
+                    continue;
+                }
+
                 var distance = System.Math.Abs(vessel.Position.X - route.Tiles[i].X)
                     + System.Math.Abs(vessel.Position.Y - route.Tiles[i].Y);
 
@@ -36,8 +46,32 @@ namespace Canel.Game.Commands
                 nearest_distance = distance;
             }
 
+            if (nearest_index < 0)
+                return new CommandResult(false, "새 호선에 비어 있는 선박 타일이 없습니다.");
+
+            if (state.Map.GetVessel(previous_position) == vessel.InstanceId)
+                state.Map.SetVessel(previous_position, null);
+
             vessel.AssignRoute(route, nearest_index);
+            state.Map.SetVessel(vessel.Position, vessel.InstanceId);
             return new CommandResult(true, $"선박 '{vessel_id}'을 배정했습니다.");
+        }
+
+        static bool IsOccupiedByOther(
+            GameState state,
+            GridPosition position,
+            string vessel_id)
+        {
+            foreach (var vessel in state.Vessels)
+            {
+                if (vessel.InstanceId != vessel_id
+                    && vessel.Position.Equals(position))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

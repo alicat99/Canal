@@ -233,6 +233,14 @@ namespace Canel.Game.Commands
             VesselPurchaseAvailableTick = available_tick;
         }
 
+        internal void RemoveRoute(RouteDefinition route)
+        {
+            routes_by_id.Remove(route.Id);
+            routes.Remove(route);
+            port_calls.RemoveAll(
+                port_call => port_call.Route.Id.Equals(route.Id));
+        }
+
         static int GetRouteTileIndex(
             RouteDefinition route,
             GridPosition tile)

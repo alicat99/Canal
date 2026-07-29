@@ -54,6 +54,8 @@ var result = application.Execute(
   인벤토리에서 현재 누적 구매 비용을 차감한다.
 - `VesselPurchaseDefinition`: 선박 종류, 기본 비용, 구매 1회당 추가 비용과
   파괴 후 재건조 대기 tick을 정의한다.
+- `DestroyVesselCommand`: 선박을 제거하고 정의된 재건조 대기 시간을 시작한다.
+- `DeleteRouteCommand`: 배정 선박이 없는 호선과 그 항구 호출을 제거한다.
 - `BuildBuildingCommand`: 데이터 정의의 건설 비용을 플레이어 인벤토리에서
   차감한 뒤 회전된 크기, 허용 표면과 고정 항구 방향에 따라 건설하고, 항구
   타일을 지나는 기존 호선에 호출을 등록한다.
@@ -78,10 +80,12 @@ var result = application.Execute(
 | `GameTimeSystem.cs` | 생명주기 명령이 재건조 대기 시간을 판단할 수 있도록 현재 tick 기록 |
 | `VesselPurchaseDefinition.cs` | 구매 선박과 누적 구매 횟수별 자원 비용 정의 |
 | `AddVesselCommand.cs` | 호선 타일 점유·가격을 검증하고 선박 추가 |
+| `DestroyVesselCommand.cs` | 선박 점유·상태 제거와 재건조 대기 시작 |
+| `DeleteRouteCommand.cs` | 배정 선박을 검증한 뒤 호선과 항구 호출 제거 |
 | `GameApplication.cs` | UI와 디버그 도구의 단일 Command 실행 API |
 | `SetRouteCommand.cs` | 호선 검증·생성·수정 |
 | `CreateRouteCommand.cs` | 새 호선과 경유 항구 호출의 원자적 생성 |
-| `AssignVesselCommand.cs` | 선박 호선 배정 |
+| `AssignVesselCommand.cs` | 가장 가까운 비점유 타일을 골라 선박 호선 배정 |
 | `BuildBuildingCommand.cs` | 건물 배치 검증, 점유와 기존 호선 항구 호출 반영 |
 | `SetCargoRulesCommand.cs` | 항구 화물 규칙 검증·교체 |
 | `Tests/GameCommandTests.cs` | 공개 Command 경로와 입력 검증 |
