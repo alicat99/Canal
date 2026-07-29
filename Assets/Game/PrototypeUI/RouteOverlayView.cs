@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Canel.Game.GridMap;
 using Canel.Game.Prototype;
@@ -13,7 +14,9 @@ namespace Canel.Game.PrototypeUI
         public const float IdleRouteBrightness = 0.75f;
         public const float UnselectedRouteBrightness = 0.45f;
         public const int RouteSortingOrder =
-            PrototypeWorldView.VesselOutlineSortingOrder - 1;
+            PrototypeWorldView.VesselOutlineSortingOrder - 2;
+        public const int PortMarkerSortingOrder = RouteSortingOrder + 1;
+        public const float PortMarkerAnimationDuration = 0.24f;
 
         static readonly int TintProperty = Shader.PropertyToID("_Color");
 
@@ -21,6 +24,7 @@ namespace Canel.Game.PrototypeUI
 
         readonly List<RouteVisual> route_visuals = new();
         readonly List<DraftTile> draft_tiles = new();
+        readonly List<Transform> port_markers = new();
         readonly RouteTileSelection tile_selection = new();
 
         PrototypeWorld world;
@@ -30,6 +34,8 @@ namespace Canel.Game.PrototypeUI
         Canvas canvas;
         Transform route_world_root;
         Material route_material;
+        Mesh port_marker_mesh;
+        Coroutine port_marker_animation;
 
         public void Initialize(
             PrototypeWorld prototype_world,
@@ -59,6 +65,7 @@ namespace Canel.Game.PrototypeUI
 
         public void RebuildRoutes()
         {
+            ClearPortMarkers();
             ClearRoutes();
 
             foreach (var route in world.GameState.Routes)
@@ -96,6 +103,7 @@ namespace Canel.Game.PrototypeUI
 
             ClearRoutes();
             ClearDraft();
+            ClearPortMarkers();
 
             if (route_world_root != null)
                 Destroy(route_world_root.gameObject);
@@ -130,6 +138,8 @@ namespace Canel.Game.PrototypeUI
                         : UnselectedRouteBrightness;
                 visual.SetBrightness(brightness);
             }
+
+            ShowPortMarkers(route);
         }
 
         RouteVisual CreateRoute(RouteDefinition route)
@@ -187,6 +197,88 @@ namespace Canel.Game.PrototypeUI
             return new DraftTile(rect, position);
         }
 
+        void ShowPortMarkers(RouteDefinition route)
+        {
+            ClearPortMarkers();
+
+            if (route == null)
+                return;
+
+            var route_color = RouteColorProvider.Get(route.Id);
+            route_color.a = RouteAlpha;
+            port_marker_mesh = RoutePortMarkerMeshBuilder.Build(
+                world_view.CellSize,
+                route_color);
+            port_marker_mesh.name = $"Port Markers {route.Id.Value}";
+            var marked_tiles = new HashSet<GridPosition>();
+
+            foreach (var port_call in world.PortCalls)
+            {
+                if (!port_call.Route.Id.Equals(route.Id)
+                    || !marked_tiles.Add(port_call.Port.DockingTile))
+                {
+                    continue;
+                }
+
+                port_markers.Add(CreatePortMarker(
+                    port_call.Port.DockingTile));
+            }
+
+            if (port_markers.Count == 0)
+            {
+                Destroy(port_marker_mesh);
+                port_marker_mesh = null;
+                return;
+            }
+
+            port_marker_animation = StartCoroutine(
+                AnimatePortMarkers());
+        }
+
+        Transform CreatePortMarker(GridPosition position)
+        {
+            var marker = new GameObject(
+                $"Port Marker {position.X},{position.Y}",
+                typeof(MeshFilter),
+                typeof(MeshRenderer));
+            var marker_transform = marker.transform;
+            marker_transform.SetParent(route_world_root, false);
+            marker_transform.localPosition =
+                world_view.GridToWorldPosition(position);
+            marker_transform.localScale = Vector3.zero;
+            marker.GetComponent<MeshFilter>().sharedMesh =
+                port_marker_mesh;
+
+            var renderer = marker.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = route_material;
+            renderer.sortingOrder = PortMarkerSortingOrder;
+            return marker_transform;
+        }
+
+        IEnumerator AnimatePortMarkers()
+        {
+            var elapsed = 0f;
+            yield return null;
+
+            while (elapsed < PortMarkerAnimationDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                var progress = Mathf.Clamp01(
+                    elapsed / PortMarkerAnimationDuration);
+                var scale = 1f - Mathf.Pow(1f - progress, 3f);
+
+                foreach (var marker in port_markers)
+                    marker.localScale = Vector3.one * scale;
+
+                yield return null;
+            }
+
+            foreach (var marker in port_markers)
+                marker.localScale = Vector3.one;
+
+            port_marker_animation = null;
+        }
+
         float GetCellWidth()
         {
             var first = world_camera.WorldToScreenPoint(
@@ -232,6 +324,26 @@ namespace Canel.Game.PrototypeUI
                 Destroy(tile.Rect.gameObject);
 
             draft_tiles.Clear();
+        }
+
+        void ClearPortMarkers()
+        {
+            if (port_marker_animation != null)
+            {
+                StopCoroutine(port_marker_animation);
+                port_marker_animation = null;
+            }
+
+            foreach (var marker in port_markers)
+                Destroy(marker.gameObject);
+
+            port_markers.Clear();
+
+            if (port_marker_mesh == null)
+                return;
+
+            Destroy(port_marker_mesh);
+            port_marker_mesh = null;
         }
 
         sealed class RouteVisual

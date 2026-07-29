@@ -9,8 +9,8 @@ namespace Canel.Game.Prototype
 {
     public sealed class PrototypeWorldView : MonoBehaviour
     {
-        public const int VesselOutlineSortingOrder = 5;
-        public const int VesselFillSortingOrder = 6;
+        public const int VesselOutlineSortingOrder = 6;
+        public const int VesselFillSortingOrder = 7;
 
         [SerializeField, Min(0.1f)] float cell_size = 1f;
         [SerializeField, Range(0f, 0.2f)] float tile_gap = 0.04f;

@@ -7,9 +7,9 @@ namespace Canel.Game.PrototypeUI
 {
     public static class RoutePathMeshBuilder
     {
-        public const float RouteWidthRatio = 0.5f;
+        public const float RouteWidthRatio = 0.3f;
         public const float OverlapLineWidthRatio = 0.1f;
-        public const float TriangleWidthRatio = 0.3f;
+        public const float TriangleWidthRatio = 0.2f;
         public const float TriangleSpacingRatio = 0.6f;
         public const float CornerRadiusRatio = 0.28f;
 

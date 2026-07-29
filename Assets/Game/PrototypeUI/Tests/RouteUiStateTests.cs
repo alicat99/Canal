@@ -79,13 +79,13 @@ namespace Canel.Game.PrototypeUI.Tests
         [Test]
         public void RoutePathMesh_UsesApprovedCanalRatios()
         {
-            Assert.That(RoutePathMeshBuilder.RouteWidthRatio, Is.EqualTo(0.5f));
+            Assert.That(RoutePathMeshBuilder.RouteWidthRatio, Is.EqualTo(0.3f));
             Assert.That(
                 RoutePathMeshBuilder.OverlapLineWidthRatio,
                 Is.EqualTo(0.1f));
             Assert.That(
                 RoutePathMeshBuilder.TriangleWidthRatio,
-                Is.EqualTo(0.3f));
+                Is.EqualTo(0.2f));
             Assert.That(
                 RoutePathMeshBuilder.TriangleSpacingRatio,
                 Is.EqualTo(0.6f));
@@ -127,6 +127,34 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 RouteOverlayView.RouteSortingOrder,
                 Is.LessThan(PrototypeWorldView.VesselOutlineSortingOrder));
+            Assert.That(
+                RouteOverlayView.PortMarkerSortingOrder,
+                Is.GreaterThan(RouteOverlayView.RouteSortingOrder));
+            Assert.That(
+                RouteOverlayView.PortMarkerSortingOrder,
+                Is.LessThan(PrototypeWorldView.VesselOutlineSortingOrder));
+            Assert.That(
+                RouteOverlayView.PortMarkerAnimationDuration,
+                Is.EqualTo(0.24f));
+        }
+
+        [Test]
+        public void RoutePortMarker_UsesApprovedDiameterAndOutline()
+        {
+            var mesh = RoutePortMarkerMeshBuilder.Build(
+                1f,
+                Color.red);
+
+            Assert.That(
+                RoutePortMarkerMeshBuilder.DiameterRatio,
+                Is.EqualTo(0.5f));
+            Assert.That(
+                RoutePortMarkerMeshBuilder.OutlineThicknessRatio,
+                Is.EqualTo(0.1f));
+            Assert.That(mesh.bounds.size.x, Is.EqualTo(0.5f).Within(0.001f));
+            Assert.That(mesh.bounds.size.y, Is.EqualTo(0.5f).Within(0.001f));
+
+            Object.DestroyImmediate(mesh);
         }
 
         [Test]
@@ -152,8 +180,8 @@ namespace Canel.Game.PrototypeUI.Tests
                 1f,
                 Color.red);
 
-            Assert.That(mesh.bounds.min.x, Is.EqualTo(-0.25f).Within(0.001f));
-            Assert.That(mesh.bounds.max.x, Is.EqualTo(2.25f).Within(0.001f));
+            Assert.That(mesh.bounds.min.x, Is.EqualTo(-0.15f).Within(0.001f));
+            Assert.That(mesh.bounds.max.x, Is.EqualTo(2.15f).Within(0.001f));
 
             Object.DestroyImmediate(mesh);
         }
