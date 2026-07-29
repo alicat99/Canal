@@ -19,6 +19,9 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 - 건물 정의의 아이템별 건설 비용이 `GameState.PlayerInventory`에서 한 번만
   차감되고, 한 품목이라도 부족하면 재고·맵·건물 목록이 전혀 변경되지 않는지
   검증한다.
+- 선박 추가가 선택 호선의 정확한 타일에서 이루어지고, 누적 구매 수에 따라
+  정의된 비용이 증가하며, 점유 타일·자원 부족에서는 상태를 변경하지 않는지
+  검증한다.
 
 건물 배치 정의는 Create 메뉴의 `Canel/Commands/Building Placement`으로 저작할
 수 있으며 표시 이름, 상세 설명, 대분류, 크기, 허용 표면, 항구의 기준
@@ -47,6 +50,10 @@ var result = application.Execute(
 - `SetRouteCommand`: 수로 위의 인접한 폐쇄 타일열을 생성하거나 갱신한다.
 - `CreateRouteCommand`: 새 폐쇄 호선과 경유 항구 호출을 원자적으로 등록한다.
 - `AssignVesselCommand`: 선박을 호선의 가장 가까운 타일 인덱스에 배정한다.
+- `AddVesselCommand`: 선택 호선 타일에 구매 선박을 추가하고 플레이어
+  인벤토리에서 현재 누적 구매 비용을 차감한다.
+- `VesselPurchaseDefinition`: 선박 종류, 기본 비용, 구매 1회당 추가 비용과
+  파괴 후 재건조 대기 tick을 정의한다.
 - `BuildBuildingCommand`: 데이터 정의의 건설 비용을 플레이어 인벤토리에서
   차감한 뒤 회전된 크기, 허용 표면과 고정 항구 방향에 따라 건설하고, 항구
   타일을 지나는 기존 호선에 호출을 등록한다.
@@ -68,6 +75,9 @@ var result = application.Execute(
 | `PlacedBuilding.cs` | 건설된 건물의 회전·재고와 고정 항구 인스턴스 상태 |
 | `BuildingPlacementValidator.cs` | 회전된 점유 영역과 항구 수역 연결 검증 |
 | `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의·인스턴스와 플레이어 인벤토리 소유 |
+| `GameTimeSystem.cs` | 생명주기 명령이 재건조 대기 시간을 판단할 수 있도록 현재 tick 기록 |
+| `VesselPurchaseDefinition.cs` | 구매 선박과 누적 구매 횟수별 자원 비용 정의 |
+| `AddVesselCommand.cs` | 호선 타일 점유·가격을 검증하고 선박 추가 |
 | `GameApplication.cs` | UI와 디버그 도구의 단일 Command 실행 API |
 | `SetRouteCommand.cs` | 호선 검증·생성·수정 |
 | `CreateRouteCommand.cs` | 새 호선과 경유 항구 호출의 원자적 생성 |

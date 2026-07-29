@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Canel.Game.GridMap;
 using Canel.Game.Routes;
 using NUnit.Framework;
@@ -112,6 +113,27 @@ namespace Canel.Game.Traffic.Tests
             Assert.That(first, Is.Not.SameAs(second));
             Assert.That(round_robin.Select(target, new[] { horizontal, vertical }),
                 Is.SameAs(first));
+        }
+
+        [Test]
+        public void VesselAddedAfterConstruction_IsRegisteredOnNextTick()
+        {
+            var map = WaterMap(4, 1);
+            var vessels = new List<VesselState>();
+            var traffic = new TrafficSystem(
+                map,
+                vessels,
+                new DockingRegistry(),
+                new MergeRoundRobin());
+            var vessel = Vessel("dynamic", 1f, HorizontalLoop());
+            vessels.Add(vessel);
+
+            traffic.Tick(1);
+
+            Assert.That(vessel.Position, Is.EqualTo(new GridPosition(1, 0)));
+            Assert.That(
+                traffic.GetStatus(vessel.InstanceId),
+                Is.EqualTo(TrafficStatus.Moving));
         }
 
         static TrafficSystem System(

@@ -9,6 +9,8 @@ EditMode에서 `Canel.Game.Traffic.Tests`를 실행한다.
 - 서로 반대 방향으로 같은 구간을 통과하는 선박이 0.05배 속도를 사용하는지
   검증한다.
 - 합류 타일의 승인 방향이 호출마다 라운드 로빈으로 교대하는지 검증한다.
+- 시스템 생성 뒤 목록에 추가한 선박도 다음 tick부터 이동·상태 계산에
+  참여하고 제거된 선박의 정박·상태 기록이 정리되는지 검증한다.
 
 Scene 없이 `GridMapState`, `VesselState`와 `TrafficSystem`만으로 실행한다. 매 tick
 뒤 `GridMapState.GetVessel`로 실제 점유 결과를 확인할 수 있다.
@@ -34,9 +36,9 @@ var clock = new SimulationClock(0.1f, new ISimulationSystem[] { traffic });
 | 파일 | 책임 |
 |---|---|
 | `TrafficStatus.cs` | 이동, 추종, 감속과 대기 상태 구분 |
-| `DockingRegistry.cs` | 정박 선박과 정박 타일의 배타적 점유 상태 소유 |
+| `DockingRegistry.cs` | 정박 선박과 정박 타일의 배타적 점유 상태 소유 및 제거된 선박 점유 정리 |
 | `MergeRoundRobin.cs` | 합류 타일별 마지막 승인 방향과 다음 방향 선택 |
-| `TrafficSystem.cs` | 추종·교행·합류·점유 결정을 계산하고 선박 이동 실행 |
+| `TrafficSystem.cs` | 동적 선박 목록의 추종·교행·합류·점유 결정을 계산하고 선박 이동 실행 |
 | `Tests/TrafficSystemTests.cs` | 필수 교통 병목 규칙 검증 |
 
 의존 방향은 `Traffic → Routes/GridMap/Simulation`이다. 교통 상태는 선박이나

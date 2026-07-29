@@ -39,8 +39,10 @@ namespace Canel.Game.Prototype
         SimulationRunner runner;
         Transform visual_root;
         Transform building_root;
+        Transform vessel_root;
         WaterSurfaceRenderer water_surface;
         float vessel_alpha = 1f;
+        int next_vessel_sorting_order = VesselGroupSortingOrder;
 
         public Bounds WorldBounds { get; private set; }
         public Vector2 FocusPoint { get; private set; }
@@ -102,7 +104,13 @@ namespace Canel.Game.Prototype
 
             foreach (var vessel in world.Vessels)
             {
-                var visual = vessel_visuals[vessel.InstanceId];
+                if (!vessel_visuals.TryGetValue(
+                        vessel.InstanceId,
+                        out var visual))
+                {
+                    continue;
+                }
+
                 visual.Motion.Advance(simulation_seconds);
 
                 if (visual.Motion.Direction.sqrMagnitude > 0.001f)
@@ -133,7 +141,12 @@ namespace Canel.Game.Prototype
         {
             foreach (var vessel in world.Vessels)
             {
-                var visual = vessel_visuals[vessel.InstanceId];
+                if (!vessel_visuals.TryGetValue(
+                        vessel.InstanceId,
+                        out var visual))
+                {
+                    continue;
+                }
 
                 if (!visual.RouteId.Equals(vessel.Route.Id)
                     || vessel.TotalTravelDistance
@@ -441,53 +454,85 @@ namespace Canel.Game.Prototype
 
         void BuildVessels()
         {
-            var vessel_root = CreateRoot("Vessels");
+            vessel_root = CreateRoot("Vessels");
+            RefreshVessels();
+        }
+
+        public void RefreshVessels()
+        {
+            var active_ids = new HashSet<string>();
 
             foreach (var vessel in world.Vessels)
             {
-                var root = new GameObject($"Vessel {vessel.InstanceId}").transform;
-                root.SetParent(vessel_root, false);
-                var sorting_group =
-                    root.gameObject.AddComponent<SortingGroup>();
-                sorting_group.sortingOrder =
-                    VesselGroupSortingOrder + vessel_visuals.Count;
-                var motion = CreateVesselMotion(vessel);
-                root.localPosition = motion.Position;
+                active_ids.Add(vessel.InstanceId);
 
-                var outline = CreateSpriteObject(
-                    "Outline",
-                    root,
-                    Vector3.zero,
-                    new Vector3(cell_size, cell_size, 1f),
-                    Color.black,
-                    VesselOutlineSortingOrder,
-                    VesselAppearance.OutlineSprite).GetComponent<SpriteRenderer>();
-                var fill = CreateSpriteObject(
-                    "Fill",
-                    root,
-                    Vector3.zero,
-                    new Vector3(cell_size, cell_size, 1f),
-                    Color.white,
-                    VesselFillSortingOrder,
-                    VesselAppearance.FillSprite).GetComponent<SpriteRenderer>();
-                var cargo_icons_object = new GameObject(
-                    "Cargo Icons",
-                    typeof(VesselCargoIconView));
-                cargo_icons_object.transform.SetParent(root, false);
-                var cargo_icons =
-                    cargo_icons_object.GetComponent<VesselCargoIconView>();
-                cargo_icons.Initialize(vessel.Cargo, world.Items, cell_size);
-
-                var visual = new VesselVisual(
-                    root,
-                    outline,
-                    fill,
-                    cargo_icons,
-                    vessel.Route.Id,
-                    motion);
-                visual.SetAlpha(vessel_alpha);
-                vessel_visuals.Add(vessel.InstanceId, visual);
+                if (!vessel_visuals.ContainsKey(vessel.InstanceId))
+                    CreateVesselVisual(vessel);
             }
+
+            var removed_ids = new List<string>();
+
+            foreach (var vessel_id in vessel_visuals.Keys)
+            {
+                if (!active_ids.Contains(vessel_id))
+                    removed_ids.Add(vessel_id);
+            }
+
+            foreach (var vessel_id in removed_ids)
+            {
+                var visual = vessel_visuals[vessel_id];
+                vessel_visuals.Remove(vessel_id);
+
+                if (Application.isPlaying)
+                    Destroy(visual.Root.gameObject);
+                else
+                    DestroyImmediate(visual.Root.gameObject);
+            }
+        }
+
+        void CreateVesselVisual(VesselState vessel)
+        {
+            var root = new GameObject($"Vessel {vessel.InstanceId}").transform;
+            root.SetParent(vessel_root, false);
+            var sorting_group =
+                root.gameObject.AddComponent<SortingGroup>();
+            sorting_group.sortingOrder = next_vessel_sorting_order++;
+            var motion = CreateVesselMotion(vessel);
+            root.localPosition = motion.Position;
+
+            var outline = CreateSpriteObject(
+                "Outline",
+                root,
+                Vector3.zero,
+                new Vector3(cell_size, cell_size, 1f),
+                Color.black,
+                VesselOutlineSortingOrder,
+                VesselAppearance.OutlineSprite).GetComponent<SpriteRenderer>();
+            var fill = CreateSpriteObject(
+                "Fill",
+                root,
+                Vector3.zero,
+                new Vector3(cell_size, cell_size, 1f),
+                Color.white,
+                VesselFillSortingOrder,
+                VesselAppearance.FillSprite).GetComponent<SpriteRenderer>();
+            var cargo_icons_object = new GameObject(
+                "Cargo Icons",
+                typeof(VesselCargoIconView));
+            cargo_icons_object.transform.SetParent(root, false);
+            var cargo_icons =
+                cargo_icons_object.GetComponent<VesselCargoIconView>();
+            cargo_icons.Initialize(vessel.Cargo, world.Items, cell_size);
+
+            var visual = new VesselVisual(
+                root,
+                outline,
+                fill,
+                cargo_icons,
+                vessel.Route.Id,
+                motion);
+            visual.SetAlpha(vessel_alpha);
+            vessel_visuals.Add(vessel.InstanceId, visual);
         }
 
         VesselMotionPath CreateVesselMotion(VesselState vessel)

@@ -24,8 +24,8 @@ namespace Canel.Game.Prototype
             var items = CreateItemDefinitions();
             var production_buildings = CreateProductionBuildings();
             var warehouses = CreateWarehouses();
-            var routes = CreateRoutes();
-            var vessels = CreateVessels(routes);
+            var routes = new List<RouteDefinition>(CreateRoutes());
+            var vessels = new List<VesselState>(CreateVessels(routes));
             var building_definitions = CreateBuildingDefinitions();
             var docking = new DockingRegistry();
             var export_inventory = new Inventory(2000);
@@ -39,7 +39,9 @@ namespace Canel.Game.Prototype
                 building_definitions,
                 routes,
                 vessels,
-                export_inventory);
+                System.Array.Empty<RoutePortCall>(),
+                export_inventory,
+                CreateVesselPurchaseDefinition());
 
             foreach (var building in initial_buildings)
                 game_state.AddBuilding(building);
@@ -63,6 +65,7 @@ namespace Canel.Game.Prototype
             var exports = new ExportSystem(CreateCampaign(), export_inventory);
             var systems = new ISimulationSystem[]
             {
+                new GameTimeSystem(game_state),
                 production,
                 service,
                 traffic,
@@ -70,14 +73,25 @@ namespace Canel.Game.Prototype
             };
             return new PrototypeWorld(
                 map,
-                routes,
-                vessels,
                 items,
                 systems,
                 traffic,
                 exports,
                 game_state,
                 new GameApplication(game_state));
+        }
+
+        static VesselPurchaseDefinition CreateVesselPurchaseDefinition()
+        {
+            return new VesselPurchaseDefinition(
+                new VesselDefinition("player_barge", 0.25f, 18),
+                new[]
+                {
+                    new ItemAmount(Copper, 2),
+                    new ItemAmount(Coal, 1)
+                },
+                new[] { new ItemAmount(Copper, 1) },
+                600);
         }
 
         static IReadOnlyList<ProductionBuilding> CreateProductionBuildings()

@@ -36,12 +36,18 @@ namespace Canel.Game.Traffic
 
         public TrafficStatus GetStatus(string vessel_id)
         {
-            return statuses[vessel_id];
+            return statuses.TryGetValue(vessel_id, out var status)
+                ? status
+                : TrafficStatus.Moving;
         }
 
         public float GetSpeedMultiplier(string vessel_id)
         {
-            return speed_multipliers[vessel_id];
+            return speed_multipliers.TryGetValue(
+                vessel_id,
+                out var multiplier)
+                ? multiplier
+                : 1f;
         }
 
         public void Tick(long tick)
@@ -60,13 +66,20 @@ namespace Canel.Game.Traffic
 
         void ResetDecisions()
         {
+            var active_ids = new HashSet<string>();
+
             foreach (var vessel in vessels)
             {
+                active_ids.Add(vessel.InstanceId);
                 statuses[vessel.InstanceId] = docking.IsDocked(vessel.InstanceId)
                     ? TrafficStatus.Docked
                     : TrafficStatus.Moving;
                 speed_multipliers[vessel.InstanceId] = 1f;
             }
+
+            RemoveMissing(statuses, active_ids);
+            RemoveMissing(speed_multipliers, active_ids);
+            docking.RemoveMissing(active_ids);
         }
 
         void ApplyOpposingSlowdown()
@@ -263,6 +276,22 @@ namespace Canel.Game.Traffic
             }
 
             return !occupant_is_entering || denied.Contains(occupant.InstanceId);
+        }
+
+        static void RemoveMissing<T>(
+            IDictionary<string, T> values,
+            ISet<string> active_ids)
+        {
+            var missing = new List<string>();
+
+            foreach (var vessel_id in values.Keys)
+            {
+                if (!active_ids.Contains(vessel_id))
+                    missing.Add(vessel_id);
+            }
+
+            foreach (var vessel_id in missing)
+                values.Remove(vessel_id);
         }
     }
 }

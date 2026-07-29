@@ -25,8 +25,16 @@ namespace Canel.Game.Logistics
 
         public void Tick(long tick)
         {
+            var active_ids = new HashSet<string>();
+
             foreach (var vessel in vessels)
+            {
+                active_ids.Add(vessel.InstanceId);
                 ServiceVessel(vessel);
+            }
+
+            docking.RemoveMissing(active_ids);
+            RemoveMissingVisits(active_ids);
         }
 
         void ServiceVessel(VesselState vessel)
@@ -71,6 +79,20 @@ namespace Canel.Game.Logistics
 
                 return;
             }
+        }
+
+        void RemoveMissingVisits(ISet<string> active_ids)
+        {
+            var missing = new List<string>();
+
+            foreach (var vessel_id in serviced_visits.Keys)
+            {
+                if (!active_ids.Contains(vessel_id))
+                    missing.Add(vessel_id);
+            }
+
+            foreach (var vessel_id in missing)
+                serviced_visits.Remove(vessel_id);
         }
 
         readonly struct ServicedVisit

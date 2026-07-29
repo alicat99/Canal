@@ -659,5 +659,31 @@ namespace Canel.Game.Prototype.Tests
 
             Object.DestroyImmediate(root);
         }
+
+        [Test]
+        public void WorldView_RefreshesPurchasedVesselVisuals()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var root = new GameObject("World View Vessel Refresh Test");
+            var view = root.AddComponent<PrototypeWorldView>();
+            view.Initialize(world);
+            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 2);
+            world.PlayerInventory.Add(new DefinitionId("coal"), 1);
+
+            var result = world.Application.Execute(
+                new AddVesselCommand(
+                    "mixed_overlap_demo",
+                    new GridPosition(11, 12)));
+            view.RefreshVessels();
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(view.VesselObjectCount, Is.EqualTo(10));
+            Assert.That(
+                root.transform.Find(
+                    "World/Vessels/Vessel player-vessel-1"),
+                Is.Not.Null);
+
+            Object.DestroyImmediate(root);
+        }
     }
 }

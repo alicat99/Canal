@@ -11,9 +11,11 @@ namespace Canel.Game.Commands
     {
         readonly Dictionary<DefinitionId, BuildingPlacementDefinition> building_definitions =
             new();
-        readonly Dictionary<DefinitionId, RouteDefinition> routes = new();
-        readonly Dictionary<string, VesselState> vessels = new();
+        readonly Dictionary<DefinitionId, RouteDefinition> routes_by_id = new();
+        readonly Dictionary<string, VesselState> vessels_by_id = new();
         readonly Dictionary<string, PortState> ports = new();
+        readonly List<RouteDefinition> routes = new();
+        readonly List<VesselState> vessels = new();
         readonly List<PlacedBuilding> buildings = new();
         readonly List<RoutePortCall> port_calls = new();
 
@@ -70,19 +72,27 @@ namespace Canel.Game.Commands
             IEnumerable<RouteDefinition> routes,
             IEnumerable<VesselState> vessels,
             IEnumerable<RoutePortCall> port_calls,
-            Inventory player_inventory)
+            Inventory player_inventory,
+            VesselPurchaseDefinition vessel_purchase = null)
         {
             Map = map;
             PlayerInventory = player_inventory;
+            VesselPurchase = vessel_purchase;
 
             foreach (var definition in building_definitions)
                 this.building_definitions.Add(definition.Id, definition);
 
             foreach (var route in routes)
-                this.routes.Add(route.Id, route);
+            {
+                routes_by_id.Add(route.Id, route);
+                this.routes.Add(route);
+            }
 
             foreach (var vessel in vessels)
-                this.vessels.Add(vessel.InstanceId, vessel);
+            {
+                vessels_by_id.Add(vessel.InstanceId, vessel);
+                this.vessels.Add(vessel);
+            }
 
             foreach (var port_call in port_calls)
                 AddPortCall(port_call);
@@ -90,10 +100,14 @@ namespace Canel.Game.Commands
 
         public GridMapState Map { get; }
         public Inventory PlayerInventory { get; }
+        public VesselPurchaseDefinition VesselPurchase { get; }
+        public long CurrentTick { get; private set; }
+        public long VesselPurchaseAvailableTick { get; private set; }
+        public int PurchasedVesselCount { get; private set; }
         public IReadOnlyCollection<BuildingPlacementDefinition> BuildingDefinitions =>
             building_definitions.Values;
-        public IReadOnlyCollection<RouteDefinition> Routes => routes.Values;
-        public IReadOnlyCollection<VesselState> Vessels => vessels.Values;
+        public IReadOnlyList<RouteDefinition> Routes => routes;
+        public IReadOnlyList<VesselState> Vessels => vessels;
         public IReadOnlyCollection<PortState> Ports => ports.Values;
         public IReadOnlyList<PlacedBuilding> Buildings => buildings;
         public IReadOnlyList<RoutePortCall> PortCalls => port_calls;
@@ -107,12 +121,12 @@ namespace Canel.Game.Commands
 
         public bool TryGetRoute(DefinitionId id, out RouteDefinition route)
         {
-            return routes.TryGetValue(id, out route);
+            return routes_by_id.TryGetValue(id, out route);
         }
 
         public bool TryGetVessel(string id, out VesselState vessel)
         {
-            return vessels.TryGetValue(id, out vessel);
+            return vessels_by_id.TryGetValue(id, out vessel);
         }
 
         public bool TryGetPortCall(
@@ -141,7 +155,15 @@ namespace Canel.Game.Commands
 
         public void SetRoute(RouteDefinition route)
         {
-            routes[route.Id] = route;
+            if (!routes_by_id.TryGetValue(route.Id, out var existing))
+            {
+                routes_by_id.Add(route.Id, route);
+                routes.Add(route);
+                return;
+            }
+
+            routes_by_id[route.Id] = route;
+            routes[routes.IndexOf(existing)] = route;
         }
 
         public void AddPortCall(RoutePortCall port_call)
@@ -190,6 +212,25 @@ namespace Canel.Game.Commands
 
             foreach (var port in building.Ports)
                 ports.Add(port.InstanceId, port);
+        }
+
+        internal void SetCurrentTick(long tick)
+        {
+            CurrentTick = tick;
+        }
+
+        internal void AddPurchasedVessel(VesselState vessel)
+        {
+            vessels_by_id.Add(vessel.InstanceId, vessel);
+            vessels.Add(vessel);
+            PurchasedVesselCount++;
+        }
+
+        internal void RemoveVessel(VesselState vessel, long available_tick)
+        {
+            vessels_by_id.Remove(vessel.InstanceId);
+            vessels.Remove(vessel);
+            VesselPurchaseAvailableTick = available_tick;
         }
 
         static int GetRouteTileIndex(

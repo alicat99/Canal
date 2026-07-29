@@ -31,5 +31,19 @@ namespace Canel.Game.Traffic
             return vessels_by_tile.TryGetValue(tile, out var occupant)
                 && occupant != vessel_id;
         }
+
+        public void RemoveMissing(ISet<string> active_vessel_ids)
+        {
+            var missing = new List<string>();
+
+            foreach (var vessel_id in tiles_by_vessel.Keys)
+            {
+                if (!active_vessel_ids.Contains(vessel_id))
+                    missing.Add(vessel_id);
+            }
+
+            foreach (var vessel_id in missing)
+                Undock(vessel_id);
+        }
     }
 }

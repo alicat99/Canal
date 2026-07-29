@@ -14,8 +14,6 @@ namespace Canel.Game.Prototype
     {
         public PrototypeWorld(
             GridMapState map,
-            IReadOnlyList<RouteDefinition> routes,
-            IReadOnlyList<VesselState> vessels,
             IReadOnlyList<ItemDefinition> items,
             IReadOnlyList<ISimulationSystem> systems,
             TrafficSystem traffic,
@@ -24,8 +22,6 @@ namespace Canel.Game.Prototype
             GameApplication application)
         {
             Map = map;
-            Routes = routes;
-            Vessels = vessels;
             Items = items;
             Systems = systems;
             Traffic = traffic;
@@ -35,8 +31,8 @@ namespace Canel.Game.Prototype
         }
 
         public GridMapState Map { get; }
-        public IReadOnlyList<RouteDefinition> Routes { get; }
-        public IReadOnlyList<VesselState> Vessels { get; }
+        public IReadOnlyList<RouteDefinition> Routes => GameState.Routes;
+        public IReadOnlyList<VesselState> Vessels => GameState.Vessels;
         public IReadOnlyList<ItemDefinition> Items { get; }
         public Inventory PlayerInventory => GameState.PlayerInventory;
         public IReadOnlyList<RoutePortCall> PortCalls => GameState.PortCalls;

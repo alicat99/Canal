@@ -101,6 +101,9 @@ clock.Advance(frame_seconds);
 `PrototypeWorld`에서 맵, 아이템 표시 정의, 호선, 선박, 호선별 항구 호출,
 교통 상태, 수출 상태, `GameApplication`을 읽을 수 있다. 상태 변경은
 `world.Application.Execute`로만 수행한다.
+호선과 선박 목록은 `GameState`가 순서를 유지하는 단일 원본으로 소유한다.
+선박 생명주기 Command 실행 뒤 `PrototypeWorldView.RefreshVessels()`를
+호출하면 기존 표현은 유지하면서 추가·제거된 선박 표현만 동기화한다.
 
 카메라는 `PrototypeBootstrap`이 `PrototypeWorldView.WorldBounds`와
 `FocusPoint`를 전달해 초기화한다. `PrototypeMapCameraController`는 현재 화면
@@ -157,7 +160,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `PrototypeMapFactory.cs` | 최소 재미 검증용 고정 맵 위상 구성 |
 | `PrototypeWorldFactory.cs` | 고정 맵 콘텐츠, 생산·호선·창고·수출 구성 연결 |
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
-| `PrototypeWorldView.cs` | 맵·자원·건물 Sprite와 SortingGroup 단위 선박 이동 경로를 실제 GameObject로 표현 |
+| `PrototypeWorldView.cs` | 맵·자원·건물 Sprite와 동적으로 갱신되는 SortingGroup 단위 선박 이동 경로를 실제 GameObject로 표현 |
 | `TileVisuals/PrototypeTileVisualCatalog.cs` | 아이템·자원·건물 ID와 표시 Sprite의 데이터 기반 연결 |
 | `TileVisuals/PrototypeItemIconProvider.cs` | Prototype과 UI가 공유하는 아이템 아이콘 조회 |
 | `TileVisuals/BuildingAppearance.cs` | 건물 회전 각도와 검은 항구 삼각형 Sprite 생성 |
