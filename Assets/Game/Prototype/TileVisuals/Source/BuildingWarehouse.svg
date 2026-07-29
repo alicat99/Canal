@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect x="22" y="22" width="212" height="212" rx="44" fill="#247D73"/>
+  <rect x="28" y="28" width="200" height="200" rx="38" fill="#3FA398"/>
+  <path d="M60 109L128 67L196 109V126H60Z" fill="#FDF0D5"/>
+  <rect x="70" y="119" width="116" height="73" rx="10" fill="#FDF0D5"/>
+  <rect x="91" y="139" width="74" height="53" rx="6" fill="#318A81"/>
+  <path d="M128 139V192M91 165H165" stroke="#FDF0D5" stroke-width="8"/>
+</svg>

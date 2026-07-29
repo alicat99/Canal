@@ -13,7 +13,10 @@
 
 Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 두 행은
 넓은 바다이고 수출항은 바다와 내륙 수로 사이에 놓인다. 육지, 수로, 바다,
-자원, 지형, 건물과 선박이 서로 다른 색과 크기로 구분되어야 한다. 선박은
+자원, 지형, 건물과 선박이 서로 다른 색과 크기로 구분되어야 한다. 구리와
+석탄 자원 Sprite는 한 타일 전체 크기로 표시되고, 같은 타일의 건물 Sprite는
+투명 여백을 포함해 자원 테두리가 드러나야 한다. 구리·석탄 광산과 창고,
+제련소, 수출항은 서로 다른 색과 픽토그램으로 구분되어야 한다. 선박은
 가로 `0.72 tile`, 세로 `0.54 tile`이고 두께 `0.1`의 검은 외곽선을 가진
 둥근 사각형이며 내부 색은 배정된 호선 색을 따른다. `OpposingTraffic`으로
 교행 감속 중일 때만 호선 색과 주황색이 초당 3회 교대해 깜빡여야 한다.
@@ -56,7 +59,9 @@ tick과 프레임 경계가 어긋나도 잠시 멈추지 않아야 한다. 왕�
 반지름 확대 화면은 `Validation/water-sdf-convex-elbow-radius.png`에 기록되어
 있다. 호선색 선체와 교행 실험선의 전체 화면은
 `Validation/vessel-motion-passing.png`, 교행 중 두 선박이 주황색으로 점멸한
-프레임은 `Validation/vessel-passing-flash.png`에 기록되어 있다.
+프레임은 `Validation/vessel-passing-flash.png`에 기록되어 있다. 자원과 건물
+임시 Sprite 적용 화면은 `Validation/prototype-tile-visuals.png`에 기록되어
+있다.
 
 자동 검증은 EditMode의 `Canel.Game.Prototype.Tests`를 실행한다. 최대 1,500
 tick 동안 생산·항구·교통·수출을 통합 실행해 세 수출 주문을 모두 완료하는지
@@ -93,6 +98,12 @@ clock.Advance(frame_seconds);
 선박의 누적 승인 이동량이 시간 구간으로 기록되어 배속 중에도 속력과 경로
 순서를 보존한다. 호선 ID별 색은 `RouteColorProvider.Get(route.Id)`로 얻으며
 월드 선박과 호선 UI가 같은 색상표를 사용한다.
+`PrototypeTileVisualCatalog`는 자원·건물 ID와 Sprite의 연결을 소유한다.
+기본 에셋은 `Resources/PrototypeTileVisualCatalog`에서 로드되며, Scene에서
+다른 카탈로그를 `PrototypeWorldView`에 연결해 교체할 수 있다. SVG 원본은
+`TileVisuals/Source`, 256×256 PNG는
+`TileVisuals/Resources/PrototypeTileVisuals`에 둔다. PNG를 다시 만들 때는
+Inkscape에서 SVG별로 `--export-width=256 --export-height=256` 옵션을 사용한다.
 호선 생성처럼 월드 입력을 강조하는 동안에는
 `PrototypeWorldView.SetVesselAlpha(0.5f)`로 외곽선과 내부색을 함께 흐리게
 표시하고, 종료 시 `SetVesselAlpha(1f)`로 복원한다.
@@ -113,7 +124,9 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | `PrototypeMapFactory.cs` | 최소 재미 검증용 고정 맵 위상 구성 |
 | `PrototypeWorldFactory.cs` | 고정 맵 콘텐츠, 생산·호선·창고·수출 구성 연결 |
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
-| `PrototypeWorldView.cs` | 맵·건물과 tick별 선박 이동 경로를 실제 GameObject로 표현 |
+| `PrototypeWorldView.cs` | 맵·자원·건물 Sprite와 tick별 선박 이동 경로를 실제 GameObject로 표현 |
+| `TileVisuals/PrototypeTileVisualCatalog.cs` | 자원·건물 ID와 표시 Sprite의 데이터 기반 연결 |
+| `TileVisuals/Source/*.svg` | 2종 자원과 8종 건물 임시 Sprite의 벡터 원본 |
 | `RouteColorProvider.cs` | 월드와 UI가 공유하는 호선 ID별 안정적인 표시 색 결정 |
 | `RoundedRoutePath.cs` | 격자 경로를 공유 가능한 직선·90도 원호 요소와 가속도 기반 180도 전환 구간으로 변환 |
 | `VesselMotionPath.cs` | tick 이동량을 보간 버퍼가 있는 고정 시간 구간으로 소비하고 경로 자세 계산 |

@@ -259,6 +259,70 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
+        public void WorldView_UsesFullTileResourcesAndInsetBuildingSprites()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var root = new GameObject("World View Tile Visual Test");
+            var view = root.AddComponent<PrototypeWorldView>();
+            var catalog = Resources.Load<PrototypeTileVisualCatalog>(
+                PrototypeTileVisualCatalog.ResourcePath);
+
+            view.Initialize(world);
+
+            var resource = root.transform.Find(
+                    "World/Details/Resource copper_ore")
+                .GetComponent<SpriteRenderer>();
+            var building = root.transform.Find(
+                    "World/Buildings/Building copper-mine-a")
+                .GetComponent<SpriteRenderer>();
+
+            Assert.That(catalog, Is.Not.Null);
+            Assert.That(
+                resource.sprite,
+                Is.SameAs(catalog.GetResource("copper_ore")));
+            Assert.That(
+                building.sprite,
+                Is.SameAs(catalog.GetBuilding("copper-mine-a")));
+            Assert.That(resource.transform.localScale, Is.EqualTo(Vector3.one));
+            Assert.That(building.transform.localScale, Is.EqualTo(Vector3.one));
+            Assert.That(resource.color, Is.EqualTo(Color.white));
+            Assert.That(building.color, Is.EqualTo(Color.white));
+            Assert.That(resource.sortingOrder, Is.EqualTo(2));
+            Assert.That(building.sortingOrder, Is.EqualTo(3));
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void TileVisualCatalog_CoversPrototypeResourceAndBuildingIds()
+        {
+            var catalog = Resources.Load<PrototypeTileVisualCatalog>(
+                PrototypeTileVisualCatalog.ResourcePath);
+            var resource_ids = new[] { "copper_ore", "coal" };
+            var building_ids = new[]
+            {
+                "copper-mine-a",
+                "copper-mine-b",
+                "coal-mine",
+                "smelter",
+                "copper-warehouse-a",
+                "copper-warehouse-b",
+                "coal-warehouse",
+                "export_port",
+                "mine",
+                "warehouse"
+            };
+
+            Assert.That(catalog, Is.Not.Null);
+
+            foreach (var id in resource_ids)
+                Assert.That(catalog.GetResource(id), Is.Not.Null, id);
+
+            foreach (var id in building_ids)
+                Assert.That(catalog.GetBuilding(id), Is.Not.Null, id);
+        }
+
+        [Test]
         public void WorldView_PlacesWaterAboveOneMapSizedLandSprite()
         {
             var root = new GameObject("Layered Surface Test");

@@ -13,7 +13,6 @@ namespace Canel.Game.Prototype
         public const int VesselFillSortingOrder = 32767;
 
         [SerializeField, Min(0.1f)] float cell_size = 1f;
-        [SerializeField, Range(0f, 0.2f)] float tile_gap = 0.04f;
         [SerializeField] Color land_color = new(0.68f, 0.77f, 0.52f);
         [SerializeField] Color alternate_land_color = new(0.62f, 0.72f, 0.47f);
         [SerializeField] Color water_color = new(0.42f, 0.72f, 0.7f);
@@ -21,6 +20,7 @@ namespace Canel.Game.Prototype
         [SerializeField] Color resource_color = new(0.9f, 0.44f, 0.32f);
         [SerializeField] Color terrain_color = new(0.43f, 0.42f, 0.34f);
         [SerializeField] Color building_color = new(0.91f, 0.77f, 0.42f);
+        [SerializeField] PrototypeTileVisualCatalog tile_visuals;
 
         const float VesselCornerRadius = 0.28f;
         const int VesselInterpolationDelayTicks = 1;
@@ -53,6 +53,8 @@ namespace Canel.Game.Prototype
         {
             world = prototype_world;
             runner = simulation_runner;
+            tile_visuals ??= Resources.Load<PrototypeTileVisualCatalog>(
+                PrototypeTileVisualCatalog.ResourcePath);
             visual_root = CreateRoot("World");
 
             BuildSurfaces();
@@ -189,13 +191,18 @@ namespace Canel.Game.Prototype
                 if (building == null)
                     continue;
 
+                var sprite = tile_visuals == null
+                    ? null
+                    : tile_visuals.GetBuilding(
+                        ResolveBuildingVisualId(building));
                 CreateSpriteObject(
                     $"Building {building}",
                     building_root,
                     GridToWorld(position),
-                    new Vector3(0.76f, 0.66f, 1f) * cell_size,
-                    building_color,
-                    3);
+                    Vector3.one * cell_size,
+                    sprite == null ? building_color : Color.white,
+                    3,
+                    sprite);
                 BuildingObjectCount++;
             }
         }
@@ -238,16 +245,21 @@ namespace Canel.Game.Prototype
 
             foreach (var position in world.Map.Positions)
             {
-                if (world.Map.GetResource(position).HasValue)
+                var resource = world.Map.GetResource(position);
+
+                if (resource.HasValue)
                 {
-                    var marker = CreateSpriteObject(
-                        $"Resource {world.Map.GetResource(position).Value.Value}",
+                    var sprite = tile_visuals == null
+                        ? null
+                        : tile_visuals.GetResource(resource.Value.Value);
+                    CreateSpriteObject(
+                        $"Resource {resource.Value.Value}",
                         detail_root,
-                        GridToWorld(position) + new Vector3(-0.28f, 0.28f),
-                        Vector3.one * cell_size * 0.3f,
-                        resource_color,
-                        2);
-                    marker.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                        GridToWorld(position),
+                        Vector3.one * cell_size,
+                        sprite == null ? resource_color : Color.white,
+                        2,
+                        sprite);
                 }
 
                 if (world.Map.GetTerrain(position).HasValue)
@@ -263,6 +275,17 @@ namespace Canel.Game.Prototype
                 }
 
             }
+        }
+
+        string ResolveBuildingVisualId(string instance_id)
+        {
+            foreach (var building in world.GameState.Buildings)
+            {
+                if (building.InstanceId == instance_id)
+                    return building.Definition.Id.Value;
+            }
+
+            return instance_id;
         }
 
         void BuildVessels()
