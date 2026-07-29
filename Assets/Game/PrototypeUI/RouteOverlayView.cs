@@ -9,6 +9,11 @@ namespace Canel.Game.PrototypeUI
 {
     public sealed class RouteOverlayView : MonoBehaviour
     {
+        public const float DefaultRouteAlpha = 0.5f;
+        public const float SelectedRouteAlpha = 0.9f;
+        public const int RouteSortingOrder =
+            PrototypeWorldView.VesselOutlineSortingOrder - 1;
+
         [SerializeField] RectTransform overlay_root;
 
         readonly List<RouteVisual> route_visuals = new();
@@ -20,6 +25,8 @@ namespace Canel.Game.PrototypeUI
         PrototypeUiState state;
         Camera world_camera;
         Canvas canvas;
+        Transform route_world_root;
+        Material route_material;
 
         public void Initialize(
             PrototypeWorld prototype_world,
@@ -31,6 +38,13 @@ namespace Canel.Game.PrototypeUI
             state = ui_state;
             world_camera = Camera.main;
             canvas = GetComponentInParent<Canvas>();
+            route_world_root = new GameObject("Route Paths").transform;
+            route_world_root.SetParent(world_view.transform, false);
+            route_material = new Material(Shader.Find("Sprites/Default"))
+            {
+                name = "Route Path Material",
+                hideFlags = HideFlags.HideAndDontSave
+            };
 
             state.ModeChanged += OnModeChanged;
             state.RouteSelected += OnRouteSelected;
@@ -70,12 +84,21 @@ namespace Canel.Game.PrototypeUI
 
         void OnDestroy()
         {
-            if (state == null)
-                return;
+            if (state != null)
+            {
+                state.ModeChanged -= OnModeChanged;
+                state.RouteSelected -= OnRouteSelected;
+                state.RoutesChanged -= RebuildRoutes;
+            }
 
-            state.ModeChanged -= OnModeChanged;
-            state.RouteSelected -= OnRouteSelected;
-            state.RoutesChanged -= RebuildRoutes;
+            ClearRoutes();
+            ClearDraft();
+
+            if (route_world_root != null)
+                Destroy(route_world_root.gameObject);
+
+            if (route_material != null)
+                Destroy(route_material);
         }
 
         void LateUpdate()
@@ -83,14 +106,14 @@ namespace Canel.Game.PrototypeUI
             if (!overlay_root.gameObject.activeSelf)
                 return;
 
-            var cell_width = GetCellWidth();
-            UpdateRoutes(cell_width);
-            UpdateDraft(cell_width);
+            UpdateDraft(GetCellWidth());
         }
 
         void OnModeChanged(PrototypeUiMode mode)
         {
-            overlay_root.gameObject.SetActive(mode == PrototypeUiMode.Routes);
+            var route_mode = mode == PrototypeUiMode.Routes;
+            overlay_root.gameObject.SetActive(route_mode);
+            route_world_root.gameObject.SetActive(route_mode);
         }
 
         void OnRouteSelected(RouteDefinition route)
@@ -99,12 +122,8 @@ namespace Canel.Game.PrototypeUI
             {
                 var selected =
                     route != null && visual.Route.Id.Equals(route.Id);
-                visual.Emphasis = route == null
-                    ? 0.82f
-                    : selected ? 1f : 0.18f;
-
-                if (selected)
-                    visual.Rect.SetAsLastSibling();
+                visual.SetAlpha(
+                    selected ? SelectedRouteAlpha : DefaultRouteAlpha);
             }
         }
 
@@ -112,24 +131,34 @@ namespace Canel.Game.PrototypeUI
         {
             var route_object = new GameObject(
                 $"Route {route.Id.Value}",
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(RoutePathGraphic));
-            var rect = (RectTransform)route_object.transform;
-            rect.SetParent(overlay_root, false);
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
+                typeof(MeshFilter),
+                typeof(MeshRenderer));
+            route_object.transform.SetParent(route_world_root, false);
 
-            var graphic = route_object.GetComponent<RoutePathGraphic>();
-            graphic.raycastTarget = false;
+            var points = new List<Vector3>();
+
+            foreach (var tile in route.Tiles)
+                points.Add(world_view.GridToWorldPosition(tile));
+
+            var topology = new RoutePathTopology(route.Tiles);
+            var color = RouteColorProvider.Get(route.Id);
+            color.a = DefaultRouteAlpha;
+            var mesh = RoutePathMeshBuilder.Build(
+                points,
+                topology,
+                world_view.CellSize,
+                color);
+            mesh.name = $"Route Path {route.Id.Value}";
+
+            route_object.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = route_object.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = route_material;
+            renderer.sortingOrder = RouteSortingOrder;
 
             return new RouteVisual(
-                rect,
-                graphic,
-                route,
-                new RoutePathTopology(route.Tiles));
+                route_object,
+                mesh,
+                route);
         }
 
         DraftTile CreateDraftTile(
@@ -165,37 +194,6 @@ namespace Canel.Game.PrototypeUI
             return Vector2.Distance(first, second) / canvas.scaleFactor;
         }
 
-        void UpdateRoutes(float cell_width)
-        {
-            foreach (var visual in route_visuals)
-            {
-                visual.Points.Clear();
-
-                foreach (var tile in visual.Route.Tiles)
-                {
-                    var screen = world_camera.WorldToScreenPoint(
-                        world_view.GridToWorldPosition(tile));
-                    RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                        overlay_root,
-                        screen,
-                        null,
-                        out var local);
-                    visual.Points.Add(local);
-                }
-
-                var color = RouteColorProvider.Get(visual.Route.Id);
-                color = Color.Lerp(
-                    PrototypeUiPalette.Surface,
-                    color,
-                    visual.Emphasis);
-                visual.Graphic.SetPath(
-                    visual.Points,
-                    visual.Topology,
-                    cell_width,
-                    color);
-            }
-        }
-
         void UpdateDraft(float cell_width)
         {
             var size = Vector2.one * cell_width * 0.68f;
@@ -218,7 +216,10 @@ namespace Canel.Game.PrototypeUI
         void ClearRoutes()
         {
             foreach (var visual in route_visuals)
-                Destroy(visual.Rect.gameObject);
+            {
+                Destroy(visual.Mesh);
+                Destroy(visual.GameObject);
+            }
 
             route_visuals.Clear();
         }
@@ -234,23 +235,23 @@ namespace Canel.Game.PrototypeUI
         sealed class RouteVisual
         {
             public RouteVisual(
-                RectTransform rect,
-                RoutePathGraphic graphic,
-                RouteDefinition route,
-                RoutePathTopology topology)
+                GameObject game_object,
+                Mesh mesh,
+                RouteDefinition route)
             {
-                Rect = rect;
-                Graphic = graphic;
+                GameObject = game_object;
+                Mesh = mesh;
                 Route = route;
-                Topology = topology;
             }
 
-            public RectTransform Rect { get; }
-            public RoutePathGraphic Graphic { get; }
+            public GameObject GameObject { get; }
+            public Mesh Mesh { get; }
             public RouteDefinition Route { get; }
-            public RoutePathTopology Topology { get; }
-            public List<Vector2> Points { get; } = new();
-            public float Emphasis { get; set; }
+
+            public void SetAlpha(float alpha)
+            {
+                RoutePathMeshBuilder.SetAlpha(Mesh, alpha);
+            }
         }
 
         sealed class DraftTile

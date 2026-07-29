@@ -9,6 +9,9 @@ namespace Canel.Game.Prototype
 {
     public sealed class PrototypeWorldView : MonoBehaviour
     {
+        public const int VesselOutlineSortingOrder = 5;
+        public const int VesselFillSortingOrder = 6;
+
         [SerializeField, Min(0.1f)] float cell_size = 1f;
         [SerializeField, Range(0f, 0.2f)] float tile_gap = 0.04f;
         [SerializeField] Color land_color = new(0.68f, 0.77f, 0.52f);
@@ -263,7 +266,7 @@ namespace Canel.Game.Prototype
                     Vector3.zero,
                     new Vector3(cell_size, cell_size, 1f),
                     Color.black,
-                    5,
+                    VesselOutlineSortingOrder,
                     VesselAppearance.OutlineSprite);
                 var fill = CreateSpriteObject(
                     "Fill",
@@ -271,7 +274,7 @@ namespace Canel.Game.Prototype
                     Vector3.zero,
                     new Vector3(cell_size, cell_size, 1f),
                     RouteColorProvider.Get(vessel.Route.Id),
-                    6,
+                    VesselFillSortingOrder,
                     VesselAppearance.FillSprite).GetComponent<SpriteRenderer>();
 
                 vessel_visuals.Add(

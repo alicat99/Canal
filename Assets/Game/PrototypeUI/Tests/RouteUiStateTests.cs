@@ -76,21 +76,53 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
-        public void RoutePathGraphic_UsesApprovedCanalRatios()
+        public void RoutePathMesh_UsesApprovedCanalRatios()
         {
-            Assert.That(RoutePathGraphic.RouteWidthRatio, Is.EqualTo(0.7f));
+            Assert.That(RoutePathMeshBuilder.RouteWidthRatio, Is.EqualTo(0.7f));
             Assert.That(
-                RoutePathGraphic.OverlapLineWidthRatio,
+                RoutePathMeshBuilder.OverlapLineWidthRatio,
                 Is.EqualTo(0.1f));
             Assert.That(
-                RoutePathGraphic.TriangleWidthRatio,
+                RoutePathMeshBuilder.TriangleWidthRatio,
                 Is.EqualTo(0.3f));
             Assert.That(
-                RoutePathGraphic.TriangleSpacingRatio,
+                RoutePathMeshBuilder.TriangleSpacingRatio,
                 Is.EqualTo(0.6f));
             Assert.That(
-                RoutePathGraphic.CornerRadiusRatio,
+                RoutePathMeshBuilder.CornerRadiusRatio,
                 Is.EqualTo(0.28f));
+        }
+
+        [Test]
+        public void MixedRoute_ContainsOverlappingAndOneWaySegments()
+        {
+            var route = PrototypeWorldFactory.Create().Routes[5];
+            var topology = new RoutePathTopology(route.Tiles);
+            var has_overlap = false;
+            var has_one_way = false;
+
+            for (var index = 0; index < topology.SegmentCount; index++)
+            {
+                has_overlap |= topology.IsOverlapping(index);
+                has_one_way |= !topology.IsOverlapping(index);
+            }
+
+            Assert.That(has_overlap, Is.True);
+            Assert.That(has_one_way, Is.True);
+        }
+
+        [Test]
+        public void RoutePaths_UseRequestedAlphaBelowVessels()
+        {
+            Assert.That(
+                RouteOverlayView.DefaultRouteAlpha,
+                Is.EqualTo(0.5f));
+            Assert.That(
+                RouteOverlayView.SelectedRouteAlpha,
+                Is.EqualTo(0.9f));
+            Assert.That(
+                RouteOverlayView.RouteSortingOrder,
+                Is.LessThan(PrototypeWorldView.VesselOutlineSortingOrder));
         }
 
         [Test]
