@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Canel.Game.GridMap;
+using Canel.Game.Production;
 using Canel.Game.Simulation;
 
 namespace Canel.Game.Commands
@@ -19,7 +20,8 @@ namespace Canel.Game.Commands
                 width,
                 height,
                 allowed_surface,
-                Array.Empty<BuildingPortDefinition>())
+                Array.Empty<BuildingPortDefinition>(),
+                Array.Empty<ItemAmount>())
         {
         }
 
@@ -37,7 +39,8 @@ namespace Canel.Game.Commands
                 width,
                 height,
                 allowed_surface,
-                Array.Empty<BuildingPortDefinition>())
+                Array.Empty<BuildingPortDefinition>(),
+                Array.Empty<ItemAmount>())
         {
         }
 
@@ -49,6 +52,27 @@ namespace Canel.Game.Commands
             int height,
             SurfaceType allowed_surface,
             IReadOnlyList<BuildingPortDefinition> ports)
+            : this(
+                id,
+                display_name,
+                category,
+                width,
+                height,
+                allowed_surface,
+                ports,
+                Array.Empty<ItemAmount>())
+        {
+        }
+
+        public BuildingPlacementDefinition(
+            string id,
+            string display_name,
+            BuildingCategory category,
+            int width,
+            int height,
+            SurfaceType allowed_surface,
+            IReadOnlyList<BuildingPortDefinition> ports,
+            IReadOnlyList<ItemAmount> construction_cost)
         {
             Id = new DefinitionId(id);
             DisplayName = display_name;
@@ -57,8 +81,10 @@ namespace Canel.Game.Commands
             Height = height;
             AllowedSurface = allowed_surface;
             Ports = ports;
+            ConstructionCost = construction_cost;
 
             ValidatePorts();
+            ValidateConstructionCost();
         }
 
         public DefinitionId Id { get; }
@@ -68,6 +94,7 @@ namespace Canel.Game.Commands
         public int Height { get; }
         public SurfaceType AllowedSurface { get; }
         public IReadOnlyList<BuildingPortDefinition> Ports { get; }
+        public IReadOnlyList<ItemAmount> ConstructionCost { get; }
 
         public int GetWidth(BuildingRotation rotation)
         {
@@ -161,6 +188,28 @@ namespace Canel.Game.Commands
                     throw new ArgumentException(
                         "항구 방향은 건물 바깥쪽을 향해야 합니다.",
                         nameof(Ports));
+                }
+            }
+        }
+
+        void ValidateConstructionCost()
+        {
+            var item_ids = new HashSet<DefinitionId>();
+
+            foreach (var cost in ConstructionCost)
+            {
+                if (cost.Amount <= 0)
+                {
+                    throw new ArgumentOutOfRangeException(
+                        nameof(ConstructionCost),
+                        "건설 비용은 1 이상이어야 합니다.");
+                }
+
+                if (!item_ids.Add(cost.ItemId))
+                {
+                    throw new ArgumentException(
+                        "건설 비용에 같은 아이템을 중복 지정할 수 없습니다.",
+                        nameof(ConstructionCost));
                 }
             }
         }

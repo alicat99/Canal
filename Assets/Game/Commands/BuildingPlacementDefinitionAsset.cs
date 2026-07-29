@@ -1,5 +1,7 @@
 using System;
 using Canel.Game.GridMap;
+using Canel.Game.Production;
+using Canel.Game.Simulation;
 using UnityEngine;
 
 namespace Canel.Game.Commands
@@ -16,6 +18,7 @@ namespace Canel.Game.Commands
         [SerializeField, Min(1)] int height = 1;
         [SerializeField] SurfaceType allowed_surface = SurfaceType.Land;
         [SerializeField] Port[] ports = Array.Empty<Port>();
+        [SerializeField] Cost[] construction_cost = Array.Empty<Cost>();
 
         public BuildingPlacementDefinition ToDefinition()
         {
@@ -25,6 +28,11 @@ namespace Canel.Game.Commands
             for (var index = 0; index < ports.Length; index++)
                 port_definitions[index] = ports[index].ToDefinition();
 
+            var costs = new ItemAmount[construction_cost.Length];
+
+            for (var index = 0; index < construction_cost.Length; index++)
+                costs[index] = construction_cost[index].ToDefinition();
+
             return new BuildingPlacementDefinition(
                 id,
                 display_name,
@@ -32,7 +40,8 @@ namespace Canel.Game.Commands
                 width,
                 height,
                 allowed_surface,
-                port_definitions);
+                port_definitions,
+                costs);
         }
 
         [Serializable]
@@ -47,6 +56,20 @@ namespace Canel.Game.Commands
                 return new BuildingPortDefinition(
                     new GridPosition(cell_x, cell_y),
                     direction);
+            }
+        }
+
+        [Serializable]
+        sealed class Cost
+        {
+            [SerializeField] string item_id;
+            [SerializeField, Min(1)] int amount = 1;
+
+            public ItemAmount ToDefinition()
+            {
+                return new ItemAmount(
+                    new DefinitionId(item_id),
+                    amount);
             }
         }
     }

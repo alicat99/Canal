@@ -38,7 +38,8 @@ namespace Canel.Game.Prototype
                 map,
                 building_definitions,
                 routes,
-                vessels);
+                vessels,
+                export_inventory);
 
             foreach (var building in initial_buildings)
                 game_state.AddBuilding(building);
@@ -333,7 +334,12 @@ namespace Canel.Game.Prototype
                     SurfaceType.Land,
                     OnePort(
                         new GridPosition(0, 0),
-                        BuildingPortDirection.East)),
+                        BuildingPortDirection.East),
+                    new[]
+                    {
+                        new ItemAmount(Copper, 2),
+                        new ItemAmount(Coal, 1)
+                    }),
                 new BuildingPlacementDefinition(
                     "smelter",
                     "제련소",
@@ -343,7 +349,12 @@ namespace Canel.Game.Prototype
                     SurfaceType.Land,
                     OnePort(
                         new GridPosition(0, 0),
-                        BuildingPortDirection.South)),
+                        BuildingPortDirection.South),
+                    new[]
+                    {
+                        new ItemAmount(Copper, 4),
+                        new ItemAmount(Coal, 2)
+                    }),
                 new BuildingPlacementDefinition(
                     "warehouse",
                     "창고",
@@ -353,7 +364,8 @@ namespace Canel.Game.Prototype
                     SurfaceType.Land,
                     OnePort(
                         new GridPosition(0, 0),
-                        BuildingPortDirection.South))
+                        BuildingPortDirection.South),
+                    new[] { new ItemAmount(RefinedCopper, 2) })
             };
         }
 

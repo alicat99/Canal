@@ -51,6 +51,19 @@ namespace Canel.Game.Commands
             if (!validation.Succeeded)
                 return validation;
 
+            foreach (var cost in definition.ConstructionCost)
+            {
+                if (state.PlayerInventory.GetQuantity(cost.ItemId) < cost.Amount)
+                {
+                    return new CommandResult(
+                        false,
+                        $"건설 자원 '{cost.ItemId}'이 부족합니다.");
+                }
+            }
+
+            foreach (var cost in definition.ConstructionCost)
+                state.PlayerInventory.Remove(cost.ItemId, cost.Amount);
+
             for (var y = 0; y < definition.GetHeight(rotation); y++)
             for (var x = 0; x < definition.GetWidth(rotation); x++)
             {

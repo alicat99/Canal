@@ -139,6 +139,9 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 인스턴스는 정의 ID Sprite를 대체 경로로 사용한다. `PlacedBuilding.Ports`는
 같은 건물 재고를 공유하며, `BuildBuildingCommand`는 항구 타일을 포함하는
 기존 호선에 빈 화물 규칙 호출을 즉시 등록한다.
+수출항의 재고는 `PrototypeWorld.PlayerInventory`와 같은 인스턴스이며, 채굴장,
+제련소와 창고의 데이터 기반 건설 비용도 이 재고에서 차감한다. 비용이
+부족하면 건설 Command가 실패하고 맵과 재고를 변경하지 않는다.
 
 ## 3. 코드 구조와 책임
 

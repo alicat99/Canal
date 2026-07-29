@@ -16,12 +16,15 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
   수로 조건이 잘못된 입력을 거부하는지 검증한다. 기존 호선 타일을 향해
   건설된 항구는 빈 화물 규칙을 가진 호출로 자동 등록되고 호선 진행 순서에
   맞게 정렬되는지도 함께 검증한다.
+- 건물 정의의 아이템별 건설 비용이 `GameState.PlayerInventory`에서 한 번만
+  차감되고, 한 품목이라도 부족하면 재고·맵·건물 목록이 전혀 변경되지 않는지
+  검증한다.
 
 건물 배치 정의는 Create 메뉴의 `Canel/Commands/Building Placement`으로 저작할
-수 있으며 표시 이름, 대분류, 크기, 허용 표면과 항구의 기준 셀·방향을 설정한
-뒤 `ToDefinition()`으로 `GameState`에 등록한다. 항구 방향은 건물 영역 바깥을
-향해야 한다. UI는 `GameState.BuildingDefinitions`의 읽기 전용 카탈로그를
-조회한다.
+수 있으며 표시 이름, 대분류, 크기, 허용 표면, 항구의 기준 셀·방향과 아이템별
+건설 비용을 설정한 뒤 `ToDefinition()`으로 `GameState`에 등록한다. 항구
+방향은 건물 영역 바깥을 향해야 한다. UI는
+`GameState.BuildingDefinitions`의 읽기 전용 카탈로그를 조회한다.
 
 ## 2. 기능 사용법
 
@@ -43,8 +46,9 @@ var result = application.Execute(
 - `SetRouteCommand`: 수로 위의 인접한 폐쇄 타일열을 생성하거나 갱신한다.
 - `CreateRouteCommand`: 새 폐쇄 호선과 경유 항구 호출을 원자적으로 등록한다.
 - `AssignVesselCommand`: 선박을 호선의 가장 가까운 타일 인덱스에 배정한다.
-- `BuildBuildingCommand`: 데이터 정의의 회전된 크기, 허용 표면과 고정 항구
-  방향에 따라 건설하고, 항구 타일을 지나는 기존 호선에 호출을 등록한다.
+- `BuildBuildingCommand`: 데이터 정의의 건설 비용을 플레이어 인벤토리에서
+  차감한 뒤 회전된 크기, 허용 표면과 고정 항구 방향에 따라 건설하고, 항구
+  타일을 지나는 기존 호선에 호출을 등록한다.
 - `SetCargoRulesCommand`: 호선과 항구 ID로 호출을 찾아 아이템별 적재·하역
   최소·최대량을 검증하고 교체한다.
 
@@ -58,11 +62,11 @@ var result = application.Execute(
 | `BuildingRotation.cs` | 건물의 90도 단위 회전 상태 |
 | `BuildingPortDirection.cs` | 건물 항구의 동서남북 방향과 격자 오프셋 변환 |
 | `BuildingPortDefinition.cs` | 건물 모양에 고정된 항구 기준 셀과 방향 |
-| `BuildingPlacementDefinition.cs` | 건물 표시 이름, 분류, 크기, 허용 표면과 항구 정의 |
-| `BuildingPlacementDefinitionAsset.cs` | 건물 배치 저작 에셋 |
+| `BuildingPlacementDefinition.cs` | 건물 표시 이름, 분류, 크기, 허용 표면, 항구와 아이템별 건설 비용 정의 |
+| `BuildingPlacementDefinitionAsset.cs` | 건설 비용을 포함하는 건물 배치 저작 에셋 |
 | `PlacedBuilding.cs` | 건설된 건물의 회전·재고와 고정 항구 인스턴스 상태 |
 | `BuildingPlacementValidator.cs` | 회전된 점유 영역과 항구 수역 연결 검증 |
-| `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의와 인스턴스 소유 |
+| `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의·인스턴스와 플레이어 인벤토리 소유 |
 | `GameApplication.cs` | UI와 디버그 도구의 단일 Command 실행 API |
 | `SetRouteCommand.cs` | 호선 검증·생성·수정 |
 | `CreateRouteCommand.cs` | 새 호선과 경유 항구 호출의 원자적 생성 |
@@ -74,3 +78,5 @@ var result = application.Execute(
 의존 방향은 `Commands → GridMap/Logistics/Production/Routes/Simulation`이다.
 건설된 건물의 모든 항구는 같은 건물 재고를 공유한다. 표현 계층은
 `GameApplication.Execute`만 호출하며 도메인 객체를 직접 수정하지 않는다.
+프로토타입에서는 수출항 건물 재고와 `GameState.PlayerInventory`가 같은
+`Inventory` 인스턴스다.

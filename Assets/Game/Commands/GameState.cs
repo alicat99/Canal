@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Canel.Game.GridMap;
 using Canel.Game.Logistics;
+using Canel.Game.Production;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
 
@@ -26,7 +27,24 @@ namespace Canel.Game.Commands
                 building_definitions,
                 routes,
                 vessels,
-                new RoutePortCall[0])
+                new RoutePortCall[0],
+                new Inventory(0))
+        {
+        }
+
+        public GameState(
+            GridMapState map,
+            IEnumerable<BuildingPlacementDefinition> building_definitions,
+            IEnumerable<RouteDefinition> routes,
+            IEnumerable<VesselState> vessels,
+            Inventory player_inventory)
+            : this(
+                map,
+                building_definitions,
+                routes,
+                vessels,
+                new RoutePortCall[0],
+                player_inventory)
         {
         }
 
@@ -36,8 +54,26 @@ namespace Canel.Game.Commands
             IEnumerable<RouteDefinition> routes,
             IEnumerable<VesselState> vessels,
             IEnumerable<RoutePortCall> port_calls)
+            : this(
+                map,
+                building_definitions,
+                routes,
+                vessels,
+                port_calls,
+                new Inventory(0))
+        {
+        }
+
+        public GameState(
+            GridMapState map,
+            IEnumerable<BuildingPlacementDefinition> building_definitions,
+            IEnumerable<RouteDefinition> routes,
+            IEnumerable<VesselState> vessels,
+            IEnumerable<RoutePortCall> port_calls,
+            Inventory player_inventory)
         {
             Map = map;
+            PlayerInventory = player_inventory;
 
             foreach (var definition in building_definitions)
                 this.building_definitions.Add(definition.Id, definition);
@@ -53,6 +89,7 @@ namespace Canel.Game.Commands
         }
 
         public GridMapState Map { get; }
+        public Inventory PlayerInventory { get; }
         public IReadOnlyCollection<BuildingPlacementDefinition> BuildingDefinitions =>
             building_definitions.Values;
         public IReadOnlyCollection<RouteDefinition> Routes => routes.Values;

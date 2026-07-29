@@ -34,6 +34,17 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(world.PortCalls.Count, Is.EqualTo(11));
             Assert.That(world.GameState.Ports, Has.Count.EqualTo(11));
             Assert.That(world.PortCalls[10].Port.DisplayName, Is.EqualTo("수출항"));
+            PlacedBuilding export_port = null;
+
+            foreach (var building in world.GameState.Buildings)
+            {
+                if (building.InstanceId == "export_port")
+                    export_port = building;
+            }
+
+            Assert.That(
+                export_port.Inventory,
+                Is.SameAs(world.PlayerInventory));
             var central_ports = new List<GridPosition>();
 
             foreach (var call in world.PortCalls)
@@ -608,6 +619,9 @@ namespace Canel.Game.Prototype.Tests
             var view = root.AddComponent<PrototypeWorldView>();
             view.Initialize(world);
             var initial_count = view.BuildingObjectCount;
+            world.PlayerInventory.Add(
+                new DefinitionId("refined_copper"),
+                2);
 
             var result = world.Application.Execute(
                 new BuildBuildingCommand(
@@ -617,6 +631,10 @@ namespace Canel.Game.Prototype.Tests
             view.RefreshBuildings();
 
             Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(
+                world.PlayerInventory.GetQuantity(
+                    new DefinitionId("refined_copper")),
+                Is.Zero);
             Assert.That(view.BuildingObjectCount, Is.EqualTo(initial_count + 2));
             Assert.That(world.PortCalls, Has.Count.EqualTo(12));
             Assert.That(

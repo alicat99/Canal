@@ -105,6 +105,89 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void BuildBuilding_ConsumesDataDrivenCostFromPlayerInventory()
+        {
+            var copper = new DefinitionId("copper_ore");
+            var coal = new DefinitionId("coal");
+            var player_inventory = new Inventory(20);
+            player_inventory.Add(copper, 5);
+            player_inventory.Add(coal, 3);
+            var map = new GridMapState(2, 2);
+            var warehouse = new BuildingPlacementDefinition(
+                "warehouse",
+                "창고",
+                BuildingCategory.Logistics,
+                1,
+                1,
+                SurfaceType.Land,
+                new BuildingPortDefinition[0],
+                new[]
+                {
+                    new ItemAmount(copper, 4),
+                    new ItemAmount(coal, 2)
+                });
+            var state = new GameState(
+                map,
+                new[] { warehouse },
+                new RouteDefinition[0],
+                new VesselState[0],
+                player_inventory);
+
+            var result = new GameApplication(state).Execute(
+                new BuildBuildingCommand(
+                    "warehouse-1",
+                    "warehouse",
+                    new GridPosition(0, 0)));
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(player_inventory.GetQuantity(copper), Is.EqualTo(1));
+            Assert.That(player_inventory.GetQuantity(coal), Is.EqualTo(1));
+            Assert.That(state.Buildings, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void BuildBuilding_RejectsInsufficientCostWithoutMutation()
+        {
+            var copper = new DefinitionId("copper_ore");
+            var coal = new DefinitionId("coal");
+            var player_inventory = new Inventory(20);
+            player_inventory.Add(copper, 5);
+            player_inventory.Add(coal, 1);
+            var map = new GridMapState(2, 2);
+            var warehouse = new BuildingPlacementDefinition(
+                "warehouse",
+                "창고",
+                BuildingCategory.Logistics,
+                1,
+                1,
+                SurfaceType.Land,
+                new BuildingPortDefinition[0],
+                new[]
+                {
+                    new ItemAmount(copper, 4),
+                    new ItemAmount(coal, 2)
+                });
+            var state = new GameState(
+                map,
+                new[] { warehouse },
+                new RouteDefinition[0],
+                new VesselState[0],
+                player_inventory);
+
+            var result = new GameApplication(state).Execute(
+                new BuildBuildingCommand(
+                    "warehouse-1",
+                    "warehouse",
+                    new GridPosition(0, 0)));
+
+            Assert.That(result.Succeeded, Is.False);
+            Assert.That(player_inventory.GetQuantity(copper), Is.EqualTo(5));
+            Assert.That(player_inventory.GetQuantity(coal), Is.EqualTo(1));
+            Assert.That(state.Buildings, Is.Empty);
+            Assert.That(map.GetBuilding(new GridPosition(0, 0)), Is.Null);
+        }
+
+        [Test]
         public void BuildBuilding_RotatesFootprintAndFixedPort()
         {
             var map = new GridMapState(3, 3);

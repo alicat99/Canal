@@ -38,6 +38,7 @@ namespace Canel.Game.Prototype
         public IReadOnlyList<RouteDefinition> Routes { get; }
         public IReadOnlyList<VesselState> Vessels { get; }
         public IReadOnlyList<ItemDefinition> Items { get; }
+        public Inventory PlayerInventory => GameState.PlayerInventory;
         public IReadOnlyList<RoutePortCall> PortCalls => GameState.PortCalls;
         public IReadOnlyList<ISimulationSystem> Systems { get; }
         public TrafficSystem Traffic { get; }
