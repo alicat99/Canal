@@ -119,6 +119,9 @@ namespace Canel.Game.PrototypeUI.Tests
                 RouteOverlayView.RouteAlpha,
                 Is.EqualTo(1f));
             Assert.That(
+                RouteOverlayView.UnselectedRouteBrightness,
+                Is.EqualTo(0.45f));
+            Assert.That(
                 RouteOverlayView.RouteSortingOrder,
                 Is.LessThan(PrototypeWorldView.VesselOutlineSortingOrder));
         }

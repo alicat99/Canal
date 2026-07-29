@@ -10,8 +10,11 @@ namespace Canel.Game.PrototypeUI
     public sealed class RouteOverlayView : MonoBehaviour
     {
         public const float RouteAlpha = 1f;
+        public const float UnselectedRouteBrightness = 0.45f;
         public const int RouteSortingOrder =
             PrototypeWorldView.VesselOutlineSortingOrder - 1;
+
+        static readonly int TintProperty = Shader.PropertyToID("_Color");
 
         [SerializeField] RectTransform overlay_root;
 
@@ -46,6 +49,7 @@ namespace Canel.Game.PrototypeUI
             };
 
             state.ModeChanged += OnModeChanged;
+            state.RouteSelected += OnRouteSelected;
             state.RoutesChanged += RebuildRoutes;
 
             RebuildRoutes();
@@ -58,6 +62,8 @@ namespace Canel.Game.PrototypeUI
 
             foreach (var route in world.GameState.Routes)
                 route_visuals.Add(CreateRoute(route));
+
+            OnRouteSelected(state.SelectedRoute);
         }
 
         public void SetDraft(IReadOnlyList<GridPosition> tiles)
@@ -83,6 +89,7 @@ namespace Canel.Game.PrototypeUI
             if (state != null)
             {
                 state.ModeChanged -= OnModeChanged;
+                state.RouteSelected -= OnRouteSelected;
                 state.RoutesChanged -= RebuildRoutes;
             }
 
@@ -109,6 +116,15 @@ namespace Canel.Game.PrototypeUI
             var route_mode = mode == PrototypeUiMode.Routes;
             overlay_root.gameObject.SetActive(route_mode);
             route_world_root.gameObject.SetActive(route_mode);
+        }
+
+        void OnRouteSelected(RouteDefinition route)
+        {
+            foreach (var visual in route_visuals)
+            {
+                visual.SetDimmed(
+                    route != null && !visual.Route.Id.Equals(route.Id));
+            }
         }
 
         RouteVisual CreateRoute(RouteDefinition route)
@@ -139,7 +155,7 @@ namespace Canel.Game.PrototypeUI
             renderer.sharedMaterial = route_material;
             renderer.sortingOrder = RouteSortingOrder;
 
-            return new RouteVisual(route_object, mesh);
+            return new RouteVisual(route_object, mesh, renderer, route);
         }
 
         DraftTile CreateDraftTile(
@@ -215,16 +231,39 @@ namespace Canel.Game.PrototypeUI
 
         sealed class RouteVisual
         {
+            readonly MaterialPropertyBlock properties = new();
+
             public RouteVisual(
                 GameObject game_object,
-                Mesh mesh)
+                Mesh mesh,
+                MeshRenderer renderer,
+                RouteDefinition route)
             {
                 GameObject = game_object;
                 Mesh = mesh;
+                Renderer = renderer;
+                Route = route;
             }
 
             public GameObject GameObject { get; }
             public Mesh Mesh { get; }
+            public MeshRenderer Renderer { get; }
+            public RouteDefinition Route { get; }
+
+            public void SetDimmed(bool dimmed)
+            {
+                var brightness =
+                    dimmed ? UnselectedRouteBrightness : 1f;
+                properties.Clear();
+                properties.SetColor(
+                    TintProperty,
+                    new Color(
+                        brightness,
+                        brightness,
+                        brightness,
+                        1f));
+                Renderer.SetPropertyBlock(properties);
+            }
         }
 
         sealed class DraftTile
