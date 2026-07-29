@@ -724,7 +724,10 @@ namespace Canel.Game.PrototypeUI
             }
 
             foreach (var marker in port_markers)
-                Destroy(marker.gameObject);
+            {
+                if (marker != null)
+                    Destroy(marker.gameObject);
+            }
 
             port_markers.Clear();
 
