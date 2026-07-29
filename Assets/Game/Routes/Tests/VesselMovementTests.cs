@@ -85,5 +85,84 @@ namespace Canel.Game.Routes.Tests
             Assert.That(vessel.TravelProgress, Is.Zero);
             Assert.That(vessel.Position, Is.EqualTo(new GridPosition(3, 0)));
         }
+
+        [Test]
+        public void RouteChange_FollowsOpenPathThenContinuesTargetRoute()
+        {
+            var original = new RouteDefinition(
+                "original",
+                "Original",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0)
+                });
+            var target = new RouteDefinition(
+                "target",
+                "Target",
+                new[]
+                {
+                    new GridPosition(2, 1),
+                    new GridPosition(3, 1)
+                });
+            var vessel = new VesselState(
+                "vessel-1",
+                new VesselDefinition("barge", 1f, 10),
+                original);
+            vessel.BeginRouteChange(
+                target,
+                0,
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0),
+                    new GridPosition(1, 1),
+                    new GridPosition(2, 1)
+                });
+
+            vessel.Advance();
+            vessel.Advance();
+            vessel.Advance();
+
+            Assert.That(vessel.Position, Is.EqualTo(new GridPosition(2, 1)));
+            Assert.That(vessel.IsChangingRoute, Is.False);
+            Assert.That(vessel.RouteIndex, Is.Zero);
+
+            vessel.Advance();
+
+            Assert.That(vessel.Position, Is.EqualTo(new GridPosition(3, 1)));
+        }
+
+        [Test]
+        public void UnreachableRoute_DoesNotAdvance()
+        {
+            var original = new RouteDefinition(
+                "original",
+                "Original",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0)
+                });
+            var target = new RouteDefinition(
+                "target",
+                "Target",
+                new[]
+                {
+                    new GridPosition(3, 0),
+                    new GridPosition(4, 0)
+                });
+            var vessel = new VesselState(
+                "vessel-1",
+                new VesselDefinition("barge", 1f, 10),
+                original);
+            vessel.SetRouteUnreachable(target);
+
+            var moved = vessel.Advance();
+
+            Assert.That(moved, Is.Zero);
+            Assert.That(vessel.Position, Is.EqualTo(new GridPosition(0, 0)));
+            Assert.That(vessel.TotalTravelDistance, Is.Zero);
+        }
     }
 }

@@ -71,10 +71,14 @@ namespace Canel.Game.Traffic
             foreach (var vessel in vessels)
             {
                 active_ids.Add(vessel.InstanceId);
-                statuses[vessel.InstanceId] = docking.IsDocked(vessel.InstanceId)
-                    ? TrafficStatus.Docked
-                    : TrafficStatus.Moving;
-                speed_multipliers[vessel.InstanceId] = 1f;
+                var route_unreachable = vessel.IsRouteUnreachable;
+                statuses[vessel.InstanceId] = route_unreachable
+                    ? TrafficStatus.RouteUnreachable
+                    : docking.IsDocked(vessel.InstanceId)
+                        ? TrafficStatus.Docked
+                        : TrafficStatus.Moving;
+                speed_multipliers[vessel.InstanceId] =
+                    route_unreachable ? 0f : 1f;
             }
 
             RemoveMissing(statuses, active_ids);
@@ -88,13 +92,17 @@ namespace Canel.Game.Traffic
             {
                 var first = vessels[first_index];
 
+                if (first.IsRouteUnreachable)
+                    continue;
+
                 for (var second_index = first_index + 1;
                      second_index < vessels.Count;
                      second_index++)
                 {
                     var second = vessels[second_index];
 
-                    if (!first.Position.Equals(second.NextPosition)
+                    if (second.IsRouteUnreachable
+                        || !first.Position.Equals(second.NextPosition)
                         || !first.NextPosition.Equals(second.Position))
                         continue;
 
@@ -110,9 +118,14 @@ namespace Canel.Game.Traffic
         {
             foreach (var rear in vessels)
             {
+                if (rear.IsRouteUnreachable)
+                    continue;
+
                 foreach (var front in vessels)
                 {
-                    if (rear == front || !IsFollowing(rear, front))
+                    if (rear == front
+                        || front.IsRouteUnreachable
+                        || !IsFollowing(rear, front))
                         continue;
 
                     var front_speed = front.Definition.TilesPerTick
@@ -134,7 +147,9 @@ namespace Canel.Game.Traffic
 
             foreach (var vessel in vessels)
             {
-                if (statuses[vessel.InstanceId] == TrafficStatus.Docked)
+                if (statuses[vessel.InstanceId] == TrafficStatus.Docked
+                    || statuses[vessel.InstanceId]
+                    == TrafficStatus.RouteUnreachable)
                     continue;
 
                 if (vessel.WillEnterNextTile(speed_multipliers[vessel.InstanceId]))
@@ -223,6 +238,8 @@ namespace Canel.Game.Traffic
             foreach (var vessel in vessels)
             {
                 if (statuses[vessel.InstanceId] == TrafficStatus.Docked
+                    || statuses[vessel.InstanceId]
+                    == TrafficStatus.RouteUnreachable
                     || denied.Contains(vessel.InstanceId))
                     continue;
 

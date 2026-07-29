@@ -241,6 +241,24 @@ namespace Canel.Game.Prototype.Tests
                 Is.EqualTo(Color.white));
         }
 
+        [Test]
+        public void UnreachableRoute_FlashesBetweenWhiteAndRed()
+        {
+            var red = VesselAppearance.ResolveFillColor(
+                TrafficStatus.RouteUnreachable,
+                0f);
+            var white = VesselAppearance.ResolveFillColor(
+                TrafficStatus.RouteUnreachable,
+                0.2f);
+
+            Assert.That(red, Is.Not.EqualTo(Color.white));
+            Assert.That(red, Is.Not.EqualTo(
+                VesselAppearance.ResolveFillColor(
+                    TrafficStatus.OpposingTraffic,
+                    0f)));
+            Assert.That(white, Is.EqualTo(Color.white));
+        }
+
         static VesselMotionPath StraightMotion(
             int interpolation_delay_intervals = 0)
         {

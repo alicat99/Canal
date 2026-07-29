@@ -15,6 +15,8 @@ EditMode에서 `Canel.Game.Logistics.Tests`를 실행한다.
   tick에 추가 하역하지 않는지 검증한다.
 - 호선 정의가 갱신되어 객체가 교체되어도 같은 정의 ID의 항구 호출을 계속
   서비스하는지 검증한다.
+- 선박이 새 호선까지 접근 경로를 이동 중인 동안에는 경로가 항구 타일을
+  지나더라도 적재·하역하지 않는지 검증한다.
 
 Scene은 필요하지 않다. 통합 실행에서는 `PortServiceSystem`을
 `TrafficSystem`보다 먼저 고정 tick 시스템 목록에 등록한다.
@@ -40,6 +42,8 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 `MinimumOnVessel`까지만 비운다. 공급·수요 또는 저장 공간이 부족해도 조건을
 맞출 때까지 기다리지 않는다. 정박은 한 tick만 유지되며, 선박이 항구 타일을
 떠났다가 다시 돌아와야 다음 서비스가 실행된다.
+새 호선 접근 중이거나 접근 불가로 정지한 선박은 목표 호선에 합류하기 전까지
+항구 서비스를 받지 않는다.
 
 `PortState.DisplayName`은 UI에 표시할 항구 이름이다. 화물 규칙 편집은
 `RoutePortCall.SetCargoRules`를 직접 호출하지 않고

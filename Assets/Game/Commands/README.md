@@ -26,6 +26,9 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 - 선박 추가가 선택 호선의 정확한 타일에서 이루어지고, 누적 구매 수에 따라
   정의된 비용이 증가하며, 점유 타일·자원 부족에서는 상태를 변경하지 않는지
   검증한다.
+- 선박 호선 변경은 현재 이동 구간을 보존한 뒤 연결된 일반 수로의 BFS 최단
+  경로로 새 호선의 비점유 타일까지 이동하며, 접근 불가능하면 순간이동하지
+  않고 정지 상태로 전환되는지 검증한다.
 
 건물 배치 정의는 Create 메뉴의 `Canel/Commands/Building Placement`으로 저작할
 수 있으며 표시 이름, 상세 설명, 대분류, 크기, 허용 표면, 항구의 기준
@@ -54,7 +57,9 @@ var result = application.Execute(
 
 - `SetRouteCommand`: 수로 위의 인접한 폐쇄 타일열을 생성하거나 갱신한다.
 - `CreateRouteCommand`: 새 폐쇄 호선과 경유 항구 호출을 원자적으로 등록한다.
-- `AssignVesselCommand`: 선박을 호선의 가장 가까운 타일 인덱스에 배정한다.
+- `AssignVesselCommand`: 선박을 새 호선에 배정하고 연결된 수로의 최단 접근
+  경로를 시작한다. 접근 경로가 없으면 새 호선 정보는 유지하되 선박을
+  정지시킨다.
 - `AddVesselCommand`: 선택 호선 타일에 구매 선박을 추가하고 플레이어
   인벤토리에서 현재 누적 구매 비용을 차감한다.
 - `VesselPurchaseDefinition`: 선박 종류, 기본 비용, 구매 1회당 추가 비용과
@@ -92,7 +97,8 @@ var result = application.Execute(
 | `GameApplication.cs` | UI와 디버그 도구의 단일 Command 실행 API |
 | `SetRouteCommand.cs` | 호선 검증·생성·수정 |
 | `CreateRouteCommand.cs` | 새 호선과 경유 항구 호출의 원자적 생성 |
-| `AssignVesselCommand.cs` | 가장 가까운 비점유 타일을 골라 선박 호선 배정 |
+| `VesselRoutePlanner.cs` | 새 호선의 비점유 타일까지 연결된 일반 수로 BFS 최단 경로 탐색 |
+| `AssignVesselCommand.cs` | 최단 접근 경로 또는 접근 불가 정지 상태로 선박 호선 배정 |
 | `BuildBuildingCommand.cs` | 건물 배치 검증, 점유와 기존 호선 항구 호출 반영 |
 | `SetCargoRulesCommand.cs` | 항구 화물 규칙 검증·교체 |
 | `Tests/GameCommandTests.cs` | 공개 Command 경로와 입력 검증 |

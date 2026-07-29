@@ -45,6 +45,9 @@ namespace Canel.Game.Logistics
                 return;
             }
 
+            if (!vessel.IsFollowingRoute)
+                return;
+
             if (serviced_visits.TryGetValue(
                     vessel.InstanceId,
                     out var serviced_visit))

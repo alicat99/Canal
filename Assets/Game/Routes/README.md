@@ -11,6 +11,8 @@ EditMode에서 `Canel.Game.Routes.Tests`를 실행한다.
   검증한다.
 - 연속 화면 보간에 사용하는 누적 이동 거리가 실제 승인 이동량과 일치하고,
   호선 재배정 시 초기화되는지 검증한다.
+- 열린 접근 경로를 끝까지 이동한 뒤 목표 호선의 지정 인덱스부터 순환하고,
+  접근 불가 상태에서는 위치와 누적 이동 거리를 유지하는지 검증한다.
 
 이 단계의 이동은 Scene 없이 검증한다. 교통 점유와 병목 속도는
 `Canel.Game.Traffic` 기능에서 이동 전에 계산한다.
@@ -29,6 +31,10 @@ var movement = new VesselMovementSystem(new[] { vessel });
 ```
 
 `VesselState.Position`과 `NextPosition`은 경로 인덱스에서 계산한다.
+호선 변경 중에는 `NavigationTiles`가 열린 접근 경로를 가리키며
+`IsChangingRoute`가 참이다. 마지막 접근 타일에 도착하면 같은 위치의 목표
+호선 인덱스로 전환된다. `IsRouteUnreachable`이 참이면 `Advance`는 이동하지
+않는다.
 `TotalTravelDistance`는 교통 시스템이 승인한 실제 이동량을 누적하며 Unity
 표현 계층이 고정 tick 사이를 보간할 때 사용한다. 화물은 생산 기능과 같은
 `Inventory`를 사용한다. Unity 저작 환경에서는
@@ -43,7 +49,7 @@ var movement = new VesselMovementSystem(new[] { vessel });
 | `RoutePath.cs` | 편도 타일열을 직선 왕복 경로로 변환 |
 | `RouteDefinition.cs` | 이름과 반복 가능한 순환 타일열 정의 |
 | `VesselDefinition.cs` | 선박 속도와 적재 용량 정의 |
-| `VesselState.cs` | 경로 인덱스, 구간·누적 이동 진행도와 화물 상태 소유 |
+| `VesselState.cs` | 배정 호선, 열린 접근 경로, 접근 불가 상태, 구간·누적 이동 진행도와 화물 상태 소유 |
 | `VesselMovementSystem.cs` | 등록된 선박의 고정 tick 이동 실행 |
 | `RouteDefinitionAsset.cs` | 호선 타일열 저작 에셋 |
 | `VesselDefinitionAsset.cs` | 선박 종류 저작 에셋 |

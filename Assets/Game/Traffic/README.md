@@ -11,6 +11,8 @@ EditMode에서 `Canel.Game.Traffic.Tests`를 실행한다.
 - 합류 타일의 승인 방향이 호출마다 라운드 로빈으로 교대하는지 검증한다.
 - 시스템 생성 뒤 목록에 추가한 선박도 다음 tick부터 이동·상태 계산에
   참여하고 제거된 선박의 정박·상태 기록이 정리되는지 검증한다.
+- 새 호선까지 연결 경로가 없는 선박이 `RouteUnreachable` 상태와 0배 속력으로
+  현재 타일 점유를 유지하는지 검증한다.
 
 Scene 없이 `GridMapState`, `VesselState`와 `TrafficSystem`만으로 실행한다. 매 tick
 뒤 `GridMapState.GetVessel`로 실제 점유 결과를 확인할 수 있다.
@@ -29,7 +31,8 @@ var clock = new SimulationClock(0.1f, new ISimulationSystem[] { traffic });
 
 선박이 항구 작업을 시작할 때 `DockingRegistry.Dock`을 호출하고 작업이 끝나면
 `Undock`한다. 화면 표시에서는 `TrafficSystem.GetStatus`와
-`GetSpeedMultiplier`를 사용한다.
+`GetSpeedMultiplier`를 사용한다. `RouteUnreachable`은 호선 접근 실패로
+정지한 상태이며 다른 선박에게는 현재 타일을 계속 점유한 것으로 처리된다.
 
 ## 3. 코드 구조와 책임
 

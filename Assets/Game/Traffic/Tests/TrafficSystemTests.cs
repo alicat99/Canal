@@ -136,6 +136,40 @@ namespace Canel.Game.Traffic.Tests
                 Is.EqualTo(TrafficStatus.Moving));
         }
 
+        [Test]
+        public void UnreachableRoute_KeepsOccupancyAndWarningStatus()
+        {
+            var map = WaterMap(4, 1);
+            var original = HorizontalLoop();
+            var target = new RouteDefinition(
+                "target",
+                "Target",
+                new[]
+                {
+                    new GridPosition(2, 0),
+                    new GridPosition(3, 0)
+                });
+            var vessel = Vessel("blocked", 1f, original);
+            vessel.SetRouteUnreachable(target);
+            var traffic = System(
+                map,
+                new DockingRegistry(),
+                vessel);
+
+            traffic.Tick(1);
+
+            Assert.That(vessel.Position, Is.EqualTo(new GridPosition(0, 0)));
+            Assert.That(
+                map.GetVessel(new GridPosition(0, 0)),
+                Is.EqualTo(vessel.InstanceId));
+            Assert.That(
+                traffic.GetStatus(vessel.InstanceId),
+                Is.EqualTo(TrafficStatus.RouteUnreachable));
+            Assert.That(
+                traffic.GetSpeedMultiplier(vessel.InstanceId),
+                Is.Zero);
+        }
+
         static TrafficSystem System(
             GridMapState map,
             DockingRegistry docking,

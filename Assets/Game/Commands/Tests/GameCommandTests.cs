@@ -104,6 +104,146 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void AssignVessel_UsesConnectedShortestCanalPath()
+        {
+            var map = new GridMapState(5, 3);
+            var expected_path = new[]
+            {
+                new GridPosition(0, 1),
+                new GridPosition(1, 1),
+                new GridPosition(1, 0),
+                new GridPosition(2, 0),
+                new GridPosition(3, 0),
+                new GridPosition(4, 0)
+            };
+
+            foreach (var tile in expected_path)
+                map.SetSurface(tile, SurfaceType.Water);
+
+            map.SetSurface(new GridPosition(0, 2), SurfaceType.Water);
+            map.SetSurface(new GridPosition(4, 1), SurfaceType.Water);
+            var original = Route(
+                "original",
+                new[]
+                {
+                    new GridPosition(0, 1),
+                    new GridPosition(0, 2)
+                });
+            var target = Route(
+                "target",
+                new[]
+                {
+                    new GridPosition(4, 0),
+                    new GridPosition(4, 1)
+                });
+            var vessel = new VesselState(
+                "vessel-1",
+                new VesselDefinition("barge", 1f, 10),
+                original);
+            var application = Application(
+                map,
+                new[] { original, target },
+                new[] { vessel });
+
+            var result = application.Execute(
+                new AssignVesselCommand("vessel-1", "target"));
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(vessel.Route, Is.SameAs(target));
+            Assert.That(vessel.Position, Is.EqualTo(new GridPosition(0, 1)));
+            Assert.That(vessel.IsChangingRoute, Is.True);
+            Assert.That(vessel.NavigationTiles, Is.EqualTo(expected_path));
+            Assert.That(vessel.RouteIndex, Is.Zero);
+        }
+
+        [Test]
+        public void AssignVessel_FinishesCurrentEdgeBeforeShortestPath()
+        {
+            var map = WaterMap(3, 2);
+            var original = Route(
+                "original",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0)
+                });
+            var target = Route(
+                "target",
+                new[]
+                {
+                    new GridPosition(2, 0),
+                    new GridPosition(2, 1)
+                });
+            var vessel = new VesselState(
+                "vessel-1",
+                new VesselDefinition("barge", 0.5f, 10),
+                original);
+            vessel.Advance();
+            var application = Application(
+                map,
+                new[] { original, target },
+                new[] { vessel });
+
+            var result = application.Execute(
+                new AssignVesselCommand("vessel-1", "target"));
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(vessel.TravelProgress, Is.EqualTo(0.5f));
+            Assert.That(
+                vessel.NavigationTiles,
+                Is.EqualTo(new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0),
+                    new GridPosition(2, 0)
+                }));
+        }
+
+        [Test]
+        public void AssignVessel_UnreachableRouteStopsWithoutTeleporting()
+        {
+            var map = new GridMapState(4, 1);
+            map.SetSurface(new GridPosition(0, 0), SurfaceType.Water);
+            map.SetSurface(new GridPosition(1, 0), SurfaceType.Water);
+            map.SetSurface(new GridPosition(3, 0), SurfaceType.Water);
+            var original = Route(
+                "original",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0)
+                });
+            var target = Route(
+                "target",
+                new[]
+                {
+                    new GridPosition(3, 0),
+                    new GridPosition(3, 0)
+                });
+            var vessel = new VesselState(
+                "vessel-1",
+                new VesselDefinition("barge", 1f, 10),
+                original);
+            map.SetVessel(vessel.Position, vessel.InstanceId);
+            var application = Application(
+                map,
+                new[] { original, target },
+                new[] { vessel });
+
+            var result = application.Execute(
+                new AssignVesselCommand("vessel-1", "target"));
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(result.Message, Does.Contain("정지"));
+            Assert.That(vessel.Route, Is.SameAs(target));
+            Assert.That(vessel.IsRouteUnreachable, Is.True);
+            Assert.That(vessel.Position, Is.EqualTo(new GridPosition(0, 0)));
+            Assert.That(
+                map.GetVessel(new GridPosition(0, 0)),
+                Is.EqualTo(vessel.InstanceId));
+        }
+
+        [Test]
         public void BuildBuilding_UsesDefinitionFootprintAndSurface()
         {
             var map = new GridMapState(3, 2);

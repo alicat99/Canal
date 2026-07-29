@@ -24,9 +24,13 @@ namespace Canel.Game.Prototype
             float travel_progress,
             float total_travel_distance,
             float corner_radius,
-            int interpolation_delay_intervals = 0)
+            int interpolation_delay_intervals = 0,
+            bool closed = true)
         {
-            route = new RoundedRoutePath(route_points, corner_radius);
+            route = new RoundedRoutePath(
+                route_points,
+                corner_radius,
+                closed);
             route_offset =
                 route.ToUniformDistance(route_index + travel_progress)
                 - total_travel_distance;

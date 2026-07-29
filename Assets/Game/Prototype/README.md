@@ -58,6 +58,9 @@ tick의 미래 이동 구간을 보간 버퍼로 유지해
 tick과 프레임 경계가 어긋나도 잠시 멈추지 않아야 한다. 왕복 경로 끝의 180도
 전환은 반환점 전후 `0.35 tile`에서 감속해 정지한 뒤 반대 방향으로 가속하며,
 정지 시점에 원호 없이 방향을 뒤집는다.
+선박의 호선을 바꾸면 현재 이동 중인 구간을 마친 뒤 일반 수로의 최단 경로를
+따라 새 호선에 합류한다. 연결된 접근 경로가 없으면 현재 타일에서 정지하고
+선체가 흰색과 붉은색으로 점멸해야 하며, 이 상태에서는 항구 작업도 하지 않는다.
 
 검증된 Game 뷰는
 `Validation/prototype-world-gameobjects.png`에 기록되어 있다. 문맥별 굴곡
@@ -140,6 +143,10 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 동일한 직선·원호 기하를 사용하기 위한 읽기 전용 공개 API다. 기본값은
 폐쇄 경로이며, 생성 중인 호선처럼 마지막 점을 시작점에 연결하지 않을 때는
 생성자의 `closed` 인수에 `false`를 전달한다.
+`PrototypeWorldView`는 `VesselState.NavigationRevision`이 바뀌면 배정 호선
+자체가 아니라 현재 `NavigationTiles`로 보간 경로를 다시 만든다. 따라서 열린
+호선 접근 경로에도 직선·원호 이동이 적용되고 합류 뒤에는 목표 호선 경로로
+전환된다.
 건설 Command가 성공한 뒤 `PrototypeWorldView.RefreshBuildings()`를 호출하면
 맵 점유 상태를 기준으로 건물 GameObject와 고정 항구 자식 마커를 다시
 생성한다. 건물 Sprite는 인스턴스 ID를 우선 조회하고, 플레이어가 건설한

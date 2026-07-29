@@ -194,5 +194,65 @@ namespace Canel.Game.Logistics.Tests
 
             Assert.That(vessel.Cargo.GetQuantity(Copper), Is.EqualTo(10));
         }
+
+        [Test]
+        public void PortService_SkipsPortsWhileVesselApproachesRoute()
+        {
+            var original = new RouteDefinition(
+                "original",
+                "Original",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0)
+                });
+            var target = new RouteDefinition(
+                "target",
+                "Target",
+                new[]
+                {
+                    new GridPosition(2, 0),
+                    new GridPosition(3, 0)
+                });
+            var vessel = new VesselState(
+                "vessel-1",
+                new VesselDefinition("barge", 1f, 10),
+                original);
+            vessel.BeginRouteChange(
+                target,
+                0,
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0),
+                    new GridPosition(2, 0)
+                });
+            var port_inventory = new Inventory(10);
+            port_inventory.Add(Copper, 5);
+            var service = new PortServiceSystem(
+                new[] { vessel },
+                new[]
+                {
+                    new RoutePortCall(
+                        target,
+                        new PortState(
+                            "port",
+                            new GridPosition(0, 0),
+                            port_inventory),
+                        new[]
+                        {
+                            new CargoRule(
+                                Copper,
+                                CargoOperation.Load,
+                                0,
+                                5)
+                        })
+                },
+                new DockingRegistry());
+
+            service.Tick(1);
+
+            Assert.That(vessel.Cargo.GetQuantity(Copper), Is.Zero);
+        }
     }
 }

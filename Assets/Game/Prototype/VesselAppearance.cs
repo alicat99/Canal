@@ -15,6 +15,8 @@ namespace Canel.Game.Prototype
 
         static readonly Color OpposingColor =
             new Color32(0xF2, 0x82, 0x3E, 0xFF);
+        static readonly Color RouteUnreachableColor =
+            new Color32(0xD9, 0x4C, 0x4C, 0xFF);
 
         static Sprite outline_sprite;
         static Sprite fill_sprite;
@@ -42,13 +44,16 @@ namespace Canel.Game.Prototype
             TrafficStatus status,
             float unscaled_time)
         {
-            if (status != TrafficStatus.OpposingTraffic)
+            if (status != TrafficStatus.OpposingTraffic
+                && status != TrafficStatus.RouteUnreachable)
                 return Color.white;
 
             var flash_phase = Mathf.FloorToInt(
                 unscaled_time * FlashCyclesPerSecond * 2f);
             return flash_phase % 2 == 0
-                ? OpposingColor
+                ? status == TrafficStatus.RouteUnreachable
+                    ? RouteUnreachableColor
+                    : OpposingColor
                 : Color.white;
         }
 
