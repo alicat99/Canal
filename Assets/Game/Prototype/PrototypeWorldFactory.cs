@@ -128,7 +128,11 @@ namespace Canel.Game.Prototype
                     "passing_demo",
                     "교행 실험선",
                     RoutePath.CreateRoundTrip(
-                        HorizontalTiles(12, 18, 9)))
+                        HorizontalTiles(12, 18, 9))),
+                new RouteDefinition(
+                    "mixed_overlap_demo",
+                    "중첩 혼합 검증선",
+                    MixedOverlapDemoTiles())
             };
         }
 
@@ -400,6 +404,37 @@ namespace Canel.Game.Prototype
                 tiles.Add(new GridPosition(x, 3));
 
             return tiles;
+        }
+
+        static IReadOnlyList<GridPosition> MixedOverlapDemoTiles()
+        {
+            return new[]
+            {
+                new GridPosition(11, 12),
+                new GridPosition(12, 12),
+                new GridPosition(13, 12),
+                new GridPosition(14, 12),
+                new GridPosition(14, 13),
+                new GridPosition(14, 14),
+                new GridPosition(14, 15),
+                new GridPosition(14, 16),
+                new GridPosition(15, 16),
+                new GridPosition(16, 16),
+                new GridPosition(17, 16),
+                new GridPosition(18, 16),
+                new GridPosition(19, 16),
+                new GridPosition(19, 15),
+                new GridPosition(19, 14),
+                new GridPosition(19, 13),
+                new GridPosition(19, 12),
+                new GridPosition(18, 12),
+                new GridPosition(17, 12),
+                new GridPosition(16, 12),
+                new GridPosition(15, 12),
+                new GridPosition(14, 12),
+                new GridPosition(13, 12),
+                new GridPosition(12, 12)
+            };
         }
 
         static void AddBuildingOccupancy(GridMapState map)

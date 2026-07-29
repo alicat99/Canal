@@ -24,7 +24,10 @@ namespace Canel.Game.Prototype.Tests
                 clock.Advance(1f);
             }
 
-            Assert.That(world.Routes.Count, Is.EqualTo(5));
+            Assert.That(world.Routes.Count, Is.EqualTo(6));
+            Assert.That(
+                world.Routes[5].Id.Value,
+                Is.EqualTo("mixed_overlap_demo"));
             Assert.That(world.Vessels.Count, Is.EqualTo(9));
             Assert.That(world.Items.Count, Is.EqualTo(3));
             Assert.That(world.PortCalls.Count, Is.EqualTo(11));
@@ -54,6 +57,8 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(map.IsNavigable(new GridPosition(13, 5)), Is.True);
             Assert.That(map.IsNavigable(new GridPosition(12, 9)), Is.True);
             Assert.That(map.IsNavigable(new GridPosition(18, 9)), Is.True);
+            Assert.That(map.IsNavigable(new GridPosition(11, 12)), Is.True);
+            Assert.That(map.IsNavigable(new GridPosition(19, 16)), Is.True);
             Assert.That(
                 map.GetResource(new GridPosition(0, 4)).Value.Value,
                 Is.EqualTo("copper_ore"));
@@ -85,7 +90,7 @@ namespace Canel.Game.Prototype.Tests
 
             Assert.That(view.SurfaceObjectCount, Is.EqualTo(2));
             Assert.That(view.LandObjectCount, Is.EqualTo(1));
-            Assert.That(view.WaterTileCount, Is.EqualTo(108));
+            Assert.That(view.WaterTileCount, Is.EqualTo(129));
             Assert.That(view.VesselObjectCount, Is.EqualTo(9));
             Assert.That(
                 root.GetComponentsInChildren<SpriteRenderer>().Length,

@@ -16,6 +16,7 @@ namespace Canel.Game.Prototype
             AddCopperBranches(map);
             AddCoalBranch(map);
             AddPassingDemoCanal(map);
+            AddMixedRouteDemoCanal(map);
             AddSeaAndExportPort(map);
             AddResourcesAndTerrain(map);
 
@@ -44,6 +45,14 @@ namespace Canel.Game.Prototype
         static void AddPassingDemoCanal(GridMapState map)
         {
             SetHorizontalWater(map, 12, 18, 9);
+        }
+
+        static void AddMixedRouteDemoCanal(GridMapState map)
+        {
+            SetHorizontalWater(map, 11, 19, 12);
+            SetHorizontalWater(map, 14, 19, 16);
+            SetVerticalWater(map, 12, 16, 14);
+            SetVerticalWater(map, 12, 16, 19);
         }
 
         static void AddSeaAndExportPort(GridMapState map)
