@@ -137,6 +137,7 @@ namespace Canel.Game.PrototypeUI
                 draft_color);
             draft_port_marker_mesh.name =
                 $"Draft Port Markers {route_id.Value}";
+            OnRouteSelected(state.SelectedRoute);
         }
 
         public void SetDraft(
@@ -178,8 +179,12 @@ namespace Canel.Game.PrototypeUI
 
         public void EndDraft()
         {
+            var was_drafting = has_draft;
             ClearDraft();
             has_draft = false;
+
+            if (was_drafting)
+                OnRouteSelected(state.SelectedRoute);
         }
 
         public void SetCreationGridVisible(bool visible)
@@ -229,18 +234,28 @@ namespace Canel.Game.PrototypeUI
             {
                 var selected = route != null
                     && visual.Route.Id.Equals(route.Id);
-                var brightness = route == null
+                var replaced_by_draft = has_draft
+                    && visual.Route.Id.Equals(draft_route_id);
+                var brightness = replaced_by_draft
+                    ? UnselectedRouteBrightness
+                    : route == null
                     ? IdleRouteBrightness
                     : selected
                         ? 1f
                         : UnselectedRouteBrightness;
                 visual.Renderer.sortingOrder = selected
+                    && !replaced_by_draft
                     ? SelectedRouteSortingOrder
                     : visual.NormalSortingOrder;
                 visual.SetBrightness(brightness);
             }
 
-            ShowPortMarkers(route);
+            ShowPortMarkers(
+                has_draft
+                    && route != null
+                    && route.Id.Equals(draft_route_id)
+                        ? null
+                        : route);
         }
 
         void BuildCreationGrid()

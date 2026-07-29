@@ -1880,19 +1880,6 @@ namespace Canel.Game.PrototypeUI.Editor
             add_vessel_rect.anchoredPosition =
                 new Vector2(-148f, -12f);
 
-            var reverse = CreateButton(
-                button_prefab,
-                panel.transform,
-                "Reverse",
-                "진행 방향 반전",
-                new Vector2(0f, -12f),
-                new Vector2(124f, 38f));
-            var reverse_rect = (RectTransform)reverse.transform;
-            reverse_rect.anchorMin = new Vector2(1f, 1f);
-            reverse_rect.anchorMax = new Vector2(1f, 1f);
-            reverse_rect.pivot = new Vector2(1f, 1f);
-            reverse_rect.anchoredPosition = new Vector2(-16f, -12f);
-
             var header_separator = CreateUiObject("Header Separator", panel.transform);
             var header_separator_image = header_separator.AddComponent<Image>();
             header_separator_image.color = PrototypeUiPalette.Line;
@@ -1936,7 +1923,6 @@ namespace Canel.Game.PrototypeUI.Editor
                 view,
                 "stop_prefab",
                 port_stop_prefab.GetComponent<PortStopButtonView>());
-            SetReference(view, "reverse_button", reverse);
             SetReference(view, "reset_route_button", reset_route);
             SetReference(view, "add_vessel_button", add_vessel);
             SetReference(view, "delete_route_button", delete_route);

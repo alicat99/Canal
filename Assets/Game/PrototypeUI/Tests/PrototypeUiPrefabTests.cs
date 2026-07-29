@@ -600,6 +600,7 @@ namespace Canel.Game.PrototypeUI.Tests
                 stop_panel.Find("Reset Route")
                     .GetComponent<UiButtonView>(),
                 Is.Not.Null);
+            Assert.That(stop_panel.Find("Reverse"), Is.Null);
             Assert.That(
                 hud.transform.Find("Vessel Route Modal")
                     .GetComponent<VesselRouteModalView>(),

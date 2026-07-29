@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Canel.Game.Commands;
-using Canel.Game.GridMap;
 using Canel.Game.Logistics;
 using Canel.Game.Prototype;
 using Canel.Game.Routes;
@@ -21,7 +20,6 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] UiAnimatedVisibility visibility;
         [SerializeField] RectTransform stops_root;
         [SerializeField] PortStopButtonView stop_prefab;
-        [SerializeField] UiButtonView reverse_button;
         [SerializeField] UiButtonView reset_route_button;
         [SerializeField] UiButtonView add_vessel_button;
         [SerializeField] UiButtonView delete_route_button;
@@ -41,7 +39,6 @@ namespace Canel.Game.PrototypeUI
         {
             world = prototype_world;
             state = ui_state;
-            reverse_button.Button.onClick.AddListener(ReverseRoute);
             reset_route_button.Button.onClick.AddListener(RequestResetRoute);
             add_vessel_button.Button.onClick.AddListener(RequestAddVessel);
             delete_route_button.Button.onClick.AddListener(DeleteRoute);
@@ -172,25 +169,6 @@ namespace Canel.Game.PrototypeUI
             }
 
             return count;
-        }
-
-        void ReverseRoute()
-        {
-            var route = state.SelectedRoute;
-            var reversed = new GridPosition[route.Tiles.Count];
-
-            for (var i = 0; i < route.Tiles.Count; i++)
-                reversed[i] = route.Tiles[route.Tiles.Count - 1 - i];
-
-            var result = world.Application.Execute(
-                new SetRouteCommand(
-                    route.Id.Value,
-                    route.DisplayName,
-                    reversed));
-            status.text = result.Message;
-
-            if (result.Succeeded)
-                state.NotifyRoutesChanged();
         }
 
         void RequestAddVessel()
