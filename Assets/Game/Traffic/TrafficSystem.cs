@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Canel.Game.GridMap;
 using Canel.Game.Routes;
@@ -8,6 +9,10 @@ namespace Canel.Game.Traffic
     public sealed class TrafficSystem : ISimulationSystem
     {
         const float OpposingSpeedMultiplier = 0.1f;
+        const float SpacingResponsePerTile = 0.025f;
+
+        public const float MinimumSpacingSpeedMultiplier = 0.92f;
+        public const float MaximumSpacingSpeedMultiplier = 1.08f;
 
         readonly GridMapState map;
         readonly IReadOnlyList<VesselState> vessels;
@@ -53,6 +58,7 @@ namespace Canel.Game.Traffic
         public void Tick(long tick)
         {
             ResetDecisions();
+            ApplyRouteSpacing();
             ApplyOpposingSlowdown();
             ApplyFollowingSpeed();
 
@@ -111,6 +117,29 @@ namespace Canel.Game.Traffic
                     statuses[first.InstanceId] = TrafficStatus.OpposingTraffic;
                     statuses[second.InstanceId] = TrafficStatus.OpposingTraffic;
                 }
+            }
+        }
+
+        void ApplyRouteSpacing()
+        {
+            foreach (var vessel in vessels)
+            {
+                if (!CanAdjustSpacing(vessel))
+                    continue;
+
+                var route_vessel_count = CountRouteVessels(vessel.Route.Id);
+
+                if (route_vessel_count < 2)
+                    continue;
+
+                var gap = FindForwardGap(vessel, vessel.Route.Id);
+                var target_gap = vessel.Route.Tiles.Count
+                    / (float)route_vessel_count;
+                var correction = Clamp(
+                    (gap - target_gap) * SpacingResponsePerTile,
+                    MinimumSpacingSpeedMultiplier - 1f,
+                    MaximumSpacingSpeedMultiplier - 1f);
+                speed_multipliers[vessel.InstanceId] = 1f + correction;
             }
         }
 
@@ -274,6 +303,64 @@ namespace Canel.Game.Traffic
             var front_y = front.NextPosition.Y - front.Position.Y;
 
             return rear_x == front_x && rear_y == front_y;
+        }
+
+        bool CanAdjustSpacing(VesselState vessel)
+        {
+            return vessel.IsFollowingRoute
+                && statuses[vessel.InstanceId] == TrafficStatus.Moving;
+        }
+
+        int CountRouteVessels(DefinitionId route_id)
+        {
+            var count = 0;
+
+            foreach (var vessel in vessels)
+            {
+                if (CanAdjustSpacing(vessel)
+                    && vessel.Route.Id.Equals(route_id))
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        float FindForwardGap(
+            VesselState rear,
+            DefinitionId route_id)
+        {
+            var route_length = rear.Route.Tiles.Count;
+            var rear_distance = rear.NavigationIndex + rear.TravelProgress;
+            var nearest_gap = (float)route_length;
+
+            foreach (var front in vessels)
+            {
+                if (front == rear
+                    || !CanAdjustSpacing(front)
+                    || !front.Route.Id.Equals(route_id))
+                {
+                    continue;
+                }
+
+                var front_distance = front.NavigationIndex
+                    + front.TravelProgress;
+                var gap = front_distance - rear_distance;
+
+                if (gap <= 0f)
+                    gap += route_length;
+
+                if (gap < nearest_gap)
+                    nearest_gap = gap;
+            }
+
+            return nearest_gap;
+        }
+
+        static float Clamp(float value, float minimum, float maximum)
+        {
+            return Math.Max(minimum, Math.Min(maximum, value));
         }
 
         static bool IsBlockedByVessel(

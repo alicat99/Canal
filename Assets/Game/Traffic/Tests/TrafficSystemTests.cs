@@ -46,6 +46,67 @@ namespace Canel.Game.Traffic.Tests
         }
 
         [Test]
+        public void SameRouteVessels_AdjustSpeedTowardEvenSpacing()
+        {
+            var map = WaterMap(8, 1);
+            var route = HorizontalLoop(8);
+            var first = Vessel("first", 0.25f, route, route_index: 0);
+            var second = Vessel("second", 0.25f, route, route_index: 2);
+            var third = Vessel("third", 0.25f, route, route_index: 5);
+            var traffic = System(
+                map,
+                new DockingRegistry(),
+                first,
+                second,
+                third);
+
+            traffic.Tick(1);
+
+            Assert.That(
+                traffic.GetSpeedMultiplier(first.InstanceId),
+                Is.LessThan(1f));
+            Assert.That(
+                traffic.GetSpeedMultiplier(second.InstanceId),
+                Is.GreaterThan(1f));
+            Assert.That(
+                traffic.GetSpeedMultiplier(third.InstanceId),
+                Is.GreaterThan(1f));
+        }
+
+        [Test]
+        public void SameRouteVessels_ConvergeWithoutLargeSpeedChanges()
+        {
+            var map = WaterMap(12, 1);
+            var route = HorizontalLoop(12);
+            var vessels = new[]
+            {
+                Vessel("first", 0.25f, route, route_index: 0),
+                Vessel("second", 0.25f, route, route_index: 3),
+                Vessel("third", 0.25f, route, route_index: 8)
+            };
+            var traffic = System(map, new DockingRegistry(), vessels);
+            var initial_error = MaximumGapError(vessels, route.Tiles.Count);
+
+            for (var tick = 1; tick <= 400; tick++)
+            {
+                traffic.Tick(tick);
+
+                foreach (var vessel in vessels)
+                {
+                    Assert.That(
+                        traffic.GetSpeedMultiplier(vessel.InstanceId),
+                        Is.InRange(
+                            TrafficSystem.MinimumSpacingSpeedMultiplier,
+                            TrafficSystem.MaximumSpacingSpeedMultiplier));
+                }
+            }
+
+            Assert.That(
+                MaximumGapError(vessels, route.Tiles.Count),
+                Is.LessThan(initial_error * 0.5f));
+        }
+
+        [Test]
         public void OppositeDirections_UseReducedSpeed()
         {
             var map = WaterMap(2, 1);
@@ -243,16 +304,46 @@ namespace Canel.Game.Traffic.Tests
 
         static RouteDefinition HorizontalLoop()
         {
-            return new RouteDefinition(
-                "loop",
-                "Loop",
-                new[]
-                {
-                    new GridPosition(0, 0),
-                    new GridPosition(1, 0),
-                    new GridPosition(2, 0),
-                    new GridPosition(3, 0)
-                });
+            return HorizontalLoop(4);
+        }
+
+        static RouteDefinition HorizontalLoop(int length)
+        {
+            var tiles = new GridPosition[length];
+
+            for (var index = 0; index < length; index++)
+                tiles[index] = new GridPosition(index, 0);
+
+            return new RouteDefinition("loop", "Loop", tiles);
+        }
+
+        static float MaximumGapError(
+            IReadOnlyList<VesselState> vessels,
+            int route_length)
+        {
+            var distances = new List<float>();
+
+            foreach (var vessel in vessels)
+                distances.Add(vessel.NavigationIndex + vessel.TravelProgress);
+
+            distances.Sort();
+            var target_gap = route_length / (float)vessels.Count;
+            var maximum_error = 0f;
+
+            for (var index = 0; index < distances.Count; index++)
+            {
+                var next = distances[(index + 1) % distances.Count];
+
+                if (index == distances.Count - 1)
+                    next += route_length;
+
+                maximum_error = global::System.Math.Max(
+                    maximum_error,
+                    global::System.Math.Abs(
+                        next - distances[index] - target_gap));
+            }
+
+            return maximum_error;
         }
 
         static GridMapState WaterMap(int width, int height)

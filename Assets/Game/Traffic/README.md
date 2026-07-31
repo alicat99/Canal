@@ -4,6 +4,11 @@
 
 EditMode에서 `Canel.Game.Traffic.Tests`를 실행한다.
 
+같은 호선의 선박 세 척을 불균등한 간격으로 배치하면 각 선박의 배율이
+`0.92..1.08` 안에서 조정되고, 400 tick 뒤 최대 간격 오차가 초기의 절반보다
+작아지는지 검증한다. 반복 타일은 물리 타일 좌표가 아니라 호선 타일열의 각
+순번을 별도 진행 위치로 취급한다.
+
 - 정박 선박이 움직이지 않고 해당 정박 타일로 진입하려는 선박을 막는지 검증한다.
 - 같은 방향의 빠른 뒤 선박이 느린 앞 선박 속도에 맞춰 추종하는지 검증한다.
 - 서로 반대 방향으로 같은 구간을 통과하는 선박이 0.1배 속도를 사용하는지
@@ -36,6 +41,10 @@ var clock = new SimulationClock(0.1f, new ISimulationSystem[] { traffic });
 `Undock`한다. 화면 표시에서는 `TrafficSystem.GetStatus`와
 `GetSpeedMultiplier`를 사용한다. `RouteUnreachable`은 호선 접근 실패로
 정지한 상태이며 다른 선박에게는 현재 타일을 계속 점유한 것으로 처리된다.
+같은 호선의 정상 운항 선박은 별도 설정 없이 목표 등간격을 향해 기본 속도의
+`MinimumSpacingSpeedMultiplier..MaximumSpacingSpeedMultiplier` 범위에서
+자동 조정된다. 정박과 호선 접근 중인 선박은 간격 계산에서 제외되며, 교행과
+점유 판정은 이 기본 보정보다 우선한다.
 
 ## 3. 코드 구조와 책임
 
@@ -44,7 +53,7 @@ var clock = new SimulationClock(0.1f, new ISimulationSystem[] { traffic });
 | `TrafficStatus.cs` | 이동, 추종, 감속과 대기 상태 구분 |
 | `DockingRegistry.cs` | 정박 선박과 정박 타일의 배타적 점유 상태 소유 및 제거된 선박 점유 정리 |
 | `MergeRoundRobin.cs` | 합류 타일별 마지막 승인 방향과 다음 방향 선택 |
-| `TrafficSystem.cs` | 동적 선박 목록의 추종·교행·합류·점유 결정을 계산하고 선박 이동 실행 |
+| `TrafficSystem.cs` | 동적 선박 목록의 호선 간격 보정·추종·교행·합류·점유 결정을 계산하고 선박 이동 실행 |
 | `Tests/TrafficSystemTests.cs` | 필수 교통 병목 규칙 검증 |
 
 의존 방향은 `Traffic → Routes/GridMap/Simulation`이다. 교통 상태는 선박이나
