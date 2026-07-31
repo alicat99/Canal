@@ -1,0 +1,19 @@
+{
+  "name": "Canel.Game.MapAuthoring.Editor",
+  "rootNamespace": "Canel.Game.MapAuthoring.Editor",
+  "references": [
+    "Canel.Game.GridMap",
+    "Canel.Game.MapAuthoring"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

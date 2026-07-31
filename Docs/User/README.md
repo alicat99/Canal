@@ -10,3 +10,11 @@
 접근 중인 상태와 교행·점유 규칙이 우선한다.
 
 - 상세: [선박 간격 자동 조절](선박%20간격%20자동%20조절.md)
+
+## 맵 편집
+
+`Assets/Game/MapAuthoring/PrototypeMapEditor.unity`에서 `Map Authoring Canvas`를
+선택하고 Brush를 고른 뒤 Scene 뷰에 왼쪽 클릭 또는 드래그한다. 저장된
+`PrototypeMapDefinition.asset`은 다음 Prototype Play부터 바로 적용된다.
+
+- 상세: [맵 편집과 적용](맵%20편집과%20적용.md)

@@ -1,0 +1,47 @@
+# 맵 저작
+
+## 1. 기능 검증 방법
+
+`Assets/Game/MapAuthoring/PrototypeMapEditor.unity`를 열고 `Map Authoring Canvas`
+오브젝트를 선택한다. Inspector에서 Brush를 `Water`, `Sea`, `Copper Ore`,
+`Export Port` 등으로 바꾼 뒤 Scene 뷰에서 왼쪽 클릭 또는 드래그한다. 타일 색과
+표식이 즉시 바뀌고 `PrototypeMapDefinition.asset`에 Undo 가능한 변경으로
+기록되어야 한다. 수출항은 Inspector의 방향으로 검은 방향점이 나타나며, 그
+방향의 수로와 다른 인접면의 바다가 모두 칠해지면 유효 안내가 표시된다.
+
+에셋을 저장하고 `Assets/Game/Prototype/Prototype.unity`를 Play하면 새 표면,
+자원, 장애물, 수출항 위치와 방향이 그대로 사용되어야 한다. 자동 검증은
+EditMode의 `Canel.Game.MapAuthoring.Tests`와 `Canel.Game.Prototype.Tests`를
+실행한다.
+
+## 2. 기능 사용법
+
+런타임에서는 Resources의 `PrototypeMapDefinition`을 읽는
+`PrototypeMapFactory.Create()`를 사용한다. 다른 맵을 직접 구성할 때는 에셋의
+`CreateMapState()`를 호출한다.
+
+```csharp
+var definition = Resources.Load<MapDefinitionAsset>(
+    MapDefinitionAsset.DefaultResourcePath);
+var map = definition.CreateMapState();
+var export_port = definition.ExportPortPosition;
+var docking_tile = definition.ExportPortDockingTile;
+```
+
+Scene 편집 상세 절차는 `Docs/User/맵 편집과 적용.md`를 참고한다.
+
+## 3. 코드 구조와 책임
+
+| 파일 | 책임 |
+|---|---|
+| `MapDefinitionAsset.cs` | 맵 크기, 평면 타일 데이터, 수출항 위치·방향을 직렬화하고 `GridMapState`로 변환 |
+| `MapDirection.cs` | 수출항의 네 방향과 격자 오프셋 변환 |
+| `MapAuthoringBrush.cs` | Scene 페인팅 도구 종류 |
+| `MapAuthoringCanvas.cs` | 편집 Scene의 브러시 적용과 맵 Gizmo 표시 |
+| `Editor/MapAuthoringCanvasEditor.cs` | Scene 뷰 마우스 드래그, Undo와 유효성 안내 |
+| `Tests/MapDefinitionAssetTests.cs` | 타일 변환, 크기 변경 보존과 수출항·바다 경계 검증 |
+
+의존 방향은 `MapAuthoring → GridMap/Simulation`, `Prototype → MapAuthoring`이다.
+Editor 어셈블리만 `UnityEditor`에 의존하며 런타임 변환에는 편집 API가 들어가지
+않는다. 시작 건물과 호선은 현재 프로토타입 콘텐츠이므로 맵을 크게 바꾼 뒤에는
+Play Mode에서 호선 경로를 새 수로에 맞게 재설정해야 한다.

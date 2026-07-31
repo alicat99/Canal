@@ -1,0 +1,2613 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe4a7d42015985846b928ae3f4015167, type: 3}
+  m_Name: PrototypeMapDefinition
+  m_EditorClassIdentifier: Canel.Game.MapAuthoring::Canel.Game.MapAuthoring.MapDefinitionAsset
+  width: 36
+  height: 24
+  export_port_position: {x: 7, y: 2}
+  export_port_direction: 1
+  tile_width: 36
+  tile_height: 24
+  tiles:
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 2
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: copper_ore
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: rock
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: coal
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: copper_ore
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: rock
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: rock
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: rock
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: copper_ore
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: coal
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: rock
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 1
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 
+  - surface: 0
+    resource_id: 
+    terrain_id: 

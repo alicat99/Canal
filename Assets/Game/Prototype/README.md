@@ -11,7 +11,8 @@
 - `Main Camera`의 `PrototypeMapCameraController`
 - `SimulationSettings` 에셋이 연결된 `SimulationRunner`
 
-Game 뷰에는 36×24 고정 맵이 실제 `GameObject`로 표시된다. 남쪽 두 행은
+Game 뷰에는 기본 `PrototypeMapDefinition`의 36×24 맵이 실제 `GameObject`로
+표시된다. 남쪽 두 행은
 넓은 바다이고 수출항은 바다와 내륙 수로 사이에 놓인다. 육지, 수로, 바다,
 자원, 지형, 건물과 선박이 서로 다른 색과 크기로 구분되어야 한다. 육지의
 기본 색은 `#9CD77E`다. 구리와
@@ -100,8 +101,11 @@ var clock = new SimulationClock(0.1f, world.Systems);
 clock.Advance(frame_seconds);
 ```
 
-프로토타입의 고정 위상만 필요하면 `PrototypeMapFactory.Create()`를 사용한다.
-반환한 맵은 호출자마다 독립된 상태다.
+프로토타입의 현재 저작 맵이 필요하면 `PrototypeMapFactory.Create()`를 사용한다.
+이 메서드는 Resources의 `PrototypeMapDefinition`을 매번 독립된
+`GridMapState`로 변환한다. 표면·자원·장애물과 수출항 위치·방향은
+`Assets/Game/MapAuthoring/PrototypeMapEditor.unity`에서 마우스로 편집한다.
+자세한 절차는 `Docs/User/맵 편집과 적용.md`에 있다.
 
 `PrototypeWorld`에서 맵, 아이템 표시 정의, 호선, 선박, 호선별 항구 호출,
 교통 상태, 수출 상태, `GameApplication`을 읽을 수 있다. 상태 변경은
@@ -173,7 +177,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 | 파일 | 책임 |
 |---|---|
 | `PrototypeWorld.cs` | 통합 시뮬레이션의 공개 상태, 표시 정의·항구 호출과 시스템 묶음 |
-| `PrototypeMapFactory.cs` | 최소 재미 검증용 고정 맵 위상 구성 |
+| `PrototypeMapFactory.cs` | 저작된 기본 맵 에셋을 런타임 맵과 수출항 배치 정보로 변환 |
 | `PrototypeWorldFactory.cs` | 고정 맵 콘텐츠, 생산·호선·창고·수출 구성 연결 |
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
 | `PrototypeWorldView.cs` | 맵·자원·건물 Sprite와 동적으로 갱신되는 SortingGroup 단위 선박 이동 경로를 실제 GameObject로 표현 |

@@ -1,0 +1,23 @@
+{
+  "name": "Canel.Game.MapAuthoring.Tests",
+  "rootNamespace": "Canel.Game.MapAuthoring.Tests",
+  "references": [
+    "Canel.Game.GridMap",
+    "Canel.Game.MapAuthoring",
+    "Canel.Game.Simulation"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

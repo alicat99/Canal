@@ -1,0 +1,17 @@
+{
+  "name": "Canel.Game.MapAuthoring",
+  "rootNamespace": "Canel.Game.MapAuthoring",
+  "references": [
+    "Canel.Game.GridMap",
+    "Canel.Game.Simulation"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -6,6 +6,7 @@
     "Canel.Game.Exports",
     "Canel.Game.GridMap",
     "Canel.Game.Logistics",
+    "Canel.Game.MapAuthoring",
     "Canel.Game.Production",
     "Canel.Game.Prototype",
     "Canel.Game.Routes",

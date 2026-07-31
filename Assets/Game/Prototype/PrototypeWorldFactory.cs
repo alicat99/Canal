@@ -33,7 +33,9 @@ namespace Canel.Game.Prototype
             var initial_buildings = CreateInitialBuildingPlacements(
                 production_buildings,
                 warehouses,
-                export_inventory);
+                export_inventory,
+                PrototypeMapFactory.ExportPortPosition,
+                PrototypeMapFactory.ExportPortDirection);
             var game_state = new GameState(
                 map,
                 building_definitions,
@@ -51,7 +53,8 @@ namespace Canel.Game.Prototype
 
             foreach (var port_call in CreatePortCalls(
                          initial_buildings,
-                         routes))
+                         routes,
+                         PrototypeMapFactory.ExportPortDockingTile))
             {
                 game_state.AddPortCall(port_call);
             }
@@ -185,7 +188,8 @@ namespace Canel.Game.Prototype
 
         static IReadOnlyList<RoutePortCall> CreatePortCalls(
             IReadOnlyList<PlacedBuilding> buildings,
-            IReadOnlyList<RouteDefinition> routes)
+            IReadOnlyList<RouteDefinition> routes,
+            GridPosition export_port_tile)
         {
             var branch_load = new[]
             {
@@ -290,7 +294,7 @@ namespace Canel.Game.Prototype
                     FindPort(
                         buildings,
                         "export_port",
-                        new GridPosition(7, 3)),
+                        export_port_tile),
                     new[]
                     {
                         new CargoRule(Copper, CargoOperation.Unload, 0, 6),
@@ -421,7 +425,9 @@ namespace Canel.Game.Prototype
             CreateInitialBuildingPlacements(
                 IReadOnlyList<ProductionBuilding> production,
                 IReadOnlyList<WarehouseState> warehouses,
-                Inventory export_inventory)
+                Inventory export_inventory,
+                GridPosition export_port_position,
+                BuildingPortDirection export_port_direction)
         {
             var mine = new BuildingPlacementDefinition(
                 "mine",
@@ -460,7 +466,7 @@ namespace Canel.Game.Prototype
                 SurfaceType.Land,
                 OnePort(
                     new GridPosition(0, 0),
-                    BuildingPortDirection.North));
+                    export_port_direction));
 
             return new[]
             {
@@ -517,7 +523,7 @@ namespace Canel.Game.Prototype
                     "export_port",
                     "수출항",
                     export_port,
-                    new GridPosition(7, 2),
+                    export_port_position,
                     BuildingRotation.Degrees0,
                     export_inventory)
             };
