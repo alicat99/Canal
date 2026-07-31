@@ -29,7 +29,8 @@ namespace Canel.Game.Prototype
             var vessels = new List<VesselState>();
             var building_definitions = CreateBuildingDefinitions();
             var docking = new DockingRegistry();
-            var export_inventory = new Inventory(2000);
+            var campaign = CreateCampaign();
+            var export_inventory = CreateInitialInventory(campaign);
             var game_state = new GameState(
                 map,
                 building_definitions,
@@ -53,7 +54,7 @@ namespace Canel.Game.Prototype
                 game_state.Vessels,
                 docking,
                 new MergeRoundRobin());
-            var exports = new ExportSystem(CreateCampaign(), export_inventory);
+            var exports = new ExportSystem(campaign, export_inventory);
             var systems = new ISimulationSystem[]
             {
                 production,
@@ -69,6 +70,17 @@ namespace Canel.Game.Prototype
                 exports,
                 game_state,
                 new GameApplication(game_state));
+        }
+
+        static Inventory CreateInitialInventory(
+            ExportCampaignDefinition campaign)
+        {
+            var inventory = new Inventory(2000);
+
+            foreach (var item in campaign.InitialInventory)
+                inventory.Add(item.ItemId, item.Amount);
+
+            return inventory;
         }
 
         static PlacedBuilding CreateExportPort(Inventory inventory)

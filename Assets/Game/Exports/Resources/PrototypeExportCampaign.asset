@@ -17,3 +17,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b6c058743cc2c6e47b34e71192583f75, type: 2}
   - {fileID: 11400000, guid: 4d249c769d86e0c4b839d2eb92836c00, type: 2}
   - {fileID: 11400000, guid: 70235999a8b34af42b5283a7da48023e, type: 2}
+  initial_inventory:
+  - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
+    amount: 0
+  - item: {fileID: 11400000, guid: 55c0934dc3eda834889fa83870b12d3a, type: 2}
+    amount: 0
+  - item: {fileID: 11400000, guid: a840d51d869e7f24db5eb0b11633b65f, type: 2}
+    amount: 0

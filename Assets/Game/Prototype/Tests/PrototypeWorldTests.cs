@@ -83,6 +83,25 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(campaign.Orders[0].Requirements.Count, Is.EqualTo(1));
             Assert.That(campaign.Orders[1].Id.Value, Is.EqualTo("first_refined"));
             Assert.That(campaign.Orders[2].Id.Value, Is.EqualTo("scaled_refined"));
+            Assert.That(campaign.InitialInventory.Count, Is.EqualTo(3));
+            Assert.That(
+                campaign.InitialInventory[0].ItemId.Value,
+                Is.EqualTo("copper_ore"));
+            Assert.That(
+                campaign.InitialInventory[1].ItemId.Value,
+                Is.EqualTo("coal"));
+            Assert.That(
+                campaign.InitialInventory[2].ItemId.Value,
+                Is.EqualTo("refined_copper"));
+
+            var world = PrototypeWorldFactory.Create();
+
+            foreach (var initial_item in campaign.InitialInventory)
+            {
+                Assert.That(
+                    world.PlayerInventory.GetQuantity(initial_item.ItemId),
+                    Is.EqualTo(initial_item.Amount));
+            }
         }
 
         [Test]

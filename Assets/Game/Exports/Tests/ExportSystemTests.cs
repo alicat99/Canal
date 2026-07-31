@@ -10,6 +10,24 @@ namespace Canel.Game.Exports.Tests
         static readonly DefinitionId RefinedCopper = new DefinitionId("refined_copper");
 
         [Test]
+        public void Campaign_ExposesDataDrivenInitialInventory()
+        {
+            var initial_inventory = new[]
+            {
+                new ItemAmount(Copper, 12),
+                new ItemAmount(RefinedCopper, 3)
+            };
+            var campaign = new ExportCampaignDefinition(
+                "prototype",
+                new ExportOrderDefinition[0],
+                initial_inventory);
+
+            Assert.That(campaign.InitialInventory, Is.SameAs(initial_inventory));
+            Assert.That(campaign.InitialInventory[0].ItemId, Is.EqualTo(Copper));
+            Assert.That(campaign.InitialInventory[0].Amount, Is.EqualTo(12));
+        }
+
+        [Test]
         public void ManualExport_ConsumesAllRequirementsAndSucceeds()
         {
             var inventory = new Inventory(100);

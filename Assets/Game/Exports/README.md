@@ -14,6 +14,8 @@ EditMode에서 `Canel.Game.Exports.Tests`를 실행한다.
   진행하는지 검증한다.
 - UI용 주문명, 전체 주문 수와 현재 수출항 재고를 읽어도 재고가 변경되지 않는지
   검증한다.
+- Campaign 에셋의 초기 재고 아이템과 수량이 런타임 정의로 변환되고 Prototype
+  수출항의 플레이어 인벤토리에 그대로 들어가는지 검증한다.
 
 Scene은 필요하지 않다. `ExportSystem`을 생산·항구·교통 시스템 뒤에 등록하면
 해당 tick에 수출항에 도착한 재고까지 주문 판정에 사용한다.
@@ -40,6 +42,11 @@ Unity 저작 환경에서는 `Canel/Exports/Order` 에셋을 만든 뒤
 `TryExportCurrentOrder()`를 호출한다. 요구량을 충족해도 이 호출 전에는 재고를
 소비하지 않으며, 제한 시간이 0이 되면 시스템이 같은 수출 처리를 자동 실행한다.
 
+Campaign 에셋의 `Initial Inventory`에는 아이템 에셋과 시작 수량을 지정한다.
+Prototype은 Play 시작 시 이 목록을 수출항과 플레이어가 공유하는 인벤토리에
+한 번 추가한다. 수량 `0`도 허용하므로 기본 품목 슬롯을 유지한 채 실제 시작
+수량만 Inspector에서 조정할 수 있다.
+
 프로토타입은 Resources의 `PrototypeExportCampaign`을 직접 읽는다. 기본 에셋은
 `Assets/Game/Exports/Resources/PrototypeExportCampaign.asset`이고, 참조하는 주문
 에셋의 요구 아이템·수량·제한 tick과 Campaign의 Orders 배열 순서를 Inspector에서
@@ -51,11 +58,11 @@ Unity 저작 환경에서는 `Canel/Exports/Order` 에셋을 만든 뒤
 | 파일 | 책임 |
 |---|---|
 | `ExportOrderDefinition.cs` | 표시 이름, 제한 시간과 아이템 요구량 정의 |
-| `ExportCampaignDefinition.cs` | 단계별 수출 주문 순서 정의 |
+| `ExportCampaignDefinition.cs` | 단계별 수출 주문 순서와 초기 플레이어 재고 정의 |
 | `ExportCampaignStatus.cs` | 진행, 성공과 실패 상태 |
 | `ExportSystem.cs` | 수동 수출 요청, 제한시간 자동 수출, 재고 차감과 단계 진행 |
 | `ExportOrderDefinitionAsset.cs` | 수출 주문 저작 에셋 |
-| `ExportCampaignDefinitionAsset.cs` | 수출 캠페인 저작 에셋 |
+| `ExportCampaignDefinitionAsset.cs` | 수출 캠페인 순서와 아이템별 초기 재고 저작 에셋 |
 | `Tests/ExportSystemTests.cs` | 완료, 부분 재고, 실패와 수요 증가 검증 |
 
 의존 방향은 `Exports → Production/Simulation`이다. 수출항은 별도 아이템

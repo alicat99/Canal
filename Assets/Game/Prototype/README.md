@@ -160,7 +160,9 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 수출 요구량을 채운 재고도 `ExportSystem.TryExportCurrentOrder()`를 호출하기
 전까지 플레이어 인벤토리에 남는다. 제한시간이 0이 되면 충족된 주문은 자동
 수출하고, 부족한 주문은 실패한다. 프로토타입 주문 순서와 각 요구량·제한시간은
-Resources의 `PrototypeExportCampaign`과 참조 주문 에셋에서 저작한다.
+Resources의 `PrototypeExportCampaign`과 참조 주문 에셋에서 저작한다. 같은
+Campaign 에셋의 `Initial Inventory`는 Play 시작 시 수출항과 플레이어가 공유하는
+인벤토리에 들어갈 아이템과 수량을 정의한다.
 
 ## 3. 코드 구조와 책임
 
