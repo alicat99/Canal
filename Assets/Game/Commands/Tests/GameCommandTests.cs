@@ -718,6 +718,63 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void BuildBuilding_AllowsUnconnectedPortsWhenOneFacesWater()
+        {
+            var map = new GridMapState(3, 3);
+            map.SetSurface(new GridPosition(2, 1), SurfaceType.Water);
+            map.SetSurface(new GridPosition(2, 2), SurfaceType.Water);
+            var route = Route(
+                "east-route",
+                new[]
+                {
+                    new GridPosition(2, 1),
+                    new GridPosition(2, 2)
+                });
+            var origin = new GridPosition(1, 1);
+            var warehouse = new BuildingPlacementDefinition(
+                "warehouse",
+                "창고",
+                BuildingCategory.Logistics,
+                1,
+                1,
+                SurfaceType.Land,
+                new[]
+                {
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.North),
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.East),
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.South),
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.West)
+                });
+            var state = new GameState(
+                map,
+                new[] { warehouse },
+                new[] { route },
+                new VesselState[0]);
+
+            var result = new GameApplication(state).Execute(
+                new BuildBuildingCommand(
+                    "warehouse-1",
+                    "warehouse",
+                    origin));
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(state.Buildings, Has.Count.EqualTo(1));
+            Assert.That(state.Ports, Has.Count.EqualTo(4));
+            Assert.That(state.PortCalls, Has.Count.EqualTo(1));
+            Assert.That(
+                state.PortCalls[0].Port.DockingTile,
+                Is.EqualTo(new GridPosition(2, 1)));
+        }
+
+        [Test]
         public void BuildBuilding_RejectsDockingTileUsedByAnotherPort()
         {
             var map = new GridMapState(3, 3);

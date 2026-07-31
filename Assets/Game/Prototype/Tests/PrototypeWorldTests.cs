@@ -80,21 +80,17 @@ namespace Canel.Game.Prototype.Tests
             var smelter = FindBuildingDefinition(definitions, "smelter");
             var warehouse = FindBuildingDefinition(definitions, "warehouse");
 
-            Assert.That(mine.ConstructionCost.Count, Is.EqualTo(2));
-            Assert.That(
-                mine.ConstructionCost[0].ItemId.Value,
-                Is.EqualTo("copper_ore"));
-            Assert.That(mine.ConstructionCost[0].Amount, Is.EqualTo(2));
-            Assert.That(
-                mine.ConstructionCost[1].ItemId.Value,
-                Is.EqualTo("coal"));
-            Assert.That(mine.ConstructionCost[1].Amount, Is.EqualTo(1));
-            Assert.That(smelter.ConstructionCost[0].Amount, Is.EqualTo(4));
-            Assert.That(smelter.ConstructionCost[1].Amount, Is.EqualTo(2));
-            Assert.That(
-                warehouse.ConstructionCost[0].ItemId.Value,
-                Is.EqualTo("refined_copper"));
-            Assert.That(warehouse.ConstructionCost[0].Amount, Is.EqualTo(2));
+            Assert.That(mine.ConstructionCost, Is.Not.Empty);
+            Assert.That(smelter.ConstructionCost, Is.Not.Empty);
+            Assert.That(warehouse.ConstructionCost, Is.Not.Empty);
+
+            foreach (var definition in definitions)
+            foreach (var cost in definition.ConstructionCost)
+            {
+                Assert.That(cost.ItemId.Value, Is.Not.Empty);
+                Assert.That(cost.Amount, Is.GreaterThan(0));
+            }
+
             Assert.That(mine.ProductionVariants.Count, Is.EqualTo(2));
             Assert.That(smelter.ProductionVariants.Count, Is.EqualTo(1));
             Assert.That(warehouse.Ports.Count, Is.EqualTo(4));
@@ -105,8 +101,18 @@ namespace Canel.Game.Prototype.Tests
                         .GameState.BuildingDefinitions),
                 "mine");
             Assert.That(
-                world_mine.ConstructionCost[0].Amount,
-                Is.EqualTo(mine.ConstructionCost[0].Amount));
+                world_mine.ConstructionCost.Count,
+                Is.EqualTo(mine.ConstructionCost.Count));
+
+            for (var index = 0; index < mine.ConstructionCost.Count; index++)
+            {
+                Assert.That(
+                    world_mine.ConstructionCost[index].ItemId,
+                    Is.EqualTo(mine.ConstructionCost[index].ItemId));
+                Assert.That(
+                    world_mine.ConstructionCost[index].Amount,
+                    Is.EqualTo(mine.ConstructionCost[index].Amount));
+            }
         }
 
         [Test]

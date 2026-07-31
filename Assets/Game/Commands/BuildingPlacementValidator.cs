@@ -46,6 +46,7 @@ namespace Canel.Game.Commands
             }
 
             var port_tiles = new HashSet<GridPosition>();
+            var connected_port_count = 0;
 
             foreach (var port in definition.Ports)
             {
@@ -62,13 +63,9 @@ namespace Canel.Game.Commands
 
                 var surface = map.GetSurface(port_tile);
 
-                if (surface != SurfaceType.Water
-                    && surface != SurfaceType.Sea)
-                {
-                    return new CommandResult(
-                        false,
-                        $"{port_tile} 방향에 연결 가능한 수역이 없습니다.");
-                }
+                if (surface == SurfaceType.Water
+                    || surface == SurfaceType.Sea)
+                    connected_port_count++;
 
                 foreach (var existing_port in existing_ports)
                 {
@@ -79,6 +76,13 @@ namespace Canel.Game.Commands
                         false,
                         $"{port_tile}은 다른 항구가 사용 중입니다.");
                 }
+            }
+
+            if (definition.Ports.Count > 0 && connected_port_count == 0)
+            {
+                return new CommandResult(
+                    false,
+                    "건물의 항구 중 하나 이상이 연결 가능한 수역을 향해야 합니다.");
             }
 
             return new CommandResult(true, string.Empty);
