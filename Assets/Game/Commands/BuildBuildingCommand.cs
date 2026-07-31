@@ -47,7 +47,8 @@ namespace Canel.Game.Commands
                 state.Map,
                 definition,
                 origin,
-                rotation);
+                rotation,
+                state.Ports);
 
             if (!validation.Succeeded)
                 return validation;

@@ -718,6 +718,60 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void BuildBuilding_RejectsDockingTileUsedByAnotherPort()
+        {
+            var map = new GridMapState(3, 3);
+            map.SetSurface(new GridPosition(1, 1), SurfaceType.Water);
+            var existing_definition = new BuildingPlacementDefinition(
+                "east_port",
+                "동쪽 항구",
+                BuildingCategory.Logistics,
+                1,
+                1,
+                SurfaceType.Land,
+                new[]
+                {
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.East)
+                });
+            var candidate_definition = new BuildingPlacementDefinition(
+                "west_port",
+                "서쪽 항구",
+                BuildingCategory.Logistics,
+                1,
+                1,
+                SurfaceType.Land,
+                new[]
+                {
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.West)
+                });
+            var state = new GameState(
+                map,
+                new[] { existing_definition, candidate_definition },
+                new RouteDefinition[0],
+                new VesselState[0]);
+            state.AddBuilding(
+                new PlacedBuilding(
+                    "existing",
+                    existing_definition,
+                    new GridPosition(0, 1)));
+
+            var result = new GameApplication(state).Execute(
+                new BuildBuildingCommand(
+                    "candidate",
+                    "west_port",
+                    new GridPosition(2, 1)));
+
+            Assert.That(result.Succeeded, Is.False);
+            Assert.That(result.Message, Does.Contain("다른 항구"));
+            Assert.That(state.Buildings, Has.Count.EqualTo(1));
+            Assert.That(map.GetBuilding(new GridPosition(2, 1)), Is.Null);
+        }
+
+        [Test]
         public void GameState_ExposesBuildingCatalogMetadata()
         {
             var mine = new BuildingPlacementDefinition(

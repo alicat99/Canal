@@ -118,7 +118,7 @@ namespace Canel.Game.Prototype
                 CreateWarehouse(
                     "copper-warehouse-a",
                     "구리 창고 A",
-                    new GridPosition(3, 5)),
+                    new GridPosition(3, 3)),
                 CreateWarehouse(
                     "copper-warehouse-b",
                     "구리 창고 B",
@@ -257,7 +257,7 @@ namespace Canel.Game.Prototype
                     FindPort(
                         buildings,
                         "copper-warehouse-a",
-                        new GridPosition(4, 5)),
+                        new GridPosition(4, 3)),
                     loop_load_copper),
                 new RoutePortCall(
                     routes[3],
@@ -386,7 +386,7 @@ namespace Canel.Game.Prototype
                     "제련소",
                     "구리 원석과 석탄을 소비해 제련 구리를 생산합니다.",
                     BuildingCategory.Production,
-                    2,
+                    1,
                     1,
                     SurfaceType.Land,
                     OnePort(
@@ -408,12 +408,10 @@ namespace Canel.Game.Prototype
                     "창고",
                     "운송 화물을 보관해 호선 사이의 환적 거점을 구성합니다.",
                     BuildingCategory.Logistics,
-                    2,
+                    1,
                     1,
                     SurfaceType.Land,
-                    OnePort(
-                        new GridPosition(0, 0),
-                        BuildingPortDirection.South),
+                    FourPorts(),
                     new[] { new ItemAmount(RefinedCopper, 2) },
                     1000)
             };
@@ -439,7 +437,7 @@ namespace Canel.Game.Prototype
                 "smelter",
                 "제련소",
                 BuildingCategory.Production,
-                2,
+                1,
                 1,
                 SurfaceType.Land,
                 OnePort(
@@ -452,15 +450,7 @@ namespace Canel.Game.Prototype
                 1,
                 1,
                 SurfaceType.Land,
-                new[]
-                {
-                    new BuildingPortDefinition(
-                        new GridPosition(0, 0),
-                        BuildingPortDirection.South),
-                    new BuildingPortDefinition(
-                        new GridPosition(0, 0),
-                        BuildingPortDirection.East)
-                });
+                FourPorts());
             var export_port = new BuildingPlacementDefinition(
                 "export_port",
                 "수출항",
@@ -506,7 +496,7 @@ namespace Canel.Game.Prototype
                     "copper-warehouse-a",
                     "구리 창고 A",
                     warehouse,
-                    new GridPosition(3, 5),
+                    new GridPosition(3, 3),
                     BuildingRotation.Degrees0,
                     warehouses[0].Inventory),
                 new PlacedBuilding(
@@ -540,6 +530,19 @@ namespace Canel.Game.Prototype
             return new[]
             {
                 new BuildingPortDefinition(cell_offset, direction)
+            };
+        }
+
+        static IReadOnlyList<BuildingPortDefinition> FourPorts()
+        {
+            var cell = new GridPosition(0, 0);
+
+            return new[]
+            {
+                new BuildingPortDefinition(cell, BuildingPortDirection.North),
+                new BuildingPortDefinition(cell, BuildingPortDirection.East),
+                new BuildingPortDefinition(cell, BuildingPortDirection.South),
+                new BuildingPortDefinition(cell, BuildingPortDirection.West)
             };
         }
 
@@ -714,8 +717,7 @@ namespace Canel.Game.Prototype
             map.SetBuilding(new GridPosition(0, 6), "copper-mine-b");
             map.SetBuilding(new GridPosition(14, 5), "coal-mine");
             map.SetBuilding(new GridPosition(7, 8), "smelter");
-            map.SetBuilding(new GridPosition(8, 8), "smelter");
-            map.SetBuilding(new GridPosition(3, 5), "copper-warehouse-a");
+            map.SetBuilding(new GridPosition(3, 3), "copper-warehouse-a");
             map.SetBuilding(new GridPosition(3, 7), "copper-warehouse-b");
             map.SetBuilding(new GridPosition(11, 6), "coal-warehouse");
         }

@@ -33,7 +33,7 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(world.Vessels.Count, Is.EqualTo(9));
             Assert.That(world.Items.Count, Is.EqualTo(3));
             Assert.That(world.PortCalls.Count, Is.EqualTo(11));
-            Assert.That(world.GameState.Ports, Has.Count.EqualTo(11));
+            Assert.That(world.GameState.Ports, Has.Count.EqualTo(17));
             Assert.That(world.PortCalls[10].Port.DisplayName, Is.EqualTo("수출항"));
             PlacedBuilding export_port = null;
 
@@ -58,7 +58,7 @@ namespace Canel.Game.Prototype.Tests
                 central_ports,
                 Is.EqualTo(new[]
                 {
-                    new GridPosition(4, 5),
+                    new GridPosition(4, 3),
                     new GridPosition(4, 7),
                     new GridPosition(7, 7),
                     new GridPosition(10, 6),
@@ -144,7 +144,7 @@ namespace Canel.Game.Prototype.Tests
 
             Assert.That(view.SurfaceObjectCount, Is.EqualTo(2));
             Assert.That(view.LandObjectCount, Is.EqualTo(1));
-            Assert.That(view.WaterTileCount, Is.EqualTo(225));
+            Assert.That(view.WaterTileCount, Is.EqualTo(231));
             Assert.That(view.VesselObjectCount, Is.EqualTo(9));
             Assert.That(
                 root.GetComponentsInChildren<SpriteRenderer>().Length,
@@ -422,7 +422,7 @@ namespace Canel.Game.Prototype.Tests
                     4f)));
             Assert.That(
                 warehouse_renderers,
-                Has.Exactly(2)
+                Has.Exactly(4)
                     .Matches<SpriteRenderer>(renderer =>
                         renderer.name.StartsWith("Port ")));
 
@@ -635,6 +635,12 @@ namespace Canel.Game.Prototype.Tests
             world.PlayerInventory.Add(
                 new DefinitionId("refined_copper"),
                 2);
+            world.Map.SetSurface(
+                new GridPosition(15, 14),
+                SurfaceType.Water);
+            world.Map.SetSurface(
+                new GridPosition(16, 13),
+                SurfaceType.Water);
 
             var result = world.Application.Execute(
                 new BuildBuildingCommand(
@@ -648,14 +654,17 @@ namespace Canel.Game.Prototype.Tests
                 world.PlayerInventory.GetQuantity(
                     new DefinitionId("refined_copper")),
                 Is.Zero);
-            Assert.That(view.BuildingObjectCount, Is.EqualTo(initial_count + 2));
-            Assert.That(world.PortCalls, Has.Count.EqualTo(12));
+            Assert.That(view.BuildingObjectCount, Is.EqualTo(initial_count + 1));
+            Assert.That(world.PortCalls, Has.Count.EqualTo(13));
             Assert.That(
                 world.PortCalls[11].Port.DockingTile,
-                Is.EqualTo(new GridPosition(15, 12)));
+                Is.EqualTo(new GridPosition(14, 13)));
             Assert.That(
                 world.PortCalls[11].Route.Id.Value,
                 Is.EqualTo("mixed_overlap_demo"));
+            Assert.That(
+                world.PortCalls[12].Port.DockingTile,
+                Is.EqualTo(new GridPosition(15, 12)));
 
             Object.DestroyImmediate(root);
         }

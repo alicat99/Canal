@@ -20,7 +20,8 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 - 건물 크기·회전·표면·점유 조건과 고정 항구가 수역을 향하는지, 호선의
   수로 조건이 잘못된 입력을 거부하는지 검증한다. 기존 호선 타일을 향해
   건설된 항구는 빈 화물 규칙을 가진 호출로 자동 등록되고 호선 진행 순서에
-  맞게 정렬되는지도 함께 검증한다.
+  맞게 정렬되는지도 함께 검증한다. 새 항구의 정박 타일을 기존 항구가 이미
+  사용 중이면 건설을 거부해 한 수로 타일을 둘 이상의 항구가 공유하지 않는다.
 - 건물 정의의 아이템별 건설 비용이 `GameState.PlayerInventory`에서 한 번만
   차감되고, 한 품목이라도 부족하면 재고·맵·건물 목록이 전혀 변경되지 않는지
   검증한다.
@@ -81,7 +82,8 @@ var result = application.Execute(
 - `BuildBuildingCommand`: 데이터 정의의 건설 비용을 플레이어 인벤토리에서
   차감한 뒤 회전된 크기, 허용 표면과 고정 항구 방향에 따라 건설하고, 항구
   타일을 지나는 기존 호선에 호출을 등록한다. 생산 변형이 있으면 배치 자원에
-  맞는 `ProductionBuilding`을 만들고 라이브 생산 목록에도 등록한다.
+  맞는 `ProductionBuilding`을 만들고 라이브 생산 목록에도 등록한다. 기존
+  항구와 같은 정박 타일을 사용하는 배치는 비용 차감 전에 거부한다.
 - `SetCargoRulesCommand`: 호선과 항구 ID로 호출을 찾아 아이템별 적재·하역
   최소·최대량을 검증하고 교체한다.
 
@@ -99,11 +101,11 @@ var result = application.Execute(
 | `BuildingPlacementDefinition.cs` | 건물 표시 이름, 설명, 분류, 크기, 허용 표면, 항구, 재고, 건설 비용과 생산 변형 정의 |
 | `BuildingPlacementDefinitionAsset.cs` | 배치·비용·재고·생산 변형을 포함하는 건물 저작 에셋 |
 | `PlacedBuilding.cs` | 건설된 건물의 회전·재고와 고정 항구 인스턴스 상태 |
-| `BuildingPlacementValidator.cs` | 회전된 점유 영역과 항구 수역 연결 검증 |
+| `BuildingPlacementValidator.cs` | 회전된 점유 영역, 항구 수역 연결과 정박 타일 독점 검증 |
 | `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의·인스턴스, 동적 생산 목록과 플레이어 인벤토리 소유 |
 | `VesselPurchaseDefinition.cs` | 구매 선박과 누적 구매 횟수별 자원 비용 정의 |
 | `AddVesselCommand.cs` | 호선 타일 점유·가격을 검증하고 선박 추가 |
-| `DestroyVesselCommand.cs` | 선박 점유·상태 제거와 재건조 대기 시작 |
+| `DestroyVesselCommand.cs` | 환불 없이 선박 점유와 상태 제거 |
 | `DeleteRouteCommand.cs` | 배정 선박을 검증한 뒤 호선과 항구 호출 제거 |
 | `GameApplication.cs` | UI와 디버그 도구의 단일 Command 실행 API |
 | `SetRouteCommand.cs` | 호선 검증·생성·수정 |

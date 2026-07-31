@@ -23,6 +23,7 @@ namespace Canel.Game.Prototype
             AddMixedRouteDemoCanal(map);
             AddRouteCreationTestBasin(map);
             AddSeaAndExportPort(map);
+            AddWarehouseDockingWater(map);
             AddResourcesAndTerrain(map);
 
             return map;
@@ -84,6 +85,13 @@ namespace Canel.Game.Prototype
             map.SetBuilding(new GridPosition(7, 2), "export_port");
         }
 
+        static void AddWarehouseDockingWater(GridMapState map)
+        {
+            SetCardinalWater(map, new GridPosition(3, 3));
+            SetCardinalWater(map, new GridPosition(3, 7));
+            SetCardinalWater(map, new GridPosition(11, 6));
+        }
+
         static void AddResourcesAndTerrain(GridMapState map)
         {
             map.SetResource(new GridPosition(0, 4), new DefinitionId("copper_ore"));
@@ -108,6 +116,14 @@ namespace Canel.Game.Prototype
         {
             for (var y = first_y; y <= last_y; y++)
                 map.SetSurface(new GridPosition(x, y), SurfaceType.Water);
+        }
+
+        static void SetCardinalWater(GridMapState map, GridPosition center)
+        {
+            map.SetSurface(new GridPosition(center.X, center.Y + 1), SurfaceType.Water);
+            map.SetSurface(new GridPosition(center.X + 1, center.Y), SurfaceType.Water);
+            map.SetSurface(new GridPosition(center.X, center.Y - 1), SurfaceType.Water);
+            map.SetSurface(new GridPosition(center.X - 1, center.Y), SurfaceType.Water);
         }
     }
 }

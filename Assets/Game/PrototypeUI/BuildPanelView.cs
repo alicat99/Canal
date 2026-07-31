@@ -77,7 +77,8 @@ namespace Canel.Game.PrototypeUI
                 world.Map,
                 definition,
                 tile,
-                Rotation);
+                Rotation,
+                world.GameState.Ports);
             ghost.Show(
                 definition,
                 tile,

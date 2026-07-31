@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Canel.Game.GridMap;
+using Canel.Game.Logistics;
 
 namespace Canel.Game.Commands
 {
@@ -9,6 +11,21 @@ namespace Canel.Game.Commands
             BuildingPlacementDefinition definition,
             GridPosition origin,
             BuildingRotation rotation)
+        {
+            return Validate(
+                map,
+                definition,
+                origin,
+                rotation,
+                new PortState[0]);
+        }
+
+        public static CommandResult Validate(
+            GridMapState map,
+            BuildingPlacementDefinition definition,
+            GridPosition origin,
+            BuildingRotation rotation,
+            IEnumerable<PortState> existing_ports)
         {
             var width = definition.GetWidth(rotation);
             var height = definition.GetHeight(rotation);
@@ -28,12 +45,17 @@ namespace Canel.Game.Commands
                     return new CommandResult(false, $"{tile}이 이미 점유되어 있습니다.");
             }
 
+            var port_tiles = new HashSet<GridPosition>();
+
             foreach (var port in definition.Ports)
             {
                 var port_tile = definition.GetPortTile(
                     origin,
                     port,
                     rotation);
+
+                if (!port_tiles.Add(port_tile))
+                    return new CommandResult(false, "항구 위치가 서로 겹칩니다.");
 
                 if (!Contains(map, port_tile))
                     return new CommandResult(false, "항구가 맵을 벗어납니다.");
@@ -46,6 +68,16 @@ namespace Canel.Game.Commands
                     return new CommandResult(
                         false,
                         $"{port_tile} 방향에 연결 가능한 수역이 없습니다.");
+                }
+
+                foreach (var existing_port in existing_ports)
+                {
+                    if (!existing_port.DockingTile.Equals(port_tile))
+                        continue;
+
+                    return new CommandResult(
+                        false,
+                        $"{port_tile}은 다른 항구가 사용 중입니다.");
                 }
             }
 
