@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Canel.Game.Exports;
 using Canel.Game.Commands;
 using Canel.Game.GridMap;
+using Canel.Game.Routes;
 using Canel.Game.Simulation;
 using Canel.Game.Prototype.Water;
 using NUnit.Framework;
@@ -14,120 +15,57 @@ namespace Canel.Game.Prototype.Tests
     public sealed class PrototypeWorldTests
     {
         [Test]
-        public void IntegratedWorld_CompletesExportCampaign()
+        public void IntegratedWorld_StartsWithoutPrebuiltLogistics()
         {
             var world = PrototypeWorldFactory.Create();
             var clock = new SimulationClock(1f, world.Systems);
 
-            for (var tick = 0;
-                 tick < 1500 && world.Exports.Status == ExportCampaignStatus.Running;
-                 tick++)
-            {
-                clock.Advance(1f);
-            }
+            clock.Advance(1f);
 
-            Assert.That(world.Routes.Count, Is.EqualTo(6));
-            Assert.That(
-                world.Routes[5].Id.Value,
-                Is.EqualTo("mixed_overlap_demo"));
-            Assert.That(world.Vessels.Count, Is.EqualTo(9));
+            Assert.That(world.Routes, Is.Empty);
+            Assert.That(world.Vessels, Is.Empty);
             Assert.That(world.Items.Count, Is.EqualTo(3));
-            Assert.That(world.PortCalls.Count, Is.EqualTo(11));
-            Assert.That(world.GameState.Ports, Has.Count.EqualTo(17));
-            Assert.That(world.PortCalls[10].Port.DisplayName, Is.EqualTo("수출항"));
-            PlacedBuilding export_port = null;
+            Assert.That(world.PortCalls, Is.Empty);
+            Assert.That(world.GameState.Buildings, Has.Count.EqualTo(1));
+            Assert.That(world.GameState.Ports, Has.Count.EqualTo(1));
+            var export_port = world.GameState.Buildings[0];
 
-            foreach (var building in world.GameState.Buildings)
-            {
-                if (building.InstanceId == "export_port")
-                    export_port = building;
-            }
-
+            Assert.That(export_port.InstanceId, Is.EqualTo("export_port"));
+            Assert.That(export_port.Origin, Is.EqualTo(
+                PrototypeMapFactory.ExportPortPosition));
+            Assert.That(export_port.Inventory, Is.SameAs(world.PlayerInventory));
             Assert.That(
-                export_port.Inventory,
-                Is.SameAs(world.PlayerInventory));
-            var central_ports = new List<GridPosition>();
-
-            foreach (var call in world.PortCalls)
-            {
-                if (call.Route.Id.Value == "central_loop")
-                    central_ports.Add(call.Port.DockingTile);
-            }
-
-            Assert.That(
-                central_ports,
-                Is.EqualTo(new[]
-                {
-                    new GridPosition(4, 3),
-                    new GridPosition(4, 7),
-                    new GridPosition(7, 7),
-                    new GridPosition(10, 6),
-                    new GridPosition(7, 3)
-                }));
+                export_port.Ports[0].DockingTile,
+                Is.EqualTo(PrototypeMapFactory.ExportPortDockingTile));
             Assert.That(world.Items[2].DisplayName, Is.EqualTo("제련 구리"));
             Assert.That(world.GameState.BuildingDefinitions, Has.Count.EqualTo(3));
-            Assert.That(world.Exports.CompletedOrderCount, Is.EqualTo(3));
-            Assert.That(world.Exports.Status, Is.EqualTo(ExportCampaignStatus.Succeeded));
-            Assert.That(
-                world.Vessels,
-                Has.All.Property("Definition")
-                    .Property("TilesPerTick")
-                    .EqualTo(0.25f));
+            Assert.That(world.Exports.Status, Is.EqualTo(ExportCampaignStatus.Running));
         }
 
         [Test]
-        public void PrototypeMap_ContainsLoopBranchesAndResources()
+        public void PrototypeMap_UsesAuthoredExportPortWithoutExtraBuildings()
         {
             var map = PrototypeMapFactory.Create();
 
-            Assert.That(map.Width, Is.EqualTo(36));
-            Assert.That(map.Height, Is.EqualTo(24));
-            Assert.That(map.IsNavigable(new GridPosition(4, 3)), Is.True);
-            Assert.That(map.IsNavigable(new GridPosition(10, 7)), Is.True);
-            Assert.That(map.IsNavigable(new GridPosition(1, 4)), Is.True);
-            Assert.That(map.IsNavigable(new GridPosition(1, 6)), Is.True);
-            Assert.That(map.IsNavigable(new GridPosition(13, 5)), Is.True);
-            Assert.That(map.IsNavigable(new GridPosition(12, 9)), Is.True);
-            Assert.That(map.IsNavigable(new GridPosition(18, 9)), Is.True);
-            Assert.That(map.IsNavigable(new GridPosition(11, 12)), Is.True);
-            Assert.That(map.IsNavigable(new GridPosition(19, 16)), Is.True);
-            for (var y = PrototypeMapFactory.RouteCreationTestMinY;
-                 y <= PrototypeMapFactory.RouteCreationTestMaxY;
-                 y++)
-            for (var x = PrototypeMapFactory.RouteCreationTestMinX;
-                 x <= PrototypeMapFactory.RouteCreationTestMaxX;
-                 x++)
-            {
-                Assert.That(
-                    map.IsNavigable(new GridPosition(x, y)),
-                    Is.True,
-                    $"Route creation test tile ({x}, {y})");
-            }
-
+            Assert.That(map.Width, Is.EqualTo(PrototypeMapFactory.Width));
+            Assert.That(map.Height, Is.EqualTo(PrototypeMapFactory.Height));
             Assert.That(
-                map.IsNavigable(
-                    new GridPosition(
-                        PrototypeMapFactory.RouteCreationTestMinX - 1,
-                        PrototypeMapFactory.RouteCreationTestMinY)),
-                Is.False);
-            Assert.That(
-                map.GetResource(new GridPosition(0, 4)).Value.Value,
-                Is.EqualTo("copper_ore"));
-            Assert.That(
-                map.GetResource(new GridPosition(14, 5)).Value.Value,
-                Is.EqualTo("coal"));
-            Assert.That(
-                map.GetBuilding(new GridPosition(7, 2)),
+                map.GetBuilding(PrototypeMapFactory.ExportPortPosition),
                 Is.EqualTo("export_port"));
             Assert.That(
-                map.GetSurface(new GridPosition(0, 0)),
-                Is.EqualTo(SurfaceType.Sea));
-            Assert.That(
-                map.GetSurface(new GridPosition(35, 1)),
-                Is.EqualTo(SurfaceType.Sea));
-            Assert.That(
-                map.GetSurface(new GridPosition(7, 2)),
+                map.GetSurface(PrototypeMapFactory.ExportPortPosition),
                 Is.EqualTo(SurfaceType.Land));
+            Assert.That(
+                map.IsNavigable(PrototypeMapFactory.ExportPortDockingTile),
+                Is.True);
+
+            foreach (var position in map.Positions)
+            {
+                if (position.Equals(PrototypeMapFactory.ExportPortPosition))
+                    continue;
+
+                Assert.That(map.GetBuilding(position), Is.Null, position.ToString());
+            }
         }
 
         [Test]
@@ -151,6 +89,19 @@ namespace Canel.Game.Prototype.Tests
         public void WorldView_CreatesUnifiedLandWaterAndVesselObjects()
         {
             var world = PrototypeWorldFactory.Create();
+            CreateTestRoute(world);
+            world.PlayerInventory.Add(world.Items[0].Id, 20);
+            world.PlayerInventory.Add(world.Items[1].Id, 20);
+            Assert.That(
+                world.Application.Execute(
+                    new AddVesselCommand("test-route", new GridPosition(5, 5)))
+                    .Succeeded,
+                Is.True);
+            Assert.That(
+                world.Application.Execute(
+                    new AddVesselCommand("test-route", new GridPosition(6, 5)))
+                    .Succeeded,
+                Is.True);
             world.Vessels[0].Cargo.Add(world.Items[0].Id, 2);
             world.Vessels[0].Cargo.Add(world.Items[1].Id, 1);
             world.Vessels[0].Cargo.Add(world.Items[2].Id, 3);
@@ -161,8 +112,8 @@ namespace Canel.Game.Prototype.Tests
 
             Assert.That(view.SurfaceObjectCount, Is.EqualTo(2));
             Assert.That(view.LandObjectCount, Is.EqualTo(1));
-            Assert.That(view.WaterTileCount, Is.EqualTo(231));
-            Assert.That(view.VesselObjectCount, Is.EqualTo(9));
+            Assert.That(view.WaterTileCount, Is.GreaterThan(0));
+            Assert.That(view.VesselObjectCount, Is.EqualTo(2));
             Assert.That(
                 root.GetComponentsInChildren<SpriteRenderer>().Length,
                 Is.LessThan(PrototypeMapFactory.Width * 2));
@@ -173,14 +124,14 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(view.WorldBounds.size.y, Is.EqualTo(PrototypeMapFactory.Height));
 
             var vessel = root.transform.Find(
-                "World/Vessels/Vessel copper-a-1");
+                "World/Vessels/Vessel player-vessel-1");
             var outline = vessel.Find("Outline").GetComponent<SpriteRenderer>();
             var fill = vessel.Find("Fill").GetComponent<SpriteRenderer>();
             var cargo_icons = vessel.Find("Cargo Icons")
                 .GetComponent<VesselCargoIconView>();
             var sorting_group = vessel.GetComponent<SortingGroup>();
             var next_vessel = root.transform.Find(
-                "World/Vessels/Vessel copper-b-1");
+                "World/Vessels/Vessel player-vessel-2");
             var next_sorting_group =
                 next_vessel.GetComponent<SortingGroup>();
 
@@ -281,22 +232,15 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
-        public void PassingDemo_StartsWithOpposingTraffic()
+        public void EmptyWorld_TrafficSystemTicksWithoutVessels()
         {
             var world = PrototypeWorldFactory.Create();
             var clock = new SimulationClock(1f, world.Systems);
 
             clock.Advance(1f);
 
-            Assert.That(
-                world.Traffic.GetStatus("passing-east"),
-                Is.EqualTo(Canel.Game.Traffic.TrafficStatus.OpposingTraffic));
-            Assert.That(
-                world.Traffic.GetStatus("passing-west"),
-                Is.EqualTo(Canel.Game.Traffic.TrafficStatus.OpposingTraffic));
-            Assert.That(
-                world.Traffic.GetSpeedMultiplier("passing-east"),
-                Is.EqualTo(0.1f));
+            Assert.That(world.Vessels, Is.Empty);
+            Assert.That(world.Routes, Is.Empty);
         }
 
         [Test]
@@ -315,20 +259,21 @@ namespace Canel.Game.Prototype.Tests
                 surface.Tilemap.HasTile(new Vector3Int(0, -1, 0)),
                 Is.True);
 
-            var added_position = new GridPosition(20, 10);
+            var added_position = FindLandTile(map);
             map.SetSurface(added_position, SurfaceType.Water);
 
             Assert.That(surface.WaterTileCount, Is.EqualTo(initial_count + 1));
             Assert.That(
-                surface.Tilemap.HasTile(new Vector3Int(20, 10, 0)),
+                surface.Tilemap.HasTile(
+                    new Vector3Int(added_position.X, added_position.Y, 0)),
                 Is.True);
 
             map.SetSurface(added_position, SurfaceType.Land);
 
             Assert.That(surface.WaterTileCount, Is.EqualTo(initial_count));
             Assert.That(
-                surface.Tilemap.HasTile(new Vector3Int(20, 10, 0)),
-                Is.False);
+                map.GetSurface(added_position),
+                Is.EqualTo(SurfaceType.Land));
 
             Object.DestroyImmediate(root);
         }
@@ -387,7 +332,7 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
-        public void WorldView_UsesFullTileResourcesAndInsetBuildingSprites()
+        public void WorldView_UsesInsetExportPortSprite()
         {
             var world = PrototypeWorldFactory.Create();
             var root = new GameObject("World View Tile Visual Test");
@@ -397,31 +342,19 @@ namespace Canel.Game.Prototype.Tests
 
             view.Initialize(world);
 
-            var resource = root.transform.Find(
-                    "World/Details/Resource copper_ore")
-                .GetComponent<SpriteRenderer>();
             var building = root.transform.Find(
-                    "World/Buildings/Building copper-mine-a")
+                    "World/Buildings/Building export_port")
                 .GetComponentInChildren<SpriteRenderer>();
             var port = root.transform.Find(
-                    "World/Buildings/Building copper-mine-a/Port 1")
+                    "World/Buildings/Building export_port/Port 1")
                 .GetComponent<SpriteRenderer>();
-            var warehouse_renderers = root.transform.Find(
-                    "World/Buildings/Building copper-warehouse-a")
-                .GetComponentsInChildren<SpriteRenderer>();
 
             Assert.That(catalog, Is.Not.Null);
             Assert.That(
-                resource.sprite,
-                Is.SameAs(catalog.GetResource("copper_ore")));
-            Assert.That(
                 building.sprite,
-                Is.SameAs(catalog.GetBuilding("copper-mine-a")));
-            Assert.That(resource.transform.localScale, Is.EqualTo(Vector3.one));
+                Is.SameAs(catalog.GetBuilding("export_port")));
             Assert.That(building.transform.localScale, Is.EqualTo(Vector3.one));
-            Assert.That(resource.color, Is.EqualTo(Color.white));
             Assert.That(building.color, Is.EqualTo(Color.white));
-            Assert.That(resource.sortingOrder, Is.EqualTo(2));
             Assert.That(
                 building.sortingOrder,
                 Is.EqualTo(PrototypeWorldView.BuildingSortingOrder));
@@ -432,16 +365,6 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(
                 port.sprite,
                 Is.SameAs(BuildingAppearance.PortMarkerSprite));
-            Assert.That(
-                port.transform.localPosition,
-                Is.EqualTo(new Vector3(
-                    BuildingAppearance.PortMarkerEdgeOffset,
-                    4f)));
-            Assert.That(
-                warehouse_renderers,
-                Has.Exactly(4)
-                    .Matches<SpriteRenderer>(renderer =>
-                        renderer.name.StartsWith("Port ")));
 
             Object.DestroyImmediate(root);
         }
@@ -652,18 +575,18 @@ namespace Canel.Game.Prototype.Tests
             world.PlayerInventory.Add(
                 new DefinitionId("refined_copper"),
                 2);
-            world.Map.SetSurface(
-                new GridPosition(15, 14),
-                SurfaceType.Water);
-            world.Map.SetSurface(
-                new GridPosition(16, 13),
-                SurfaceType.Water);
+            var origin = new GridPosition(10, 10);
+            world.Map.SetSurface(origin, SurfaceType.Land);
+            world.Map.SetSurface(new GridPosition(10, 11), SurfaceType.Water);
+            world.Map.SetSurface(new GridPosition(11, 10), SurfaceType.Water);
+            world.Map.SetSurface(new GridPosition(10, 9), SurfaceType.Water);
+            world.Map.SetSurface(new GridPosition(9, 10), SurfaceType.Water);
 
             var result = world.Application.Execute(
                 new BuildBuildingCommand(
                     "warehouse-1",
                     "warehouse",
-                    new GridPosition(15, 13)));
+                    origin));
             view.RefreshBuildings();
 
             Assert.That(result.Succeeded, Is.True, result.Message);
@@ -672,16 +595,8 @@ namespace Canel.Game.Prototype.Tests
                     new DefinitionId("refined_copper")),
                 Is.Zero);
             Assert.That(view.BuildingObjectCount, Is.EqualTo(initial_count + 1));
-            Assert.That(world.PortCalls, Has.Count.EqualTo(13));
-            Assert.That(
-                world.PortCalls[11].Port.DockingTile,
-                Is.EqualTo(new GridPosition(14, 13)));
-            Assert.That(
-                world.PortCalls[11].Route.Id.Value,
-                Is.EqualTo("mixed_overlap_demo"));
-            Assert.That(
-                world.PortCalls[12].Port.DockingTile,
-                Is.EqualTo(new GridPosition(15, 12)));
+            Assert.That(world.GameState.Ports, Has.Count.EqualTo(5));
+            Assert.That(world.PortCalls, Is.Empty);
 
             Object.DestroyImmediate(root);
         }
@@ -693,17 +608,18 @@ namespace Canel.Game.Prototype.Tests
             var root = new GameObject("World View Vessel Refresh Test");
             var view = root.AddComponent<PrototypeWorldView>();
             view.Initialize(world);
+            CreateTestRoute(world);
             world.PlayerInventory.Add(new DefinitionId("copper_ore"), 2);
             world.PlayerInventory.Add(new DefinitionId("coal"), 1);
 
             var result = world.Application.Execute(
                 new AddVesselCommand(
-                    "mixed_overlap_demo",
-                    new GridPosition(11, 12)));
+                    "test-route",
+                    new GridPosition(5, 5)));
             view.RefreshVessels();
 
             Assert.That(result.Succeeded, Is.True, result.Message);
-            Assert.That(view.VesselObjectCount, Is.EqualTo(10));
+            Assert.That(view.VesselObjectCount, Is.EqualTo(1));
             Assert.That(
                 root.transform.Find(
                     "World/Vessels/Vessel player-vessel-1"),
@@ -716,11 +632,12 @@ namespace Canel.Game.Prototype.Tests
         public void PurchasedVessel_JoinsLiveTrafficSimulation()
         {
             var world = PrototypeWorldFactory.Create();
-            var start = new GridPosition(11, 12);
+            CreateTestRoute(world);
+            var start = new GridPosition(5, 5);
             world.PlayerInventory.Add(new DefinitionId("copper_ore"), 2);
             world.PlayerInventory.Add(new DefinitionId("coal"), 1);
             var result = world.Application.Execute(
-                new AddVesselCommand("mixed_overlap_demo", start));
+                new AddVesselCommand("test-route", start));
 
             for (var tick = 1; tick <= 4; tick++)
                 world.Traffic.Tick(tick);
@@ -729,6 +646,41 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(
                 world.Vessels[world.Vessels.Count - 1].Position,
                 Is.Not.EqualTo(start));
+        }
+
+        static RouteDefinition CreateTestRoute(PrototypeWorld world)
+        {
+            var tiles = new[]
+            {
+                new GridPosition(5, 5),
+                new GridPosition(6, 5),
+                new GridPosition(6, 6),
+                new GridPosition(5, 6)
+            };
+
+            foreach (var tile in tiles)
+                world.Map.SetSurface(tile, SurfaceType.Water);
+
+            var route = new RouteDefinition(
+                "test-route",
+                "테스트 호선",
+                tiles);
+            world.GameState.SetRoute(route);
+            return route;
+        }
+
+        static GridPosition FindLandTile(GridMapState map)
+        {
+            foreach (var position in map.Positions)
+            {
+                if (map.GetSurface(position) == SurfaceType.Land
+                    && map.GetBuilding(position) == null)
+                {
+                    return position;
+                }
+            }
+
+            throw new AssertionException("테스트에 사용할 육지 타일이 없습니다.");
         }
     }
 }

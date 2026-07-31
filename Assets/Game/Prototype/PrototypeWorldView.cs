@@ -79,7 +79,9 @@ namespace Canel.Game.Prototype
                     world.Map.Width * cell_size,
                     world.Map.Height * cell_size,
                     0f));
-            FocusPoint = CalculateRouteFocus(world.Routes) * cell_size;
+            FocusPoint = world.Routes.Count == 0
+                ? (Vector2)WorldBounds.center
+                : CalculateRouteFocus(world.Routes) * cell_size;
 
             if (runner != null)
                 runner.Ticked += OnTicked;

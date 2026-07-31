@@ -43,5 +43,6 @@ Scene 편집 상세 절차는 `Docs/User/맵 편집과 적용.md`를 참고한�
 
 의존 방향은 `MapAuthoring → GridMap/Simulation`, `Prototype → MapAuthoring`이다.
 Editor 어셈블리만 `UnityEditor`에 의존하며 런타임 변환에는 편집 API가 들어가지
-않는다. 시작 건물과 호선은 현재 프로토타입 콘텐츠이므로 맵을 크게 바꾼 뒤에는
-Play Mode에서 호선 경로를 새 수로에 맞게 재설정해야 한다.
+않는다. Prototype은 저작된 수출항만 시작 건물로 등록하고 다른 건물·호선·선박을
+자동 생성하지 않는다. 따라서 Play Mode의 시작 상태는 저장한 맵과 어긋나는
+고정 물류 콘텐츠를 포함하지 않는다.

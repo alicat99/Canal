@@ -67,7 +67,7 @@ namespace Canel.Game.PrototypeUI.Tests
         public void WorldInventoryPopup_ShowsCargoAndInteractiveVesselControls()
         {
             var world = PrototypeWorldFactory.Create();
-            var vessel = world.Vessels[0];
+            var vessel = CreateTestVessel(world);
             vessel.Cargo.Add(world.Items[0].Id, 2);
             vessel.Cargo.Add(world.Items[2].Id, 3);
             var world_root = new GameObject("Popup World");
@@ -436,7 +436,7 @@ namespace Canel.Game.PrototypeUI.Tests
             var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
             var state = new PrototypeUiState();
             state.SetMode(PrototypeUiMode.Routes);
-            var route = world.Routes[0];
+            var route = CreateTestRoute(world);
             state.SelectRoute(route);
             var mode_rail = hud.transform.Find("Mode Rail")
                 .GetComponent<ModeRailView>();
@@ -477,7 +477,7 @@ namespace Canel.Game.PrototypeUI.Tests
             var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
             var state = new PrototypeUiState();
             state.SetMode(PrototypeUiMode.Routes);
-            var route = world.Routes[0];
+            var route = CreateTestRoute(world);
             state.SelectRoute(route);
             var stop_panel = hud.transform.Find("Route Stop Panel")
                 .GetComponent<RouteStopPanelView>();
@@ -501,8 +501,9 @@ namespace Canel.Game.PrototypeUI.Tests
             var panel = hud.transform.Find("Vessel Purchase Panel")
                 .GetComponent<VesselPurchasePanelView>();
             panel.Initialize(world);
+            var route = CreateTestRoute(world);
 
-            panel.Open(world.Routes[0]);
+            panel.Open(route);
 
             Assert.That(panel.IsVisible, Is.True);
             Assert.That(
@@ -838,6 +839,36 @@ namespace Canel.Game.PrototypeUI.Tests
         {
             return AssetDatabase.LoadAssetAtPath<GameObject>(
                 $"{PrefabFolder}/{name}.prefab");
+        }
+
+        static VesselState CreateTestVessel(PrototypeWorld world)
+        {
+            CreateTestRoute(world);
+            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 2);
+            world.PlayerInventory.Add(new DefinitionId("coal"), 1);
+            var result = world.Application.Execute(
+                new AddVesselCommand(
+                    "test-route",
+                    new GridPosition(5, 5)));
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            return world.Vessels[0];
+        }
+
+        static RouteDefinition CreateTestRoute(PrototypeWorld world)
+        {
+            var route = new RouteDefinition(
+                "test-route",
+                "테스트 호선",
+                new[]
+                {
+                    new GridPosition(5, 5),
+                    new GridPosition(6, 5),
+                    new GridPosition(6, 6),
+                    new GridPosition(5, 6)
+                });
+            world.GameState.SetRoute(route);
+            return route;
         }
 
         static GameObject FindRoot(Scene scene, string name)

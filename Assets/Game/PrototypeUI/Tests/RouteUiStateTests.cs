@@ -279,7 +279,19 @@ namespace Canel.Game.PrototypeUI.Tests
         [Test]
         public void MixedRoute_ContainsOverlappingAndOneWaySegments()
         {
-            var route = PrototypeWorldFactory.Create().Routes[5];
+            var route = new RouteDefinition(
+                "mixed-route",
+                "중첩 혼합 검증선",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0),
+                    new GridPosition(2, 0),
+                    new GridPosition(2, 1),
+                    new GridPosition(1, 1),
+                    new GridPosition(1, 0),
+                    new GridPosition(0, 0)
+                });
             var topology = new RoutePathTopology(route.Tiles);
             var has_overlap = false;
             var has_one_way = false;
