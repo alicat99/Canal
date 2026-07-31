@@ -45,6 +45,9 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 `GameState`에 등록한다. 항구
 방향은 건물 영역 바깥을 향해야 한다. UI는
 `GameState.BuildingDefinitions`의 읽기 전용 카탈로그를 조회한다.
+프로토타입 건물 에셋은 `Definitions/Buildings`에 있고
+`Resources/PrototypeBuildingCatalog`가 표시·등록 순서를 소유한다. 건설 비용의
+`Item`은 문자열이 아니라 `ItemDefinitionAsset` 참조로 선택한다.
 
 ## 2. 기능 사용법
 
@@ -100,6 +103,7 @@ var result = application.Execute(
 | `BuildingProductionVariant.cs` | 선택 자원 ID와 생산 건물 정의의 데이터 기반 연결 |
 | `BuildingPlacementDefinition.cs` | 건물 표시 이름, 설명, 분류, 크기, 허용 표면, 항구, 재고, 건설 비용과 생산 변형 정의 |
 | `BuildingPlacementDefinitionAsset.cs` | 배치·비용·재고·생산 변형을 포함하는 건물 저작 에셋 |
+| `BuildingPlacementCatalogAsset.cs` | 건물 저작 에셋의 등록 및 UI 표시 순서를 런타임 정의 목록으로 변환 |
 | `PlacedBuilding.cs` | 건설된 건물의 회전·재고와 고정 항구 인스턴스 상태 |
 | `BuildingPlacementValidator.cs` | 회전된 점유 영역, 항구 수역 연결과 정박 타일 독점 검증 |
 | `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의·인스턴스, 동적 생산 목록과 플레이어 인벤토리 소유 |
@@ -123,4 +127,6 @@ var result = application.Execute(
 후 건설한 건물도 다음 tick부터 처리한다. 표현 계층은
 `GameApplication.Execute`만 호출하며 도메인 객체를 직접 수정하지 않는다.
 프로토타입에서는 수출항 건물 재고와 `GameState.PlayerInventory`가 같은
-`Inventory` 인스턴스다.
+`Inventory` 인스턴스다. 프로토타입의 건설 비용은
+`Definitions/Buildings/*.asset`에서 수정하며 `PrototypeWorldFactory`에는 가격을
+중복 정의하지 않는다.

@@ -15,6 +15,8 @@ namespace Canel.Game.Prototype
     {
         public const string ExportCampaignResourcePath =
             "PrototypeExportCampaign";
+        public const string BuildingCatalogResourcePath =
+            "PrototypeBuildingCatalog";
 
         static readonly DefinitionId Copper = new DefinitionId("copper_ore");
         static readonly DefinitionId Coal = new DefinitionId("coal");
@@ -148,78 +150,16 @@ namespace Canel.Game.Prototype
 
         static IReadOnlyList<BuildingPlacementDefinition> CreateBuildingDefinitions()
         {
-            return new[]
+            var asset = Resources.Load<BuildingPlacementCatalogAsset>(
+                BuildingCatalogResourcePath);
+
+            if (asset == null)
             {
-                new BuildingPlacementDefinition(
-                    "mine",
-                    "채굴장",
-                    "인접 자원 지형에서 원료를 채굴해 항구 재고에 저장합니다.",
-                    BuildingCategory.Resource,
-                    1,
-                    1,
-                    SurfaceType.Land,
-                    OnePort(
-                        new GridPosition(0, 0),
-                        BuildingPortDirection.East),
-                    new[]
-                    {
-                        new ItemAmount(Copper, 2),
-                        new ItemAmount(Coal, 1)
-                    },
-                    1000,
-                    new[]
-                    {
-                        new BuildingProductionVariant(
-                            CreateProducerDefinition(
-                                "copper_mining_building",
-                                "copper_mining",
-                                Copper,
-                                1,
-                                2),
-                            Copper.Value),
-                        new BuildingProductionVariant(
-                            CreateProducerDefinition(
-                                "coal_mining_building",
-                                "coal_mining",
-                                Coal,
-                                1,
-                                3),
-                            Coal.Value)
-                    }),
-                new BuildingPlacementDefinition(
-                    "smelter",
-                    "제련소",
-                    "구리 원석과 석탄을 소비해 제련 구리를 생산합니다.",
-                    BuildingCategory.Production,
-                    1,
-                    1,
-                    SurfaceType.Land,
-                    OnePort(
-                        new GridPosition(0, 0),
-                        BuildingPortDirection.South),
-                    new[]
-                    {
-                        new ItemAmount(Copper, 4),
-                        new ItemAmount(Coal, 2)
-                    },
-                    1000,
-                    new[]
-                    {
-                        new BuildingProductionVariant(
-                            CreateSmelterDefinition())
-                    }),
-                new BuildingPlacementDefinition(
-                    "warehouse",
-                    "창고",
-                    "운송 화물을 보관해 호선 사이의 환적 거점을 구성합니다.",
-                    BuildingCategory.Logistics,
-                    1,
-                    1,
-                    SurfaceType.Land,
-                    FourPorts(),
-                    new[] { new ItemAmount(RefinedCopper, 2) },
-                    1000)
-            };
+                throw new System.InvalidOperationException(
+                    $"Resources/{BuildingCatalogResourcePath} 건물 카탈로그 에셋을 찾을 수 없습니다.");
+            }
+
+            return asset.ToDefinitions();
         }
 
         static IReadOnlyList<BuildingPortDefinition> OnePort(
@@ -230,54 +170,6 @@ namespace Canel.Game.Prototype
             {
                 new BuildingPortDefinition(cell_offset, direction)
             };
-        }
-
-        static IReadOnlyList<BuildingPortDefinition> FourPorts()
-        {
-            var cell = new GridPosition(0, 0);
-
-            return new[]
-            {
-                new BuildingPortDefinition(cell, BuildingPortDirection.North),
-                new BuildingPortDefinition(cell, BuildingPortDirection.East),
-                new BuildingPortDefinition(cell, BuildingPortDirection.South),
-                new BuildingPortDefinition(cell, BuildingPortDirection.West)
-            };
-        }
-
-        static ProductionBuildingDefinition CreateProducerDefinition(
-            string building_id,
-            string recipe_id,
-            DefinitionId output,
-            int amount,
-            int duration_ticks)
-        {
-            var recipe = new RecipeDefinition(
-                recipe_id,
-                duration_ticks,
-                new ItemAmount[0],
-                new[] { new ItemAmount(output, amount) });
-            return new ProductionBuildingDefinition(
-                building_id,
-                1000,
-                recipe);
-        }
-
-        static ProductionBuildingDefinition CreateSmelterDefinition()
-        {
-            var recipe = new RecipeDefinition(
-                "copper_smelting",
-                3,
-                new[]
-                {
-                    new ItemAmount(Copper, 1),
-                    new ItemAmount(Coal, 1)
-                },
-                new[] { new ItemAmount(RefinedCopper, 1) });
-            return new ProductionBuildingDefinition(
-                "smelter",
-                1000,
-                recipe);
         }
 
     }

@@ -69,6 +69,47 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
+        public void PrototypeBuildingCatalog_LoadsEditableConstructionCosts()
+        {
+            var asset = Resources.Load<BuildingPlacementCatalogAsset>(
+                PrototypeWorldFactory.BuildingCatalogResourcePath);
+
+            Assert.That(asset, Is.Not.Null);
+            var definitions = asset.ToDefinitions();
+            var mine = FindBuildingDefinition(definitions, "mine");
+            var smelter = FindBuildingDefinition(definitions, "smelter");
+            var warehouse = FindBuildingDefinition(definitions, "warehouse");
+
+            Assert.That(mine.ConstructionCost.Count, Is.EqualTo(2));
+            Assert.That(
+                mine.ConstructionCost[0].ItemId.Value,
+                Is.EqualTo("copper_ore"));
+            Assert.That(mine.ConstructionCost[0].Amount, Is.EqualTo(2));
+            Assert.That(
+                mine.ConstructionCost[1].ItemId.Value,
+                Is.EqualTo("coal"));
+            Assert.That(mine.ConstructionCost[1].Amount, Is.EqualTo(1));
+            Assert.That(smelter.ConstructionCost[0].Amount, Is.EqualTo(4));
+            Assert.That(smelter.ConstructionCost[1].Amount, Is.EqualTo(2));
+            Assert.That(
+                warehouse.ConstructionCost[0].ItemId.Value,
+                Is.EqualTo("refined_copper"));
+            Assert.That(warehouse.ConstructionCost[0].Amount, Is.EqualTo(2));
+            Assert.That(mine.ProductionVariants.Count, Is.EqualTo(2));
+            Assert.That(smelter.ProductionVariants.Count, Is.EqualTo(1));
+            Assert.That(warehouse.Ports.Count, Is.EqualTo(4));
+
+            var world_mine = FindBuildingDefinition(
+                new List<BuildingPlacementDefinition>(
+                    PrototypeWorldFactory.Create()
+                        .GameState.BuildingDefinitions),
+                "mine");
+            Assert.That(
+                world_mine.ConstructionCost[0].Amount,
+                Is.EqualTo(mine.ConstructionCost[0].Amount));
+        }
+
+        [Test]
         public void PrototypeExportCampaign_LoadsEditableOrderSequence()
         {
             var asset = Resources.Load<ExportCampaignDefinitionAsset>(
@@ -686,6 +727,19 @@ namespace Canel.Game.Prototype.Tests
                 tiles);
             world.GameState.SetRoute(route);
             return route;
+        }
+
+        static BuildingPlacementDefinition FindBuildingDefinition(
+            IReadOnlyList<BuildingPlacementDefinition> definitions,
+            string id)
+        {
+            foreach (var definition in definitions)
+            {
+                if (definition.Id.Value == id)
+                    return definition;
+            }
+
+            throw new AssertionException($"건물 정의 '{id}'를 찾을 수 없습니다.");
         }
 
         static GridPosition FindLandTile(GridMapState map)

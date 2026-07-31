@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba8c45baef3666f4fa671a7967c50839, type: 3}
+  m_Name: Smelter
+  m_EditorClassIdentifier: Canel.Game.Commands::Canel.Game.Commands.BuildingPlacementDefinitionAsset
+  id: smelter
+  display_name: "\uC81C\uB828\uC18C"
+  description: "\uAD6C\uB9AC \uC6D0\uC11D\uACFC \uC11D\uD0C4\uC744 \uC18C\uBE44\uD574
+    \uC81C\uB828 \uAD6C\uB9AC\uB97C \uC0DD\uC0B0\uD569\uB2C8\uB2E4."
+  category: 1
+  width: 1
+  height: 1
+  allowed_surface: 0
+  ports:
+  - cell_x: 0
+    cell_y: 0
+    direction: 3
+  construction_cost:
+  - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
+    amount: 4
+  - item: {fileID: 11400000, guid: 55c0934dc3eda834889fa83870b12d3a, type: 2}
+    amount: 2
+  inventory_capacity: 1000
+  production_variants:
+  - required_resource: {fileID: 0}
+    production: {fileID: 11400000, guid: 76f34e764a2378b4d9f387e550495f6f, type: 2}

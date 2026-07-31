@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f5cd340d1abe4343ab3a80519ff5d5d, type: 3}
+  m_Name: PrototypeBuildingCatalog
+  m_EditorClassIdentifier: Canel.Game.Commands::Canel.Game.Commands.BuildingPlacementCatalogAsset
+  buildings:
+  - {fileID: 11400000, guid: abcae9e5bd81f3b40a96de0e7fe8e2ff, type: 2}
+  - {fileID: 11400000, guid: a822c5e1381d33d40a82df862b896eea, type: 2}
+  - {fileID: 11400000, guid: 7b4fc5c1c04269748991ca6b83a3be32, type: 2}

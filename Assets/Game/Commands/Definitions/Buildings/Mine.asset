@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba8c45baef3666f4fa671a7967c50839, type: 3}
+  m_Name: Mine
+  m_EditorClassIdentifier: Canel.Game.Commands::Canel.Game.Commands.BuildingPlacementDefinitionAsset
+  id: mine
+  display_name: "\uCC44\uAD74\uC7A5"
+  description: "\uC778\uC811 \uC790\uC6D0 \uC9C0\uD615\uC5D0\uC11C \uC6D0\uB8CC\uB97C
+    \uCC44\uAD74\uD574 \uD56D\uAD6C \uC7AC\uACE0\uC5D0 \uC800\uC7A5\uD569\uB2C8\uB2E4."
+  category: 0
+  width: 1
+  height: 1
+  allowed_surface: 0
+  ports:
+  - cell_x: 0
+    cell_y: 0
+    direction: 0
+  construction_cost:
+  - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
+    amount: 2
+  - item: {fileID: 11400000, guid: 55c0934dc3eda834889fa83870b12d3a, type: 2}
+    amount: 1
+  inventory_capacity: 1000
+  production_variants:
+  - required_resource: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
+    production: {fileID: 11400000, guid: e9bc231bc7a703f4ebaf419b6d599d8f, type: 2}
+  - required_resource: {fileID: 11400000, guid: 55c0934dc3eda834889fa83870b12d3a, type: 2}
+    production: {fileID: 11400000, guid: e3ec859484a138242a696b8ceb7846a2, type: 2}

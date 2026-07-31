@@ -75,28 +75,28 @@ namespace Canel.Game.Commands
         [Serializable]
         sealed class Cost
         {
-            [SerializeField] string item_id;
+            [SerializeField] ItemDefinitionAsset item;
             [SerializeField, Min(1)] int amount = 1;
 
             public ItemAmount ToDefinition()
             {
-                return new ItemAmount(
-                    new DefinitionId(item_id),
-                    amount);
+                return new ItemAmount(item.Id, amount);
             }
         }
 
         [Serializable]
         sealed class ProductionVariant
         {
-            [SerializeField] string required_resource_id;
+            [SerializeField] ItemDefinitionAsset required_resource;
             [SerializeField] ProductionBuildingDefinitionAsset production;
 
             public BuildingProductionVariant ToDefinition()
             {
                 return new BuildingProductionVariant(
                     production.ToDefinition(),
-                    required_resource_id);
+                    required_resource == null
+                        ? null
+                        : required_resource.Id.Value);
             }
         }
     }

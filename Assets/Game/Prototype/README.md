@@ -99,6 +99,9 @@ clock.Advance(frame_seconds);
 `PrototypeWorld`에서 맵, 아이템 표시 정의, 호선, 선박, 호선별 항구 호출,
 교통 상태, 수출 상태, `GameApplication`을 읽을 수 있다. 상태 변경은
 `world.Application.Execute`로만 수행한다.
+건설 가능한 건물 목록은 Resources의 `PrototypeBuildingCatalog`에서 로드한다.
+카탈로그가 참조하는 각 `BuildingPlacementDefinitionAsset`의 `Construction Cost`
+가 건설 패널 표시와 실제 자원 차감의 단일 원본이다.
 호선과 선박 목록은 `GameState`가 순서를 유지하는 단일 원본으로 소유한다.
 선박 생명주기 Command 실행 뒤 `PrototypeWorldView.RefreshVessels()`를
 호출하면 기존 표현은 유지하면서 추가·제거된 선박 표현만 동기화한다.
@@ -170,7 +173,7 @@ Campaign 에셋의 `Initial Inventory`는 Play 시작 시 수출항과 플레이
 |---|---|
 | `PrototypeWorld.cs` | 통합 시뮬레이션의 공개 상태, 표시 정의·항구 호출과 시스템 묶음 |
 | `PrototypeMapFactory.cs` | 저작된 기본 맵 에셋을 런타임 맵과 수출항 배치 정보로 변환 |
-| `PrototypeWorldFactory.cs` | 저작 맵과 수출항만 가진 빈 시작 상태, 건설·선박 카탈로그와 시뮬레이션 시스템 연결 |
+| `PrototypeWorldFactory.cs` | 저작 맵과 수출항만 가진 빈 시작 상태, Resources의 건설·선박 카탈로그와 시뮬레이션 시스템 연결 |
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
 | `PrototypeWorldView.cs` | 맵·자원·건물 Sprite와 동적으로 갱신되는 SortingGroup 단위 선박 이동 경로를 실제 GameObject로 표현 |
 | `TileVisuals/PrototypeTileVisualCatalog.cs` | 아이템·자원·건물 ID와 표시 Sprite의 데이터 기반 연결 |

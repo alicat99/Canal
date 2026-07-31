@@ -43,7 +43,9 @@ Unity 에셋을 사용할 때는 `ItemDefinitionAsset`, `RecipeDefinitionAsset`,
 `ProductionBuildingDefinitionAsset` 순서로 참조를 구성하고
 `ToDefinition()`으로 시뮬레이션 정의를 생성한다.
 프로토타입의 구리 원석·석탄·제련 구리 아이템 에셋은
-`Definitions/Items`에 있으며 수출 주문 에셋도 같은 참조를 사용한다.
+`Definitions/Items`에 있으며 수출 주문과 건물 가격 에셋도 같은 참조를 사용한다.
+기본 채굴·제련 조합법은 `Definitions/Recipes`, 이를 사용하는 생산 건물 정의는
+`Definitions/Buildings`에 있다.
 
 ## 3. 코드 구조와 책임
 

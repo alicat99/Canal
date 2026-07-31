@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba8c45baef3666f4fa671a7967c50839, type: 3}
+  m_Name: Warehouse
+  m_EditorClassIdentifier: Canel.Game.Commands::Canel.Game.Commands.BuildingPlacementDefinitionAsset
+  id: warehouse
+  display_name: "\uCC3D\uACE0"
+  description: "\uC6B4\uC1A1 \uD654\uBB3C\uC744 \uBCF4\uAD00\uD574 \uD638\uC120 \uC0AC\uC774\uC758
+    \uD658\uC801 \uAC70\uC810\uC744 \uAD6C\uC131\uD569\uB2C8\uB2E4."
+  category: 2
+  width: 1
+  height: 1
+  allowed_surface: 0
+  ports:
+  - cell_x: 0
+    cell_y: 0
+    direction: 0
+  - cell_x: 0
+    cell_y: 0
+    direction: 1
+  - cell_x: 0
+    cell_y: 0
+    direction: 2
+  - cell_x: 0
+    cell_y: 0
+    direction: 3
+  construction_cost:
+  - item: {fileID: 11400000, guid: a840d51d869e7f24db5eb0b11633b65f, type: 2}
+    amount: 2
+  inventory_capacity: 1000
+  production_variants: []
