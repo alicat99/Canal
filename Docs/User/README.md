@@ -3,14 +3,6 @@
 자주 확인하는 짧은 사용법을 이 문서에 모은다. 설정 원리나 주의점이 긴 기능은
 아래 상세 문서로 분리한다.
 
-## 선박 간격 자동 조절
-
-같은 호선을 정상 운항 중인 선박은 별도 조작 없이 앞 선박과의 간격에 따라
-기본 속도의 `92%..108%` 범위에서 미세 조정된다. 항구 정박, 다른 호선으로
-접근 중인 상태와 교행·점유 규칙이 우선한다.
-
-- 상세: [선박 간격 자동 조절](선박%20간격%20자동%20조절.md)
-
 ## 맵 편집
 
 `Assets/Game/MapAuthoring/PrototypeMapEditor.unity`에서 `Map Authoring Canvas`를
@@ -26,3 +18,11 @@ Project 창에서 `Assets/Game/Exports/Resources/PrototypeExportCampaign.asset`�
 참조하는 `Definitions/Orders`의 주문 에셋에서 수정한다.
 
 - 상세: [수출 수요 시퀀스 편집](수출%20수요%20시퀀스%20편집.md)
+
+## 건물 건설 비용 편집
+
+`Assets/Game/Commands/Definitions/Buildings`에서 수정할 건물 에셋을 선택하고
+Inspector의 `Construction Cost`에 아이템 에셋과 수량을 지정한다. 변경한 가격은
+다음 Prototype Play부터 건설 패널 표시와 실제 재고 차감에 함께 적용된다.
+
+- 상세: [건물 건설 비용 편집](건물%20건설%20비용%20편집.md)
