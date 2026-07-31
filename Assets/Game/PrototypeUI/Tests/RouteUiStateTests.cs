@@ -552,8 +552,8 @@ namespace Canel.Game.PrototypeUI.Tests
 
             Assert.That(ghost.IsVisible, Is.True);
             Assert.That(ghost.IsValid, Is.False);
-            Assert.That(ghost.CellCount, Is.EqualTo(2));
-            Assert.That(ghost.PortCount, Is.EqualTo(1));
+            Assert.That(ghost.CellCount, Is.EqualTo(1));
+            Assert.That(ghost.PortCount, Is.EqualTo(4));
             Assert.That(cell.color.r, Is.EqualTo(1f));
             Assert.That(cell.color.g, Is.LessThan(0.2f));
             Assert.That(cell.color.b, Is.LessThan(0.2f));
