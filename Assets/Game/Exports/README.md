@@ -40,6 +40,12 @@ Unity 저작 환경에서는 `Canel/Exports/Order` 에셋을 만든 뒤
 `TryExportCurrentOrder()`를 호출한다. 요구량을 충족해도 이 호출 전에는 재고를
 소비하지 않으며, 제한 시간이 0이 되면 시스템이 같은 수출 처리를 자동 실행한다.
 
+프로토타입은 Resources의 `PrototypeExportCampaign`을 직접 읽는다. 기본 에셋은
+`Assets/Game/Exports/Resources/PrototypeExportCampaign.asset`이고, 참조하는 주문
+에셋의 요구 아이템·수량·제한 tick과 Campaign의 Orders 배열 순서를 Inspector에서
+바꾸면 다음 Play부터 적용된다. 상세 절차는
+`Docs/User/수출 수요 시퀀스 편집.md`에 있다.
+
 ## 3. 코드 구조와 책임
 
 | 파일 | 책임 |

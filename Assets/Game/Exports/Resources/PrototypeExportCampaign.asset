@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1d502e65160c9448b8b8a11192e37ff, type: 3}
+  m_Name: PrototypeExportCampaign
+  m_EditorClassIdentifier: Canel.Game.Exports::Canel.Game.Exports.ExportCampaignDefinitionAsset
+  id: prototype_campaign
+  orders:
+  - {fileID: 11400000, guid: b6c058743cc2c6e47b34e71192583f75, type: 2}
+  - {fileID: 11400000, guid: 4d249c769d86e0c4b839d2eb92836c00, type: 2}
+  - {fileID: 11400000, guid: 70235999a8b34af42b5283a7da48023e, type: 2}

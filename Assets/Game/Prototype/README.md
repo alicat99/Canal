@@ -170,7 +170,8 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 같은 수로 타일을 공유할 수 없다.
 수출 요구량을 채운 재고도 `ExportSystem.TryExportCurrentOrder()`를 호출하기
 전까지 플레이어 인벤토리에 남는다. 제한시간이 0이 되면 충족된 주문은 자동
-수출하고, 부족한 주문은 실패한다.
+수출하고, 부족한 주문은 실패한다. 프로토타입 주문 순서와 각 요구량·제한시간은
+Resources의 `PrototypeExportCampaign`과 참조 주문 에셋에서 저작한다.
 
 ## 3. 코드 구조와 책임
 

@@ -18,3 +18,11 @@
 `PrototypeMapDefinition.asset`은 다음 Prototype Play부터 바로 적용된다.
 
 - 상세: [맵 편집과 적용](맵%20편집과%20적용.md)
+
+## 수출 수요 순서 편집
+
+Project 창에서 `Assets/Game/Exports/Resources/PrototypeExportCampaign.asset`을
+선택해 Orders 배열을 재정렬한다. 각 단계의 요구량과 제한 tick은 배열이
+참조하는 `Definitions/Orders`의 주문 에셋에서 수정한다.
+
+- 상세: [수출 수요 시퀀스 편집](수출%20수요%20시퀀스%20편집.md)

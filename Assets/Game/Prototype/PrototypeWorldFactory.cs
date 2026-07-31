@@ -7,11 +7,15 @@ using Canel.Game.Production;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
 using Canel.Game.Traffic;
+using UnityEngine;
 
 namespace Canel.Game.Prototype
 {
     public static class PrototypeWorldFactory
     {
+        public const string ExportCampaignResourcePath =
+            "PrototypeExportCampaign";
+
         static readonly DefinitionId Copper = new DefinitionId("copper_ore");
         static readonly DefinitionId Coal = new DefinitionId("coal");
         static readonly DefinitionId RefinedCopper = new DefinitionId("refined_copper");
@@ -305,34 +309,16 @@ namespace Canel.Game.Prototype
 
         static ExportCampaignDefinition CreateCampaign()
         {
-            return new ExportCampaignDefinition(
-                "prototype_campaign",
-                new[]
-                {
-                    new ExportOrderDefinition(
-                        "raw_copper",
-                        "원료 구리",
-                        300,
-                        new[] { new ItemAmount(Copper, 8) }),
-                    new ExportOrderDefinition(
-                        "first_refined",
-                        "첫 제련 구리",
-                        500,
-                        new[]
-                        {
-                            new ItemAmount(Copper, 10),
-                            new ItemAmount(RefinedCopper, 4)
-                        }),
-                    new ExportOrderDefinition(
-                        "scaled_refined",
-                        "확대 제련 구리",
-                        700,
-                        new[]
-                        {
-                            new ItemAmount(Copper, 16),
-                            new ItemAmount(RefinedCopper, 10)
-                        })
-                });
+            var asset = Resources.Load<ExportCampaignDefinitionAsset>(
+                ExportCampaignResourcePath);
+
+            if (asset == null)
+            {
+                throw new System.InvalidOperationException(
+                    $"Resources/{ExportCampaignResourcePath} 수출 캠페인 에셋을 찾을 수 없습니다.");
+            }
+
+            return asset.ToDefinition();
         }
 
         static IReadOnlyList<ItemDefinition> CreateItemDefinitions()

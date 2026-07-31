@@ -131,6 +131,23 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
+        public void PrototypeExportCampaign_LoadsEditableOrderSequence()
+        {
+            var asset = Resources.Load<ExportCampaignDefinitionAsset>(
+                PrototypeWorldFactory.ExportCampaignResourcePath);
+            Assert.That(asset, Is.Not.Null);
+            var campaign = asset.ToDefinition();
+
+            Assert.That(campaign.Id.Value, Is.EqualTo("prototype_campaign"));
+            Assert.That(campaign.Orders.Count, Is.EqualTo(3));
+            Assert.That(campaign.Orders[0].Id.Value, Is.EqualTo("raw_copper"));
+            Assert.That(campaign.Orders[0].TimeLimitTicks, Is.EqualTo(300));
+            Assert.That(campaign.Orders[0].Requirements.Count, Is.EqualTo(1));
+            Assert.That(campaign.Orders[1].Id.Value, Is.EqualTo("first_refined"));
+            Assert.That(campaign.Orders[2].Id.Value, Is.EqualTo("scaled_refined"));
+        }
+
+        [Test]
         public void WorldView_CreatesUnifiedLandWaterAndVesselObjects()
         {
             var world = PrototypeWorldFactory.Create();
