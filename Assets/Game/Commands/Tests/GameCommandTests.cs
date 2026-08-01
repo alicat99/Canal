@@ -358,6 +358,129 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void DestroyBuilding_RefundsFullCostAndRemovesRuntimeState()
+        {
+            var copper = new DefinitionId("copper_ore");
+            var coal = new DefinitionId("coal");
+            var player_inventory = new Inventory(20);
+            player_inventory.Add(copper, 5);
+            player_inventory.Add(coal, 3);
+            var map = new GridMapState(2, 2);
+            map.SetSurface(new GridPosition(0, 0), SurfaceType.Water);
+            map.SetSurface(new GridPosition(1, 0), SurfaceType.Water);
+            var route = Route(
+                "route",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0)
+                });
+            var production = new ProductionBuildingDefinition(
+                "warehouse_process",
+                10,
+                new RecipeDefinition(
+                    "idle_process",
+                    1,
+                    new ItemAmount[0],
+                    new ItemAmount[0]));
+            var definition = new BuildingPlacementDefinition(
+                "warehouse",
+                "창고",
+                string.Empty,
+                BuildingCategory.Logistics,
+                1,
+                1,
+                SurfaceType.Land,
+                new[]
+                {
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.South)
+                },
+                new[]
+                {
+                    new ItemAmount(copper, 4),
+                    new ItemAmount(coal, 2)
+                },
+                10,
+                new[] { new BuildingProductionVariant(production) });
+            var state = new GameState(
+                map,
+                new[] { definition },
+                new[] { route },
+                new VesselState[0],
+                player_inventory);
+            var application = new GameApplication(state);
+            var build_result = application.Execute(
+                new BuildBuildingCommand(
+                    "warehouse-1",
+                    "warehouse",
+                    new GridPosition(0, 1)));
+
+            var destroy_result = application.Execute(
+                new DestroyBuildingCommand("warehouse-1"));
+
+            Assert.That(build_result.Succeeded, Is.True, build_result.Message);
+            Assert.That(
+                destroy_result.Succeeded,
+                Is.True,
+                destroy_result.Message);
+            Assert.That(player_inventory.GetQuantity(copper), Is.EqualTo(5));
+            Assert.That(player_inventory.GetQuantity(coal), Is.EqualTo(3));
+            Assert.That(state.Buildings, Is.Empty);
+            Assert.That(state.ProductionBuildings, Is.Empty);
+            Assert.That(state.Ports, Is.Empty);
+            Assert.That(state.PortCalls, Is.Empty);
+            Assert.That(
+                map.GetBuilding(new GridPosition(0, 1)),
+                Is.Null);
+        }
+
+        [Test]
+        public void DestroyBuilding_RejectsWhenFullRefundDoesNotFit()
+        {
+            var copper = new DefinitionId("copper_ore");
+            var coal = new DefinitionId("coal");
+            var player_inventory = new Inventory(10);
+            player_inventory.Add(copper, 4);
+            player_inventory.Add(coal, 6);
+            var definition = new BuildingPlacementDefinition(
+                "warehouse",
+                "창고",
+                BuildingCategory.Logistics,
+                1,
+                1,
+                SurfaceType.Land,
+                new BuildingPortDefinition[0],
+                new[] { new ItemAmount(copper, 4) });
+            var map = new GridMapState(1, 1);
+            var state = new GameState(
+                map,
+                new[] { definition },
+                new RouteDefinition[0],
+                new VesselState[0],
+                player_inventory);
+            var application = new GameApplication(state);
+            application.Execute(
+                new BuildBuildingCommand(
+                    "warehouse-1",
+                    "warehouse",
+                    new GridPosition(0, 0)));
+            player_inventory.Add(coal, 4);
+
+            var result = application.Execute(
+                new DestroyBuildingCommand("warehouse-1"));
+
+            Assert.That(result.Succeeded, Is.False);
+            Assert.That(result.Message, Does.Contain("공간"));
+            Assert.That(state.Buildings, Has.Count.EqualTo(1));
+            Assert.That(
+                map.GetBuilding(new GridPosition(0, 0)),
+                Is.EqualTo("warehouse-1"));
+            Assert.That(player_inventory.GetQuantity(copper), Is.Zero);
+        }
+
+        [Test]
         public void BuildBuilding_RegistersResourceProductionWithLiveSystem()
         {
             var copper = new DefinitionId("copper_ore");

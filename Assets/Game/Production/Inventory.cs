@@ -15,6 +15,8 @@ namespace Canel.Game.Production
         public int Capacity { get; }
         public int Total { get; private set; }
 
+        public event System.Action Changed;
+
         public int GetQuantity(DefinitionId item_id)
         {
             return quantities.TryGetValue(item_id, out var quantity) ? quantity : 0;
@@ -25,6 +27,10 @@ namespace Canel.Game.Production
             var added_amount = System.Math.Min(requested_amount, Capacity - Total);
             quantities[item_id] = GetQuantity(item_id) + added_amount;
             Total += added_amount;
+
+            if (added_amount > 0)
+                Changed?.Invoke();
+
             return added_amount;
         }
 
@@ -33,6 +39,10 @@ namespace Canel.Game.Production
             var removed_amount = System.Math.Min(requested_amount, GetQuantity(item_id));
             quantities[item_id] = GetQuantity(item_id) - removed_amount;
             Total -= removed_amount;
+
+            if (removed_amount > 0)
+                Changed?.Invoke();
+
             return removed_amount;
         }
 

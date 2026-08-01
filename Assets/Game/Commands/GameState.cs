@@ -156,6 +156,21 @@ namespace Canel.Game.Commands
             return vessels_by_id.TryGetValue(id, out vessel);
         }
 
+        public bool TryGetBuilding(string id, out PlacedBuilding building)
+        {
+            foreach (var candidate in buildings)
+            {
+                if (candidate.InstanceId != id)
+                    continue;
+
+                building = candidate;
+                return true;
+            }
+
+            building = null;
+            return false;
+        }
+
         public bool TryGetPortCall(
             DefinitionId route_id,
             string port_id,
@@ -295,6 +310,35 @@ namespace Canel.Game.Commands
         {
             vessels_by_id.Remove(vessel.InstanceId);
             vessels.Remove(vessel);
+        }
+
+        internal void RemoveBuilding(PlacedBuilding building)
+        {
+            for (var y = 0; y < building.Definition.GetHeight(building.Rotation); y++)
+            for (var x = 0; x < building.Definition.GetWidth(building.Rotation); x++)
+            {
+                var tile = new GridPosition(
+                    building.Origin.X + x,
+                    building.Origin.Y + y);
+
+                if (Map.GetBuilding(tile) == building.InstanceId)
+                    Map.SetBuilding(tile, null);
+            }
+
+            var removed_port_ids = new HashSet<string>();
+
+            foreach (var port in building.Ports)
+            {
+                removed_port_ids.Add(port.InstanceId);
+                ports.Remove(port.InstanceId);
+            }
+
+            port_calls.RemoveAll(
+                port_call => removed_port_ids.Contains(
+                    port_call.Port.InstanceId));
+            production_buildings.RemoveAll(
+                production => production.InstanceId == building.InstanceId);
+            buildings.Remove(building);
         }
 
         internal void RemoveRoute(RouteDefinition route)

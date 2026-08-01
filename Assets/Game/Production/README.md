@@ -5,6 +5,8 @@
 EditMode에서 `Canel.Game.Production.Tests`를 실행한다.
 
 - 범용 재고가 총 용량을 넘지 않고 실제 추가·제거 수량을 반환하는지 검증한다.
+- 실제 수량이 바뀐 즉시 `Inventory.Changed`가 한 번 발생하고, 추가·제거량이
+  0이면 불필요한 이벤트가 발생하지 않는지 검증한다.
 - 입력이 없는 채굴 조합법이 지정 tick 뒤 자원을 생산하는지 검증한다.
 - 제련 조합법이 구리 원석과 석탄을 소비하고 제련된 구리를 생산하는지 검증한다.
 - 재고가 부족하거나 결과물을 저장할 공간이 없을 때 입력을 소비하지 않고
@@ -49,6 +51,13 @@ Unity 에셋을 사용할 때는 `ItemDefinitionAsset`, `RecipeDefinitionAsset`,
 `8 tick`, 석탄 채굴 `12 tick`, 구리 제련 `12 tick`이며 각 Recipe 에셋의
 `Duration Ticks`에서 조정한다.
 
+재고 수치를 틱과 무관하게 즉시 표시해야 하는 UI는 `Changed`를 구독한다.
+수량이 실제로 변한 `Add`와 `Remove`만 이벤트를 발생시킨다.
+
+```csharp
+inventory.Changed += RefreshInventory;
+```
+
 ## 3. 코드 구조와 책임
 
 | 파일 | 책임 |
@@ -57,7 +66,7 @@ Unity 에셋을 사용할 때는 `ItemDefinitionAsset`, `RecipeDefinitionAsset`,
 | `ItemDefinition.cs` | 아이템 런타임 정의 |
 | `RecipeDefinition.cs` | 입력·출력과 생산 시간 정의 |
 | `ProductionBuildingDefinition.cs` | 생산 건물의 재고 용량과 조합법 정의 |
-| `Inventory.cs` | 아이템별 수량과 총 용량 소유 |
+| `Inventory.cs` | 아이템별 수량과 총 용량 소유 및 실제 변경 알림 |
 | `ProductionBuilding.cs` | 단일 생산 사이클 상태 소유 |
 | `ProductionSystem.cs` | 등록된 생산 건물을 고정 tick 순서로 실행 |
 | `ItemDefinitionAsset.cs` | 아이템 저작 에셋 |

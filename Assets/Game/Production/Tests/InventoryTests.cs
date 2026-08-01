@@ -20,5 +20,20 @@ namespace Canel.Game.Production.Tests
             Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(6));
             Assert.That(inventory.Total, Is.EqualTo(6));
         }
+
+        [Test]
+        public void Changed_FiresImmediatelyForActualQuantityChanges()
+        {
+            var inventory = new Inventory(2);
+            var change_count = 0;
+            inventory.Changed += () => change_count++;
+
+            inventory.Add(Copper, 1);
+            inventory.Add(Copper, 0);
+            inventory.Remove(Copper, 1);
+            inventory.Remove(Copper, 1);
+
+            Assert.That(change_count, Is.EqualTo(2));
+        }
     }
 }

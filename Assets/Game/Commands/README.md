@@ -27,7 +27,9 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
   사용 중이면 건설을 거부해 한 수로 타일을 둘 이상의 항구가 공유하지 않는다.
 - 건물 정의의 아이템별 건설 비용이 `GameState.PlayerInventory`에서 한 번만
   차감되고, 한 품목이라도 부족하면 재고·맵·건물 목록이 전혀 변경되지 않는지
-  검증한다.
+  검증한다. 플레이어가 건설한 건물을 파괴하면 건설 비용 전액을 환불하고
+  점유·생산·항구·호선 호출을 함께 제거하는지, 전액이 들어갈 공간이 없으면
+  아무 상태도 변경하지 않는지도 검증한다.
 - 생산 변형이 있는 건물을 건설하면 `GameState.ProductionBuildings`에 즉시
   등록되고, 생산 인벤토리와 건물 항구 인벤토리가 같은 인스턴스인지 검증한다.
   자원 생산 건물은 배치 타일의 자원 ID에 맞는 변형만 선택하며, 제련소처럼
@@ -90,6 +92,9 @@ var result = application.Execute(
   연결한다. `VesselPurchaseCatalogAsset`의 배열 순서가 구매 패널 등록 순서다.
 - `DestroyVesselCommand`: 선박을 제거한다. 이미 사용한 구매 자원은 환불하지
   않는다.
+- `DestroyBuildingCommand`: 플레이어가 건설한 건물의 맵 점유, 생산 인스턴스,
+  항구와 기존 호선 호출을 제거하고 정의된 건설 비용을 전액 환불한다. 환불을
+  모두 수용할 인벤토리 공간이 없거나 수출항 같은 시스템 건물이면 거부한다.
 - `DeleteRouteCommand`: 배정 선박이 없는 호선과 그 항구 호출을 제거한다.
 - `BuildBuildingCommand`: 데이터 정의의 건설 비용을 플레이어 인벤토리에서
   차감한 뒤 회전된 크기, 허용 표면과 고정 항구 방향에 따라 건설한다. 정의된
@@ -125,6 +130,7 @@ var result = application.Execute(
 | `VesselPurchaseCatalogAsset.cs` | 구매 가능한 선박 에셋의 등록·표시 순서와 런타임 변환 |
 | `AddVesselCommand.cs` | 호선 타일 점유·가격을 검증하고 선박 추가 |
 | `DestroyVesselCommand.cs` | 환불 없이 선박 점유와 상태 제거 |
+| `DestroyBuildingCommand.cs` | 플레이어 건물 상태 제거와 건설 비용 전액 환불 |
 | `DeleteRouteCommand.cs` | 배정 선박을 검증한 뒤 호선과 항구 호출 제거 |
 | `GameApplication.cs` | UI와 디버그 도구의 단일 Command 실행 API |
 | `SetRouteCommand.cs` | 호선 검증·생성·수정 |
@@ -132,7 +138,7 @@ var result = application.Execute(
 | `ResetRouteCommand.cs` | 기존 호선 경로 교체와 재포함 항구의 화물 규칙 보존 |
 | `VesselRoutePlanner.cs` | 새 호선의 비점유 타일까지 연결된 일반 수로 BFS 최단 경로 탐색 |
 | `AssignVesselCommand.cs` | 최단 접근 경로 또는 접근 불가 정지 상태로 선박 호선 배정 |
-| `BuildBuildingCommand.cs` | 건물 배치 검증, 점유와 기존 호선 항구 호출 반영 |
+| `BuildBuildingCommand.cs` | 건물 배치 검증, 고유 인스턴스, 점유와 기존 호선 항구 호출 반영 |
 | `SetCargoRulesCommand.cs` | 항구 허용 정책·호선 선박 용량을 포함한 화물 규칙 검증·교체 |
 | `Tests/GameCommandTests.cs` | 공개 Command 경로와 입력 검증 |
 | `Tests/PortCargoPolicyCommandTests.cs` | 조합법 정책 파생, 기본 규칙, 허용 작업과 용량 상한 검증 |

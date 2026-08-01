@@ -40,6 +40,13 @@ namespace Canel.Game.Commands
 
         public CommandResult Execute(GameState state)
         {
+            if (state.TryGetBuilding(instance_id, out _))
+            {
+                return new CommandResult(
+                    false,
+                    $"건물 인스턴스 '{instance_id}'이 이미 존재합니다.");
+            }
+
             if (!state.TryGetBuildingDefinition(definition_id, out var definition))
                 return new CommandResult(false, $"건물 정의 '{definition_id}'을 찾을 수 없습니다.");
 
