@@ -110,8 +110,10 @@ clock.Advance(frame_seconds);
 구매 가능한 선박은 `PrototypeVesselPurchaseCatalog`, 교행·등간격 수치는
 `PrototypeTrafficSettings` Resources 에셋에서 로드한다. 일반 선박의 실제
 속력·화물칸은 카탈로그가 참조하는 `GeneralVessel.asset`, 기본·누적 가격은
-`GeneralVesselPurchase.asset`이 소유한다. 수출항 겸 플레이어 인벤토리 전체
-용량은 `PrototypeWorldFactory.PlayerInventoryCapacity` 상수다.
+`GeneralVesselPurchase.asset`이 소유한다. 수출항 겸 플레이어 인벤토리는
+`PrototypeWorldFactory.PlayerInventoryCapacityPerItem`에 따라 각 품목을
+`1000`개까지 보관한다. 총용량은 현재 아이템 종류 수와 품목별 용량을 곱해
+계산한다.
 호선과 선박 목록은 `GameState`가 순서를 유지하는 단일 원본으로 소유한다.
 선박 생명주기 Command 실행 뒤 `PrototypeWorldView.RefreshVessels()`를
 호출하면 기존 표현은 유지하면서 추가·제거된 선박 표현만 동기화한다.
@@ -161,7 +163,9 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 기존 호선에 건물 타입의 기본 화물 규칙 호출을 즉시 등록한다.
 수출항의 재고는 `PrototypeWorld.PlayerInventory`와 같은 인스턴스이며, 채굴장,
 제련소와 창고의 데이터 기반 설명·건설 비용을 UI에 제공한다. 건설 비용은
-이 재고에서 차감한다. 비용이
+이 재고에서 차감한다. 각 품목은 `1000`개까지만 들어가며, 품목 공간이 가득 찬
+상태에서도 수출항은 화물을 전량 입력받아 상한 초과분을 폐기한다. 일반 항구와
+창고는 공간이 있는 만큼만 하적하고 나머지는 선박에 남긴다. 비용이
 부족하면 건설 Command가 실패하고 맵과 재고를 변경하지 않는다.
 채굴장은 배치 타일의 자원 ID로 구리·석탄 생산 조합법을 선택하고, 제련소는
 자원 조건 없는 조합법을 선택한다. 건설된 생산 인스턴스는

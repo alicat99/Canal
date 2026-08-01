@@ -155,6 +155,52 @@ namespace Canel.Game.Logistics.Tests
         }
 
         [Test]
+        public void PortService_DiscardsUnloadOverflowWhenPortAllowsIt()
+        {
+            var port_tile = new GridPosition(0, 0);
+            var route = new RouteDefinition(
+                "route",
+                "Route",
+                new[] { port_tile, new GridPosition(1, 0) });
+            var vessel = new VesselState(
+                "vessel-1",
+                new VesselDefinition("barge", 1f, 100),
+                route);
+            vessel.Cargo.Add(Copper, 20);
+            var inventory = new Inventory(3000, 1000);
+            inventory.Add(Copper, 995);
+            var port = new PortState(
+                "export-port",
+                "Export Port",
+                port_tile,
+                inventory,
+                System.Array.Empty<PortCargoPolicy>(),
+                true);
+            var service = new PortServiceSystem(
+                new[] { vessel },
+                new[]
+                {
+                    new RoutePortCall(
+                        route,
+                        port,
+                        new[]
+                        {
+                            new CargoRule(
+                                Copper,
+                                CargoOperation.Unload,
+                                0,
+                                100)
+                        })
+                },
+                new DockingRegistry());
+
+            service.Tick(1);
+
+            Assert.That(port.Inventory.GetQuantity(Copper), Is.EqualTo(1000));
+            Assert.That(vessel.Cargo.GetQuantity(Copper), Is.Zero);
+        }
+
+        [Test]
         public void PortService_MatchesUpdatedRouteByDefinitionId()
         {
             var tile = new GridPosition(0, 0);

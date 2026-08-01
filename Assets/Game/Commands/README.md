@@ -53,6 +53,9 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 조합법을 사용하지 않는 항구는 `Cargo Options`에서 아이템, 허용 작업과 기본
 작업을 직접 지정한다. 두 방식을 한 항구에 함께 지정할 수 없다. UI는
 `GameState.BuildingDefinitions`의 읽기 전용 카탈로그를 조회한다.
+`Discard Unload Overflow`를 켠 항구는 재고에 들어가지 못한 하적 초과분을
+폐기한다. 일반 건물은 끈 상태를 유지하고 수출항처럼 외부로 반출되는 목적지에만
+사용한다.
 프로토타입 건물 에셋은 `Definitions/Buildings`에 있고
 `Resources/PrototypeBuildingCatalog`가 표시·등록 순서를 소유한다. 건설 비용의
 `Item`은 문자열이 아니라 `ItemDefinitionAsset` 참조로 선택한다.
@@ -117,7 +120,7 @@ var result = application.Execute(
 | `BuildingCategory.cs` | 건설 UI의 자원·생산·물류 대분류 |
 | `BuildingRotation.cs` | 건물의 90도 단위 회전 상태 |
 | `BuildingPortDirection.cs` | 건물 항구의 동서남북 방향과 격자 오프셋 변환 |
-| `BuildingPortDefinition.cs` | 건물 모양에 고정된 항구 기준 셀·방향과 명시적 또는 조합법 기반 화물 정책 |
+| `BuildingPortDefinition.cs` | 건물 모양에 고정된 항구 기준 셀·방향, 화물 정책과 초과 하적 처리 정의 |
 | `BuildingProductionVariant.cs` | 선택 자원 ID와 생산 건물 정의의 데이터 기반 연결 |
 | `BuildingPlacementDefinition.cs` | 건물 표시 이름, 설명, 분류, 크기, 허용 표면, 항구, 재고, 건설 비용과 생산 변형 정의 |
 | `BuildingPlacementDefinitionAsset.cs` | 배치·비용·재고·생산 변형을 포함하는 건물 저작 에셋 |

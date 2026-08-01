@@ -49,13 +49,15 @@ namespace Canel.Game.Logistics
             string display_name,
             GridPosition docking_tile,
             Inventory inventory,
-            IReadOnlyList<PortCargoPolicy> cargo_policies)
+            IReadOnlyList<PortCargoPolicy> cargo_policies,
+            bool discard_unload_overflow = false)
         {
             InstanceId = instance_id;
             DisplayName = display_name;
             DockingTile = docking_tile;
             Inventory = inventory;
             CargoPolicies = cargo_policies;
+            DiscardUnloadOverflow = discard_unload_overflow;
         }
 
         public string InstanceId { get; }
@@ -63,6 +65,7 @@ namespace Canel.Game.Logistics
         public GridPosition DockingTile { get; }
         public Inventory Inventory { get; }
         public IReadOnlyList<PortCargoPolicy> CargoPolicies { get; }
+        public bool DiscardUnloadOverflow { get; }
 
         public bool TryGetCargoPolicy(
             DefinitionId item_id,

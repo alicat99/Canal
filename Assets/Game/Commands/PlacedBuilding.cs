@@ -80,7 +80,8 @@ namespace Canel.Game.Commands
                         Definition.Ports[index],
                         Rotation),
                     Inventory,
-                    Definition.Ports[index].ResolveCargoPolicies(production));
+                    Definition.Ports[index].ResolveCargoPolicies(production),
+                    Definition.Ports[index].DiscardUnloadOverflow);
             }
 
             return ports;

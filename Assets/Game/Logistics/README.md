@@ -6,7 +6,10 @@ EditMode에서 `Canel.Game.Logistics.Tests`를 실행한다.
 
 - 적재가 최대 잔량을 넘지 않고 공급 부족 시 최소 잔량보다 적어도 가능한 수량만
   옮긴 뒤 끝나는지 검증한다.
-- 하역이 선박에 남길 최소 잔량 아래로 내려가지 않는지 검증한다.
+- 하역이 선박에 남길 최소 잔량 아래로 내려가지 않고, 항구의 해당 품목 용량이
+  찬 경우 남은 화물이 사라지지 않는지 검증한다.
+- 초과 하적 폐기를 허용한 항구는 보관 상한까지만 저장하고 나머지 하적량을
+  선박에서 제거하는지 검증한다.
 - 한 창고의 여러 항구가 동일한 재고 인스턴스를 공유하는지 검증한다.
 - 항구 서비스가 한 tick 동안 정박시키고 다음 tick에 해제하는지 검증한다.
 - 한 번 서비스한 항구 타일을 완전히 떠나기 전에는 같은 방문에서 재정박하지
@@ -44,6 +47,11 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 `MinimumOnVessel`까지만 비운다. 공급·수요 또는 저장 공간이 부족해도 조건을
 맞출 때까지 기다리지 않는다. 정박은 한 tick만 유지되며, 선박이 항구 타일을
 떠났다가 다시 돌아와야 다음 서비스가 실행된다.
+전송 가능한 양은 목적지 `Inventory.GetAvailableCapacity(item_id)`를 사용하므로
+총용량과 품목별 용량을 모두 따른다.
+`PortState.DiscardUnloadOverflow`가 `true`인 항구는 하적 규칙이 허용한 수량을
+전부 선박에서 내리고, 재고에 들어가지 못한 초과분을 폐기한다. 프로토타입에서는
+수출항만 이 설정을 사용한다.
 새 호선 접근 중이거나 접근 불가로 정지한 선박은 목표 호선에 합류하기 전까지
 항구 서비스를 받지 않는다.
 
@@ -64,7 +72,7 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 | `CargoRule.cs` | 아이템별 선박 최소·최대 잔량 조건 |
 | `PortCargoPolicy.cs` | 항구별 취급 아이템, 허용·기본 작업과 기본 규칙 생성 |
 | `CargoTransfer.cs` | 항구와 선박 재고 사이의 실제 전송량 계산 |
-| `PortState.cs` | 표시 이름, 정박 타일, 서비스 재고와 화물 정책 참조 |
+| `PortState.cs` | 표시 이름, 정박 타일, 서비스 재고, 화물 정책과 초과 하적 처리 소유 |
 | `WarehouseDefinition.cs` | 창고 용량과 항구 오프셋 정의 |
 | `WarehouseState.cs` | 공유 재고와 다중 항구 상태 생성 |
 | `RoutePortCall.cs` | 호선별 항구와 교체 가능한 화물 규칙 연결 |

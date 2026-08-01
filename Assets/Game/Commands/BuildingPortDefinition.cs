@@ -24,12 +24,14 @@ namespace Canel.Game.Commands
             GridPosition cell_offset,
             BuildingPortDirection direction,
             bool use_production_recipe,
-            IReadOnlyList<PortCargoPolicy> cargo_policies)
+            IReadOnlyList<PortCargoPolicy> cargo_policies,
+            bool discard_unload_overflow = false)
         {
             CellOffset = cell_offset;
             Direction = direction;
             UseProductionRecipe = use_production_recipe;
             CargoPolicies = cargo_policies;
+            DiscardUnloadOverflow = discard_unload_overflow;
 
             if (UseProductionRecipe && CargoPolicies.Count > 0)
             {
@@ -55,6 +57,7 @@ namespace Canel.Game.Commands
         public BuildingPortDirection Direction { get; }
         public bool UseProductionRecipe { get; }
         public IReadOnlyList<PortCargoPolicy> CargoPolicies { get; }
+        public bool DiscardUnloadOverflow { get; }
 
         public IReadOnlyList<PortCargoPolicy> ResolveCargoPolicies(
             ProductionBuildingDefinition production)

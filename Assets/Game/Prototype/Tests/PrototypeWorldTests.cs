@@ -156,6 +156,8 @@ namespace Canel.Game.Prototype.Tests
                 Assert.That(policy.DefaultOperation, Is.EqualTo(CargoOperation.Unload));
                 Assert.That(policy.CanChangeOperation, Is.False);
             }
+
+            Assert.That(export_port.DiscardUnloadOverflow, Is.True);
         }
 
         [Test]
@@ -238,6 +240,32 @@ namespace Canel.Game.Prototype.Tests
                 Assert.That(
                     world.PlayerInventory.GetQuantity(initial_item.ItemId),
                     Is.EqualTo(initial_item.Amount));
+            }
+        }
+
+        [Test]
+        public void PlayerInventory_LimitsEveryItemToOneThousand()
+        {
+            var world = PrototypeWorldFactory.Create();
+
+            foreach (var item in world.Items)
+                world.PlayerInventory.Add(item.Id, 2000);
+
+            Assert.That(
+                world.PlayerInventory.PerItemCapacity,
+                Is.EqualTo(PrototypeWorldFactory.PlayerInventoryCapacityPerItem));
+            Assert.That(
+                world.PlayerInventory.Capacity,
+                Is.EqualTo(
+                    world.Items.Count
+                    * PrototypeWorldFactory.PlayerInventoryCapacityPerItem));
+
+            foreach (var item in world.Items)
+            {
+                Assert.That(
+                    world.PlayerInventory.GetQuantity(item.Id),
+                    Is.EqualTo(1000),
+                    item.Id.Value);
             }
         }
 

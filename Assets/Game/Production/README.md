@@ -4,7 +4,8 @@
 
 EditMode에서 `Canel.Game.Production.Tests`를 실행한다.
 
-- 범용 재고가 총 용량을 넘지 않고 실제 추가·제거 수량을 반환하는지 검증한다.
+- 범용 재고가 총 용량과 선택적인 품목별 용량을 넘지 않고 실제 추가·제거
+  수량을 반환하는지 검증한다.
 - 실제 수량이 바뀐 즉시 `Inventory.Changed`가 한 번 발생하고, 추가·제거량이
   0이면 불필요한 이벤트가 발생하지 않는지 검증한다.
 - 입력이 없는 채굴 조합법이 지정 tick 뒤 자원을 생산하는지 검증한다.
@@ -58,6 +59,11 @@ Unity 에셋을 사용할 때는 `ItemDefinitionAsset`, `RecipeDefinitionAsset`,
 inventory.Changed += RefreshInventory;
 ```
 
+`new Inventory(total_capacity)`는 기존처럼 총용량만 제한한다. 모든 품목에 같은
+개별 상한도 적용하려면 `new Inventory(total_capacity, per_item_capacity)`를
+사용한다. `GetAvailableCapacity(item_id)`는 총 잔여 공간과 해당 품목의 잔여
+공간 중 작은 값을 반환하므로 화물 전송 전에 실제 수용량을 계산할 때 사용한다.
+
 ## 3. 코드 구조와 책임
 
 | 파일 | 책임 |
@@ -66,7 +72,7 @@ inventory.Changed += RefreshInventory;
 | `ItemDefinition.cs` | 아이템 런타임 정의 |
 | `RecipeDefinition.cs` | 입력·출력과 생산 시간 정의 |
 | `ProductionBuildingDefinition.cs` | 생산 건물의 재고 용량과 조합법 정의 |
-| `Inventory.cs` | 아이템별 수량과 총 용량 소유 및 실제 변경 알림 |
+| `Inventory.cs` | 아이템별 수량, 총·품목별 용량과 실제 변경 알림 소유 |
 | `ProductionBuilding.cs` | 단일 생산 사이클 상태 소유 |
 | `ProductionSystem.cs` | 등록된 생산 건물을 고정 tick 순서로 실행 |
 | `ItemDefinitionAsset.cs` | 아이템 저작 에셋 |

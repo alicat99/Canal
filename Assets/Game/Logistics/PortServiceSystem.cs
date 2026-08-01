@@ -77,7 +77,8 @@ namespace Canel.Game.Logistics
                     CargoTransfer.Execute(
                         port_call.Port.Inventory,
                         vessel.Cargo,
-                        cargo_rule);
+                        cargo_rule,
+                        port_call.Port.DiscardUnloadOverflow);
                 }
 
                 return;

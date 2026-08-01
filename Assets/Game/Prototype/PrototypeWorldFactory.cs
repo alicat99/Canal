@@ -21,7 +21,7 @@ namespace Canel.Game.Prototype
             "PrototypeVesselPurchaseCatalog";
         public const string TrafficSettingsResourcePath =
             "PrototypeTrafficSettings";
-        public const int PlayerInventoryCapacity = 2000;
+        public const int PlayerInventoryCapacityPerItem = 1000;
 
         static readonly DefinitionId Copper = new DefinitionId("copper_ore");
         static readonly DefinitionId Coal = new DefinitionId("coal");
@@ -37,7 +37,7 @@ namespace Canel.Game.Prototype
             var building_definitions = CreateBuildingDefinitions();
             var docking = new DockingRegistry();
             var campaign = CreateCampaign();
-            var export_inventory = CreateInitialInventory(campaign);
+            var export_inventory = CreateInitialInventory(campaign, items);
             var game_state = new GameState(
                 map,
                 building_definitions,
@@ -81,9 +81,12 @@ namespace Canel.Game.Prototype
         }
 
         static Inventory CreateInitialInventory(
-            ExportCampaignDefinition campaign)
+            ExportCampaignDefinition campaign,
+            IReadOnlyList<ItemDefinition> items)
         {
-            var inventory = new Inventory(PlayerInventoryCapacity);
+            var inventory = new Inventory(
+                PlayerInventoryCapacityPerItem * items.Count,
+                PlayerInventoryCapacityPerItem);
 
             foreach (var item in campaign.InitialInventory)
                 inventory.Add(item.ItemId, item.Amount);
@@ -109,7 +112,8 @@ namespace Canel.Game.Prototype
                 OnePort(
                     new GridPosition(0, 0),
                     PrototypeMapFactory.ExportPortDirection,
-                    policies));
+                    policies,
+                    true));
 
             return new PlacedBuilding(
                 "export_port",
@@ -190,7 +194,8 @@ namespace Canel.Game.Prototype
         static IReadOnlyList<BuildingPortDefinition> OnePort(
             GridPosition cell_offset,
             BuildingPortDirection direction,
-            IReadOnlyList<PortCargoPolicy> cargo_policies)
+            IReadOnlyList<PortCargoPolicy> cargo_policies,
+            bool discard_unload_overflow)
         {
             return new[]
             {
@@ -198,7 +203,8 @@ namespace Canel.Game.Prototype
                     cell_offset,
                     direction,
                     false,
-                    cargo_policies)
+                    cargo_policies,
+                    discard_unload_overflow)
             };
         }
 
