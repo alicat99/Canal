@@ -158,8 +158,10 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 구분하며 행의 가로 여백은 아이콘·수량·배지만 읽을 수 있을 정도로 압축한다.
 같은 위치에서 선박 클릭이 우선하는 동안에는 마커 툴팁도 표시하지 않는다.
 마커를 클릭하면 선하적 조건 팝업이 열린다. 활성 조건만
-리스트에 표시하고 각 행을 삭제하거나 `조건 추가` 목록에서 새 조건을 더할 수
-있다. 각 행의 아이템은 해당 건물 항구의 `CargoPolicies`에 정의된 취급
+리스트에 표시하고 각 행을 삭제할 수 있다. 그 아래에는 `조건 추가`와 충돌 안내를
+한 줄에 두고, 둥근 사각형 상자 안에 `ALL`과 아이템 아이콘을 항상 그리드로
+표시한다. 선택 셀 수에 따라 상자와 팝업 높이가 함께 조절되어 빈 공간을 남기지
+않는다. `ALL`은 모든 건물 항구에 표시된다. 각 아이템은 해당 건물 항구의 `CargoPolicies`에 정의된 취급
 아이템으로 제한한다. 채굴장
 출력은 선적, 제련소 입력은 하적·출력은 선적, 수출항은 하적으로 작업 버튼이
 고정된다. 창고처럼 양방향을 허용한 항구에서만 버튼으로 선적·하적을 전환한다.
@@ -277,6 +279,8 @@ Sprite를 사용한다. 빌더의 `ApplyRounded`가 모든 Image를 `Sliced`로 
 압축해 표시한다. 모든 아이템 규칙은 항구 정책별 아이콘 행으로 펼친다.
 `CargoRuleModalView`는 활성 규칙만 `CargoRuleEditorRow.prefab`으로 만들고 저장 시
 아래처럼 Command를 실행한다.
+`CargoRuleChoice.prefab`은 개별 아이템 아이콘과 정사각형 `ALL` 셀을 같은 선택
+단위로 표시하며 이미 활성화된 조건은 비활성화한다.
 `ItemIcon.prefab`은 아이템 ID를 `PrototypeItemIconProvider`에 전달해 공통
 아이콘을 표시하고, `CargoRuleBadge.prefab`은 이 아이콘에 선적·하적 부호를
 덧붙인다.
@@ -352,7 +356,8 @@ application.Execute(
 | `RoutePortTooltipRowView.cs` | 아이템 이름 없이 아이콘·수량·색상 배지로 구분한 선하적 작업 표시 |
 | `RoutePortTooltipView.cs` | 항구 마커 호버 위치와 활성 선하적 조건 요약 행 관리 |
 | `CargoRuleEditorRowView.cs` | 개별 또는 모든 아이템의 선적·하적 최대 이동량과 삭제 조작 편집 |
-| `CargoRuleModalView.cs` | 활성 조건 가변 목록, 추가 충돌 안내와 화물 규칙 Command 실행 |
+| `CargoRuleChoiceView.cs` | 조건 추가용 아이템·ALL 아이콘 셀과 중복 비활성 상태 표시 |
+| `CargoRuleModalView.cs` | 활성 조건 목록, 가변 아이콘 그리드, 추가 충돌 안내와 화물 규칙 Command 실행 |
 | `BuildingDetailCostView.cs` | 건물·선박 비용 아이콘과 현재 보유량·필요량 표시 |
 | `BuildingDetailPanelView.cs` | 선택 건물 스프라이트, 이름, 설명과 건설 재료 상세 표시 |
 | `BuildingCostView.cs` | 건물·선박 카드의 간결한 아이템 비용 표시 |

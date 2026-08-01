@@ -46,6 +46,10 @@ namespace Canel.Game.PrototypeUI.Tests
                 cargo_badge.GetComponent<CargoRuleBadgeView>(),
                 Is.Not.Null);
             Assert.That(
+                LoadPrefab("CargoRuleChoice")
+                    .GetComponent<CargoRuleChoiceView>(),
+                Is.Not.Null);
+            Assert.That(
                 LoadPrefab("RoutePortTooltipRow")
                     .GetComponent<RoutePortTooltipRowView>(),
                 Is.Not.Null);
@@ -438,13 +442,12 @@ namespace Canel.Game.PrototypeUI.Tests
             modal.Initialize(world, state);
 
             modal.Open(call);
-            hud.transform.Find("Cargo Rule Modal/Modal Panel/Add Condition")
-                .GetComponent<UiButtonView>().Button.onClick.Invoke();
-            FindButtonByLabel(
-                    hud.transform.Find(
-                        "Cargo Rule Modal/Modal Panel/Condition Choices"),
-                    world.Items[0].DisplayName)
-                .Button.onClick.Invoke();
+            var choices = modal.GetComponentsInChildren<CargoRuleChoiceView>();
+            Assert.That(
+                choices,
+                Has.Length.EqualTo(port.CargoPolicies.Count + 1));
+            Assert.That(choices[0].Button.Button.interactable, Is.False);
+            choices[1].Button.Button.onClick.Invoke();
 
             Assert.That(modal.VisibleRuleCount, Is.EqualTo(1));
             Assert.That(
@@ -457,6 +460,48 @@ namespace Canel.Game.PrototypeUI.Tests
                 .GetComponent<UiButtonView>().Button.onClick.Invoke();
 
             Assert.That(modal.VisibleRuleCount, Is.Zero);
+
+            Object.DestroyImmediate(hud);
+        }
+
+        [Test]
+        public void CargoRuleModal_OffersAllItemsForEveryPort()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var state = new PrototypeUiState();
+            var route = CreateTestRoute(world);
+            var item = world.Items[0];
+            var port = new PortState(
+                "mine-port",
+                route.Tiles[0],
+                new Inventory(100),
+                new[]
+                {
+                    new PortCargoPolicy(
+                        item.Id,
+                        CargoOperationAvailability.Load,
+                        CargoOperation.Load)
+                });
+            var call = new RoutePortCall(
+                route,
+                port,
+                new CargoRule[0]);
+            world.GameState.AddPortCall(call);
+            var modal = hud.transform.Find("Cargo Rule Modal")
+                .GetComponent<CargoRuleModalView>();
+            modal.Initialize(world, state);
+
+            modal.Open(call);
+            var choices = modal.GetComponentsInChildren<CargoRuleChoiceView>();
+            choices[0].Button.Button.onClick.Invoke();
+
+            Assert.That(modal.VisibleChoiceCount, Is.EqualTo(2));
+            Assert.That(modal.VisibleRuleCount, Is.EqualTo(1));
+            Assert.That(
+                modal.GetComponentInChildren<CargoRuleEditorRowView>()
+                    .BuildRule().AppliesToAllItems,
+                Is.True);
 
             Object.DestroyImmediate(hud);
         }

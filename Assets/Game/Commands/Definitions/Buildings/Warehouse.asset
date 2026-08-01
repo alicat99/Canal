@@ -26,7 +26,7 @@ MonoBehaviour:
     direction: 0
     use_production_recipe: 0
     discard_unload_overflow: 0
-    supports_all_items_rule: 1
+    uses_all_items_default_rule: 1
     cargo_options:
     - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
       available_operations: 3
@@ -42,7 +42,7 @@ MonoBehaviour:
     direction: 1
     use_production_recipe: 0
     discard_unload_overflow: 0
-    supports_all_items_rule: 1
+    uses_all_items_default_rule: 1
     cargo_options:
     - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
       available_operations: 3
@@ -58,7 +58,7 @@ MonoBehaviour:
     direction: 2
     use_production_recipe: 0
     discard_unload_overflow: 0
-    supports_all_items_rule: 1
+    uses_all_items_default_rule: 1
     cargo_options:
     - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
       available_operations: 3
@@ -74,7 +74,7 @@ MonoBehaviour:
     direction: 3
     use_production_recipe: 0
     discard_unload_overflow: 0
-    supports_all_items_rule: 1
+    uses_all_items_default_rule: 1
     cargo_options:
     - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
       available_operations: 3

@@ -150,7 +150,7 @@ namespace Canel.Game.Commands
                 Inventory,
                 definition.ResolveCargoPolicies(production_definition),
                 definition.DiscardUnloadOverflow,
-                definition.SupportsAllItemsRule);
+                definition.UsesAllItemsDefaultRule);
         }
 
         bool ContainsPort(int definition_index)

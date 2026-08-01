@@ -186,6 +186,51 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void SetCargoRules_AllItemsUsesMatchingPoliciesWithoutOptIn()
+        {
+            var route = Route("mixed-route");
+            var port = new PortState(
+                "mixed-port",
+                new GridPosition(1, 0),
+                new Inventory(100),
+                new[]
+                {
+                    new PortCargoPolicy(
+                        Copper,
+                        CargoOperationAvailability.Unload,
+                        CargoOperation.Unload),
+                    new PortCargoPolicy(
+                        RefinedCopper,
+                        CargoOperationAvailability.Load,
+                        CargoOperation.Load)
+                });
+            var call = new RoutePortCall(
+                route,
+                port,
+                new CargoRule[0]);
+            var state = new GameState(
+                WaterMap(),
+                new BuildingPlacementDefinition[0],
+                new[] { route },
+                new VesselState[0],
+                new[] { call },
+                new Inventory(0),
+                new[] { Purchase(18) });
+
+            var result = new SetCargoRulesCommand(
+                route.Id,
+                port.InstanceId,
+                new[]
+                {
+                    CargoRule.AllItems(CargoOperation.Unload, 18)
+                }).Execute(state);
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(call.CargoRules.Count, Is.EqualTo(1));
+            Assert.That(call.CargoRules[0].AppliesToAllItems, Is.True);
+        }
+
+        [Test]
         public void SetCargoRules_RejectsAmountAboveAssignedVesselCapacity()
         {
             var route = Route("route");

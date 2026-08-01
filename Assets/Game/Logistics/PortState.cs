@@ -51,7 +51,7 @@ namespace Canel.Game.Logistics
             Inventory inventory,
             IReadOnlyList<PortCargoPolicy> cargo_policies,
             bool discard_unload_overflow = false,
-            bool supports_all_items_rule = false)
+            bool uses_all_items_default_rule = false)
         {
             InstanceId = instance_id;
             DisplayName = display_name;
@@ -59,7 +59,7 @@ namespace Canel.Game.Logistics
             Inventory = inventory;
             CargoPolicies = cargo_policies;
             DiscardUnloadOverflow = discard_unload_overflow;
-            SupportsAllItemsRule = supports_all_items_rule;
+            UsesAllItemsDefaultRule = uses_all_items_default_rule;
         }
 
         public string InstanceId { get; }
@@ -68,7 +68,7 @@ namespace Canel.Game.Logistics
         public Inventory Inventory { get; }
         public IReadOnlyList<PortCargoPolicy> CargoPolicies { get; }
         public bool DiscardUnloadOverflow { get; }
-        public bool SupportsAllItemsRule { get; }
+        public bool UsesAllItemsDefaultRule { get; }
 
         public bool TryGetCargoPolicy(
             DefinitionId item_id,
@@ -90,7 +90,7 @@ namespace Canel.Game.Logistics
         public IReadOnlyList<CargoRule> CreateDefaultCargoRules(
             int vessel_capacity)
         {
-            if (SupportsAllItemsRule)
+            if (UsesAllItemsDefaultRule)
             {
                 return new[]
                 {

@@ -80,6 +80,10 @@ namespace Canel.Game.PrototypeUI.Editor
             var route_row_prefab = BuildRouteRowPrefab(button_prefab);
             var route_port_tooltip_row_prefab =
                 BuildRoutePortTooltipRowPrefab(item_icon_prefab);
+            var cargo_rule_choice_prefab =
+                BuildCargoRuleChoicePrefab(
+                    button_prefab,
+                    item_icon_prefab);
             var cargo_rule_prefab = BuildCargoRulePrefab(
                 button_prefab,
                 cargo_rule_badge_prefab);
@@ -102,6 +106,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 route_row_prefab,
                 route_port_tooltip_row_prefab,
                 cargo_rule_prefab,
+                cargo_rule_choice_prefab,
                 building_card_prefab,
                 building_detail_panel_prefab,
                 vessel_card_prefab,
@@ -943,6 +948,29 @@ namespace Canel.Game.PrototypeUI.Editor
             return SavePrefab(root, "RoutePortTooltipRow.prefab");
         }
 
+        static GameObject BuildCargoRuleChoicePrefab(
+            GameObject button_prefab,
+            GameObject item_icon_prefab)
+        {
+            var root = InstantiatePrefab(button_prefab, null);
+            root.name = "Cargo Rule Choice";
+            SetRect(root, Vector2.zero, Vector2.one * 48f);
+            root.GetComponent<UiButtonView>().SetLabel("ALL");
+
+            var icon = InstantiatePrefab(item_icon_prefab, root.transform);
+            icon.name = "Item Icon";
+            SetRect(icon, Vector2.zero, Vector2.one * 30f);
+            icon.SetActive(false);
+
+            var view = root.AddComponent<CargoRuleChoiceView>();
+            SetReference(view, "button", root.GetComponent<UiButtonView>());
+            SetReference(
+                view,
+                "item_icon",
+                icon.GetComponent<ItemIconView>());
+            return SavePrefab(root, "CargoRuleChoice.prefab");
+        }
+
         static GameObject BuildCargoRulePrefab(
             GameObject button_prefab,
             GameObject cargo_rule_badge_prefab)
@@ -1397,6 +1425,7 @@ namespace Canel.Game.PrototypeUI.Editor
             GameObject route_row_prefab,
             GameObject route_port_tooltip_row_prefab,
             GameObject cargo_rule_prefab,
+            GameObject cargo_rule_choice_prefab,
             GameObject building_card_prefab,
             GameObject building_detail_panel_prefab,
             GameObject vessel_card_prefab,
@@ -1640,6 +1669,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 panel_prefab,
                 button_prefab,
                 cargo_rule_prefab,
+                cargo_rule_choice_prefab,
                 root.transform);
             var vessel_route_modal = BuildVesselRouteModal(
                 panel_prefab,
@@ -2046,6 +2076,7 @@ namespace Canel.Game.PrototypeUI.Editor
             GameObject panel_prefab,
             GameObject button_prefab,
             GameObject cargo_rule_prefab,
+            GameObject cargo_rule_choice_prefab,
             Transform parent)
         {
             var backdrop = CreateUiObject("Cargo Rule Modal", parent);
@@ -2056,7 +2087,7 @@ namespace Canel.Game.PrototypeUI.Editor
 
             var panel = InstantiatePrefab(panel_prefab, backdrop.transform);
             panel.name = "Modal Panel";
-            SetRect(panel, Vector2.zero, new Vector2(600f, 620f));
+            SetRect(panel, Vector2.zero, new Vector2(548f, 526f));
 
             var title = CreateText(
                 "Title",
@@ -2092,7 +2123,7 @@ namespace Canel.Game.PrototypeUI.Editor
             AnchorTopLeft(
                 rules_viewport_rect,
                 new Vector2(34f, -90f),
-                new Vector2(532f, 250f));
+                new Vector2(480f, 250f));
             var rules_viewport_image =
                 rules_viewport.AddComponent<Image>();
             rules_viewport_image.color = new Color(1f, 1f, 1f, 0.01f);
@@ -2113,50 +2144,39 @@ namespace Canel.Game.PrototypeUI.Editor
             rules_scroll.viewport = rules_viewport_rect;
             rules_scroll.content = rules_rect;
 
-            var add = CreateButton(
-                button_prefab,
+            var add_label = CreateText(
+                "Add Condition Label",
                 panel.transform,
-                "Add Condition",
-                "+ 조건 추가",
-                new Vector2(34f, -354f),
-                new Vector2(132f, 38f));
+                "조건 추가",
+                13,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            AnchorTopLeft(
+                add_label.rectTransform,
+                new Vector2(34f, -352f),
+                new Vector2(82f, 28f));
 
             var choices_panel = CreateUiObject(
                 "Condition Choices",
                 panel.transform);
             AnchorTopLeft(
                 (RectTransform)choices_panel.transform,
-                new Vector2(34f, -402f),
-                new Vector2(532f, 96f));
+                new Vector2(34f, -390f),
+                new Vector2(240f, 64f));
             var choices_background = choices_panel.AddComponent<Image>();
             choices_background.color = PrototypeUiPalette.Cream;
             ApplyRounded(choices_background, 9f);
 
-            var choices_viewport = CreateUiObject(
-                "Choices Viewport",
-                choices_panel.transform);
-            var choices_viewport_rect =
-                (RectTransform)choices_viewport.transform;
-            Stretch(choices_viewport_rect, Vector2.zero, Vector2.one);
-            choices_viewport_rect.offsetMin = new Vector2(10f, 8f);
-            choices_viewport_rect.offsetMax = new Vector2(-10f, -8f);
-            choices_viewport.AddComponent<RectMask2D>();
-            var choices_scroll = choices_viewport.AddComponent<ScrollRect>();
-            choices_scroll.horizontal = false;
-            choices_scroll.vertical = true;
-            choices_scroll.movementType = ScrollRect.MovementType.Clamped;
-
             var choices_root = CreateUiObject(
                 "Choices",
-                choices_viewport.transform);
+                choices_panel.transform);
             var choices_rect = (RectTransform)choices_root.transform;
             choices_rect.anchorMin = new Vector2(0f, 1f);
-            choices_rect.anchorMax = new Vector2(1f, 1f);
-            choices_rect.pivot = new Vector2(0.5f, 1f);
-            choices_rect.anchoredPosition = Vector2.zero;
+            choices_rect.anchorMax = new Vector2(0f, 1f);
+            choices_rect.pivot = new Vector2(0f, 1f);
+            choices_rect.anchoredPosition = new Vector2(8f, -8f);
             choices_rect.sizeDelta = Vector2.zero;
-            choices_scroll.viewport = choices_viewport_rect;
-            choices_scroll.content = choices_rect;
 
             var status = CreateText(
                 "Status",
@@ -2168,41 +2188,48 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.Coral);
             AnchorTopLeft(
                 status.rectTransform,
-                new Vector2(34f, -510f),
-                new Vector2(532f, 36f));
+                new Vector2(124f, -352f),
+                new Vector2(390f, 28f));
 
             var save = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Save",
                 "저장",
-                new Vector2(356f, -562f),
+                new Vector2(304f, -470f),
                 new Vector2(100f, 38f));
             var cancel = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Cancel",
                 "취소",
-                new Vector2(466f, -562f),
+                new Vector2(414f, -470f),
                 new Vector2(100f, 38f));
 
             var view = backdrop.AddComponent<CargoRuleModalView>();
             var visibility = AddVisibility(backdrop, UiEntrance.Fade);
+            SetReference(
+                view,
+                "modal_panel",
+                (RectTransform)panel.transform);
             SetReference(view, "title", title);
             SetReference(view, "status", status);
             SetReference(view, "visibility", visibility);
+            SetReference(view, "rules_viewport", rules_viewport_rect);
             SetReference(view, "rules_root", rules_rect);
             SetReference(
                 view,
                 "rule_row_prefab",
                 cargo_rule_prefab.GetComponent<CargoRuleEditorRowView>());
-            SetReference(view, "add_button", add);
-            SetReference(view, "choices_panel", choices_panel);
+            SetReference(
+                view,
+                "choices_panel",
+                (RectTransform)choices_panel.transform);
             SetReference(view, "choices_root", choices_rect);
             SetReference(
                 view,
-                "choice_button_prefab",
-                button_prefab.GetComponent<UiButtonView>());
+                "choice_prefab",
+                cargo_rule_choice_prefab.GetComponent<CargoRuleChoiceView>());
             SetReference(view, "save_button", save);
             SetReference(view, "cancel_button", cancel);
             return view;

@@ -13,23 +13,30 @@ namespace Canel.Game.PrototypeUI
     public sealed class CargoRuleModalView : MonoBehaviour
     {
         const float RowHeight = 62f;
+        const float ChoiceSize = 48f;
+        const float ChoiceGap = 8f;
+        const float ChoicePadding = 8f;
+        const int MaximumChoiceColumns = 5;
+        const float MinimumPanelWidth = 548f;
+        const float ChoicePanelTop = 390f;
         const string AllItemsConflictMessage =
             "'모든 아이템' 조건과 개별 아이템 조건은 함께 사용할 수 없습니다.";
 
+        [SerializeField] RectTransform modal_panel;
         [SerializeField] TMP_Text title;
         [SerializeField] TMP_Text status;
         [SerializeField] UiAnimatedVisibility visibility;
+        [SerializeField] RectTransform rules_viewport;
         [SerializeField] RectTransform rules_root;
         [SerializeField] CargoRuleEditorRowView rule_row_prefab;
-        [SerializeField] UiButtonView add_button;
-        [SerializeField] GameObject choices_panel;
+        [SerializeField] RectTransform choices_panel;
         [SerializeField] RectTransform choices_root;
-        [SerializeField] UiButtonView choice_button_prefab;
+        [SerializeField] CargoRuleChoiceView choice_prefab;
         [SerializeField] UiButtonView save_button;
         [SerializeField] UiButtonView cancel_button;
 
         readonly List<CargoRuleEditorRowView> rows = new();
-        readonly List<UiButtonView> choice_buttons = new();
+        readonly List<CargoRuleChoiceView> choice_buttons = new();
 
         PrototypeWorld world;
         PrototypeUiState state;
@@ -37,6 +44,7 @@ namespace Canel.Game.PrototypeUI
         int maximum_capacity;
 
         public int VisibleRuleCount => rows.Count;
+        public int VisibleChoiceCount => choice_buttons.Count;
 
         public void Initialize(
             PrototypeWorld prototype_world,
@@ -44,7 +52,6 @@ namespace Canel.Game.PrototypeUI
         {
             world = prototype_world;
             state = ui_state;
-            add_button.Button.onClick.AddListener(ToggleChoices);
             save_button.Button.onClick.AddListener(Save);
             cancel_button.Button.onClick.AddListener(Close);
             visibility.SetVisible(false, true);
@@ -57,7 +64,6 @@ namespace Canel.Game.PrototypeUI
                 port_call.Route.Id);
             title.text = $"{port_call.Port.DisplayName} / 선하적 조건";
             status.text = string.Empty;
-            choices_panel.SetActive(false);
             RebuildRows();
             transform.SetAsLastSibling();
             visibility.SetVisible(true);
@@ -130,67 +136,99 @@ namespace Canel.Game.PrototypeUI
                 rows.Count * RowHeight);
         }
 
-        void ToggleChoices()
-        {
-            choices_panel.SetActive(!choices_panel.activeSelf);
-
-            if (choices_panel.activeSelf)
-                RebuildChoices();
-        }
-
         void RebuildChoices()
         {
             foreach (var button in choice_buttons)
                 DestroyObject(button.gameObject);
 
             choice_buttons.Clear();
-            var index = 0;
-
-            if (port_call.Port.SupportsAllItemsRule)
-            {
-                AddChoice(
-                    "모든 아이템",
-                    index++,
-                    AddAllItemsRule);
-            }
+            AddAllItemsChoice();
 
             foreach (var policy in port_call.Port.CargoPolicies)
             {
-                if (HasItemRule(policy.ItemId))
-                    continue;
-
                 var selected_policy = policy;
-                AddChoice(
-                    FindItem(policy.ItemId).DisplayName,
-                    index++,
+                AddItemChoice(
+                    selected_policy,
                     () => AddItemRule(selected_policy));
             }
 
-            choices_root.sizeDelta = new Vector2(
-                choices_root.sizeDelta.x,
-                Mathf.CeilToInt(index / 2f) * 38f);
+            PositionChoices();
         }
 
-        void AddChoice(
-            string label,
-            int index,
+        void AddAllItemsChoice()
+        {
+            var choice = Instantiate(choice_prefab, choices_root);
+            choice.gameObject.SetActive(true);
+            choice.BindAll(!HasAllItemsRule(), AddAllItemsRule);
+            PrototypeUiFont.ApplyTo(choice.gameObject);
+            choice_buttons.Add(choice);
+        }
+
+        void AddItemChoice(
+            PortCargoPolicy policy,
             UnityEngine.Events.UnityAction action)
         {
-            var button = Instantiate(choice_button_prefab, choices_root);
-            button.gameObject.SetActive(true);
-            button.SetLabel(label);
-            button.Button.onClick.RemoveAllListeners();
-            button.Button.onClick.AddListener(action);
-            var rect = (RectTransform)button.transform;
-            rect.anchorMin = new Vector2(0f, 1f);
-            rect.anchorMax = new Vector2(0f, 1f);
-            rect.pivot = new Vector2(0f, 1f);
-            rect.anchoredPosition = new Vector2(
-                index % 2 * 204f,
-                -index / 2 * 38f);
-            rect.sizeDelta = new Vector2(194f, 32f);
-            PrototypeUiFont.ApplyTo(button.gameObject);
-            choice_buttons.Add(button);
+            var choice = Instantiate(choice_prefab, choices_root);
+            choice.gameObject.SetActive(true);
+            choice.BindItem(
+                policy.ItemId,
+                !HasItemRule(policy.ItemId),
+                action);
+            PrototypeUiFont.ApplyTo(choice.gameObject);
+            choice_buttons.Add(choice);
+        }
+
+        void PositionChoices()
+        {
+            var count = choice_buttons.Count;
+            var columns = Mathf.Min(MaximumChoiceColumns, Mathf.Max(1, count));
+            var row_count = Mathf.CeilToInt(count / (float)columns);
+            var grid_width = columns * ChoiceSize
+                + Mathf.Max(0, columns - 1) * ChoiceGap;
+            var grid_height = row_count * ChoiceSize
+                + Mathf.Max(0, row_count - 1) * ChoiceGap;
+
+            for (var index = 0; index < count; index++)
+            {
+                var rect = (RectTransform)choice_buttons[index].transform;
+                rect.anchorMin = new Vector2(0f, 1f);
+                rect.anchorMax = new Vector2(0f, 1f);
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = new Vector2(
+                    ChoiceSize * 0.5f
+                        + index % columns * (ChoiceSize + ChoiceGap),
+                    -ChoiceSize * 0.5f
+                        - index / columns * (ChoiceSize + ChoiceGap));
+                rect.sizeDelta = Vector2.one * ChoiceSize;
+            }
+
+            choices_root.sizeDelta = new Vector2(grid_width, grid_height);
+            choices_panel.sizeDelta = new Vector2(
+                grid_width + ChoicePadding * 2f,
+                grid_height + ChoicePadding * 2f);
+            ResizeModal(choices_panel.sizeDelta);
+        }
+
+        void ResizeModal(Vector2 choice_panel_size)
+        {
+            var panel_width = Mathf.Max(
+                MinimumPanelWidth,
+                choice_panel_size.x + 68f);
+            var button_y =
+                -ChoicePanelTop - choice_panel_size.y - 16f;
+            modal_panel.sizeDelta = new Vector2(
+                panel_width,
+                -button_y + 56f);
+            rules_viewport.sizeDelta = new Vector2(
+                panel_width - 68f,
+                rules_viewport.sizeDelta.y);
+            status.rectTransform.sizeDelta = new Vector2(
+                panel_width - 172f,
+                status.rectTransform.sizeDelta.y);
+            ((RectTransform)save_button.transform).anchoredPosition =
+                new Vector2(panel_width - 244f, button_y);
+            ((RectTransform)cancel_button.transform).anchoredPosition =
+                new Vector2(panel_width - 134f, button_y);
         }
 
         void AddAllItemsRule()
@@ -202,10 +240,10 @@ namespace Canel.Game.PrototypeUI
             }
 
             AddRow(CargoRule.AllItems(
-                CargoOperation.Unload,
+                GetAllItemsDefaultOperation(),
                 maximum_capacity));
             PositionRows();
-            choices_panel.SetActive(false);
+            RebuildChoices();
             status.text = string.Empty;
         }
 
@@ -250,13 +288,23 @@ namespace Canel.Game.PrototypeUI
 
         bool CanChangeAllItemsOperation()
         {
+            var allows_load = false;
+            var allows_unload = false;
+
             foreach (var policy in port_call.Port.CargoPolicies)
             {
-                if (!policy.CanChangeOperation)
-                    return false;
+                allows_load |= policy.Allows(CargoOperation.Load);
+                allows_unload |= policy.Allows(CargoOperation.Unload);
             }
 
-            return port_call.Port.CargoPolicies.Count > 0;
+            return allows_load && allows_unload;
+        }
+
+        CargoOperation GetAllItemsDefaultOperation()
+        {
+            return port_call.Port.CargoPolicies.Count == 0
+                ? CargoOperation.Unload
+                : port_call.Port.CargoPolicies[0].DefaultOperation;
         }
 
         ItemDefinition FindItem(DefinitionId item_id)
@@ -302,7 +350,6 @@ namespace Canel.Game.PrototypeUI
 
         public void Close()
         {
-            choices_panel.SetActive(false);
             visibility.SetVisible(false);
         }
 

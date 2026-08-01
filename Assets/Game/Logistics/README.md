@@ -58,10 +58,11 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 새 호선 접근 중이거나 접근 불가로 정지한 선박은 목표 호선에 합류하기 전까지
 항구 서비스를 받지 않는다.
 
-`CargoRule.AllItems(operation, capacity)`는 항구의 모든 `CargoPolicies`에 같은
-작업을 적용한다. `PortState.SupportsAllItemsRule`이 켜진 항구만 사용할 수 있고,
-개별 아이템 규칙과 동시에 저장할 수 없다. 프로토타입 창고의 네 항구는 이
-기능을 켜며 기본 규칙을 `모든 아이템 / 모두 하적` 하나로 만든다. 이후 품목을
+`CargoRule.AllItems(operation, capacity)`는 항구 정책 중 선택한 작업을 허용하는
+모든 아이템에 같은 작업을 적용하며 모든 항구에서 사용할 수 있다. 개별 아이템
+규칙과 동시에 저장할 수 없다. `PortState.UsesAllItemsDefaultRule`은 새 호출의
+기본 규칙을 `모든 아이템 / 모두 하적`으로 만들지 여부만 정하며 프로토타입
+창고의 네 항구가 사용한다. 이후 품목을
 추가할 때는 창고 항구의 `Cargo Options`에도 품목 정책을 추가해야 실제 전송
 대상에 포함된다.
 

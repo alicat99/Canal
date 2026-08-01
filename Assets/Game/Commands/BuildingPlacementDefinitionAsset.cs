@@ -5,6 +5,7 @@ using Canel.Game.Logistics;
 using Canel.Game.Production;
 using Canel.Game.Simulation;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Canel.Game.Commands
 {
@@ -67,7 +68,8 @@ namespace Canel.Game.Commands
             [SerializeField] BuildingPortDirection direction;
             [SerializeField] bool use_production_recipe;
             [SerializeField] bool discard_unload_overflow;
-            [SerializeField] bool supports_all_items_rule;
+            [FormerlySerializedAs("supports_all_items_rule")]
+            [SerializeField] bool uses_all_items_default_rule;
             [SerializeField] CargoOption[] cargo_options =
                 Array.Empty<CargoOption>();
 
@@ -79,7 +81,7 @@ namespace Canel.Game.Commands
                     use_production_recipe,
                     ToCargoPolicies(),
                     discard_unload_overflow,
-                    supports_all_items_rule);
+                    uses_all_items_default_rule);
             }
 
             IReadOnlyList<PortCargoPolicy> ToCargoPolicies()
