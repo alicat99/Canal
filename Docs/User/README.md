@@ -3,6 +3,20 @@
 자주 확인하는 짧은 사용법을 이 문서에 모은다. 설정 원리나 주의점이 긴 기능은
 아래 상세 문서로 분리한다.
 
+## 게임 밸런스 수치
+
+- 전체 시간: `Assets/Game/Prototype/SimulationSettings.asset`
+- 생산량·시간: `Assets/Game/Production/Definitions/Recipes`
+- 선박 성능: `Assets/Game/Routes/Definitions/Vessels`
+- 선박 가격: `Assets/Game/Commands/Definitions/Vessels`
+- 교통 패널티: `Assets/Game/Traffic/Resources/PrototypeTrafficSettings.asset`
+- 수출 요구량·시간: `Assets/Game/Exports/Definitions/Orders`
+
+수치는 모두 시뮬레이션 tick 기준이다. 전체 속도를 바꾸는 `Tick Seconds`보다
+생산·선박·수출의 개별 값을 먼저 조정한다.
+
+- 상세: [게임 밸런스 수치 조정](게임%20밸런스%20수치%20조정.md)
+
 ## 맵 편집
 
 `Assets/Game/MapAuthoring/PrototypeMapEditor.unity`에서 `Map Authoring Canvas`를
