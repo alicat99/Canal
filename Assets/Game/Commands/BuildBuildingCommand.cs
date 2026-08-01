@@ -98,7 +98,8 @@ namespace Canel.Game.Commands
                     definition,
                     origin,
                     rotation,
-                    production_building.Inventory);
+                    production_building.Inventory,
+                    production);
             state.AddBuilding(building);
 
             if (production_building != null)
@@ -168,7 +169,8 @@ namespace Canel.Game.Commands
                     new RoutePortCall(
                         route,
                         port,
-                        Array.Empty<CargoRule>()));
+                        port.CreateDefaultCargoRules(
+                            state.GetMaximumCargoCapacity(route.Id))));
             }
         }
 

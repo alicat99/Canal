@@ -24,15 +24,59 @@ MonoBehaviour:
   - cell_x: 0
     cell_y: 0
     direction: 0
+    use_production_recipe: 0
+    cargo_options:
+    - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
+      available_operations: 3
+      default_operation: 1
+    - item: {fileID: 11400000, guid: 55c0934dc3eda834889fa83870b12d3a, type: 2}
+      available_operations: 3
+      default_operation: 1
+    - item: {fileID: 11400000, guid: a840d51d869e7f24db5eb0b11633b65f, type: 2}
+      available_operations: 3
+      default_operation: 1
   - cell_x: 0
     cell_y: 0
     direction: 1
+    use_production_recipe: 0
+    cargo_options:
+    - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
+      available_operations: 3
+      default_operation: 1
+    - item: {fileID: 11400000, guid: 55c0934dc3eda834889fa83870b12d3a, type: 2}
+      available_operations: 3
+      default_operation: 1
+    - item: {fileID: 11400000, guid: a840d51d869e7f24db5eb0b11633b65f, type: 2}
+      available_operations: 3
+      default_operation: 1
   - cell_x: 0
     cell_y: 0
     direction: 2
+    use_production_recipe: 0
+    cargo_options:
+    - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
+      available_operations: 3
+      default_operation: 1
+    - item: {fileID: 11400000, guid: 55c0934dc3eda834889fa83870b12d3a, type: 2}
+      available_operations: 3
+      default_operation: 1
+    - item: {fileID: 11400000, guid: a840d51d869e7f24db5eb0b11633b65f, type: 2}
+      available_operations: 3
+      default_operation: 1
   - cell_x: 0
     cell_y: 0
     direction: 3
+    use_production_recipe: 0
+    cargo_options:
+    - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
+      available_operations: 3
+      default_operation: 1
+    - item: {fileID: 11400000, guid: 55c0934dc3eda834889fa83870b12d3a, type: 2}
+      available_operations: 3
+      default_operation: 1
+    - item: {fileID: 11400000, guid: a840d51d869e7f24db5eb0b11633b65f, type: 2}
+      available_operations: 3
+      default_operation: 1
   construction_cost:
   - item: {fileID: 11400000, guid: a840d51d869e7f24db5eb0b11633b65f, type: 2}
     amount: 2

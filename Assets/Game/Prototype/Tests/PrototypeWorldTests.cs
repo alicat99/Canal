@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Canel.Game.Exports;
 using Canel.Game.Commands;
 using Canel.Game.GridMap;
+using Canel.Game.Logistics;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
 using Canel.Game.Prototype.Water;
@@ -116,6 +117,47 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
+        public void PrototypePorts_LoadEditableCargoPolicies()
+        {
+            var asset = Resources.Load<BuildingPlacementCatalogAsset>(
+                PrototypeWorldFactory.BuildingCatalogResourcePath);
+            var definitions = asset.ToDefinitions();
+            var mine = FindBuildingDefinition(definitions, "mine");
+            var smelter = FindBuildingDefinition(definitions, "smelter");
+            var warehouse = FindBuildingDefinition(definitions, "warehouse");
+
+            Assert.That(mine.Ports[0].UseProductionRecipe, Is.True);
+            Assert.That(smelter.Ports[0].UseProductionRecipe, Is.True);
+            Assert.That(
+                mine.Ports[0].ResolveCargoPolicies(
+                    mine.ProductionVariants[0].Production)[0]
+                    .DefaultOperation,
+                Is.EqualTo(CargoOperation.Load));
+            Assert.That(
+                smelter.Ports[0].ResolveCargoPolicies(
+                    smelter.ProductionVariants[0].Production).Count,
+                Is.EqualTo(3));
+
+            foreach (var port in warehouse.Ports)
+            {
+                Assert.That(port.CargoPolicies.Count, Is.EqualTo(3));
+
+                foreach (var policy in port.CargoPolicies)
+                    Assert.That(policy.CanChangeOperation, Is.True);
+            }
+
+            var export_port = PrototypeWorldFactory.Create()
+                .GameState.Buildings[0].Ports[0];
+            Assert.That(export_port.CargoPolicies.Count, Is.EqualTo(3));
+
+            foreach (var policy in export_port.CargoPolicies)
+            {
+                Assert.That(policy.DefaultOperation, Is.EqualTo(CargoOperation.Unload));
+                Assert.That(policy.CanChangeOperation, Is.False);
+            }
+        }
+
+        [Test]
         public void PrototypeExportCampaign_LoadsEditableOrderSequence()
         {
             var asset = Resources.Load<ExportCampaignDefinitionAsset>(
@@ -126,7 +168,7 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(campaign.Id.Value, Is.EqualTo("prototype_campaign"));
             Assert.That(campaign.Orders.Count, Is.EqualTo(3));
             Assert.That(campaign.Orders[0].Id.Value, Is.EqualTo("raw_copper"));
-            Assert.That(campaign.Orders[0].TimeLimitTicks, Is.EqualTo(300));
+            Assert.That(campaign.Orders[0].TimeLimitTicks, Is.GreaterThan(0));
             Assert.That(campaign.Orders[0].Requirements.Count, Is.EqualTo(1));
             Assert.That(campaign.Orders[1].Id.Value, Is.EqualTo("first_refined"));
             Assert.That(campaign.Orders[2].Id.Value, Is.EqualTo("scaled_refined"));

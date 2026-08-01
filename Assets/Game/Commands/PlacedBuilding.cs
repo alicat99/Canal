@@ -42,7 +42,8 @@ namespace Canel.Game.Commands
             BuildingPlacementDefinition definition,
             GridPosition origin,
             BuildingRotation rotation,
-            Inventory inventory)
+            Inventory inventory,
+            ProductionBuildingDefinition production = null)
         {
             InstanceId = instance_id;
             DisplayName = display_name;
@@ -50,7 +51,7 @@ namespace Canel.Game.Commands
             Origin = origin;
             Rotation = rotation;
             Inventory = inventory;
-            Ports = CreatePorts();
+            Ports = CreatePorts(production);
         }
 
         public string InstanceId { get; }
@@ -61,7 +62,8 @@ namespace Canel.Game.Commands
         public Inventory Inventory { get; }
         public IReadOnlyList<PortState> Ports { get; }
 
-        IReadOnlyList<PortState> CreatePorts()
+        IReadOnlyList<PortState> CreatePorts(
+            ProductionBuildingDefinition production)
         {
             var ports = new PortState[Definition.Ports.Count];
 
@@ -77,7 +79,8 @@ namespace Canel.Game.Commands
                         Origin,
                         Definition.Ports[index],
                         Rotation),
-                    Inventory);
+                    Inventory,
+                    Definition.Ports[index].ResolveCargoPolicies(production));
             }
 
             return ports;

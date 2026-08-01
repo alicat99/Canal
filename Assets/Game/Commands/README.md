@@ -9,14 +9,16 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
   순간이동하지 않고 현재 위치에서 새 경로까지 이동하며, 여러 선박이 같은
   타일에 겹치지 않는지도 함께 검증한다.
 - 새 호선을 생성할 때 경로에서 만난 항구를 지정 순서로 등록하고, 호선과 항구
-  호출이 하나의 Command 실행 안에서 함께 추가되는지 검증한다.
+  호출이 하나의 Command 실행 안에서 함께 추가되는지, 건물 항구 타입의 기본
+  화물 규칙이 함께 만들어지는지 검증한다.
 - 기존 호선 경로를 교체할 때 새 경로에 다시 포함된 항구의 화물 규칙을
   유지하고, 제외된 항구 호출은 제거하며 새 항구는 빈 규칙으로 등록하는지
   검증한다.
 - 선박 배정과 건물 건설이 모두 `GameApplication.Execute` 경로를 사용하는지
   검증한다.
-- 등록된 호선·항구의 화물 규칙을 교체하고 잘못된 최소·최대량이나 중복
-  아이템 규칙을 거부하는지 검증한다.
+- 등록된 호선·항구의 화물 규칙을 교체하고 잘못된 최소·최대량, 배정 선박의
+  최대 화물칸을 넘는 수량, 중복 아이템, 항구가 취급하지 않는 아이템·작업을
+  거부하는지 검증한다.
 - 건물 크기·회전·표면·점유 조건과 고정 항구 중 하나 이상이 수역을 향하는지,
   연결되지 않은 나머지 항구를 허용하는지, 호선의
   수로 조건이 잘못된 입력을 거부하는지 검증한다. 기존 호선 타일을 향해
@@ -44,7 +46,10 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 셀·방향, 아이템별 건설 비용, 재고 용량과 자원별 생산 변형을 설정한 뒤
 `ToDefinition()`으로
 `GameState`에 등록한다. 항구
-방향은 건물 영역 바깥을 향해야 한다. UI는
+방향은 건물 영역 바깥을 향해야 한다. 각 항구의 `Use Production Recipe`를
+켜면 선택된 조합법 입력은 하적 전용, 출력은 선적 전용으로 파생된다. 생산
+조합법을 사용하지 않는 항구는 `Cargo Options`에서 아이템, 허용 작업과 기본
+작업을 직접 지정한다. 두 방식을 한 항구에 함께 지정할 수 없다. UI는
 `GameState.BuildingDefinitions`의 읽기 전용 카탈로그를 조회한다.
 프로토타입 건물 에셋은 `Definitions/Buildings`에 있고
 `Resources/PrototypeBuildingCatalog`가 표시·등록 순서를 소유한다. 건설 비용의
@@ -69,7 +74,8 @@ var result = application.Execute(
 
 - `SetRouteCommand`: 수로 위의 인접한 폐쇄 타일열을 생성하거나 갱신한다.
   갱신된 호선의 기존 선박은 현재 위치에서 새 경로까지 접근 이동한다.
-- `CreateRouteCommand`: 새 폐쇄 호선과 경유 항구 호출을 원자적으로 등록한다.
+- `CreateRouteCommand`: 새 폐쇄 호선과 경유 항구 호출을 원자적으로 등록하고
+  항구 화물 정책에서 기본 규칙을 만든다.
 - `ResetRouteCommand`: 기존 폐쇄 경로와 항구 호출을 원자적으로 교체한다.
   다시 포함된 항구는 기존 화물 규칙을 유지한다.
 - `AssignVesselCommand`: 선박을 새 호선에 배정하고 연결된 수로의 최단 접근
@@ -88,9 +94,12 @@ var result = application.Execute(
   항구 중 하나 이상만 연결 가능한 수역을 향하면 배치할 수 있으며, 실제 항구
   타일을 지나는 기존 호선에만 호출을 등록한다. 생산 변형이 있으면 배치 자원에
   맞는 `ProductionBuilding`을 만들고 라이브 생산 목록에도 등록한다. 기존
-  항구와 같은 정박 타일을 사용하는 배치는 비용 차감 전에 거부한다.
+  항구와 같은 정박 타일을 사용하는 배치는 비용 차감 전에 거부한다. 기존
+  호선에 만나는 새 항구 호출은 항구 타입의 기본 화물 규칙으로 시작한다.
 - `SetCargoRulesCommand`: 호선과 항구 ID로 호출을 찾아 아이템별 적재·하역
-  최소·최대량을 검증하고 교체한다.
+  최소·최대량, 항구 허용 정책과 호선 선박의 최대 화물칸을 검증하고 교체한다.
+  수량 상한은 해당 호선에 배정된 선박 중 가장 큰 화물칸이다. 선박이 아직
+  없으면 구매 카탈로그에서 가장 큰 화물칸을 기본 규칙과 편집 상한에 사용한다.
 
 ## 3. 코드 구조와 책임
 
@@ -101,7 +110,7 @@ var result = application.Execute(
 | `BuildingCategory.cs` | 건설 UI의 자원·생산·물류 대분류 |
 | `BuildingRotation.cs` | 건물의 90도 단위 회전 상태 |
 | `BuildingPortDirection.cs` | 건물 항구의 동서남북 방향과 격자 오프셋 변환 |
-| `BuildingPortDefinition.cs` | 건물 모양에 고정된 항구 기준 셀과 방향 |
+| `BuildingPortDefinition.cs` | 건물 모양에 고정된 항구 기준 셀·방향과 명시적 또는 조합법 기반 화물 정책 |
 | `BuildingProductionVariant.cs` | 선택 자원 ID와 생산 건물 정의의 데이터 기반 연결 |
 | `BuildingPlacementDefinition.cs` | 건물 표시 이름, 설명, 분류, 크기, 허용 표면, 항구, 재고, 건설 비용과 생산 변형 정의 |
 | `BuildingPlacementDefinitionAsset.cs` | 배치·비용·재고·생산 변형을 포함하는 건물 저작 에셋 |
@@ -120,8 +129,9 @@ var result = application.Execute(
 | `VesselRoutePlanner.cs` | 새 호선의 비점유 타일까지 연결된 일반 수로 BFS 최단 경로 탐색 |
 | `AssignVesselCommand.cs` | 최단 접근 경로 또는 접근 불가 정지 상태로 선박 호선 배정 |
 | `BuildBuildingCommand.cs` | 건물 배치 검증, 점유와 기존 호선 항구 호출 반영 |
-| `SetCargoRulesCommand.cs` | 항구 화물 규칙 검증·교체 |
+| `SetCargoRulesCommand.cs` | 항구 허용 정책·호선 선박 용량을 포함한 화물 규칙 검증·교체 |
 | `Tests/GameCommandTests.cs` | 공개 Command 경로와 입력 검증 |
+| `Tests/PortCargoPolicyCommandTests.cs` | 조합법 정책 파생, 기본 규칙, 허용 작업과 용량 상한 검증 |
 
 의존 방향은 `Commands → GridMap/Logistics/Production/Routes/Simulation`이다.
 건설된 생산 건물과 모든 항구는 같은 재고를 공유한다. 생산 시스템은

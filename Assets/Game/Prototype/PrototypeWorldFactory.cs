@@ -87,6 +87,12 @@ namespace Canel.Game.Prototype
 
         static PlacedBuilding CreateExportPort(Inventory inventory)
         {
+            var policies = new[]
+            {
+                UnloadOnly(Copper),
+                UnloadOnly(Coal),
+                UnloadOnly(RefinedCopper)
+            };
             var definition = new BuildingPlacementDefinition(
                 "export_port",
                 "수출항",
@@ -96,7 +102,8 @@ namespace Canel.Game.Prototype
                 SurfaceType.Land,
                 OnePort(
                     new GridPosition(0, 0),
-                    PrototypeMapFactory.ExportPortDirection));
+                    PrototypeMapFactory.ExportPortDirection,
+                    policies));
 
             return new PlacedBuilding(
                 "export_port",
@@ -164,12 +171,25 @@ namespace Canel.Game.Prototype
 
         static IReadOnlyList<BuildingPortDefinition> OnePort(
             GridPosition cell_offset,
-            BuildingPortDirection direction)
+            BuildingPortDirection direction,
+            IReadOnlyList<PortCargoPolicy> cargo_policies)
         {
             return new[]
             {
-                new BuildingPortDefinition(cell_offset, direction)
+                new BuildingPortDefinition(
+                    cell_offset,
+                    direction,
+                    false,
+                    cargo_policies)
             };
+        }
+
+        static PortCargoPolicy UnloadOnly(DefinitionId item_id)
+        {
+            return new PortCargoPolicy(
+                item_id,
+                CargoOperationAvailability.Unload,
+                CargoOperation.Unload);
         }
 
     }

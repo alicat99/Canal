@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Canel.Game.GridMap;
 using Canel.Game.Logistics;
@@ -69,7 +68,8 @@ namespace Canel.Game.Commands
                             port.InstanceId,
                             out var rules)
                                 ? rules
-                                : Array.Empty<CargoRule>()));
+                                : port.CreateDefaultCargoRules(
+                                    state.GetMaximumCargoCapacity(route.Id))));
             }
 
             state.SetRoute(route);

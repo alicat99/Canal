@@ -1123,13 +1123,26 @@ namespace Canel.Game.Commands.Tests
                 new PortState(
                     "port",
                     new GridPosition(0, 0),
-                    new Inventory(100)),
+                    new Inventory(100),
+                    new[]
+                    {
+                        new PortCargoPolicy(
+                            copper,
+                            CargoOperationAvailability.LoadAndUnload,
+                            CargoOperation.Load)
+                    }),
                 new CargoRule[0]);
             var state = new GameState(
                 map,
                 new BuildingPlacementDefinition[0],
                 new[] { route },
-                new VesselState[0],
+                new[]
+                {
+                    new VesselState(
+                        "vessel",
+                        new VesselDefinition("barge", 1f, 10),
+                        route)
+                },
                 new[] { call });
             var application = new GameApplication(state);
             var rules = new[]
@@ -1165,13 +1178,26 @@ namespace Canel.Game.Commands.Tests
                 new PortState(
                     "port",
                     new GridPosition(0, 0),
-                    new Inventory(100)),
+                    new Inventory(100),
+                    new[]
+                    {
+                        new PortCargoPolicy(
+                            copper,
+                            CargoOperationAvailability.LoadAndUnload,
+                            CargoOperation.Load)
+                    }),
                 initial_rules);
             var state = new GameState(
                 map,
                 new BuildingPlacementDefinition[0],
                 new[] { route },
-                new VesselState[0],
+                new[]
+                {
+                    new VesselState(
+                        "vessel",
+                        new VesselDefinition("barge", 1f, 10),
+                        route)
+                },
                 new[] { call });
             var application = new GameApplication(state);
 

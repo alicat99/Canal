@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using Canel.Game.GridMap;
+using Canel.Game.Logistics;
 using Canel.Game.Production;
 using Canel.Game.Simulation;
 using UnityEngine;
@@ -63,12 +65,44 @@ namespace Canel.Game.Commands
             [SerializeField] int cell_x;
             [SerializeField] int cell_y;
             [SerializeField] BuildingPortDirection direction;
+            [SerializeField] bool use_production_recipe;
+            [SerializeField] CargoOption[] cargo_options =
+                Array.Empty<CargoOption>();
 
             public BuildingPortDefinition ToDefinition()
             {
                 return new BuildingPortDefinition(
                     new GridPosition(cell_x, cell_y),
-                    direction);
+                    direction,
+                    use_production_recipe,
+                    ToCargoPolicies());
+            }
+
+            IReadOnlyList<PortCargoPolicy> ToCargoPolicies()
+            {
+                var policies = new PortCargoPolicy[cargo_options.Length];
+
+                for (var index = 0; index < policies.Length; index++)
+                    policies[index] = cargo_options[index].ToDefinition();
+
+                return policies;
+            }
+        }
+
+        [Serializable]
+        sealed class CargoOption
+        {
+            [SerializeField] ItemDefinitionAsset item;
+            [SerializeField] CargoOperationAvailability available_operations =
+                CargoOperationAvailability.LoadAndUnload;
+            [SerializeField] CargoOperation default_operation;
+
+            public PortCargoPolicy ToDefinition()
+            {
+                return new PortCargoPolicy(
+                    item.Id,
+                    available_operations,
+                    default_operation);
             }
         }
 

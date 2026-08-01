@@ -26,15 +26,39 @@ namespace Canel.Game.Commands
                 return new CommandResult(false, "호선의 항구 호출을 찾을 수 없습니다.");
 
             var items = new HashSet<DefinitionId>();
+            var maximum_capacity = state.GetMaximumCargoCapacity(route_id);
 
             foreach (var rule in cargo_rules)
             {
+                if (!port_call.Port.TryGetCargoPolicy(
+                        rule.ItemId,
+                        out var policy))
+                {
+                    return new CommandResult(
+                        false,
+                        "이 항구에서 취급할 수 없는 아이템입니다.");
+                }
+
+                if (!policy.Allows(rule.Operation))
+                {
+                    return new CommandResult(
+                        false,
+                        "이 항구에서 사용할 수 없는 화물 작업입니다.");
+                }
+
                 if (rule.MinimumOnVessel < 0
                     || rule.MaximumOnVessel < rule.MinimumOnVessel)
                 {
                     return new CommandResult(
                         false,
                         "화물 최소량은 0 이상이고 최대량 이하여야 합니다.");
+                }
+
+                if (rule.MaximumOnVessel > maximum_capacity)
+                {
+                    return new CommandResult(
+                        false,
+                        "화물 목표량은 호선 선박의 최대 화물칸을 넘을 수 없습니다.");
                 }
 
                 if (!items.Add(rule.ItemId))

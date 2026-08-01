@@ -102,6 +102,11 @@ clock.Advance(frame_seconds);
 건설 가능한 건물 목록은 Resources의 `PrototypeBuildingCatalog`에서 로드한다.
 카탈로그가 참조하는 각 `BuildingPlacementDefinitionAsset`의 `Construction Cost`
 가 건설 패널 표시와 실제 자원 차감의 단일 원본이다.
+같은 에셋의 항구 `Use Production Recipe`와 `Cargo Options`가 취급 품목과
+선적·하적 방향의 단일 원본이다. 채굴장은 선택 자원 조합법의 출력만 선적하고,
+제련소는 구리 원석·석탄을 하적하고 제련 구리를 선적한다. 창고는 세 품목의
+선적·하적을 모두 허용하며 기본 작업은 하적이다. 수출항은 세 품목을 하적만
+할 수 있다.
 호선과 선박 목록은 `GameState`가 순서를 유지하는 단일 원본으로 소유한다.
 선박 생명주기 Command 실행 뒤 `PrototypeWorldView.RefreshVessels()`를
 호출하면 기존 표현은 유지하면서 추가·제거된 선박 표현만 동기화한다.
@@ -148,7 +153,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 생성한다. 건물 Sprite는 인스턴스 ID를 우선 조회하고, 플레이어가 건설한
 인스턴스는 정의 ID Sprite를 대체 경로로 사용한다. `PlacedBuilding.Ports`는
 같은 건물 재고를 공유하며, `BuildBuildingCommand`는 항구 타일을 포함하는
-기존 호선에 빈 화물 규칙 호출을 즉시 등록한다.
+기존 호선에 건물 타입의 기본 화물 규칙 호출을 즉시 등록한다.
 수출항의 재고는 `PrototypeWorld.PlayerInventory`와 같은 인스턴스이며, 채굴장,
 제련소와 창고의 데이터 기반 설명·건설 비용을 UI에 제공한다. 건설 비용은
 이 재고에서 차감한다. 비용이
@@ -205,4 +210,5 @@ Campaign 에셋의 `Initial Inventory`는 Play 시작 시 수출항과 플레이
 교통, 창고, Command와 수출 규칙은 각 정식 기능 어셈블리의 구현을 그대로
 사용한다. 플레이어가 새로 배치한 건물은 점유 레이어, 고정 항구 인스턴스,
 기존 호선 호출, 재고 용량과 생산 인스턴스까지 반영된다. 자동 등록된 호선
-호출의 화물 규칙은 의도적으로 비어 있으므로 항구 순서 패널에서 설정한다.
+호출은 항구 정책에 정의된 품목과 작업으로 시작하며 항구 순서 패널에서는
+허용된 범위 안에서 사용 여부와 수량을 조절한다.

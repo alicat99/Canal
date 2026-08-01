@@ -180,6 +180,33 @@ namespace Canel.Game.Commands
             return ports.TryGetValue(port_id, out port);
         }
 
+        public int GetMaximumCargoCapacity(DefinitionId route_id)
+        {
+            var maximum_capacity = 0;
+
+            foreach (var vessel in vessels)
+            {
+                if (vessel.Route.Id.Equals(route_id))
+                {
+                    maximum_capacity = System.Math.Max(
+                        maximum_capacity,
+                        vessel.Definition.CargoCapacity);
+                }
+            }
+
+            if (maximum_capacity > 0)
+                return maximum_capacity;
+
+            foreach (var purchase in vessel_purchases)
+            {
+                maximum_capacity = System.Math.Max(
+                    maximum_capacity,
+                    purchase.Vessel.CargoCapacity);
+            }
+
+            return maximum_capacity;
+        }
+
         public void SetRoute(RouteDefinition route)
         {
             if (!routes_by_id.TryGetValue(route.Id, out var existing))

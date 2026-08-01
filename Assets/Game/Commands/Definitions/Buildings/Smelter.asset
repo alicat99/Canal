@@ -24,6 +24,8 @@ MonoBehaviour:
   - cell_x: 0
     cell_y: 0
     direction: 3
+    use_production_recipe: 1
+    cargo_options: []
   construction_cost:
   - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
     amount: 4
