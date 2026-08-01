@@ -45,6 +45,7 @@ namespace Canel.Game.PrototypeUI
 
         public int VisibleRuleCount => rows.Count;
         public int VisibleChoiceCount => choice_buttons.Count;
+        public bool IsVisible => visibility.IsVisible;
 
         public void Initialize(
             PrototypeWorld prototype_world,

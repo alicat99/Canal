@@ -27,6 +27,8 @@ namespace Canel.Game.PrototypeUI
         VesselState vessel;
         bool initialized;
 
+        public bool IsVisible => visibility.IsVisible;
+
         public event Action<VesselState> VesselAssigned;
 
         public void Initialize(

@@ -40,6 +40,7 @@ namespace Canel.Game.PrototypeUI
         RouteIdSequence route_id_sequence;
 
         public bool IsCreating { get; private set; }
+        public bool IsEditing => creation_flow_active;
 
         public event Action<RouteDefinition> AddVesselRequested;
         public event Action<RouteDefinition> ResetRouteRequested;

@@ -70,6 +70,8 @@ namespace Canel.Game.PrototypeUI.Editor
                     building_detail_cost_prefab);
             var inventory_item_row_prefab =
                 BuildInventoryItemRowPrefab(item_icon_prefab);
+            var inventory_tooltip_item_prefab =
+                BuildInventoryTooltipItemPrefab(item_icon_prefab);
             var world_inventory_popup_prefab =
                 BuildWorldInventoryPopupPrefab(
                     inventory_item_row_prefab,
@@ -111,6 +113,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 building_detail_panel_prefab,
                 vessel_card_prefab,
                 vessel_detail_panel_prefab,
+                inventory_tooltip_item_prefab,
                 world_inventory_popup_prefab);
 
             InstallScene(hud_prefab);
@@ -574,6 +577,39 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(view, "quantity", quantity);
 
             return SavePrefab(root, "InventoryItemRow.prefab");
+        }
+
+        static GameObject BuildInventoryTooltipItemPrefab(
+            GameObject item_icon_prefab)
+        {
+            var root = CreateUiObject("Inventory Tooltip Item", null);
+            SetRect(root, Vector2.zero, new Vector2(58f, 24f));
+
+            var icon = InstantiatePrefab(item_icon_prefab, root.transform);
+            icon.name = "Item Icon";
+            SetRect(icon, new Vector2(-18f, 0f), new Vector2(22f, 22f));
+
+            var quantity = CreateText(
+                "Quantity",
+                root.transform,
+                "0",
+                13,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            SetRect(
+                quantity.gameObject,
+                new Vector2(13f, 0f),
+                new Vector2(30f, 22f));
+            quantity.raycastTarget = false;
+
+            var view = root.AddComponent<InventoryTooltipItemView>();
+            SetReference(
+                view,
+                "item_icon",
+                icon.GetComponent<ItemIconView>());
+            SetReference(view, "quantity", quantity);
+            return SavePrefab(root, "InventoryTooltipItem.prefab");
         }
 
         static GameObject BuildWorldInventoryPopupPrefab(
@@ -1430,6 +1466,7 @@ namespace Canel.Game.PrototypeUI.Editor
             GameObject building_detail_panel_prefab,
             GameObject vessel_card_prefab,
             GameObject vessel_detail_panel_prefab,
+            GameObject inventory_tooltip_item_prefab,
             GameObject world_inventory_popup_prefab)
         {
             var root = CreateUiObject("Prototype HUD", null);
@@ -1665,6 +1702,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 panel_prefab,
                 route_port_tooltip_row_prefab,
                 root.transform);
+            var world_inventory_tooltip = BuildWorldInventoryTooltip(
+                panel_prefab,
+                inventory_tooltip_item_prefab,
+                root.transform);
             var cargo_modal = BuildCargoModal(
                 panel_prefab,
                 button_prefab,
@@ -1695,6 +1736,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 controller,
                 "route_port_tooltip",
                 route_port_tooltip);
+            SetReference(
+                controller,
+                "world_inventory_tooltip",
+                world_inventory_tooltip);
             SetReference(controller, "cargo_rule_modal", cargo_modal);
             SetReference(controller, "build_panel", edit_panel.BuildPanel);
             SetReference(
@@ -2068,6 +2113,50 @@ namespace Canel.Game.PrototypeUI.Editor
                 view,
                 "row_prefab",
                 row_prefab.GetComponent<RoutePortTooltipRowView>());
+            SetReference(view, "empty_label", empty.gameObject);
+            return view;
+        }
+
+        static WorldInventoryTooltipView BuildWorldInventoryTooltip(
+            GameObject panel_prefab,
+            GameObject item_prefab,
+            Transform parent)
+        {
+            var panel = InstantiatePrefab(panel_prefab, parent);
+            panel.name = "World Inventory Tooltip";
+            var panel_rect = (RectTransform)panel.transform;
+            panel_rect.anchorMin = Vector2.zero;
+            panel_rect.anchorMax = Vector2.zero;
+            panel_rect.pivot = new Vector2(0f, 1f);
+            panel_rect.sizeDelta = new Vector2(198f, 40f);
+            var panel_image = panel.GetComponent<Image>();
+            panel_image.raycastTarget = false;
+            ApplyRounded(panel_image, 9f);
+
+            var items = CreateUiObject("Items", panel.transform);
+            var items_rect = (RectTransform)items.transform;
+            Stretch(items_rect, Vector2.zero, Vector2.one);
+            items_rect.offsetMin = Vector2.one * 8f;
+            items_rect.offsetMax = Vector2.one * -8f;
+
+            var empty = CreateText(
+                "Empty",
+                panel.transform,
+                "비어 있음",
+                12,
+                FontStyles.Normal,
+                TextAlignmentOptions.Center,
+                PrototypeUiPalette.MutedInk);
+            Stretch(empty.rectTransform, Vector2.zero, Vector2.one);
+            empty.raycastTarget = false;
+
+            var view = panel.AddComponent<WorldInventoryTooltipView>();
+            SetReference(view, "panel", panel_rect);
+            SetReference(view, "items_root", items_rect);
+            SetReference(
+                view,
+                "item_prefab",
+                item_prefab.GetComponent<InventoryTooltipItemView>());
             SetReference(view, "empty_label", empty.gameObject);
             return view;
         }

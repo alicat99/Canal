@@ -20,6 +20,7 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] RoutePanelView route_panel;
         [SerializeField] RouteOverlayView route_overlay;
         [SerializeField] RoutePortTooltipView route_port_tooltip;
+        [SerializeField] WorldInventoryTooltipView world_inventory_tooltip;
         [SerializeField] CargoRuleModalView cargo_rule_modal;
         [SerializeField] BuildPanelView build_panel;
         [SerializeField] VesselPurchasePanelView vessel_purchase_panel;
@@ -68,6 +69,7 @@ namespace Canel.Game.PrototypeUI
             route_panel.Initialize(world, state);
             route_overlay.Initialize(world, world_view, state);
             route_port_tooltip.Initialize();
+            world_inventory_tooltip.Initialize();
             cargo_rule_modal.Initialize(world, state);
             build_panel.Initialize(world, world_view, state);
             edit_panel.Initialize(state);
@@ -183,6 +185,8 @@ namespace Canel.Game.PrototypeUI
             {
                 build_panel.HidePreview();
                 HideVesselPlacementPreview();
+                route_port_tooltip.Hide();
+                world_inventory_tooltip.Hide();
                 return;
             }
 
@@ -195,6 +199,11 @@ namespace Canel.Game.PrototypeUI
                 && TryGetPointerTile(pointer, out tile);
 
             UpdatePortTooltip(pointer, has_tile, tile);
+            UpdateWorldInventoryTooltip(
+                pointer,
+                pointer_over_ui,
+                has_tile,
+                tile);
 
             if (state.Mode == PrototypeUiMode.Edit
                 && state.IsBuildingTab
@@ -324,6 +333,68 @@ namespace Canel.Game.PrototypeUI
                 out _);
         }
 
+        void UpdateWorldInventoryTooltip(
+            Vector2 pointer,
+            bool pointer_over_ui,
+            bool has_tile,
+            GridPosition tile)
+        {
+            if (IsWorldHoverBlocked(pointer_over_ui) || !has_tile)
+            {
+                world_inventory_tooltip.Hide();
+                return;
+            }
+
+            var world_position = world_camera.ScreenToWorldPoint(pointer);
+            world_position.z = 0f;
+
+            if (world_view.TryGetVesselAtWorld(
+                    world_position,
+                    out var vessel))
+            {
+                if (inventory_popup.IsShowingVessel(vessel.InstanceId))
+                {
+                    world_inventory_tooltip.Hide();
+                    return;
+                }
+
+                world_inventory_tooltip.Show(
+                    vessel.Cargo,
+                    world.Items,
+                    pointer);
+                return;
+            }
+
+            var instance_id = world.Map.GetBuilding(tile);
+
+            if (instance_id != null
+                && world.GameState.TryGetBuilding(
+                    instance_id,
+                    out var building)
+                && !inventory_popup.IsShowingBuilding(instance_id))
+            {
+                world_inventory_tooltip.Show(
+                    building.Inventory,
+                    world.Items,
+                    pointer);
+                return;
+            }
+
+            world_inventory_tooltip.Hide();
+        }
+
+        bool IsWorldHoverBlocked(bool pointer_over_ui)
+        {
+            return WorldHoverPolicy.IsBlocked(
+                pointer_over_ui,
+                route_panel.IsEditing,
+                build_panel.IsPlacementActive,
+                vessel_placement_route != null,
+                vessel_purchase_panel.IsVisible,
+                vessel_route_modal.IsVisible,
+                cargo_rule_modal.IsVisible);
+        }
+
         bool TryGetSelectedPortCall(
             GridPosition tile,
             out Canel.Game.Logistics.RoutePortCall selected_call)
@@ -418,6 +489,8 @@ namespace Canel.Game.PrototypeUI
 
         void InspectWorld(Vector2 pointer, GridPosition tile)
         {
+            world_inventory_tooltip.Hide();
+
             if (!TryInspectWorld(pointer, tile, false))
                 inventory_popup.Close();
         }
@@ -430,6 +503,7 @@ namespace Canel.Game.PrototypeUI
             vessel_route_modal.Close();
             cargo_rule_modal.Close();
             route_port_tooltip.Hide();
+            world_inventory_tooltip.Hide();
         }
 
         void OnEditTabChanged(PrototypeEditTab tab)
@@ -437,6 +511,7 @@ namespace Canel.Game.PrototypeUI
             vessel_click_priority.Reset();
             cargo_rule_modal.Close();
             route_port_tooltip.Hide();
+            world_inventory_tooltip.Hide();
 
             if (tab != PrototypeEditTab.Routes)
                 CancelVesselPlacement();
@@ -451,6 +526,7 @@ namespace Canel.Game.PrototypeUI
             vessel_route_modal.Close();
             cargo_rule_modal.Close();
             vessel_click_priority.Reset();
+            world_inventory_tooltip.Hide();
         }
 
         void OnRouteSelected(RouteDefinition route)
@@ -485,6 +561,7 @@ namespace Canel.Game.PrototypeUI
             inventory_popup.Close();
             cargo_rule_modal.Close();
             vessel_click_priority.Reset();
+            world_inventory_tooltip.Hide();
             edit_panel.SetSuppressed(true);
             mode_rail.SetVisible(false);
             vessel_purchase_panel.Open(route);
@@ -618,6 +695,7 @@ namespace Canel.Game.PrototypeUI
             inventory_popup.Close();
             vessel_route_modal.Close();
             cargo_rule_modal.Close();
+            world_inventory_tooltip.Hide();
             edit_panel.SetSuppressed(true);
             mode_rail.SetVisible(false);
             world_view.SetVesselAlpha(RouteCreationVesselAlpha);

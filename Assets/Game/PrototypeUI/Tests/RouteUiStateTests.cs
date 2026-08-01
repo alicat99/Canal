@@ -426,6 +426,44 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void WorldHoverPolicy_BlocksExclusiveInteractionStates()
+        {
+            Assert.That(
+                WorldHoverPolicy.IsBlocked(
+                    false,
+                    false,
+                    false,
+                    false,
+                    false,
+                    false,
+                    false),
+                Is.False);
+            AssertBlocked(0);
+            AssertBlocked(1);
+            AssertBlocked(2);
+            AssertBlocked(3);
+            AssertBlocked(4);
+            AssertBlocked(5);
+            AssertBlocked(6);
+        }
+
+        static void AssertBlocked(int active_index)
+        {
+            var states = new bool[7];
+            states[active_index] = true;
+            Assert.That(
+                WorldHoverPolicy.IsBlocked(
+                    states[0],
+                    states[1],
+                    states[2],
+                    states[3],
+                    states[4],
+                    states[5],
+                    states[6]),
+                Is.True);
+        }
+
+        [Test]
         public void RoutePathMesh_RoundsReversalEndpoints()
         {
             var points = new[]

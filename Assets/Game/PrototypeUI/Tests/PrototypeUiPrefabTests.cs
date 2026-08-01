@@ -58,6 +58,10 @@ namespace Canel.Game.PrototypeUI.Tests
                     .GetComponent<InventoryItemRowView>(),
                 Is.Not.Null);
             Assert.That(
+                LoadPrefab("InventoryTooltipItem")
+                    .GetComponent<InventoryTooltipItemView>(),
+                Is.Not.Null);
+            Assert.That(
                 LoadPrefab("WorldInventoryPopup")
                     .GetComponent<WorldInventoryPopupView>(),
                 Is.Not.Null);
@@ -552,6 +556,40 @@ namespace Canel.Game.PrototypeUI.Tests
                         .GetComponent<TMP_Text>().color,
                     Is.EqualTo(Color.white));
             }
+
+            Object.DestroyImmediate(hud);
+        }
+
+        [Test]
+        public void WorldInventoryTooltip_UsesThreeColumnVariableHeightGrid()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var tooltip = hud.transform.Find("World Inventory Tooltip")
+                .GetComponent<WorldInventoryTooltipView>();
+            var inventory = new Inventory(100);
+            var definitions = new List<ItemDefinition>(world.Items)
+            {
+                new("test_item", "테스트")
+            };
+
+            foreach (var definition in definitions)
+                inventory.Add(definition.Id, 2);
+
+            tooltip.Initialize();
+            tooltip.Show(inventory, definitions, Vector2.zero);
+
+            Assert.That(tooltip.VisibleItemCount, Is.EqualTo(4));
+            Assert.That(
+                ((RectTransform)tooltip.transform).sizeDelta.y,
+                Is.EqualTo(68f));
+            var items = tooltip.GetComponentsInChildren<
+                InventoryTooltipItemView>();
+            Assert.That(items, Has.Length.EqualTo(4));
+            Assert.That(
+                ((RectTransform)items[3].transform).anchoredPosition.y,
+                Is.LessThan(((RectTransform)items[0].transform)
+                    .anchoredPosition.y));
 
             Object.DestroyImmediate(hud);
         }
