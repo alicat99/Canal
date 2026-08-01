@@ -329,7 +329,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Canel.Game.MapAuthoring::Canel.Game.MapAuthoring.MapAuthoringCanvas
   map: {fileID: 11400000, guid: 92ea15c3158fc0543ad44c86e5f8a9ec, type: 2}
-  brush: 1
+  brush: 5
   export_port_direction: 1
   cell_size: 1
 --- !u!4 &1772429091
