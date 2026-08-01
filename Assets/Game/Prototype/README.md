@@ -107,6 +107,11 @@ clock.Advance(frame_seconds);
 제련소는 구리 원석·석탄을 하적하고 제련 구리를 선적한다. 창고는 세 품목의
 선적·하적을 모두 허용하며 기본 작업은 하적이다. 수출항은 세 품목을 하적만
 할 수 있다.
+구매 가능한 선박은 `PrototypeVesselPurchaseCatalog`, 교행·등간격 수치는
+`PrototypeTrafficSettings` Resources 에셋에서 로드한다. 일반 선박의 실제
+속력·화물칸은 카탈로그가 참조하는 `GeneralVessel.asset`, 기본·누적 가격은
+`GeneralVesselPurchase.asset`이 소유한다. 수출항 겸 플레이어 인벤토리 전체
+용량은 `PrototypeWorldFactory.PlayerInventoryCapacity` 상수다.
 호선과 선박 목록은 `GameState`가 순서를 유지하는 단일 원본으로 소유한다.
 선박 생명주기 Command 실행 뒤 `PrototypeWorldView.RefreshVessels()`를
 호출하면 기존 표현은 유지하면서 추가·제거된 선박 표현만 동기화한다.

@@ -8,12 +8,6 @@ namespace Canel.Game.Traffic
 {
     public sealed class TrafficSystem : ISimulationSystem
     {
-        const float OpposingSpeedMultiplier = 0.1f;
-        const float SpacingResponsePerTile = 0.025f;
-
-        public const float MinimumSpacingSpeedMultiplier = 0.92f;
-        public const float MaximumSpacingSpeedMultiplier = 1.08f;
-
         readonly GridMapState map;
         readonly IReadOnlyList<VesselState> vessels;
         readonly DockingRegistry docking;
@@ -26,11 +20,27 @@ namespace Canel.Game.Traffic
             IReadOnlyList<VesselState> vessels,
             DockingRegistry docking,
             MergeRoundRobin merge_round_robin)
+            : this(
+                map,
+                vessels,
+                docking,
+                merge_round_robin,
+                TrafficSettings.Default)
+        {
+        }
+
+        public TrafficSystem(
+            GridMapState map,
+            IReadOnlyList<VesselState> vessels,
+            DockingRegistry docking,
+            MergeRoundRobin merge_round_robin,
+            TrafficSettings settings)
         {
             this.map = map;
             this.vessels = vessels;
             this.docking = docking;
             this.merge_round_robin = merge_round_robin;
+            Settings = settings;
 
             foreach (var vessel in vessels)
             {
@@ -38,6 +48,8 @@ namespace Canel.Game.Traffic
                 speed_multipliers[vessel.InstanceId] = 1f;
             }
         }
+
+        public TrafficSettings Settings { get; }
 
         public TrafficStatus GetStatus(string vessel_id)
         {
@@ -112,8 +124,10 @@ namespace Canel.Game.Traffic
                         || !first.NextPosition.Equals(second.Position))
                         continue;
 
-                    speed_multipliers[first.InstanceId] = OpposingSpeedMultiplier;
-                    speed_multipliers[second.InstanceId] = OpposingSpeedMultiplier;
+                    speed_multipliers[first.InstanceId] =
+                        Settings.OpposingSpeedMultiplier;
+                    speed_multipliers[second.InstanceId] =
+                        Settings.OpposingSpeedMultiplier;
                     statuses[first.InstanceId] = TrafficStatus.OpposingTraffic;
                     statuses[second.InstanceId] = TrafficStatus.OpposingTraffic;
                 }
@@ -136,9 +150,9 @@ namespace Canel.Game.Traffic
                 var target_gap = vessel.Route.Tiles.Count
                     / (float)route_vessel_count;
                 var correction = Clamp(
-                    (gap - target_gap) * SpacingResponsePerTile,
-                    MinimumSpacingSpeedMultiplier - 1f,
-                    MaximumSpacingSpeedMultiplier - 1f);
+                    (gap - target_gap) * Settings.SpacingResponsePerTile,
+                    Settings.MinimumSpacingSpeedMultiplier - 1f,
+                    Settings.MaximumSpacingSpeedMultiplier - 1f);
                 speed_multipliers[vessel.InstanceId] = 1f + correction;
             }
         }

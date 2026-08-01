@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a8a1d56620727e4bb28ff1523219959, type: 3}
+  m_Name: GeneralVesselPurchase
+  m_EditorClassIdentifier: Canel.Game.Commands::Canel.Game.Commands.VesselPurchaseDefinitionAsset
+  id: general_vessel
+  display_name: "\uC77C\uBC18 \uC120\uBC15"
+  description: "\uC120\uD0DD\uD55C \uD638\uC120\uC744 \uB530\uB77C \uD654\uBB3C\uC744 \uC6B4\uC1A1\uD558\uB294 \uAE30\uBCF8 \uC120\uBC15\uC785\uB2C8\uB2E4."
+  category_id: general
+  category_name: "\uC77C\uBC18"
+  vessel: {fileID: 11400000, guid: d1a86d72ccf14d85af6fcd22e912c871, type: 2}
+  base_cost:
+  - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
+    amount: 2
+  - item: {fileID: 11400000, guid: 55c0934dc3eda834889fa83870b12d3a, type: 2}
+    amount: 1
+  additional_cost:
+  - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
+    amount: 1

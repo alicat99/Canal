@@ -86,6 +86,8 @@ var result = application.Execute(
   기존 호출은 ID를 생략할 수 있다.
 - `VesselPurchaseDefinition`: 카탈로그 ID, 표시명, 설명, 데이터 기반 대분류와
   선박 종류, 기본 비용 및 누적 구매 횟수별 비용을 정의한다.
+- `VesselPurchaseDefinitionAsset`: 선박 종류 에셋과 기본·누적 비용을 Inspector에서
+  연결한다. `VesselPurchaseCatalogAsset`의 배열 순서가 구매 패널 등록 순서다.
 - `DestroyVesselCommand`: 선박을 제거한다. 이미 사용한 구매 자원은 환불하지
   않는다.
 - `DeleteRouteCommand`: 배정 선박이 없는 호선과 그 항구 호출을 제거한다.
@@ -119,6 +121,8 @@ var result = application.Execute(
 | `BuildingPlacementValidator.cs` | 회전된 점유 영역, 건물당 최소 한 항구의 수역 연결과 정박 타일 독점 검증 |
 | `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의·인스턴스, 동적 생산 목록과 플레이어 인벤토리 소유 |
 | `VesselPurchaseDefinition.cs` | 구매 선박과 누적 구매 횟수별 자원 비용 정의 |
+| `VesselPurchaseDefinitionAsset.cs` | 선박 종류 참조, 대분류와 기본·누적 구매 비용 저작 |
+| `VesselPurchaseCatalogAsset.cs` | 구매 가능한 선박 에셋의 등록·표시 순서와 런타임 변환 |
 | `AddVesselCommand.cs` | 호선 타일 점유·가격을 검증하고 선박 추가 |
 | `DestroyVesselCommand.cs` | 환불 없이 선박 점유와 상태 제거 |
 | `DeleteRouteCommand.cs` | 배정 선박을 검증한 뒤 호선과 항구 호출 제거 |
@@ -141,4 +145,5 @@ var result = application.Execute(
 프로토타입에서는 수출항 건물 재고와 `GameState.PlayerInventory`가 같은
 `Inventory` 인스턴스다. 프로토타입의 건설 비용은
 `Definitions/Buildings/*.asset`에서 수정하며 `PrototypeWorldFactory`에는 가격을
-중복 정의하지 않는다.
+중복 정의하지 않는다. 선박 구매 정보는 `Definitions/Vessels`, 등록 목록은
+`Resources/PrototypeVesselPurchaseCatalog.asset`에서 수정한다.

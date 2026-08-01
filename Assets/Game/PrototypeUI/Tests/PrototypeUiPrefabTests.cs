@@ -864,8 +864,14 @@ namespace Canel.Game.PrototypeUI.Tests
         static VesselState CreateTestVessel(PrototypeWorld world)
         {
             CreateTestRoute(world);
-            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 2);
-            world.PlayerInventory.Add(new DefinitionId("coal"), 1);
+            var purchase = world.GameState.VesselPurchases[0];
+
+            foreach (var cost in purchase.GetCost(
+                         world.GameState.PurchasedVesselCount))
+            {
+                world.PlayerInventory.Add(cost.ItemId, cost.Amount);
+            }
+
             var result = world.Application.Execute(
                 new AddVesselCommand(
                     "test-route",

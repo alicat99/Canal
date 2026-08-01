@@ -41,6 +41,8 @@ var movement = new VesselMovementSystem(new[] { vessel });
 `RouteDefinitionAsset`과 `VesselDefinitionAsset`을 만든 뒤 `ToDefinition()`으로
 순수 시뮬레이션 정의를 생성한다. 교통 시스템은 `WillEnterNextTile`로 다음
 타일 진입 여부를 판단한 뒤 승인된 속도 배율을 `Advance`에 전달한다.
+Prototype의 일반 선박은 `Definitions/Vessels/GeneralVessel.asset`이며
+`Tiles Per Tick`과 `Cargo Capacity`를 Inspector에서 조정한다.
 
 ## 3. 코드 구조와 책임
 

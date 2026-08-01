@@ -96,8 +96,8 @@ namespace Canel.Game.Traffic.Tests
                     Assert.That(
                         traffic.GetSpeedMultiplier(vessel.InstanceId),
                         Is.InRange(
-                            TrafficSystem.MinimumSpacingSpeedMultiplier,
-                            TrafficSystem.MaximumSpacingSpeedMultiplier));
+                            traffic.Settings.MinimumSpacingSpeedMultiplier,
+                            traffic.Settings.MaximumSpacingSpeedMultiplier));
                 }
             }
 
@@ -146,6 +146,48 @@ namespace Canel.Game.Traffic.Tests
                 Is.EqualTo(0.1f));
             Assert.That(traffic.GetStatus(westbound.InstanceId),
                 Is.EqualTo(TrafficStatus.OpposingTraffic));
+        }
+
+        [Test]
+        public void CustomSettings_ControlOpposingAndSpacingMultipliers()
+        {
+            var map = WaterMap(2, 1);
+            var eastbound = Vessel(
+                "eastbound",
+                1f,
+                new RouteDefinition(
+                    "east",
+                    "East",
+                    new[]
+                    {
+                        new GridPosition(0, 0),
+                        new GridPosition(1, 0)
+                    }));
+            var westbound = Vessel(
+                "westbound",
+                1f,
+                new RouteDefinition(
+                    "west",
+                    "West",
+                    new[]
+                    {
+                        new GridPosition(1, 0),
+                        new GridPosition(0, 0)
+                    }));
+            var settings = new TrafficSettings(0.25f, 0.05f, 0.8f, 1.2f);
+            var traffic = new TrafficSystem(
+                map,
+                new[] { eastbound, westbound },
+                new DockingRegistry(),
+                new MergeRoundRobin(),
+                settings);
+
+            traffic.Tick(1);
+
+            Assert.That(
+                traffic.GetSpeedMultiplier(eastbound.InstanceId),
+                Is.EqualTo(0.25f));
+            Assert.That(traffic.Settings, Is.SameAs(settings));
         }
 
         [Test]

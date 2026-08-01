@@ -5,6 +5,7 @@ using Canel.Game.GridMap;
 using Canel.Game.Logistics;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
+using Canel.Game.Traffic;
 using Canel.Game.Prototype.Water;
 using NUnit.Framework;
 using UnityEngine;
@@ -155,6 +156,53 @@ namespace Canel.Game.Prototype.Tests
                 Assert.That(policy.DefaultOperation, Is.EqualTo(CargoOperation.Unload));
                 Assert.That(policy.CanChangeOperation, Is.False);
             }
+        }
+
+        [Test]
+        public void PrototypeLoadsEditableVesselAndTrafficBalanceAssets()
+        {
+            var vessel_catalog = Resources.Load<VesselPurchaseCatalogAsset>(
+                PrototypeWorldFactory.VesselPurchaseCatalogResourcePath);
+            var traffic_asset = Resources.Load<TrafficSettingsAsset>(
+                PrototypeWorldFactory.TrafficSettingsResourcePath);
+
+            Assert.That(vessel_catalog, Is.Not.Null);
+            Assert.That(traffic_asset, Is.Not.Null);
+
+            var expected_vessels = vessel_catalog.ToDefinitions();
+            var expected_traffic = traffic_asset.ToSettings();
+            var world = PrototypeWorldFactory.Create();
+
+            Assert.That(expected_vessels, Is.Not.Empty);
+            Assert.That(
+                world.GameState.VesselPurchases.Count,
+                Is.EqualTo(expected_vessels.Length));
+            Assert.That(
+                world.GameState.VesselPurchases[0].Vessel.TilesPerTick,
+                Is.EqualTo(expected_vessels[0].Vessel.TilesPerTick));
+            Assert.That(
+                world.GameState.VesselPurchases[0].Vessel.CargoCapacity,
+                Is.EqualTo(expected_vessels[0].Vessel.CargoCapacity));
+            var expected_cost = expected_vessels[0].GetCost(2);
+            var actual_cost = world.GameState.VesselPurchases[0].GetCost(2);
+            Assert.That(actual_cost.Count, Is.EqualTo(expected_cost.Count));
+
+            for (var index = 0; index < expected_cost.Count; index++)
+            {
+                Assert.That(
+                    actual_cost[index].ItemId,
+                    Is.EqualTo(expected_cost[index].ItemId));
+                Assert.That(
+                    actual_cost[index].Amount,
+                    Is.EqualTo(expected_cost[index].Amount));
+            }
+
+            Assert.That(
+                world.Traffic.Settings.OpposingSpeedMultiplier,
+                Is.EqualTo(expected_traffic.OpposingSpeedMultiplier));
+            Assert.That(
+                world.Traffic.Settings.SpacingResponsePerTile,
+                Is.EqualTo(expected_traffic.SpacingResponsePerTile));
         }
 
         [Test]
@@ -717,8 +765,7 @@ namespace Canel.Game.Prototype.Tests
             var view = root.AddComponent<PrototypeWorldView>();
             view.Initialize(world);
             CreateTestRoute(world);
-            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 2);
-            world.PlayerInventory.Add(new DefinitionId("coal"), 1);
+            FundNextVesselPurchase(world);
 
             var result = world.Application.Execute(
                 new AddVesselCommand(
@@ -742,8 +789,7 @@ namespace Canel.Game.Prototype.Tests
             var world = PrototypeWorldFactory.Create();
             CreateTestRoute(world);
             var start = new GridPosition(5, 5);
-            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 2);
-            world.PlayerInventory.Add(new DefinitionId("coal"), 1);
+            FundNextVesselPurchase(world);
             var result = world.Application.Execute(
                 new AddVesselCommand("test-route", start));
 
@@ -775,6 +821,17 @@ namespace Canel.Game.Prototype.Tests
                 tiles);
             world.GameState.SetRoute(route);
             return route;
+        }
+
+        static void FundNextVesselPurchase(PrototypeWorld world)
+        {
+            var purchase = world.GameState.VesselPurchases[0];
+
+            foreach (var cost in purchase.GetCost(
+                         world.GameState.PurchasedVesselCount))
+            {
+                world.PlayerInventory.Add(cost.ItemId, cost.Amount);
+            }
         }
 
         static BuildingPlacementDefinition FindBuildingDefinition(
