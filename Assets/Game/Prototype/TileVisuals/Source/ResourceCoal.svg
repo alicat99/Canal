@@ -1,9 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <rect width="256" height="256" rx="48" fill="#30383E"/>
-  <rect x="6" y="6" width="244" height="244" rx="43" fill="#4E5961"/>
-  <path d="M6 94C30 54 70 45 103 68C135 91 153 49 199 61C226 68 244 88 250 111V196C238 225 207 246 171 250H82C42 242 14 215 6 177Z" fill="#616D75"/>
-  <path d="M18 186C42 151 79 148 106 169C135 190 159 139 200 143C224 145 240 157 250 172V202C236 230 208 246 172 250H82C53 244 31 230 18 208C14 200 14 193 18 186Z" fill="#3D464D"/>
-  <circle cx="75" cy="89" r="22" fill="#7A858C"/>
-  <circle cx="174" cy="94" r="29" fill="#343C42"/>
-  <circle cx="121" cy="202" r="23" fill="#68737B"/>
+  <defs>
+    <g id="coal-large">
+      <ellipse cx="0" cy="10" rx="24" ry="10" fill="#20272C" opacity="0.25"/>
+      <path d="M-23 5L-18-11L-5-19L13-15L23-3L18 11L5 18L-12 14Z" fill="#30383E" stroke="#20272C" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M-17-10L-5-16L1-4L-7 5L-20 4Z" fill="#75818A"/>
+      <path d="M1-4L13-12L20-3L16 8L5 15L-7 5Z" fill="#4E5961"/>
+      <path d="M-5-16L13-12L1-4Z" fill="#8A959C"/>
+      <path d="M-7 5L5 15L-11 12L-20 4Z" fill="#39434A"/>
+    </g>
+    <g id="coal-medium">
+      <ellipse cx="0" cy="8" rx="18" ry="7" fill="#20272C" opacity="0.23"/>
+      <path d="M-16 4L-13-8L-3-14L11-10L17 1L11 12L-4 14L-15 9Z" fill="#3D464D" stroke="#20272C" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M-12-7L-3-11L2-2L-4 7L-14 5Z" fill="#7A858C"/>
+      <path d="M2-2L10-8L14 1L9 9L-4 7Z" fill="#56626A"/>
+    </g>
+    <g id="coal-small">
+      <ellipse cx="0" cy="6" rx="12" ry="5" fill="#20272C" opacity="0.2"/>
+      <path d="M-10 3L-8-6L0-10L9-5L10 4L3 9L-6 8Z" fill="#455058" stroke="#20272C" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M-7-5L0-8L1-1L-5 4L-9 2Z" fill="#808B92"/>
+    </g>
+  </defs>
+  <use href="#coal-medium" transform="translate(35 39) rotate(-12)"/>
+  <use href="#coal-small" transform="translate(82 25) rotate(18)"/>
+  <use href="#coal-large" transform="translate(137 49) rotate(7) scale(0.9)"/>
+  <use href="#coal-small" transform="translate(207 34) rotate(-25) scale(0.9)"/>
+  <use href="#coal-small" transform="translate(18 92) rotate(14) scale(0.8)"/>
+  <use href="#coal-large" transform="translate(72 99) rotate(-8)"/>
+  <use href="#coal-medium" transform="translate(128 112) rotate(22) scale(0.9)"/>
+  <use href="#coal-large" transform="translate(190 91) rotate(-17) scale(0.82)"/>
+  <use href="#coal-small" transform="translate(235 111) rotate(15)"/>
+  <use href="#coal-medium" transform="translate(32 159) rotate(-20) scale(0.85)"/>
+  <use href="#coal-small" transform="translate(93 154) rotate(11)"/>
+  <use href="#coal-large" transform="translate(153 168) rotate(-4)"/>
+  <use href="#coal-medium" transform="translate(220 164) rotate(24) scale(0.9)"/>
+  <use href="#coal-small" transform="translate(19 222) rotate(8) scale(0.75)"/>
+  <use href="#coal-large" transform="translate(75 216) rotate(16) scale(0.78)"/>
+  <use href="#coal-small" transform="translate(125 227) rotate(-15)"/>
+  <use href="#coal-medium" transform="translate(181 216) rotate(-9)"/>
+  <use href="#coal-small" transform="translate(235 225) rotate(22) scale(0.8)"/>
 </svg>

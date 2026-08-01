@@ -17,8 +17,9 @@ Game 뷰에는 `PrototypeMapDefinition`에서 저작한 맵이 실제 `GameObjec
 지정한 수로 방향을 향해야 한다. 이후 건물은 건설 모드, 호선은 호선 추가,
 선박은 선택한 호선의 선박 추가 기능으로 만든다. 육지의 기본 색은
 `#9CD77E`다. 구리와
-석탄 자원 Sprite는 한 타일 전체 크기로 표시되고, 같은 타일의 건물 Sprite는
-투명 여백을 포함해 자원 테두리가 드러나야 한다. 건설한 구리·석탄 광산과 창고,
+석탄 자원 Sprite는 잔디를 포함하지 않는 투명 오버레이이며, 한 타일 안에
+흩어진 광석 조각 사이로 실제 육지 Sprite가 보여야 한다. 같은 타일의 건물
+Sprite는 투명 여백을 포함해 광석 일부가 드러나야 한다. 건설한 구리·석탄 광산과 창고,
 제련소 및 수출항은 서로 다른 색과 픽토그램으로 구분되어야 한다. 각 건물의
 고정 항구는 건물 자식 오브젝트인 검은 삼각형으로 표시되며, 삼각형 끝은
 연결 수역 방향을 향해야 한다. 추가한 선박은
@@ -65,7 +66,9 @@ tick과 프레임 경계가 어긋나도 잠시 멈추지 않아야 한다. 왕�
 `Validation/vessel-motion-passing.png`, 교행 중 두 선박이 주황색으로 점멸한
 프레임은 `Validation/vessel-passing-flash.png`에 기록되어 있다. 자원과 건물
 임시 Sprite 적용 화면은 `Validation/prototype-tile-visuals.png`에 기록되어
-있다. 건설 고스트의 무효 위치 색상과 회전된 유효 배치는 각각
+있고, 투명 광석 오버레이가 실제 육지색 위에 합성된 화면은
+`Validation/resource-ore-transparent-overlay.png`에 기록되어 있다. 건설
+고스트의 무효 위치 색상과 회전된 유효 배치는 각각
 `Validation/building-placement-invalid.png`,
 `Validation/building-placement-rotated-valid.png`에 기록되어 있다. 중앙
 순환선의 실제 인접 항구와 건설 직후 추가된 항구의 동기화 화면은
