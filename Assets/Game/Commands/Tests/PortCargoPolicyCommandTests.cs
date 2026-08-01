@@ -91,6 +91,57 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void AllItemsPort_DefaultsToUnloadAllAndRejectsMixedRules()
+        {
+            var route = Route("warehouse-route");
+            var port = new PortState(
+                "warehouse-port",
+                "창고",
+                new GridPosition(1, 0),
+                new Inventory(100),
+                new[]
+                {
+                    new PortCargoPolicy(
+                        Copper,
+                        CargoOperationAvailability.LoadAndUnload,
+                        CargoOperation.Unload),
+                    new PortCargoPolicy(
+                        Coal,
+                        CargoOperationAvailability.LoadAndUnload,
+                        CargoOperation.Unload)
+                },
+                false,
+                true);
+            var defaults = port.CreateDefaultCargoRules(18);
+            var call = new RoutePortCall(route, port, defaults);
+            var state = new GameState(
+                WaterMap(),
+                new BuildingPlacementDefinition[0],
+                new[] { route },
+                new VesselState[0],
+                new[] { call },
+                new Inventory(0),
+                new[] { Purchase(18) });
+
+            var result = new SetCargoRulesCommand(
+                route.Id,
+                port.InstanceId,
+                new[]
+                {
+                    CargoRule.AllItems(CargoOperation.Unload, 18),
+                    new CargoRule(Copper, CargoOperation.Load, 8)
+                }).Execute(state);
+
+            Assert.That(defaults.Count, Is.EqualTo(1));
+            Assert.That(defaults[0].AppliesToAllItems, Is.True);
+            Assert.That(defaults[0].Operation, Is.EqualTo(CargoOperation.Unload));
+            Assert.That(defaults[0].MaximumTransfer, Is.EqualTo(18));
+            Assert.That(result.Succeeded, Is.False);
+            Assert.That(result.Message, Does.Contain("함께 사용할 수 없습니다"));
+            Assert.That(call.CargoRules, Is.SameAs(defaults));
+        }
+
+        [Test]
         public void SetCargoRules_RejectsUnavailableItemAndOperation()
         {
             var route = Route("route");

@@ -25,13 +25,15 @@ namespace Canel.Game.Commands
             BuildingPortDirection direction,
             bool use_production_recipe,
             IReadOnlyList<PortCargoPolicy> cargo_policies,
-            bool discard_unload_overflow = false)
+            bool discard_unload_overflow = false,
+            bool supports_all_items_rule = false)
         {
             CellOffset = cell_offset;
             Direction = direction;
             UseProductionRecipe = use_production_recipe;
             CargoPolicies = cargo_policies;
             DiscardUnloadOverflow = discard_unload_overflow;
+            SupportsAllItemsRule = supports_all_items_rule;
 
             if (UseProductionRecipe && CargoPolicies.Count > 0)
             {
@@ -58,6 +60,7 @@ namespace Canel.Game.Commands
         public bool UseProductionRecipe { get; }
         public IReadOnlyList<PortCargoPolicy> CargoPolicies { get; }
         public bool DiscardUnloadOverflow { get; }
+        public bool SupportsAllItemsRule { get; }
 
         public IReadOnlyList<PortCargoPolicy> ResolveCargoPolicies(
             ProductionBuildingDefinition production)

@@ -176,6 +176,62 @@ namespace Canel.Game.Logistics.Tests
         }
 
         [Test]
+        public void PortService_AllItemsRuleUnloadsEverySupportedCargoType()
+        {
+            var port_tile = new GridPosition(0, 0);
+            var route = new RouteDefinition(
+                "route",
+                "Route",
+                new[] { port_tile, new GridPosition(1, 0) });
+            var vessel = new VesselState(
+                "vessel-1",
+                new VesselDefinition("barge", 1f, 50),
+                route);
+            vessel.Cargo.Add(Copper, 20);
+            vessel.Cargo.Add(Coal, 15);
+            var port = new PortState(
+                "warehouse-port",
+                "창고",
+                port_tile,
+                Inventory.CreatePerItemCapacity(100),
+                new[]
+                {
+                    new PortCargoPolicy(
+                        Copper,
+                        CargoOperationAvailability.LoadAndUnload,
+                        CargoOperation.Unload),
+                    new PortCargoPolicy(
+                        Coal,
+                        CargoOperationAvailability.LoadAndUnload,
+                        CargoOperation.Unload)
+                },
+                false,
+                true);
+            var service = new PortServiceSystem(
+                new[] { vessel },
+                new[]
+                {
+                    new RoutePortCall(
+                        route,
+                        port,
+                        new[]
+                        {
+                            CargoRule.AllItems(
+                                CargoOperation.Unload,
+                                50)
+                        })
+                },
+                new DockingRegistry());
+
+            service.Tick(1);
+
+            Assert.That(vessel.Cargo.GetQuantity(Copper), Is.Zero);
+            Assert.That(vessel.Cargo.GetQuantity(Coal), Is.Zero);
+            Assert.That(port.Inventory.GetQuantity(Copper), Is.EqualTo(20));
+            Assert.That(port.Inventory.GetQuantity(Coal), Is.EqualTo(15));
+        }
+
+        [Test]
         public void PortService_DiscardsUnloadOverflowWhenPortAllowsIt()
         {
             var port_tile = new GridPosition(0, 0);

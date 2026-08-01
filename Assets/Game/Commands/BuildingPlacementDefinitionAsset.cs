@@ -67,6 +67,7 @@ namespace Canel.Game.Commands
             [SerializeField] BuildingPortDirection direction;
             [SerializeField] bool use_production_recipe;
             [SerializeField] bool discard_unload_overflow;
+            [SerializeField] bool supports_all_items_rule;
             [SerializeField] CargoOption[] cargo_options =
                 Array.Empty<CargoOption>();
 
@@ -77,7 +78,8 @@ namespace Canel.Game.Commands
                     direction,
                     use_production_recipe,
                     ToCargoPolicies(),
-                    discard_unload_overflow);
+                    discard_unload_overflow,
+                    supports_all_items_rule);
             }
 
             IReadOnlyList<PortCargoPolicy> ToCargoPolicies()

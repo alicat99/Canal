@@ -149,7 +149,8 @@ namespace Canel.Game.Commands
                     Rotation),
                 Inventory,
                 definition.ResolveCargoPolicies(production_definition),
-                definition.DiscardUnloadOverflow);
+                definition.DiscardUnloadOverflow,
+                definition.SupportsAllItemsRule);
         }
 
         bool ContainsPort(int definition_index)

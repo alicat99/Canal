@@ -74,15 +74,52 @@ namespace Canel.Game.Logistics
 
                 foreach (var cargo_rule in port_call.CargoRules)
                 {
-                    CargoTransfer.Execute(
-                        port_call.Port.Inventory,
-                        vessel.Cargo,
-                        cargo_rule,
-                        port_call.Port.DiscardUnloadOverflow);
+                    if (cargo_rule.AppliesToAllItems)
+                    {
+                        ServiceAllItems(
+                            port_call.Port,
+                            vessel,
+                            cargo_rule);
+                        continue;
+                    }
+
+                    ServiceItem(port_call.Port, vessel, cargo_rule);
                 }
 
                 return;
             }
+        }
+
+        static void ServiceAllItems(
+            PortState port,
+            VesselState vessel,
+            CargoRule rule)
+        {
+            foreach (var policy in port.CargoPolicies)
+            {
+                if (!policy.Allows(rule.Operation))
+                    continue;
+
+                ServiceItem(
+                    port,
+                    vessel,
+                    new CargoRule(
+                        policy.ItemId,
+                        rule.Operation,
+                        rule.MaximumTransfer));
+            }
+        }
+
+        static void ServiceItem(
+            PortState port,
+            VesselState vessel,
+            CargoRule rule)
+        {
+            CargoTransfer.Execute(
+                port.Inventory,
+                vessel.Cargo,
+                rule,
+                port.DiscardUnloadOverflow);
         }
 
         void RemoveMissingVisits(ISet<string> active_ids)

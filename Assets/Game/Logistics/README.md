@@ -20,6 +20,9 @@ EditMode에서 `Canel.Game.Logistics.Tests`를 실행한다.
   지나더라도 적재·하역하지 않는지 검증한다.
 - 항구별 화물 정책이 취급 아이템과 허용 작업을 제한하고, 선적·하적 모두
   선박 화물칸만큼을 최대 이동량으로 사용하는 기본 규칙을 만드는지 검증한다.
+- 모든 아이템 규칙을 지원하는 창고 항구가 한 번의 정박에서 취급 가능한 모든
+  화물을 하적하고, 기본값도 `모든 아이템 / 모두 하적` 하나로 생성되는지
+  검증한다. 모든 아이템 규칙과 개별 아이템 규칙의 혼용은 Command가 거부한다.
 
 Scene은 필요하지 않다. 통합 실행에서는 `PortServiceSystem`을
 `TrafficSystem`보다 먼저 고정 tick 시스템 목록에 등록한다.
@@ -55,6 +58,13 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 새 호선 접근 중이거나 접근 불가로 정지한 선박은 목표 호선에 합류하기 전까지
 항구 서비스를 받지 않는다.
 
+`CargoRule.AllItems(operation, capacity)`는 항구의 모든 `CargoPolicies`에 같은
+작업을 적용한다. `PortState.SupportsAllItemsRule`이 켜진 항구만 사용할 수 있고,
+개별 아이템 규칙과 동시에 저장할 수 없다. 프로토타입 창고의 네 항구는 이
+기능을 켜며 기본 규칙을 `모든 아이템 / 모두 하적` 하나로 만든다. 이후 품목을
+추가할 때는 창고 항구의 `Cargo Options`에도 품목 정책을 추가해야 실제 전송
+대상에 포함된다.
+
 `PortState.DisplayName`은 UI에 표시할 항구 이름이다. 화물 규칙 편집은
 `RoutePortCall.SetCargoRules`를 직접 호출하지 않고
 `SetCargoRulesCommand`를 `GameApplication`에 전달한다.
@@ -69,14 +79,14 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 |---|---|
 | `CargoOperation.cs` | 적재와 하역 방향 구분 |
 | `CargoOperationAvailability.cs` | 항구에서 허용하는 단방향·양방향 화물 작업 플래그 |
-| `CargoRule.cs` | 아이템별 작업 방향과 정박 1회당 최대 이동량 조건 |
+| `CargoRule.cs` | 아이템별 또는 모든 취급 아이템의 작업 방향과 정박 1회당 최대 이동량 조건 |
 | `PortCargoPolicy.cs` | 항구별 취급 아이템, 허용·기본 작업과 기본 규칙 생성 |
 | `CargoTransfer.cs` | 항구와 선박 재고 사이의 실제 전송량 계산 |
 | `PortState.cs` | 표시 이름, 정박 타일, 서비스 재고, 화물 정책과 초과 하적 처리 소유 |
 | `WarehouseDefinition.cs` | 창고 용량과 항구 오프셋 정의 |
 | `WarehouseState.cs` | 공유 재고와 다중 항구 상태 생성 |
 | `RoutePortCall.cs` | 호선별 항구와 교체 가능한 화물 규칙 연결 |
-| `PortServiceSystem.cs` | 정박 수명, 방문별 중복 정박 방지와 항구 화물 작업 실행 |
+| `PortServiceSystem.cs` | 정박 수명, 방문별 중복 정박 방지와 아이템별·전체 항구 화물 작업 실행 |
 | `WarehouseDefinitionAsset.cs` | 창고 종류 저작 에셋 |
 | `Tests/CargoTransferTests.cs` | 최대 이동량, 공급·화물·저장 공간 부족 조건 검증 |
 | `Tests/PortWarehouseTests.cs` | 공유 재고, 정박 수명과 방문별 단일 서비스 검증 |
