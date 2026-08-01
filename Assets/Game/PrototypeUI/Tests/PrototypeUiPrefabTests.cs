@@ -495,13 +495,17 @@ namespace Canel.Game.PrototypeUI.Tests
                         .GetComponent<ItemIconView>().Image.sprite,
                     Is.Not.Null);
                 Assert.That(
-                    row.transform.Find("Operation")
+                    row.transform.Find("Operation Badge/Operation")
                         .GetComponent<TMP_Text>().text,
                     Is.EqualTo("하적"));
                 Assert.That(
-                    row.transform.Find("Operation")
-                        .GetComponent<TMP_Text>().color,
+                    row.transform.Find("Operation Badge")
+                        .GetComponent<Image>().color,
                     Is.EqualTo(PrototypeUiPalette.Coral));
+                Assert.That(
+                    row.transform.Find("Operation Badge/Operation")
+                        .GetComponent<TMP_Text>().color,
+                    Is.EqualTo(Color.white));
             }
 
             Object.DestroyImmediate(hud);

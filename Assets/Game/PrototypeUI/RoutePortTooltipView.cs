@@ -6,8 +6,8 @@ namespace Canel.Game.PrototypeUI
 {
     public sealed class RoutePortTooltipView : MonoBehaviour
     {
-        const float RowHeight = 28f;
-        const float VerticalPadding = 10f;
+        const float RowHeight = 26f;
+        const float VerticalPadding = 8f;
         const float PointerOffset = 14f;
 
         [SerializeField] RectTransform panel;

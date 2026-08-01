@@ -2,6 +2,7 @@ using Canel.Game.Logistics;
 using Canel.Game.Simulation;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Canel.Game.PrototypeUI
 {
@@ -9,6 +10,7 @@ namespace Canel.Game.PrototypeUI
     {
         [SerializeField] ItemIconView item_icon;
         [SerializeField] TMP_Text amount;
+        [SerializeField] Image operation_background;
         [SerializeField] TMP_Text operation;
 
         public void Bind(
@@ -24,9 +26,10 @@ namespace Canel.Game.PrototypeUI
                     : maximum_transfer.ToString();
             var loads = cargo_operation == CargoOperation.Load;
             operation.text = loads ? "선적" : "하적";
-            operation.color = loads
+            operation_background.color = loads
                 ? PrototypeUiPalette.Teal
                 : PrototypeUiPalette.Coral;
+            operation.color = Color.white;
         }
     }
 }

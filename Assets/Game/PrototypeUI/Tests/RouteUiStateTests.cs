@@ -415,8 +415,12 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(mesh.bounds.size.x, Is.EqualTo(0.5f).Within(0.001f));
             Assert.That(mesh.bounds.size.y, Is.EqualTo(0.5f).Within(0.001f));
 
-            foreach (var color in mesh.colors32)
-                Assert.That(color, Is.EqualTo((Color32)Color.red));
+            Assert.That(
+                mesh.colors32,
+                Does.Contain((Color32)Color.white));
+            Assert.That(
+                mesh.colors32,
+                Does.Contain((Color32)Color.red));
 
             Object.DestroyImmediate(mesh);
         }

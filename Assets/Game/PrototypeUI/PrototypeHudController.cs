@@ -301,6 +301,7 @@ namespace Canel.Game.PrototypeUI
 
             if (blocked
                 || !has_tile
+                || HasVesselAtPointer(pointer)
                 || !TryGetSelectedPortCall(tile, out var port_call))
             {
                 route_port_tooltip.Hide();
@@ -312,6 +313,15 @@ namespace Canel.Game.PrototypeUI
                 world.GameState.GetMaximumCargoCapacity(
                     port_call.Route.Id),
                 pointer);
+        }
+
+        bool HasVesselAtPointer(Vector2 pointer)
+        {
+            var world_position = world_camera.ScreenToWorldPoint(pointer);
+            world_position.z = 0f;
+            return world_view.TryGetVesselAtWorld(
+                world_position,
+                out _);
         }
 
         bool TryGetSelectedPortCall(

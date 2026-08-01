@@ -887,11 +887,11 @@ namespace Canel.Game.PrototypeUI.Editor
             GameObject item_icon_prefab)
         {
             var root = CreateUiObject("Route Port Tooltip Row", null);
-            SetRect(root, Vector2.zero, new Vector2(132f, 28f));
+            SetRect(root, Vector2.zero, new Vector2(108f, 26f));
 
             var icon = InstantiatePrefab(item_icon_prefab, root.transform);
             icon.name = "Item Icon";
-            SetRect(icon, new Vector2(-50f, 0f), new Vector2(22f, 22f));
+            SetRect(icon, new Vector2(-43f, 0f), new Vector2(20f, 20f));
 
             var amount = CreateText(
                 "Amount",
@@ -903,21 +903,31 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.Ink);
             SetRect(
                 amount.gameObject,
-                new Vector2(-11f, 0f),
-                new Vector2(50f, 24f));
+                new Vector2(-16f, 0f),
+                new Vector2(30f, 22f));
+
+            var operation_badge = CreateUiObject(
+                "Operation Badge",
+                root.transform);
+            SetRect(
+                operation_badge,
+                new Vector2(31f, 0f),
+                new Vector2(40f, 22f));
+            var operation_background = operation_badge.AddComponent<Image>();
+            operation_background.color = PrototypeUiPalette.Coral;
+            operation_background.raycastTarget = false;
+            ApplyRounded(operation_background, 8f);
 
             var operation = CreateText(
                 "Operation",
-                root.transform,
+                operation_badge.transform,
                 "하적",
-                13,
+                12,
                 FontStyles.Bold,
-                TextAlignmentOptions.MidlineRight,
-                PrototypeUiPalette.Coral);
-            SetRect(
-                operation.gameObject,
-                new Vector2(42f, 0f),
-                new Vector2(44f, 24f));
+                TextAlignmentOptions.Center,
+                Color.white);
+            Stretch(operation.rectTransform, Vector2.zero, Vector2.one);
+            operation.raycastTarget = false;
 
             var view = root.AddComponent<RoutePortTooltipRowView>();
             SetReference(
@@ -925,6 +935,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 "item_icon",
                 icon.GetComponent<ItemIconView>());
             SetReference(view, "amount", amount);
+            SetReference(
+                view,
+                "operation_background",
+                operation_background);
             SetReference(view, "operation", operation);
             return SavePrefab(root, "RoutePortTooltipRow.prefab");
         }
@@ -1995,7 +2009,7 @@ namespace Canel.Game.PrototypeUI.Editor
             panel_rect.anchorMin = new Vector2(0f, 0f);
             panel_rect.anchorMax = new Vector2(0f, 0f);
             panel_rect.pivot = new Vector2(0f, 1f);
-            panel_rect.sizeDelta = new Vector2(152f, 48f);
+            panel_rect.sizeDelta = new Vector2(126f, 42f);
             var panel_image = panel.GetComponent<Image>();
             panel_image.raycastTarget = false;
             ApplyRounded(panel_image, 9f);
@@ -2003,8 +2017,8 @@ namespace Canel.Game.PrototypeUI.Editor
             var rows = CreateUiObject("Rows", panel.transform);
             var rows_rect = (RectTransform)rows.transform;
             Stretch(rows_rect, Vector2.zero, Vector2.one);
-            rows_rect.offsetMin = new Vector2(10f, 10f);
-            rows_rect.offsetMax = new Vector2(-10f, -10f);
+            rows_rect.offsetMin = new Vector2(9f, 8f);
+            rows_rect.offsetMax = new Vector2(-9f, -8f);
 
             var empty = CreateText(
                 "Empty",

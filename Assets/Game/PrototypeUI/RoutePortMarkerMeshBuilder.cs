@@ -19,6 +19,12 @@ namespace Canel.Game.PrototypeUI
             var colors = new List<Color32>();
             var triangles = new List<int>();
 
+            AddDisk(
+                vertices,
+                colors,
+                triangles,
+                inner_radius,
+                Color.white);
             AddRing(
                 vertices,
                 colors,
@@ -36,6 +42,33 @@ namespace Canel.Game.PrototypeUI
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        static void AddDisk(
+            List<Vector3> vertices,
+            List<Color32> colors,
+            List<int> triangles,
+            float radius,
+            Color color)
+        {
+            var center = vertices.Count;
+            AddVertex(vertices, colors, Vector2.zero, color);
+
+            for (var index = 0; index <= CircleSections; index++)
+            {
+                AddVertex(
+                    vertices,
+                    colors,
+                    Direction(index) * radius,
+                    color);
+            }
+
+            for (var index = 0; index < CircleSections; index++)
+            {
+                triangles.Add(center);
+                triangles.Add(center + index + 1);
+                triangles.Add(center + index + 2);
+            }
         }
 
         static void AddRing(
