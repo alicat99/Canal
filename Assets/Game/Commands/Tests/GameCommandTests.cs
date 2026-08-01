@@ -870,6 +870,35 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void BuildingPlacement_RejectsPortFacingSea()
+        {
+            var map = new GridMapState(2, 1);
+            map.SetSurface(new GridPosition(1, 0), SurfaceType.Sea);
+            var export_building = new BuildingPlacementDefinition(
+                "export",
+                "수출항",
+                BuildingCategory.Logistics,
+                1,
+                1,
+                SurfaceType.Land,
+                new[]
+                {
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.East)
+                });
+
+            var result = BuildingPlacementValidator.Validate(
+                map,
+                export_building,
+                new GridPosition(0, 0),
+                BuildingRotation.Degrees0);
+
+            Assert.That(result.Succeeded, Is.False);
+            Assert.That(result.Message, Does.Contain("수역"));
+        }
+
+        [Test]
         public void BuildBuilding_AllowsUnconnectedPortsWhenOneFacesWater()
         {
             var map = new GridMapState(3, 3);

@@ -1149,7 +1149,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e9511f52fddf10c42a94c8802169fb94, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Canel.Game.PrototypeUI::Canel.Game.PrototypeUI.UiButtonView
 --- !u!224 &5151835061521735459 stripped
 RectTransform:

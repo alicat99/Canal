@@ -354,6 +354,13 @@ namespace Canel.Game.PrototypeUI
                     || vessel_click_priority.ShouldOpenVessel(
                         vessel.InstanceId))
                 {
+                    if (inventory_popup.IsShowingVessel(vessel.InstanceId))
+                    {
+                        inventory_popup.Close();
+                        vessel_click_priority.Reset();
+                        return true;
+                    }
+
                     inventory_popup.OpenVessel(vessel);
                     return true;
                 }
@@ -372,6 +379,12 @@ namespace Canel.Game.PrototypeUI
             {
                 if (building.InstanceId != instance_id)
                     continue;
+
+                if (inventory_popup.IsShowingBuilding(instance_id))
+                {
+                    inventory_popup.Close();
+                    return true;
+                }
 
                 inventory_popup.OpenBuilding(
                     building,

@@ -398,9 +398,7 @@ namespace Canel.Game.Commands
                 return false;
             }
 
-            var surface = Map.GetSurface(tile);
-            return surface == SurfaceType.Water
-                || surface == SurfaceType.Sea;
+            return Map.GetSurface(tile) == SurfaceType.Water;
         }
 
         internal void RemoveRoute(RouteDefinition route)

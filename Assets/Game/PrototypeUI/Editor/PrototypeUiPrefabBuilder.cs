@@ -557,8 +557,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.MutedInk);
             SetRect(
                 quantity.gameObject,
-                new Vector2(59f, 0f),
-                new Vector2(42f, 24f));
+                new Vector2(53f, 0f),
+                new Vector2(54f, 24f));
 
             var view = root.AddComponent<InventoryItemRowView>();
             SetReference(

@@ -10,11 +10,11 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] TMP_Text item_name;
         [SerializeField] TMP_Text quantity;
 
-        public void Bind(ItemDefinition item, int amount)
+        public void Bind(ItemDefinition item, int amount, int capacity)
         {
             item_icon.Bind(item.Id);
             item_name.text = item.DisplayName;
-            quantity.text = amount.ToString();
+            quantity.text = $"{amount} / {capacity}";
         }
     }
 }

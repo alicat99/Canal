@@ -86,10 +86,7 @@ namespace Canel.Game.Commands
                 if (!Contains(map, port_tile))
                     continue;
 
-                var surface = map.GetSurface(port_tile);
-
-                if (surface != SurfaceType.Water
-                    && surface != SurfaceType.Sea)
+                if (map.GetSurface(port_tile) != SurfaceType.Water)
                 {
                     continue;
                 }

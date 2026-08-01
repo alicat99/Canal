@@ -94,6 +94,7 @@ namespace Canel.Game.PrototypeUI.Tests
             popup.OpenVessel(vessel);
 
             Assert.That(popup.IsVisible, Is.True);
+            Assert.That(popup.IsShowingVessel(vessel.InstanceId), Is.True);
             Assert.That(popup.VisibleItemCount, Is.EqualTo(2));
             Assert.That(
                 instance.GetComponent<Canvas>().renderMode,
@@ -115,6 +116,11 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 instance.GetComponentsInChildren<InventoryItemRowView>(),
                 Has.Length.EqualTo(2));
+            Assert.That(
+                instance.GetComponentsInChildren<InventoryItemRowView>()[0]
+                    .transform.Find("Quantity")
+                    .GetComponent<TMP_Text>().text,
+                Does.EndWith($"/ {vessel.Cargo.PerItemCapacity}"));
             instance.transform.Find("Vessel Controls/Change Route")
                 .GetComponent<UiButtonView>().Button.onClick.Invoke();
             instance.transform.Find("Vessel Controls/Destroy Vessel")
@@ -163,6 +169,9 @@ namespace Canel.Game.PrototypeUI.Tests
             popup.Initialize(world, world_view, camera);
             popup.OpenBuilding(building, Vector3.zero);
 
+            Assert.That(
+                popup.IsShowingBuilding(building.InstanceId),
+                Is.True);
             var building_controls =
                 instance.transform.Find("Building Controls");
             Assert.That(building_controls.gameObject.activeSelf, Is.True);
