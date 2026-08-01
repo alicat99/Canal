@@ -126,8 +126,7 @@ namespace Canel.Game.PrototypeUI
                 return;
             }
 
-            var instance_id =
-                $"{definition.Id.Value}-{world.GameState.Buildings.Count + 1}";
+            var instance_id = CreateBuildingInstanceId(definition);
             var result = world.Application.Execute(
                 new BuildBuildingCommand(
                     instance_id,
@@ -257,6 +256,21 @@ namespace Canel.Game.PrototypeUI
                 object.ReferenceEquals(state.SelectedBuilding, definition)
                     ? null
                     : definition);
+        }
+
+        string CreateBuildingInstanceId(
+            BuildingPlacementDefinition definition)
+        {
+            var sequence = world.GameState.Buildings.Count + 1;
+            var instance_id = $"{definition.Id.Value}-{sequence}";
+
+            while (world.GameState.TryGetBuilding(instance_id, out _))
+            {
+                sequence++;
+                instance_id = $"{definition.Id.Value}-{sequence}";
+            }
+
+            return instance_id;
         }
 
         static Color CategoryColor(BuildingCategory building_category)

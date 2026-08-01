@@ -688,6 +688,37 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(102f, -26f),
                 new Vector2(94f, 30f));
 
+            var building_controls = CreateUiObject(
+                "Building Controls",
+                root.transform);
+            var building_controls_rect =
+                (RectTransform)building_controls.transform;
+            AnchorTopLeft(
+                building_controls_rect,
+                new Vector2(12f, -74f),
+                new Vector2(196f, 58f));
+
+            var building_status = CreateText(
+                "Status",
+                building_controls.transform,
+                "건설 비용 전액 환불",
+                12,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            AnchorTopLeft(
+                building_status.rectTransform,
+                Vector2.zero,
+                new Vector2(196f, 22f));
+
+            var destroy_building = CreateButton(
+                button_prefab,
+                building_controls.transform,
+                "Destroy Building",
+                "건물 파괴",
+                new Vector2(0f, -26f),
+                new Vector2(196f, 30f));
+
             var view = root.AddComponent<WorldInventoryPopupView>();
             SetReference(view, "panel", rect);
             SetReference(view, "title", title);
@@ -708,6 +739,15 @@ namespace Canel.Game.PrototypeUI.Editor
                 view,
                 "destroy_vessel_button",
                 destroy_vessel);
+            SetReference(
+                view,
+                "building_controls",
+                building_controls_rect);
+            SetReference(view, "building_status", building_status);
+            SetReference(
+                view,
+                "destroy_building_button",
+                destroy_building);
 
             return SavePrefab(root, "WorldInventoryPopup.prefab");
         }

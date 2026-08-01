@@ -51,6 +51,7 @@ namespace Canel.Game.PrototypeUI
             vessel_route_modal.Initialize(world, world_view, state);
             inventory_popup.RouteChangeRequested += OpenVesselRouteModal;
             inventory_popup.DestroyRequested += DestroyVessel;
+            inventory_popup.DestroyBuildingRequested += DestroyBuilding;
             vessel_route_modal.VesselAssigned += OnVesselAssigned;
             vessel_placement_ghost = new GameObject(
                     "Vessel Placement Ghost",
@@ -122,6 +123,7 @@ namespace Canel.Game.PrototypeUI
                 inventory_popup.RouteChangeRequested -=
                     OpenVesselRouteModal;
                 inventory_popup.DestroyRequested -= DestroyVessel;
+                inventory_popup.DestroyBuildingRequested -= DestroyBuilding;
                 Destroy(inventory_popup.gameObject);
             }
 
@@ -453,9 +455,27 @@ namespace Canel.Game.PrototypeUI
             state.NotifyVesselsChanged();
         }
 
+        void DestroyBuilding(PlacedBuilding building)
+        {
+            var result = world.Application.Execute(
+                new DestroyBuildingCommand(building.InstanceId));
+
+            if (!result.Succeeded)
+            {
+                inventory_popup.SetBuildingStatus(result.Message);
+                return;
+            }
+
+            inventory_popup.Close();
+            world_view.RefreshBuildings();
+            state.NotifyRoutesChanged();
+        }
+
         void OnRouteCreationStarted()
         {
             CancelVesselPlacement();
+            inventory_popup.Close();
+            vessel_route_modal.Close();
             route_stop_panel.SetDraftActive(true);
             world_view.SetVesselAlpha(RouteCreationVesselAlpha);
             route_overlay.SetCreationGridVisible(true);

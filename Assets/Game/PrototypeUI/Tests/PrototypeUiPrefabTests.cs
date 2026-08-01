@@ -124,6 +124,99 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void WorldInventoryPopup_RequestsDestructionForPlayerBuilding()
+        {
+            var world = PrototypeWorldFactory.Create();
+            BuildingPlacementDefinition definition = null;
+
+            foreach (var candidate in world.GameState.BuildingDefinitions)
+            {
+                if (candidate.Id.Value == "warehouse")
+                {
+                    definition = candidate;
+                    break;
+                }
+            }
+
+            Assert.That(definition, Is.Not.Null);
+            var building = new PlacedBuilding(
+                "test-building",
+                definition,
+                new GridPosition(0, 0));
+            var world_root = new GameObject("Building Popup World");
+            var world_view = world_root.AddComponent<PrototypeWorldView>();
+            world_view.Initialize(world);
+            var camera_object = new GameObject("Building Popup Camera");
+            var camera = camera_object.AddComponent<Camera>();
+            camera.orthographic = true;
+            var instance = Object.Instantiate(
+                LoadPrefab("WorldInventoryPopup"));
+            var popup = instance.GetComponent<WorldInventoryPopupView>();
+            PlacedBuilding destroy_request = null;
+            popup.DestroyBuildingRequested +=
+                requested => destroy_request = requested;
+
+            popup.Initialize(world, world_view, camera);
+            popup.OpenBuilding(building, Vector3.zero);
+
+            var building_controls =
+                instance.transform.Find("Building Controls");
+            Assert.That(building_controls.gameObject.activeSelf, Is.True);
+            Assert.That(
+                instance.transform.Find("Vessel Controls").gameObject.activeSelf,
+                Is.False);
+            building_controls.Find("Destroy Building")
+                .GetComponent<UiButtonView>().Button.onClick.Invoke();
+            Assert.That(destroy_request, Is.SameAs(building));
+
+            Object.DestroyImmediate(instance);
+            Object.DestroyImmediate(camera_object);
+            Object.DestroyImmediate(world_root);
+        }
+
+        [Test]
+        public void ExportGoalCard_RefreshesInventoryWhilePaused()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var runner_object = new GameObject("Paused Export Runner");
+            var runner = runner_object.AddComponent<SimulationRunner>();
+            var settings = AssetDatabase.LoadAssetAtPath<SimulationSettings>(
+                "Assets/Game/Prototype/SimulationSettings.asset");
+            var runner_data = new SerializedObject(runner);
+            runner_data.FindProperty("settings").objectReferenceValue = settings;
+            runner_data.ApplyModifiedPropertiesWithoutUndo();
+            runner.Initialize(world.Systems);
+            runner.SetPaused(true);
+            var card = hud.transform.Find("Export Goal Card")
+                .GetComponent<ExportGoalCardView>();
+            card.Initialize(world, runner);
+            var requirement = world.Exports.CurrentOrder.Requirements[0];
+            var before = world.PlayerInventory.GetQuantity(requirement.ItemId);
+
+            world.PlayerInventory.Add(requirement.ItemId, 1);
+
+            ExportRequirementRowView matching_row = null;
+
+            foreach (var row in card.GetComponentsInChildren<
+                         ExportRequirementRowView>(true))
+            {
+                if (row.transform.Find("Quantity")
+                        .GetComponent<TMP_Text>().text
+                    == $"{before + 1} / {requirement.Amount}")
+                {
+                    matching_row = row;
+                    break;
+                }
+            }
+
+            Assert.That(matching_row, Is.Not.Null);
+
+            Object.DestroyImmediate(hud);
+            Object.DestroyImmediate(runner_object);
+        }
+
+        [Test]
         public void CommonPrefabs_UseSlicedRoundedSprite()
         {
             var rounded_sprite =

@@ -57,6 +57,7 @@ namespace Canel.Game.PrototypeUI
             fast_button.Button.onClick.AddListener(PlayFast);
             export_button.Button.onClick.AddListener(ExportCurrentOrder);
             runner.Ticked += OnTicked;
+            world.PlayerInventory.Changed += Refresh;
 
             PrototypeUiFont.ApplyTo(gameObject);
             Refresh();
@@ -66,6 +67,9 @@ namespace Canel.Game.PrototypeUI
         {
             if (runner != null)
                 runner.Ticked -= OnTicked;
+
+            if (world != null)
+                world.PlayerInventory.Changed -= Refresh;
         }
 
         void OnTicked(long tick)

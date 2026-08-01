@@ -14,6 +14,7 @@ namespace Canel.Game.PrototypeUI
         const float RowHeight = 28f;
         const float BottomPadding = 10f;
         const float VesselControlsHeight = 64f;
+        const float BuildingControlsHeight = 64f;
         const float ReferenceResolutionHeight = 1080f;
 
         [SerializeField] RectTransform panel;
@@ -25,6 +26,9 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] TMP_Text vessel_route;
         [SerializeField] UiButtonView change_route_button;
         [SerializeField] UiButtonView destroy_vessel_button;
+        [SerializeField] RectTransform building_controls;
+        [SerializeField] TMP_Text building_status;
+        [SerializeField] UiButtonView destroy_building_button;
 
         readonly List<InventoryItemRowView> rows = new();
 
@@ -35,10 +39,12 @@ namespace Canel.Game.PrototypeUI
         string title_prefix;
         string followed_vessel_id;
         VesselState selected_vessel;
+        PlacedBuilding selected_building;
         int content_hash;
 
         public event System.Action<VesselState> RouteChangeRequested;
         public event System.Action<VesselState> DestroyRequested;
+        public event System.Action<PlacedBuilding> DestroyBuildingRequested;
 
         public bool IsVisible => gameObject.activeSelf;
         public int VisibleItemCount { get; private set; }
@@ -56,6 +62,8 @@ namespace Canel.Game.PrototypeUI
                 RequestRouteChange);
             destroy_vessel_button.Button.onClick.AddListener(
                 RequestDestroy);
+            destroy_building_button.Button.onClick.AddListener(
+                RequestDestroyBuilding);
             gameObject.SetActive(false);
         }
 
@@ -65,6 +73,7 @@ namespace Canel.Game.PrototypeUI
             title_prefix = "선박 화물";
             followed_vessel_id = vessel.InstanceId;
             selected_vessel = vessel;
+            selected_building = null;
             content_hash = int.MinValue;
             gameObject.SetActive(true);
             UpdateScale();
@@ -78,7 +87,15 @@ namespace Canel.Game.PrototypeUI
             title_prefix = building.DisplayName;
             followed_vessel_id = null;
             selected_vessel = null;
+            selected_building = building;
             content_hash = int.MinValue;
+            var can_destroy = world.GameState.TryGetBuildingDefinition(
+                building.Definition.Id,
+                out _);
+            destroy_building_button.Button.interactable = can_destroy;
+            building_status.text = can_destroy
+                ? "건설 비용 전액 환불"
+                : "이 건물은 파괴할 수 없습니다";
             transform.position = anchor;
             gameObject.SetActive(true);
             UpdateScale();
@@ -87,8 +104,15 @@ namespace Canel.Game.PrototypeUI
 
         public void Close()
         {
+            followed_vessel_id = null;
             selected_vessel = null;
+            selected_building = null;
             gameObject.SetActive(false);
+        }
+
+        public void SetBuildingStatus(string message)
+        {
+            building_status.text = message;
         }
 
         public void RefreshNow()
@@ -172,7 +196,9 @@ namespace Canel.Game.PrototypeUI
             empty_inventory.gameObject.SetActive(VisibleItemCount == 0);
             var content_rows = Mathf.Max(1, VisibleItemCount);
             var has_vessel = selected_vessel != null;
+            var has_building = selected_building != null;
             vessel_controls.gameObject.SetActive(has_vessel);
+            building_controls.gameObject.SetActive(has_building);
 
             if (has_vessel)
             {
@@ -183,12 +209,20 @@ namespace Canel.Game.PrototypeUI
                     -HeaderHeight - content_rows * RowHeight);
             }
 
+            else if (has_building)
+            {
+                building_controls.anchoredPosition = new Vector2(
+                    building_controls.anchoredPosition.x,
+                    -HeaderHeight - content_rows * RowHeight);
+            }
+
             panel.sizeDelta = new Vector2(
                 panel.sizeDelta.x,
                 HeaderHeight
                 + content_rows * RowHeight
                 + BottomPadding
-                + (has_vessel ? VesselControlsHeight : 0f));
+                + (has_vessel ? VesselControlsHeight : 0f)
+                + (has_building ? BuildingControlsHeight : 0f));
         }
 
         InventoryItemRowView GetRow(int index)
@@ -211,6 +245,11 @@ namespace Canel.Game.PrototypeUI
         void RequestDestroy()
         {
             DestroyRequested?.Invoke(selected_vessel);
+        }
+
+        void RequestDestroyBuilding()
+        {
+            DestroyBuildingRequested?.Invoke(selected_building);
         }
     }
 }
