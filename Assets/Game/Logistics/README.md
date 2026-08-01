@@ -4,10 +4,8 @@
 
 EditMode에서 `Canel.Game.Logistics.Tests`를 실행한다.
 
-- 적재가 최대 잔량을 넘지 않고 공급 부족 시 최소 잔량보다 적어도 가능한 수량만
-  옮긴 뒤 끝나는지 검증한다.
-- 하역이 선박에 남길 최소 잔량 아래로 내려가지 않고, 항구의 해당 품목 용량이
-  찬 경우 남은 화물이 사라지지 않는지 검증한다.
+- 선적과 하적이 정박 1회당 최대 이동량을 넘지 않고, 공급·화물·목적지 공간이
+  부족하면 가능한 수량만 옮긴 뒤 끝나는지 검증한다.
 - 초과 하적 폐기를 허용한 항구는 보관 상한까지만 저장하고 나머지 하적량을
   선박에서 제거하는지 검증한다.
 - 한 창고의 여러 항구가 동일한 재고 인스턴스를 공유하는지 검증한다.
@@ -20,8 +18,8 @@ EditMode에서 `Canel.Game.Logistics.Tests`를 실행한다.
   서비스하는지 검증한다.
 - 선박이 새 호선까지 접근 경로를 이동 중인 동안에는 경로가 항구 타일을
   지나더라도 적재·하역하지 않는지 검증한다.
-- 항구별 화물 정책이 취급 아이템과 허용 작업을 제한하고, 선적은 선박
-  화물칸까지 채우며 하적은 모두 비우는 기본 규칙을 만드는지 검증한다.
+- 항구별 화물 정책이 취급 아이템과 허용 작업을 제한하고, 선적·하적 모두
+  선박 화물칸만큼을 최대 이동량으로 사용하는 기본 규칙을 만드는지 검증한다.
 
 Scene은 필요하지 않다. 통합 실행에서는 `PortServiceSystem`을
 `TrafficSystem`보다 먼저 고정 tick 시스템 목록에 등록한다.
@@ -40,13 +38,13 @@ var call = new RoutePortCall(
     warehouse.Ports[0],
     new[]
     {
-        new CargoRule(copper_id, CargoOperation.Load, 20, 50)
+        new CargoRule(copper_id, CargoOperation.Load, 50)
     });
 var service = new PortServiceSystem(vessels, new[] { call }, docking);
 ```
 
-적재 규칙은 현재 선박 수량에서 `MaximumOnVessel`까지 채우고, 하역 규칙은
-`MinimumOnVessel`까지만 비운다. 공급·수요 또는 저장 공간이 부족해도 조건을
+선적과 하적 규칙의 `MaximumTransfer`는 정박 1회에 옮길 최대 수량이다.
+공급·선박 화물·목적지 저장 공간이 부족하면 가능한 수량만 옮기며 조건을
 맞출 때까지 기다리지 않는다. 정박은 한 tick만 유지되며, 선박이 항구 타일을
 떠났다가 다시 돌아와야 다음 서비스가 실행된다.
 전송 가능한 양은 목적지 `Inventory.GetAvailableCapacity(item_id)`를 사용하므로
@@ -61,8 +59,8 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 `RoutePortCall.SetCargoRules`를 직접 호출하지 않고
 `SetCargoRulesCommand`를 `GameApplication`에 전달한다.
 `PortState.CargoPolicies`는 항구가 취급하는 아이템, 허용할 선적·하적 작업과
-기본 작업을 정의한다. `CreateDefaultCargoRules(capacity)`는 선적 정책을
-`0..capacity`, 하적 정책을 `0..0` 규칙으로 변환한다. 양방향 정책만 플레이어가
+기본 작업을 정의한다. `CreateDefaultCargoRules(capacity)`는 선적·하적 모두
+`capacity`를 최대 이동량으로 사용하는 규칙을 만든다. 양방향 정책만 플레이어가
 작업 방향을 바꿀 수 있다.
 
 ## 3. 코드 구조와 책임
@@ -71,7 +69,7 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 |---|---|
 | `CargoOperation.cs` | 적재와 하역 방향 구분 |
 | `CargoOperationAvailability.cs` | 항구에서 허용하는 단방향·양방향 화물 작업 플래그 |
-| `CargoRule.cs` | 아이템별 선박 최소·최대 잔량 조건 |
+| `CargoRule.cs` | 아이템별 작업 방향과 정박 1회당 최대 이동량 조건 |
 | `PortCargoPolicy.cs` | 항구별 취급 아이템, 허용·기본 작업과 기본 규칙 생성 |
 | `CargoTransfer.cs` | 항구와 선박 재고 사이의 실제 전송량 계산 |
 | `PortState.cs` | 표시 이름, 정박 타일, 서비스 재고, 화물 정책과 초과 하적 처리 소유 |
@@ -80,7 +78,7 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 | `RoutePortCall.cs` | 호선별 항구와 교체 가능한 화물 규칙 연결 |
 | `PortServiceSystem.cs` | 정박 수명, 방문별 중복 정박 방지와 항구 화물 작업 실행 |
 | `WarehouseDefinitionAsset.cs` | 창고 종류 저작 에셋 |
-| `Tests/CargoTransferTests.cs` | 최소·최대 및 부족 조건 검증 |
+| `Tests/CargoTransferTests.cs` | 최대 이동량, 공급·화물·저장 공간 부족 조건 검증 |
 | `Tests/PortWarehouseTests.cs` | 공유 재고, 정박 수명과 방문별 단일 서비스 검증 |
 | `Tests/PortCargoPolicyTests.cs` | 허용 작업과 선적·하적 기본 규칙 검증 |
 

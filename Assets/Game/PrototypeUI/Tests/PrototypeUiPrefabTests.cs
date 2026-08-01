@@ -290,8 +290,7 @@ namespace Canel.Game.PrototypeUI.Tests
             var source = new CargoRule(
                 item.Id,
                 CargoOperation.Unload,
-                2,
-                7);
+                2);
 
             var policy = new PortCargoPolicy(
                 item.Id,
@@ -303,8 +302,7 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(succeeded, Is.True, error);
             Assert.That(result.ItemId, Is.EqualTo(item.Id));
             Assert.That(result.Operation, Is.EqualTo(CargoOperation.Unload));
-            Assert.That(result.MinimumOnVessel, Is.EqualTo(2));
-            Assert.That(result.MaximumOnVessel, Is.EqualTo(2));
+            Assert.That(result.MaximumTransfer, Is.EqualTo(2));
             Assert.That(
                 instance.transform.Find("Item Name")
                     .GetComponent<TMP_Text>().text,
@@ -320,7 +318,7 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 instance.transform.Find("Operation/Label")
                     .GetComponent<TMP_Text>().text,
-                Is.EqualTo("남기고 하적"));
+                Is.EqualTo("하적"));
             Assert.That(
                 instance.GetComponentInChildren<ItemIconView>().Image.sprite,
                 Is.Not.Null);
@@ -341,7 +339,6 @@ namespace Canel.Game.PrototypeUI.Tests
             var source = new CargoRule(
                 item.Id,
                 CargoOperation.Load,
-                3,
                 7);
 
             var policy = new PortCargoPolicy(
@@ -353,8 +350,7 @@ namespace Canel.Game.PrototypeUI.Tests
 
             Assert.That(succeeded, Is.True, error);
             Assert.That(result.Operation, Is.EqualTo(CargoOperation.Load));
-            Assert.That(result.MinimumOnVessel, Is.Zero);
-            Assert.That(result.MaximumOnVessel, Is.EqualTo(7));
+            Assert.That(result.MaximumTransfer, Is.EqualTo(7));
             Assert.That(
                 instance.transform.Find("Item Name")
                     .GetComponent<TMP_Text>().text,

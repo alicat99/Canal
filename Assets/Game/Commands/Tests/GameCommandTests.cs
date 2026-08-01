@@ -1195,7 +1195,6 @@ namespace Canel.Game.Commands.Tests
                 new CargoRule(
                     copper,
                     CargoOperation.Load,
-                    2,
                     6)
             };
             var vessel = new VesselState(
@@ -1313,7 +1312,7 @@ namespace Canel.Game.Commands.Tests
             var application = new GameApplication(state);
             var rules = new[]
             {
-                new CargoRule(copper, CargoOperation.Load, 3, 8)
+                new CargoRule(copper, CargoOperation.Load, 8)
             };
 
             var result = application.Execute(
@@ -1324,7 +1323,7 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
-        public void SetCargoRules_RejectsInvalidMinimumAndDuplicateItem()
+        public void SetCargoRules_RejectsNegativeTransferAndDuplicateItem()
         {
             var copper = new DefinitionId("copper");
             var map = WaterMap(2, 1);
@@ -1337,7 +1336,7 @@ namespace Canel.Game.Commands.Tests
                 });
             var initial_rules = new[]
             {
-                new CargoRule(copper, CargoOperation.Load, 1, 5)
+                new CargoRule(copper, CargoOperation.Load, 5)
             };
             var call = new RoutePortCall(
                 route,
@@ -1367,22 +1366,22 @@ namespace Canel.Game.Commands.Tests
                 new[] { call });
             var application = new GameApplication(state);
 
-            var invalid_range = application.Execute(
+            var negative_transfer = application.Execute(
                 new SetCargoRulesCommand(
                     route.Id,
                     call.Port.InstanceId,
-                    new[] { new CargoRule(copper, CargoOperation.Load, 8, 3) }));
+                    new[] { new CargoRule(copper, CargoOperation.Load, -1) }));
             var duplicate = application.Execute(
                 new SetCargoRulesCommand(
                     route.Id,
                     call.Port.InstanceId,
                     new[]
                     {
-                        new CargoRule(copper, CargoOperation.Load, 0, 3),
-                        new CargoRule(copper, CargoOperation.Unload, 0, 3)
+                        new CargoRule(copper, CargoOperation.Load, 3),
+                        new CargoRule(copper, CargoOperation.Unload, 3)
                     }));
 
-            Assert.That(invalid_range.Succeeded, Is.False);
+            Assert.That(negative_transfer.Succeeded, Is.False);
             Assert.That(duplicate.Succeeded, Is.False);
             Assert.That(call.CargoRules, Is.SameAs(initial_rules));
         }

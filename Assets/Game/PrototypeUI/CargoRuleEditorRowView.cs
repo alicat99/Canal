@@ -42,9 +42,9 @@ namespace Canel.Game.PrototypeUI
             target_slider.maxValue = maximum_capacity;
             target_slider.wholeNumbers = true;
             target_slider.value = cargo_rule == null
-                ? DefaultTarget(maximum_capacity)
+                ? maximum_capacity
                 : Mathf.Clamp(
-                    TargetAmount(cargo_rule),
+                    cargo_rule.MaximumTransfer,
                     0,
                     maximum_capacity);
             target_slider.onValueChanged.AddListener(_ => RefreshTargetLabel());
@@ -62,9 +62,7 @@ namespace Canel.Game.PrototypeUI
 
             var target = Mathf.RoundToInt(target_slider.value);
 
-            rule = operation == CargoOperation.Load
-                ? new CargoRule(item.Id, operation, 0, target)
-                : new CargoRule(item.Id, operation, target, target);
+            rule = new CargoRule(item.Id, operation, target);
             return true;
         }
 
@@ -85,7 +83,7 @@ namespace Canel.Game.PrototypeUI
             operation_button.SetLabel(
                 operation == CargoOperation.Load
                     ? "선적"
-                    : "남기고 하적");
+                    : "하적");
             operation_button.SetSelected(operation == CargoOperation.Unload);
         }
 
@@ -96,20 +94,6 @@ namespace Canel.Game.PrototypeUI
             target_label.text = maximum > 0 && amount == maximum
                 ? "모두"
                 : amount.ToString();
-        }
-
-        int DefaultTarget(int maximum_capacity)
-        {
-            return operation == CargoOperation.Load
-                ? maximum_capacity
-                : 0;
-        }
-
-        static int TargetAmount(CargoRule rule)
-        {
-            return rule.Operation == CargoOperation.Load
-                ? rule.MaximumOnVessel
-                : rule.MinimumOnVessel;
         }
 
         static string ObjectParticle(string text)

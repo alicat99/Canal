@@ -38,9 +38,10 @@ namespace Canel.Game.Logistics
 
         public CargoRule CreateDefaultRule(int vessel_capacity)
         {
-            return DefaultOperation == CargoOperation.Load
-                ? new CargoRule(ItemId, DefaultOperation, 0, vessel_capacity)
-                : new CargoRule(ItemId, DefaultOperation, 0, 0);
+            return new CargoRule(
+                ItemId,
+                DefaultOperation,
+                vessel_capacity);
         }
     }
 }

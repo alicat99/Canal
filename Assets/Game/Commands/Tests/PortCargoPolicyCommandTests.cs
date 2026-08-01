@@ -87,7 +87,7 @@ namespace Canel.Game.Commands.Tests
                     out var call),
                 Is.True);
             Assert.That(call.CargoRules.Count, Is.EqualTo(1));
-            Assert.That(call.CargoRules[0].MaximumOnVessel, Is.EqualTo(18));
+            Assert.That(call.CargoRules[0].MaximumTransfer, Is.EqualTo(18));
         }
 
         [Test]
@@ -119,14 +119,14 @@ namespace Canel.Game.Commands.Tests
                 port.InstanceId,
                 new[]
                 {
-                    new CargoRule(Coal, CargoOperation.Load, 0, 10)
+                    new CargoRule(Coal, CargoOperation.Load, 10)
                 }).Execute(state);
             var unavailable_operation = new SetCargoRulesCommand(
                 route.Id,
                 port.InstanceId,
                 new[]
                 {
-                    new CargoRule(Copper, CargoOperation.Unload, 0, 0)
+                    new CargoRule(Copper, CargoOperation.Unload, 0)
                 }).Execute(state);
 
             Assert.That(unavailable_item.Succeeded, Is.False);
@@ -169,7 +169,7 @@ namespace Canel.Game.Commands.Tests
                 port.InstanceId,
                 new[]
                 {
-                    new CargoRule(Copper, CargoOperation.Load, 0, 9)
+                    new CargoRule(Copper, CargoOperation.Load, 9)
                 }).Execute(state);
 
             Assert.That(result.Succeeded, Is.False);

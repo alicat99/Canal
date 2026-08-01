@@ -21,13 +21,10 @@ namespace Canel.Game.Logistics
 
         static int Load(Inventory port_inventory, Inventory vessel_cargo, CargoRule rule)
         {
-            var target_gap = System.Math.Max(
-                0,
-                rule.MaximumOnVessel - vessel_cargo.GetQuantity(rule.ItemId));
             var available_capacity =
                 vessel_cargo.GetAvailableCapacity(rule.ItemId);
             var transferred = System.Math.Min(
-                target_gap,
+                rule.MaximumTransfer,
                 System.Math.Min(
                     available_capacity,
                     port_inventory.GetQuantity(rule.ItemId)));
@@ -43,9 +40,9 @@ namespace Canel.Game.Logistics
             CargoRule rule,
             bool discard_overflow)
         {
-            var removable = System.Math.Max(
-                0,
-                vessel_cargo.GetQuantity(rule.ItemId) - rule.MinimumOnVessel);
+            var removable = System.Math.Min(
+                rule.MaximumTransfer,
+                vessel_cargo.GetQuantity(rule.ItemId));
             var available_capacity =
                 port_inventory.GetAvailableCapacity(rule.ItemId);
             var unloaded = discard_overflow

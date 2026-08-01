@@ -46,19 +46,19 @@ namespace Canel.Game.Commands
                         "이 항구에서 사용할 수 없는 화물 작업입니다.");
                 }
 
-                if (rule.MinimumOnVessel < 0
-                    || rule.MaximumOnVessel < rule.MinimumOnVessel)
+                if (rule.MaximumTransfer < 0)
                 {
                     return new CommandResult(
                         false,
-                        "화물 최소량은 0 이상이고 최대량 이하여야 합니다.");
+                        "화물 최대 이동량은 0 이상이어야 합니다.");
                 }
 
-                if (rule.MaximumOnVessel > maximum_capacity)
+                if (rule.MaximumTransfer > maximum_capacity)
                 {
                     return new CommandResult(
                         false,
-                        "화물 목표량은 호선 선박의 최대 화물칸을 넘을 수 없습니다.");
+                        "화물 최대 이동량은 호선 선박의 "
+                            + "최대 화물칸을 넘을 수 없습니다.");
                 }
 
                 if (!items.Add(rule.ItemId))

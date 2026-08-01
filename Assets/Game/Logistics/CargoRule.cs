@@ -7,18 +7,15 @@ namespace Canel.Game.Logistics
         public CargoRule(
             DefinitionId item_id,
             CargoOperation operation,
-            int minimum_on_vessel,
-            int maximum_on_vessel)
+            int maximum_transfer)
         {
             ItemId = item_id;
             Operation = operation;
-            MinimumOnVessel = minimum_on_vessel;
-            MaximumOnVessel = maximum_on_vessel;
+            MaximumTransfer = maximum_transfer;
         }
 
         public DefinitionId ItemId { get; }
         public CargoOperation Operation { get; }
-        public int MinimumOnVessel { get; }
-        public int MaximumOnVessel { get; }
+        public int MaximumTransfer { get; }
     }
 }

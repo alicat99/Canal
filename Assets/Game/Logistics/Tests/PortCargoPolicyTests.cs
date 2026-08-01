@@ -8,7 +8,7 @@ namespace Canel.Game.Logistics.Tests
         static readonly DefinitionId Copper = new("copper");
 
         [Test]
-        public void LoadPolicy_DefaultsToFullVesselCapacity()
+        public void LoadPolicy_DefaultsToMaximumTransfer()
         {
             var policy = new PortCargoPolicy(
                 Copper,
@@ -18,13 +18,12 @@ namespace Canel.Game.Logistics.Tests
             var rule = policy.CreateDefaultRule(18);
 
             Assert.That(rule.Operation, Is.EqualTo(CargoOperation.Load));
-            Assert.That(rule.MinimumOnVessel, Is.Zero);
-            Assert.That(rule.MaximumOnVessel, Is.EqualTo(18));
+            Assert.That(rule.MaximumTransfer, Is.EqualTo(18));
             Assert.That(policy.CanChangeOperation, Is.False);
         }
 
         [Test]
-        public void UnloadPolicy_DefaultsToEmptyVessel()
+        public void UnloadPolicy_DefaultsToMaximumTransfer()
         {
             var policy = new PortCargoPolicy(
                 Copper,
@@ -34,8 +33,7 @@ namespace Canel.Game.Logistics.Tests
             var rule = policy.CreateDefaultRule(18);
 
             Assert.That(rule.Operation, Is.EqualTo(CargoOperation.Unload));
-            Assert.That(rule.MinimumOnVessel, Is.Zero);
-            Assert.That(rule.MaximumOnVessel, Is.Zero);
+            Assert.That(rule.MaximumTransfer, Is.EqualTo(18));
             Assert.That(policy.CanChangeOperation, Is.False);
         }
 

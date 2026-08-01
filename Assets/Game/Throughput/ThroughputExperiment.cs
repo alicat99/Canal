@@ -179,7 +179,7 @@ namespace Canel.Game.Throughput
                 port,
                 new[]
                 {
-                    new CargoRule(Copper, CargoOperation.Load, CargoCapacity, CargoCapacity)
+                    new CargoRule(Copper, CargoOperation.Load, CargoCapacity)
                 });
         }
 
@@ -190,7 +190,7 @@ namespace Canel.Game.Throughput
                 port,
                 new[]
                 {
-                    new CargoRule(Copper, CargoOperation.Unload, 0, CargoCapacity)
+                    new CargoRule(Copper, CargoOperation.Unload, CargoCapacity)
                 });
         }
 

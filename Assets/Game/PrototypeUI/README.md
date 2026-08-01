@@ -159,7 +159,8 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 고정된다. 창고처럼 양방향을 허용한 항구에서만 버튼으로 선적·하적을 전환한다.
 수량은 정수 슬라이더로 조절하며 최댓값은 그 호선에 배정된 선박 종류 중 가장
 큰 화물칸이다. 선박이 아직 없으면 구매 가능한 선박 중 가장 큰 화물칸을
-사용한다. 슬라이더가 최댓값이면 숫자 대신 `모두`를 표시한다. `저장`을 누르면
+사용한다. 이 수량은 선적·하적 모두 정박 1회에 옮길 최대량이며, 슬라이더가
+최댓값이면 숫자 대신 `모두`를 표시한다. `저장`을 누르면
 `SetCargoRulesCommand` 검증을 거쳐 해당 항구 호출에 반영되어야 한다.
 
 편집 모드의 `자원`, `생산`, `물류` 탭에는 해당
@@ -335,7 +336,7 @@ application.Execute(
 | `RouteOverlayView.cs` | 호선별 월드 경로와 열린 생성 초안의 길이·항구 마커 애니메이션 |
 | `PortStopButtonView.cs` | 항구 순서 버튼의 이름과 화물 규칙 요약 표시 |
 | `RouteStopPanelView.cs` | 선택 호선의 항구 순서와 경로 재설정 조작 |
-| `CargoRuleEditorRowView.cs` | 품목별 선적 목표량 또는 하적 후 잔량을 문장형 단일 입력으로 편집 |
+| `CargoRuleEditorRowView.cs` | 품목별 선적·하적 최대 이동량을 문장형 단일 입력으로 편집 |
 | `CargoRuleModalView.cs` | 항구 호출의 화물 규칙 편집과 Command 실행 |
 | `BuildingDetailCostView.cs` | 건물·선박 비용 아이콘과 현재 보유량·필요량 표시 |
 | `BuildingDetailPanelView.cs` | 선택 건물 스프라이트, 이름, 설명과 건설 재료 상세 표시 |

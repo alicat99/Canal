@@ -73,7 +73,7 @@ namespace Canel.Game.Logistics.Tests
             var call = new RoutePortCall(
                 route,
                 port,
-                new[] { new CargoRule(Copper, CargoOperation.Load, 5, 10) });
+                new[] { new CargoRule(Copper, CargoOperation.Load, 10) });
             var docking = new DockingRegistry();
             var service = new PortServiceSystem(
                 new[] { vessel },
@@ -162,7 +162,6 @@ namespace Canel.Game.Logistics.Tests
                             new CargoRule(
                                 Copper,
                                 CargoOperation.Unload,
-                                20,
                                 60)
                         })
                 },
@@ -210,7 +209,6 @@ namespace Canel.Game.Logistics.Tests
                             new CargoRule(
                                 Copper,
                                 CargoOperation.Unload,
-                                0,
                                 100)
                         })
                 },
@@ -252,7 +250,6 @@ namespace Canel.Game.Logistics.Tests
                             new CargoRule(
                                 Copper,
                                 CargoOperation.Load,
-                                0,
                                 10)
                         })
                 },
@@ -312,7 +309,6 @@ namespace Canel.Game.Logistics.Tests
                             new CargoRule(
                                 Copper,
                                 CargoOperation.Load,
-                                0,
                                 5)
                         })
                 },
