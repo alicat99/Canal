@@ -9,6 +9,7 @@ EditMode에서 `Canel.Game.Logistics.Tests`를 실행한다.
 - 초과 하적 폐기를 허용한 항구는 보관 상한까지만 저장하고 나머지 하적량을
   선박에서 제거하는지 검증한다.
 - 한 창고의 여러 항구가 동일한 재고 인스턴스를 공유하는지 검증한다.
+- 창고의 서로 다른 품목이 하나의 총 재고 용량을 공유하는지 검증한다.
 - 항구 서비스가 한 tick 동안 정박시키고 다음 tick에 해제하는지 검증한다.
 - 한 번 서비스한 항구 타일을 완전히 떠나기 전에는 같은 방문에서 재정박하지
   않는지 검증한다.
@@ -31,8 +32,8 @@ Scene은 필요하지 않다. 통합 실행에서는 `PortServiceSystem`을
 
 일반 항구는 사용할 재고를 `PortState`에 전달한다. 창고는
 `WarehouseState`가 공유 재고와 정의된 모든 항구를 함께 만든다.
-`WarehouseDefinition.InventoryCapacity`는 창고에 들어가는 각 품목의 공통
-상한이며, 서로 다른 품목은 이 용량을 공유하지 않는다.
+`WarehouseDefinition.InventoryCapacity`는 창고에 들어가는 모든 품목이
+공유하는 총 상한이다.
 
 ```csharp
 var warehouse = new WarehouseState("warehouse-1", origin, warehouse_definition);
@@ -51,7 +52,7 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 맞출 때까지 기다리지 않는다. 정박은 한 tick만 유지되며, 선박이 항구 타일을
 떠났다가 다시 돌아와야 다음 서비스가 실행된다.
 전송 가능한 양은 목적지 `Inventory.GetAvailableCapacity(item_id)`를 사용하므로
-총용량과 품목별 용량을 모두 따른다.
+창고의 총용량 또는 일반 건물의 품목별 용량을 따른다.
 `PortState.DiscardUnloadOverflow`가 `true`인 항구는 하적 규칙이 허용한 수량을
 전부 선박에서 내리고, 재고에 들어가지 못한 초과분을 폐기한다. 프로토타입에서는
 수출항만 이 설정을 사용한다.

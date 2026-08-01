@@ -388,6 +388,37 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void PlacedBuilding_UsesTotalInventoryCapacityWhenConfigured()
+        {
+            var copper = new DefinitionId("copper_ore");
+            var coal = new DefinitionId("coal");
+            var definition = new BuildingPlacementDefinition(
+                "warehouse",
+                "창고",
+                string.Empty,
+                BuildingCategory.Logistics,
+                1,
+                1,
+                SurfaceType.Land,
+                new BuildingPortDefinition[0],
+                new ItemAmount[0],
+                3,
+                inventory_capacity_mode: InventoryCapacityMode.Total);
+            var building = new PlacedBuilding(
+                "warehouse-1",
+                definition,
+                new GridPosition(0, 0));
+
+            building.Inventory.Add(copper, 2);
+            building.Inventory.Add(coal, 2);
+
+            Assert.That(building.Inventory.HasTotalCapacity, Is.True);
+            Assert.That(building.Inventory.GetQuantity(copper), Is.EqualTo(2));
+            Assert.That(building.Inventory.GetQuantity(coal), Is.EqualTo(1));
+            Assert.That(building.Inventory.Total, Is.EqualTo(3));
+        }
+
+        [Test]
         public void DestroyBuilding_RefundsFullCostAndRemovesRuntimeState()
         {
             var copper = new DefinitionId("copper_ore");

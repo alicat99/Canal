@@ -89,4 +89,5 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: a840d51d869e7f24db5eb0b11633b65f, type: 2}
     amount: 2
   inventory_capacity: 200
+  inventory_capacity_mode: 1
   production_variants: []

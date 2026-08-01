@@ -112,8 +112,7 @@ clock.Advance(frame_seconds);
 속력·화물칸은 카탈로그가 참조하는 `GeneralVessel.asset`, 기본·누적 가격은
 `GeneralVesselPurchase.asset`이 소유한다. 수출항 겸 플레이어 인벤토리는
 `PrototypeWorldFactory.PlayerInventoryCapacityPerItem`에 따라 각 품목을
-`1000`개까지 보관한다. 총용량은 현재 아이템 종류 수와 품목별 용량을 곱해
-계산한다.
+`1000`개까지 보관하며 별도의 총용량 제한은 두지 않는다.
 호선과 선박 목록은 `GameState`가 순서를 유지하는 단일 원본으로 소유한다.
 선박 생명주기 Command 실행 뒤 `PrototypeWorldView.RefreshVessels()`를
 호출하면 기존 표현은 유지하면서 추가·제거된 선박 표현만 동기화한다.
@@ -172,7 +171,7 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 `GameState.ProductionBuildings`에 추가되며 항구와 같은 재고를 공유하므로
 기존 시뮬레이션을 재시작하지 않아도 다음 tick부터 작동한다. 제련소는 `1×1`
 크기와 항구 하나, 창고는 `1×1` 크기와 동서남북 항구 네 개를 사용한다.
-창고는 정의된 품목별 용량 `1000`의 재고를 사용한다. 건물의 고정 항구 중 하나
+창고는 정의 에셋의 총용량 `200`을 모든 품목이 공유한다. 건물의 고정 항구 중 하나
 이상이 연결 가능한 수역을 향하면 건설할 수 있다. 육지를 향한 항구와 먼저 지은
 건물의 항구가 선점한 수로 타일을 향한 항구는 등록·표시하지 않는다. 겹친 타일은
 먼저 지은 건물의 항구가 계속 소유하며, 호선 호출은 활성 항구 중 실제 경로
@@ -223,7 +222,8 @@ Campaign 에셋의 `Initial Inventory`는 Play 시작 시 수출항과 플레이
 호출은 항구 정책에 정의된 품목과 작업으로 시작하며 항구 순서 패널에서는
 허용된 범위 안에서 사용 여부와 수량을 조절한다.
 
-건물의 품목별 재고 용량은
-`Commands/Definitions/Buildings`의 배치 에셋 `Inventory Capacity`가 단일
-원본이다. 생산 변형 에셋은 레시피만 소유하며, 건설 시 같은 재고 인스턴스를
-건물 항구와 생산 시스템이 공유한다.
+건물 재고 용량은 `Commands/Definitions/Buildings` 배치 에셋의
+`Inventory Capacity`가 단일 원본이다. `Inventory Capacity Mode`가
+`Per Item`이면 품목별 상한, `Total`이면 모든 품목이 공유하는 총량이다. 생산
+변형 에셋은 레시피만 소유하며, 건설 시 같은 재고 인스턴스를 건물 항구와 생산
+시스템이 공유한다.

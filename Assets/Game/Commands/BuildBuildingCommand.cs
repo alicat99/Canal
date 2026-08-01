@@ -88,8 +88,7 @@ namespace Canel.Game.Commands
             foreach (var cost in definition.ConstructionCost)
                 state.PlayerInventory.Remove(cost.ItemId, cost.Amount);
 
-            var inventory = Inventory.CreatePerItemCapacity(
-                definition.InventoryCapacity);
+            var inventory = definition.CreateInventory();
             var production_building = production == null
                 ? null
                 : new ProductionBuilding(instance_id, production, inventory);

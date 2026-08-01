@@ -37,7 +37,7 @@ namespace Canel.Game.Prototype
             var building_definitions = CreateBuildingDefinitions();
             var docking = new DockingRegistry();
             var campaign = CreateCampaign();
-            var export_inventory = CreateInitialInventory(campaign, items);
+            var export_inventory = CreateInitialInventory(campaign);
             var game_state = new GameState(
                 map,
                 building_definitions,
@@ -81,11 +81,9 @@ namespace Canel.Game.Prototype
         }
 
         static Inventory CreateInitialInventory(
-            ExportCampaignDefinition campaign,
-            IReadOnlyList<ItemDefinition> items)
+            ExportCampaignDefinition campaign)
         {
-            var inventory = new Inventory(
-                PlayerInventoryCapacityPerItem * items.Count,
+            var inventory = Inventory.CreatePerItemCapacity(
                 PlayerInventoryCapacityPerItem);
 
             foreach (var item in campaign.InitialInventory)

@@ -189,7 +189,12 @@ namespace Canel.Game.PrototypeUI
                     continue;
 
                 var row = GetRow(VisibleItemCount);
-                row.Bind(item, amount, inventory.PerItemCapacity);
+                row.Bind(
+                    item,
+                    amount,
+                    inventory.HasTotalCapacity
+                        ? null
+                        : inventory.PerItemCapacity);
                 row.gameObject.SetActive(true);
                 var row_rect = (RectTransform)row.transform;
                 row_rect.anchorMin = new Vector2(0f, 1f);
@@ -240,10 +245,6 @@ namespace Canel.Game.PrototypeUI
         {
             if (!inventory.HasTotalCapacity)
                 return title_prefix;
-
-            if (inventory.PerItemCapacity < inventory.Capacity)
-                return
-                    $"{title_prefix}  {inventory.Total}/{inventory.Capacity}";
 
             return $"{title_prefix}  {inventory.Total}/{inventory.Capacity}";
         }

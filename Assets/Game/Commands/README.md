@@ -36,8 +36,8 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
   아무 상태도 변경하지 않는지도 검증한다.
 - 생산 변형이 있는 건물을 건설하면 `GameState.ProductionBuildings`에 즉시
   등록되고, 생산 인벤토리와 건물 항구 인벤토리가 같은 인스턴스인지 검증한다.
-  이 재고의 품목별 상한은 생산 변형이 아니라 배치 정의의 `Inventory Capacity`
-  한 곳에서 가져오는지도 검증한다.
+  이 재고의 용량과 적용 방식은 생산 변형이 아니라 배치 정의의
+  `Inventory Capacity`와 `Inventory Capacity Mode`에서 가져오는지도 검증한다.
   자원 생산 건물은 배치 타일의 자원 ID에 맞는 변형만 선택하며, 제련소처럼
   자원 조건이 없는 조합법도 같은 실행 경로에서 검증한다.
 - 선박 추가가 선택 호선의 정확한 타일에서 이루어지고, 누적 구매 수에 따라
@@ -69,10 +69,11 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 프로토타입 건물 에셋은 `Definitions/Buildings`에 있고
 `Resources/PrototypeBuildingCatalog`가 표시·등록 순서를 소유한다. 건설 비용의
 `Item`은 문자열이 아니라 `ItemDefinitionAsset` 참조로 선택한다.
-`Inventory Capacity`는 건물이 보관할 수 있는 전체 합계가 아니라 각 품목의
-공통 상한이자 생산 건물을 포함한 모든 배치 건물 용량의 단일 원본이다. 생산
-변형 에셋은 레시피만 선택하며 별도의 용량을 갖지 않는다. 현재는 품목별로 서로
-다른 상한을 저작하지 않는다.
+`Inventory Capacity Mode`가 `Per Item`이면 `Inventory Capacity`가 각 품목에
+동일하게 적용되고, `Total`이면 모든 품목이 하나의 총량을 공유한다. 채굴장과
+제련소는 `Per Item`, 창고는 `Total`을 사용한다. 생산 변형 에셋은 레시피만
+선택하며 별도의 용량을 갖지 않는다. 현재는 품목별로 서로 다른 상한을 저작하지
+않는다.
 
 ## 2. 기능 사용법
 
@@ -139,8 +140,8 @@ var result = application.Execute(
 | `BuildingPortDirection.cs` | 건물 항구의 동서남북 방향과 격자 오프셋 변환 |
 | `BuildingPortDefinition.cs` | 건물 모양에 고정된 항구 기준 셀·방향, 화물 정책과 초과 하적 처리 정의 |
 | `BuildingProductionVariant.cs` | 선택 자원 ID와 생산 건물 정의의 데이터 기반 연결 |
-| `BuildingPlacementDefinition.cs` | 건물 표시 이름, 설명, 분류, 크기, 허용 표면, 항구, 재고, 건설 비용과 생산 변형 정의 |
-| `BuildingPlacementDefinitionAsset.cs` | 배치·비용·재고·생산 변형을 포함하는 건물 저작 에셋 |
+| `BuildingPlacementDefinition.cs` | 건물 표시 이름, 설명, 분류, 크기, 허용 표면, 항구, 재고 용량 방식, 건설 비용과 생산 변형 정의 |
+| `BuildingPlacementDefinitionAsset.cs` | 배치·비용·재고 용량 방식·생산 변형을 포함하는 건물 저작 에셋 |
 | `BuildingPlacementCatalogAsset.cs` | 건물 저작 에셋의 등록 및 UI 표시 순서를 런타임 정의 목록으로 변환 |
 | `PlacedBuilding.cs` | 건설된 건물의 회전·재고와 활성 항구 인스턴스 상태 |
 | `BuildingPlacementValidator.cs` | 회전된 점유 영역·최소 수역 연결 검증과 선점되지 않은 활성 항구 결정 |

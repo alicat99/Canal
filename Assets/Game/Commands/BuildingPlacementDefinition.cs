@@ -6,6 +6,12 @@ using Canel.Game.Simulation;
 
 namespace Canel.Game.Commands
 {
+    public enum InventoryCapacityMode
+    {
+        PerItem,
+        Total
+    }
+
     public sealed class BuildingPlacementDefinition : IDefinition
     {
         public BuildingPlacementDefinition(
@@ -97,7 +103,9 @@ namespace Canel.Game.Commands
             IReadOnlyList<BuildingPortDefinition> ports,
             IReadOnlyList<ItemAmount> construction_cost,
             int inventory_capacity = 0,
-            IReadOnlyList<BuildingProductionVariant> production_variants = null)
+            IReadOnlyList<BuildingProductionVariant> production_variants = null,
+            InventoryCapacityMode inventory_capacity_mode =
+                InventoryCapacityMode.PerItem)
         {
             Id = new DefinitionId(id);
             DisplayName = display_name;
@@ -109,6 +117,7 @@ namespace Canel.Game.Commands
             Ports = ports;
             ConstructionCost = construction_cost;
             InventoryCapacity = inventory_capacity;
+            InventoryCapacityMode = inventory_capacity_mode;
             ProductionVariants = production_variants
                 ?? Array.Empty<BuildingProductionVariant>();
 
@@ -127,7 +136,15 @@ namespace Canel.Game.Commands
         public IReadOnlyList<BuildingPortDefinition> Ports { get; }
         public IReadOnlyList<ItemAmount> ConstructionCost { get; }
         public int InventoryCapacity { get; }
+        public InventoryCapacityMode InventoryCapacityMode { get; }
         public IReadOnlyList<BuildingProductionVariant> ProductionVariants { get; }
+
+        public Inventory CreateInventory()
+        {
+            return InventoryCapacityMode == InventoryCapacityMode.Total
+                ? new Inventory(InventoryCapacity)
+                : Inventory.CreatePerItemCapacity(InventoryCapacity);
+        }
 
         public bool TryGetProduction(
             DefinitionId? resource_id,

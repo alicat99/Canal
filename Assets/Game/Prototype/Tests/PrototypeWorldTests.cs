@@ -255,10 +255,8 @@ namespace Canel.Game.Prototype.Tests
                 world.PlayerInventory.PerItemCapacity,
                 Is.EqualTo(PrototypeWorldFactory.PlayerInventoryCapacityPerItem));
             Assert.That(
-                world.PlayerInventory.Capacity,
-                Is.EqualTo(
-                    world.Items.Count
-                    * PrototypeWorldFactory.PlayerInventoryCapacityPerItem));
+                world.PlayerInventory.HasTotalCapacity,
+                Is.False);
 
             foreach (var item in world.Items)
             {

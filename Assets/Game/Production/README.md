@@ -70,6 +70,8 @@ inventory.Changed += RefreshInventory;
 않는다. `ProductionBuilding` 생성자가 받은 재고가 생산 입력·출력 저장소다.
 프로토타입의 건설 경로는 `BuildingPlacementDefinition.InventoryCapacity`로
 재고를 한 번 만들고 배치 건물·항구와 생산 건물이 같은 인스턴스를 공유한다.
+`InventoryCapacityMode.PerItem`은 품목별 상한 재고를,
+`InventoryCapacityMode.Total`은 모든 품목이 공유하는 총량 재고를 만든다.
 선박 화물칸은 기존처럼 모든 품목을 합산한 총용량이다.
 
 ## 3. 코드 구조와 책임

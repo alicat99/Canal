@@ -24,6 +24,7 @@ namespace Canel.Game.Commands
         [SerializeField] Port[] ports = Array.Empty<Port>();
         [SerializeField] Cost[] construction_cost = Array.Empty<Cost>();
         [SerializeField, Min(0)] int inventory_capacity;
+        [SerializeField] InventoryCapacityMode inventory_capacity_mode;
         [SerializeField] ProductionVariant[] production_variants =
             Array.Empty<ProductionVariant>();
 
@@ -57,7 +58,8 @@ namespace Canel.Game.Commands
                 port_definitions,
                 costs,
                 inventory_capacity,
-                production);
+                production,
+                inventory_capacity_mode);
         }
 
         [Serializable]

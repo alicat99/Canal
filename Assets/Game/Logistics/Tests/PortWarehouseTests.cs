@@ -36,7 +36,7 @@ namespace Canel.Game.Logistics.Tests
         }
 
         [Test]
-        public void WarehouseInventory_AppliesCapacityToEachItem()
+        public void WarehouseInventory_SharesTotalCapacityAcrossItems()
         {
             var definition = new WarehouseDefinition(
                 "warehouse",
@@ -50,10 +50,10 @@ namespace Canel.Game.Logistics.Tests
             warehouse.Inventory.Add(Copper, 300);
             warehouse.Inventory.Add(Coal, 300);
 
-            Assert.That(warehouse.Inventory.HasTotalCapacity, Is.False);
+            Assert.That(warehouse.Inventory.HasTotalCapacity, Is.True);
             Assert.That(warehouse.Inventory.GetQuantity(Copper), Is.EqualTo(200));
-            Assert.That(warehouse.Inventory.GetQuantity(Coal), Is.EqualTo(200));
-            Assert.That(warehouse.Inventory.Total, Is.EqualTo(400));
+            Assert.That(warehouse.Inventory.GetQuantity(Coal), Is.Zero);
+            Assert.That(warehouse.Inventory.Total, Is.EqualTo(200));
         }
 
         [Test]

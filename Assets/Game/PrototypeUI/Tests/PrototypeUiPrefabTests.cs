@@ -128,7 +128,12 @@ namespace Canel.Game.PrototypeUI.Tests
                 instance.GetComponentsInChildren<InventoryItemRowView>()[0]
                     .transform.Find("Quantity")
                     .GetComponent<TMP_Text>().text,
-                Does.EndWith($"/ {vessel.Cargo.PerItemCapacity}"));
+                Is.EqualTo("2"));
+            Assert.That(
+                instance.transform.Find("Title")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo(
+                    $"선박 화물  {vessel.Cargo.Total}/{vessel.Cargo.Capacity}"));
             instance.transform.Find("Vessel Controls/Change Route")
                 .GetComponent<UiButtonView>().Button.onClick.Invoke();
             instance.transform.Find("Vessel Controls/Destroy Vessel")
@@ -161,6 +166,8 @@ namespace Canel.Game.PrototypeUI.Tests
                 "test-building",
                 definition,
                 new GridPosition(0, 0));
+            building.Inventory.Add(world.Items[0].Id, 2);
+            building.Inventory.Add(world.Items[1].Id, 3);
             var world_root = new GameObject("Building Popup World");
             var world_view = world_root.AddComponent<PrototypeWorldView>();
             world_view.Initialize(world);
@@ -186,9 +193,60 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 instance.transform.Find("Vessel Controls").gameObject.activeSelf,
                 Is.False);
+            Assert.That(
+                instance.transform.Find("Title")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("창고  5/200"));
+
+            foreach (var row in
+                     instance.GetComponentsInChildren<InventoryItemRowView>())
+            {
+                Assert.That(
+                    row.transform.Find("Quantity")
+                        .GetComponent<TMP_Text>().text,
+                    Does.Not.Contain("/"));
+            }
+
             building_controls.Find("Destroy Building")
                 .GetComponent<UiButtonView>().Button.onClick.Invoke();
             Assert.That(destroy_request, Is.SameAs(building));
+
+            Object.DestroyImmediate(instance);
+            Object.DestroyImmediate(camera_object);
+            Object.DestroyImmediate(world_root);
+        }
+
+        [Test]
+        public void WorldInventoryPopup_ShowsOnlyPerItemCapacityForExportPort()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var export_port = world.GameState.Buildings[0];
+            var world_root = new GameObject("Export Popup World");
+            var world_view = world_root.AddComponent<PrototypeWorldView>();
+            world_view.Initialize(world);
+            var camera_object = new GameObject("Export Popup Camera");
+            var camera = camera_object.AddComponent<Camera>();
+            camera.orthographic = true;
+            var instance = Object.Instantiate(
+                LoadPrefab("WorldInventoryPopup"));
+            var popup = instance.GetComponent<WorldInventoryPopupView>();
+
+            popup.Initialize(world, world_view, camera);
+            popup.OpenBuilding(export_port, Vector3.zero);
+
+            Assert.That(
+                instance.transform.Find("Title")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("수출항"));
+
+            foreach (var row in
+                     instance.GetComponentsInChildren<InventoryItemRowView>())
+            {
+                Assert.That(
+                    row.transform.Find("Quantity")
+                        .GetComponent<TMP_Text>().text,
+                    Does.EndWith("/ 1000"));
+            }
 
             Object.DestroyImmediate(instance);
             Object.DestroyImmediate(camera_object);
