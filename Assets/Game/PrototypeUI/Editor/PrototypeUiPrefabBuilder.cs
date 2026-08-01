@@ -1643,20 +1643,15 @@ namespace Canel.Game.PrototypeUI.Editor
                 panel_prefab,
                 button_prefab,
                 root.transform);
-            var route_panel = BuildRoutePanel(
+            var edit_panel = BuildEditPanel(
                 panel_prefab,
                 button_prefab,
                 input_field_prefab,
                 route_row_prefab,
-                mode_rail,
-                route_name_modal,
-                route_draft_panel,
-                root.transform);
-            var build_panel = BuildBuildPanel(
-                panel_prefab,
-                button_prefab,
                 building_card_prefab,
                 building_detail_panel_prefab,
+                route_name_modal,
+                route_draft_panel,
                 root.transform);
             var vessel_purchase_panel = BuildVesselPurchasePanel(
                 panel_prefab,
@@ -1692,11 +1687,12 @@ namespace Canel.Game.PrototypeUI.Editor
             var controller = root.AddComponent<PrototypeHudController>();
             SetReference(controller, "export_goal_card", card_view);
             SetReference(controller, "mode_rail", mode_rail);
-            SetReference(controller, "route_panel", route_panel);
+            SetReference(controller, "edit_panel", edit_panel.View);
+            SetReference(controller, "route_panel", edit_panel.RoutePanel);
             SetReference(controller, "route_overlay", route_overlay);
             SetReference(controller, "route_stop_panel", route_stop_panel);
             SetReference(controller, "cargo_rule_modal", cargo_modal);
-            SetReference(controller, "build_panel", build_panel);
+            SetReference(controller, "build_panel", edit_panel.BuildPanel);
             SetReference(
                 controller,
                 "vessel_purchase_panel",
@@ -1726,7 +1722,7 @@ namespace Canel.Game.PrototypeUI.Editor
             panel_rect.anchorMax = new Vector2(0f, 0.5f);
             panel_rect.pivot = new Vector2(0f, 0.5f);
             panel_rect.anchoredPosition = new Vector2(18f, 0f);
-            panel_rect.sizeDelta = new Vector2(86f, 224f);
+            panel_rect.sizeDelta = new Vector2(86f, 152f);
 
             var basic = CreateButton(
                 button_prefab,
@@ -1735,19 +1731,12 @@ namespace Canel.Game.PrototypeUI.Editor
                 "[]\n기본",
                 new Vector2(8f, -8f),
                 new Vector2(70f, 64f));
-            var routes = CreateButton(
+            var edit = CreateButton(
                 button_prefab,
                 panel.transform,
-                "Routes Mode",
-                "R\n호선",
+                "Edit Mode",
+                "+\n편집",
                 new Vector2(8f, -80f),
-                new Vector2(70f, 64f));
-            var build = CreateButton(
-                button_prefab,
-                panel.transform,
-                "Build Mode",
-                "+\n건설",
-                new Vector2(8f, -152f),
                 new Vector2(70f, 64f));
 
             var view = panel.AddComponent<ModeRailView>();
@@ -1756,8 +1745,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 UiEntrance.SlideLeft,
                 128f);
             SetReference(view, "basic_button", basic);
-            SetReference(view, "routes_button", routes);
-            SetReference(view, "build_button", build);
+            SetReference(view, "edit_button", edit);
             SetReference(view, "visibility", visibility);
             return view;
         }
@@ -2274,18 +2262,19 @@ namespace Canel.Game.PrototypeUI.Editor
             return view;
         }
 
-        static RoutePanelView BuildRoutePanel(
+        static EditPanelParts BuildEditPanel(
             GameObject panel_prefab,
             GameObject button_prefab,
             GameObject input_field_prefab,
             GameObject route_row_prefab,
-            ModeRailView mode_rail,
+            GameObject building_card_prefab,
+            GameObject building_detail_panel_prefab,
             RouteNameModalView name_modal,
             RouteDraftPanelView draft_panel,
             Transform parent)
         {
             var panel = InstantiatePrefab(panel_prefab, parent);
-            panel.name = "Route Panel";
+            panel.name = "Edit Panel";
             var panel_rect = (RectTransform)panel.transform;
             panel_rect.anchorMin = new Vector2(1f, 0f);
             panel_rect.anchorMax = Vector2.one;
@@ -2296,7 +2285,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var title = CreateText(
                 "Title",
                 panel.transform,
-                "호선",
+                "편집",
                 22,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
@@ -2309,7 +2298,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var subtitle = CreateText(
                 "Subtitle",
                 panel.transform,
-                "목록 또는 맵의 경로 타일을 선택하세요.",
+                "호선을 선택하거나 새 호선을 만드세요.",
                 11,
                 FontStyles.Normal,
                 TextAlignmentOptions.MidlineLeft,
@@ -2319,117 +2308,92 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(18f, -47f),
                 new Vector2(308f, 18f));
 
-            var add = CreateButton(
+            var routes = CreateButton(
                 button_prefab,
                 panel.transform,
-                "Add Route",
-                "+ 추가",
-                new Vector2(238f, -76f),
-                new Vector2(88f, 38f));
-
-            var input = InstantiatePrefab(input_field_prefab, panel.transform);
-            input.name = "Route Search";
-            AnchorTopLeft(
-                (RectTransform)input.transform,
-                new Vector2(18f, -75f),
-                new Vector2(212f, 40f));
-            var input_field = input.GetComponent<UiInputFieldView>().InputField;
-            ((TMP_Text)input_field.placeholder).text = "호선 검색";
-
-            var list_root = CreateUiObject("Route List", panel.transform);
-            var list_rect = (RectTransform)list_root.transform;
-            list_rect.anchorMin = new Vector2(0f, 0f);
-            list_rect.anchorMax = Vector2.one;
-            list_rect.pivot = new Vector2(0.5f, 1f);
-            list_rect.offsetMin = new Vector2(24f, 126f);
-            list_rect.offsetMax = new Vector2(-24f, -132f);
-
-            var view = panel.AddComponent<RoutePanelView>();
-            var visibility = AddVisibility(
-                panel,
-                UiEntrance.SlideRight,
-                380f);
-            SetReference(view, "search_field", input_field);
-            SetReference(view, "visibility", visibility);
-            SetReference(view, "route_list_root", list_rect);
-            SetReference(
-                view,
-                "route_row_prefab",
-                route_row_prefab.GetComponent<RouteListRowView>());
-            SetReference(view, "add_button", add);
-            SetReference(view, "mode_rail", mode_rail);
-            SetReference(view, "name_modal", name_modal);
-            SetReference(view, "draft_panel", draft_panel);
-            return view;
-        }
-
-        static BuildPanelView BuildBuildPanel(
-            GameObject panel_prefab,
-            GameObject button_prefab,
-            GameObject building_card_prefab,
-            GameObject building_detail_panel_prefab,
-            Transform parent)
-        {
-            var panel = InstantiatePrefab(panel_prefab, parent);
-            panel.name = "Build Panel";
-            var panel_rect = (RectTransform)panel.transform;
-            panel_rect.anchorMin = new Vector2(1f, 0f);
-            panel_rect.anchorMax = Vector2.one;
-            panel_rect.pivot = new Vector2(1f, 0.5f);
-            panel_rect.anchoredPosition = new Vector2(-24f, 0f);
-            panel_rect.sizeDelta = new Vector2(344f, -48f);
-
-            var title = CreateText(
-                "Title",
-                panel.transform,
-                "건설",
-                22,
-                FontStyles.Bold,
-                TextAlignmentOptions.MidlineLeft,
-                PrototypeUiPalette.Ink);
-            AnchorTopLeft(
-                title.rectTransform,
-                new Vector2(18f, -16f),
-                new Vector2(120f, 32f));
-
-            var subtitle = CreateText(
-                "Subtitle",
-                panel.transform,
-                "대분류를 선택한 뒤 배치할 건물을 고르세요.",
-                11,
-                FontStyles.Normal,
-                TextAlignmentOptions.MidlineLeft,
-                PrototypeUiPalette.MutedInk);
-            AnchorTopLeft(
-                subtitle.rectTransform,
-                new Vector2(18f, -47f),
-                new Vector2(308f, 18f));
-
+                "Routes Tab",
+                "호선",
+                new Vector2(18f, -76f),
+                new Vector2(70f, 40f));
             var resource = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Resource Tab",
                 "자원",
-                new Vector2(18f, -76f),
-                new Vector2(96f, 40f));
+                new Vector2(97f, -76f),
+                new Vector2(70f, 40f));
             var production = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Production Tab",
                 "생산",
-                new Vector2(124f, -76f),
-                new Vector2(96f, 40f));
+                new Vector2(176f, -76f),
+                new Vector2(70f, 40f));
             var logistics = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Logistics Tab",
                 "물류",
-                new Vector2(230f, -76f),
-                new Vector2(96f, 40f));
+                new Vector2(255f, -76f),
+                new Vector2(70f, 40f));
+
+            var route_content = CreateUiObject(
+                "Route Content",
+                panel.transform);
+            var route_content_rect = (RectTransform)route_content.transform;
+            Stretch(route_content_rect, Vector2.zero, Vector2.one);
+            route_content_rect.offsetMax = new Vector2(0f, -126f);
+
+            var add = CreateButton(
+                button_prefab,
+                route_content.transform,
+                "Add Route",
+                "+ 추가",
+                new Vector2(238f, 0f),
+                new Vector2(88f, 38f));
+
+            var input = InstantiatePrefab(
+                input_field_prefab,
+                route_content.transform);
+            input.name = "Route Search";
+            AnchorTopLeft(
+                (RectTransform)input.transform,
+                new Vector2(18f, 0f),
+                new Vector2(212f, 40f));
+            var input_field = input.GetComponent<UiInputFieldView>().InputField;
+            ((TMP_Text)input_field.placeholder).text = "호선 검색";
+
+            var route_list = CreateUiObject(
+                "Route List",
+                route_content.transform);
+            var route_list_rect = (RectTransform)route_list.transform;
+            Stretch(route_list_rect, Vector2.zero, Vector2.one);
+            route_list_rect.offsetMin = new Vector2(24f, 18f);
+            route_list_rect.offsetMax = new Vector2(-24f, -56f);
+
+            var route_panel =
+                route_content.AddComponent<RoutePanelView>();
+            SetReference(route_panel, "search_field", input_field);
+            SetReference(route_panel, "route_list_root", route_list_rect);
+            SetReference(
+                route_panel,
+                "route_row_prefab",
+                route_row_prefab.GetComponent<RouteListRowView>());
+            SetReference(route_panel, "add_button", add);
+            SetReference(route_panel, "name_modal", name_modal);
+            SetReference(route_panel, "draft_panel", draft_panel);
+
+            var building_content = CreateUiObject(
+                "Building Content",
+                panel.transform);
+            var building_content_rect =
+                (RectTransform)building_content.transform;
+            Stretch(building_content_rect, Vector2.zero, Vector2.one);
+            building_content_rect.offsetMax = new Vector2(0f, -126f);
 
             var hint = CreateText(
                 "Hint",
-                panel.transform,
+                building_content.transform,
                 "건물을 선택한 뒤 맵 타일을 클릭하세요.",
                 12,
                 FontStyles.Normal,
@@ -2437,20 +2401,22 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.MutedInk);
             AnchorTopLeft(
                 hint.rectTransform,
-                new Vector2(20f, -126f),
+                new Vector2(20f, 0f),
                 new Vector2(304f, 24f));
 
-            var grid = CreateUiObject("Building Grid", panel.transform);
+            var grid = CreateUiObject(
+                "Building Grid",
+                building_content.transform);
             var grid_rect = (RectTransform)grid.transform;
             grid_rect.anchorMin = new Vector2(0f, 0f);
             grid_rect.anchorMax = Vector2.one;
             grid_rect.pivot = new Vector2(0f, 1f);
             grid_rect.offsetMin = new Vector2(24f, 78f);
-            grid_rect.offsetMax = new Vector2(-24f, -162f);
+            grid_rect.offsetMax = new Vector2(-24f, -36f);
 
             var detail_panel = InstantiatePrefab(
                 building_detail_panel_prefab,
-                panel.transform);
+                building_content.transform);
             detail_panel.name = "Building Detail Panel";
             var detail_rect = (RectTransform)detail_panel.transform;
             detail_rect.anchorMin = new Vector2(0.5f, 0f);
@@ -2461,7 +2427,7 @@ namespace Canel.Game.PrototypeUI.Editor
 
             var status = CreateText(
                 "Status",
-                panel.transform,
+                building_content.transform,
                 "건물을 선택하세요.",
                 12,
                 FontStyles.Normal,
@@ -2474,23 +2440,46 @@ namespace Canel.Game.PrototypeUI.Editor
             status_rect.anchoredPosition = new Vector2(0f, 18f);
             status_rect.sizeDelta = new Vector2(-40f, 48f);
 
-            var view = panel.AddComponent<BuildPanelView>();
-            var visibility = AddVisibility(panel, UiEntrance.SlideRight);
+            var build_panel =
+                building_content.AddComponent<BuildPanelView>();
+            SetReference(build_panel, "building_grid", grid_rect);
+            SetReference(
+                build_panel,
+                "building_card_prefab",
+                building_card_prefab.GetComponent<BuildingCardView>());
+            SetReference(
+                build_panel,
+                "detail_panel",
+                detail_panel.GetComponent<BuildingDetailPanelView>());
+            SetReference(build_panel, "status", status);
+
+            var view = panel.AddComponent<EditPanelView>();
+            var visibility = AddVisibility(
+                panel,
+                UiEntrance.SlideRight,
+                380f);
+            var route_content_visibility = AddVisibility(
+                route_content,
+                UiEntrance.Fade);
+            var building_content_visibility = AddVisibility(
+                building_content,
+                UiEntrance.Fade);
+            SetReference(view, "subtitle", subtitle);
+            SetReference(view, "routes_tab", routes);
             SetReference(view, "resource_tab", resource);
             SetReference(view, "production_tab", production);
             SetReference(view, "logistics_tab", logistics);
             SetReference(view, "visibility", visibility);
-            SetReference(view, "building_grid", grid_rect);
             SetReference(
                 view,
-                "building_card_prefab",
-                building_card_prefab.GetComponent<BuildingCardView>());
+                "route_content_visibility",
+                route_content_visibility);
             SetReference(
                 view,
-                "detail_panel",
-                detail_panel.GetComponent<BuildingDetailPanelView>());
-            SetReference(view, "status", status);
-            return view;
+                "building_content_visibility",
+                building_content_visibility);
+            SetReference(view, "build_panel", build_panel);
+            return new EditPanelParts(view, route_panel, build_panel);
         }
 
         static VesselPurchasePanelView BuildVesselPurchasePanel(
@@ -2836,6 +2825,23 @@ namespace Canel.Game.PrototypeUI.Editor
             var serialized = new SerializedObject(target);
             serialized.FindProperty(property_name).colorValue = value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        readonly struct EditPanelParts
+        {
+            public EditPanelParts(
+                EditPanelView view,
+                RoutePanelView route_panel,
+                BuildPanelView build_panel)
+            {
+                View = view;
+                RoutePanel = route_panel;
+                BuildPanel = build_panel;
+            }
+
+            public EditPanelView View { get; }
+            public RoutePanelView RoutePanel { get; }
+            public BuildPanelView BuildPanel { get; }
         }
 
         static void EnsureFolders()

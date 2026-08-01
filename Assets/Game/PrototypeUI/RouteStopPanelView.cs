@@ -42,6 +42,7 @@ namespace Canel.Game.PrototypeUI
             add_vessel_button.Button.onClick.AddListener(RequestAddVessel);
             delete_route_button.Button.onClick.AddListener(DeleteRoute);
             state.ModeChanged += OnModeChanged;
+            state.EditTabChanged += OnEditTabChanged;
             state.RouteSelected += OnRouteSelected;
             state.CargoRulesChanged += Refresh;
             state.RoutesChanged += RefreshSelectedRoute;
@@ -55,6 +56,7 @@ namespace Canel.Game.PrototypeUI
                 return;
 
             state.ModeChanged -= OnModeChanged;
+            state.EditTabChanged -= OnEditTabChanged;
             state.RouteSelected -= OnRouteSelected;
             state.CargoRulesChanged -= Refresh;
             state.RoutesChanged -= RefreshSelectedRoute;
@@ -62,6 +64,11 @@ namespace Canel.Game.PrototypeUI
         }
 
         void OnModeChanged(PrototypeUiMode mode)
+        {
+            Refresh();
+        }
+
+        void OnEditTabChanged(PrototypeEditTab tab)
         {
             Refresh();
         }
@@ -86,7 +93,8 @@ namespace Canel.Game.PrototypeUI
         void Refresh()
         {
             var route = state.SelectedRoute;
-            var visible = state.Mode == PrototypeUiMode.Routes
+            var visible = state.Mode == PrototypeUiMode.Edit
+                && state.EditTab == PrototypeEditTab.Routes
                 && route != null
                 && !draft_active;
             visibility.SetVisible(visible, !initialized);

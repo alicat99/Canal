@@ -14,11 +14,9 @@ namespace Canel.Game.PrototypeUI
     public sealed class RoutePanelView : MonoBehaviour
     {
         [SerializeField] TMP_InputField search_field;
-        [SerializeField] UiAnimatedVisibility visibility;
         [SerializeField] RectTransform route_list_root;
         [SerializeField] RouteListRowView route_row_prefab;
         [SerializeField] UiButtonView add_button;
-        [SerializeField] ModeRailView mode_rail;
         [SerializeField] RouteNameModalView name_modal;
         [SerializeField] RouteDraftPanelView draft_panel;
 
@@ -29,9 +27,7 @@ namespace Canel.Game.PrototypeUI
         RouteDraftSession draft;
         DefinitionId draft_route_id;
         string draft_route_name;
-        bool initialized;
         bool creation_flow_active;
-        bool suppressed;
         DraftPurpose draft_purpose;
         RouteIdSequence route_id_sequence;
 
@@ -45,18 +41,6 @@ namespace Canel.Game.PrototypeUI
             IReadOnlyList<PortState>,
             bool> DraftChanged;
         public event Action DraftEnded;
-
-        public void SetSuppressed(bool value)
-        {
-            suppressed = value;
-
-            if (!creation_flow_active)
-            {
-                visibility.SetVisible(
-                    state.Mode == PrototypeUiMode.Routes
-                    && !suppressed);
-            }
-        }
 
         public void Initialize(PrototypeWorld prototype_world, PrototypeUiState ui_state)
         {
@@ -74,11 +58,11 @@ namespace Canel.Game.PrototypeUI
             draft_panel.CreateRequested += FinishCreate;
             draft_panel.CancelRequested += CancelCreate;
             state.ModeChanged += OnModeChanged;
+            state.EditTabChanged += OnEditTabChanged;
             state.RouteSelected += OnRouteSelected;
             state.RoutesChanged += RebuildList;
             state.VesselsChanged += RebuildList;
 
-            OnModeChanged(state.Mode);
             RebuildList();
         }
 
@@ -131,6 +115,7 @@ namespace Canel.Game.PrototypeUI
             draft_panel.CreateRequested -= FinishCreate;
             draft_panel.CancelRequested -= CancelCreate;
             state.ModeChanged -= OnModeChanged;
+            state.EditTabChanged -= OnEditTabChanged;
             state.RouteSelected -= OnRouteSelected;
             state.RoutesChanged -= RebuildList;
             state.VesselsChanged -= RebuildList;
@@ -138,12 +123,16 @@ namespace Canel.Game.PrototypeUI
 
         void OnModeChanged(PrototypeUiMode mode)
         {
-            visibility.SetVisible(
-                mode == PrototypeUiMode.Routes && !suppressed,
-                !initialized);
-            initialized = true;
+            if (mode != PrototypeUiMode.Edit
+                && creation_flow_active)
+            {
+                CancelCreate();
+            }
+        }
 
-            if (mode != PrototypeUiMode.Routes
+        void OnEditTabChanged(PrototypeEditTab tab)
+        {
+            if (tab != PrototypeEditTab.Routes
                 && creation_flow_active)
             {
                 CancelCreate();
@@ -245,8 +234,6 @@ namespace Canel.Game.PrototypeUI
             if (clear_selection)
                 state.SelectRoute(null);
 
-            visibility.SetVisible(false);
-            mode_rail.SetVisible(false);
             CreationStarted?.Invoke();
         }
 
@@ -325,10 +312,6 @@ namespace Canel.Game.PrototypeUI
                 Array.Empty<PortState>(),
                 false);
             DraftEnded?.Invoke();
-            mode_rail.SetVisible(true);
-            visibility.SetVisible(
-                state.Mode == PrototypeUiMode.Routes
-                && !suppressed);
             creation_flow_active = false;
             CreationEnded?.Invoke();
         }

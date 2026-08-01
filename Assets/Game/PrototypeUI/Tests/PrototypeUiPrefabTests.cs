@@ -508,35 +508,77 @@ namespace Canel.Game.PrototypeUI.Tests
                 world_root.AddComponent<PrototypeWorldView>();
             world_view.Initialize(world);
             var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
-            var panel = hud.transform.Find("Build Panel")
+            var panel = hud.transform.Find("Edit Panel/Building Content")
                 .GetComponent<BuildPanelView>();
             var state = new PrototypeUiState();
-            state.SetMode(PrototypeUiMode.Build);
+            state.SetMode(PrototypeUiMode.Edit);
+            state.SetEditTab(PrototypeEditTab.Resource);
 
             panel.Initialize(world, world_view, state);
             var card = hud.transform
-                .Find("Build Panel/Building Grid")
+                .Find("Edit Panel/Building Content/Building Grid")
                 .GetComponentInChildren<BuildingCardView>();
 
             card.GetComponent<UiButtonView>().Button.onClick.Invoke();
             Assert.That(state.SelectedBuilding, Is.SameAs(card.Definition));
             Assert.That(
-                hud.transform.Find("Build Panel/Building Detail Panel")
+                hud.transform.Find(
+                    "Edit Panel/Building Content/Building Detail Panel")
                     .GetComponent<BuildingDetailPanelView>().IsVisible,
                 Is.True);
 
             card = hud.transform
-                .Find("Build Panel/Building Grid")
+                .Find("Edit Panel/Building Content/Building Grid")
                 .GetComponentInChildren<BuildingCardView>();
             card.GetComponent<UiButtonView>().Button.onClick.Invoke();
             Assert.That(state.SelectedBuilding, Is.Null);
 
             card = hud.transform
-                .Find("Build Panel/Building Grid")
+                .Find("Edit Panel/Building Content/Building Grid")
                 .GetComponentInChildren<BuildingCardView>();
             card.GetComponent<UiButtonView>().Button.onClick.Invoke();
             panel.CancelSelection();
             Assert.That(state.SelectedBuilding, Is.Null);
+
+            Object.DestroyImmediate(hud);
+            Object.DestroyImmediate(world_root);
+        }
+
+        [Test]
+        public void EditPanel_TabsSwapRouteAndBuildingContents()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var world_root = new GameObject("Edit Panel World");
+            var world_view =
+                world_root.AddComponent<PrototypeWorldView>();
+            world_view.Initialize(world);
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var state = new PrototypeUiState();
+            state.SetMode(PrototypeUiMode.Edit);
+            var edit_panel = hud.transform.Find("Edit Panel");
+            var build_panel = edit_panel.Find("Building Content")
+                .GetComponent<BuildPanelView>();
+            build_panel.Initialize(world, world_view, state);
+            edit_panel.GetComponent<EditPanelView>().Initialize(state);
+            var route_visibility = edit_panel.Find("Route Content")
+                .GetComponent<UiAnimatedVisibility>();
+            var building_visibility = edit_panel.Find("Building Content")
+                .GetComponent<UiAnimatedVisibility>();
+
+            Assert.That(route_visibility.IsVisible, Is.True);
+            Assert.That(building_visibility.IsVisible, Is.False);
+
+            edit_panel.Find("Resource Tab")
+                .GetComponent<UiButtonView>()
+                .Button.onClick.Invoke();
+
+            Assert.That(state.EditTab, Is.EqualTo(PrototypeEditTab.Resource));
+            Assert.That(route_visibility.IsVisible, Is.False);
+            Assert.That(building_visibility.IsVisible, Is.True);
+            Assert.That(
+                edit_panel.Find("Building Content/Building Grid")
+                    .GetComponentsInChildren<BuildingCardView>().Length,
+                Is.GreaterThan(0));
 
             Object.DestroyImmediate(hud);
             Object.DestroyImmediate(world_root);
@@ -548,12 +590,12 @@ namespace Canel.Game.PrototypeUI.Tests
             var world = PrototypeWorldFactory.Create();
             var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
             var state = new PrototypeUiState();
-            state.SetMode(PrototypeUiMode.Routes);
+            state.SetMode(PrototypeUiMode.Edit);
             var route = CreateTestRoute(world);
             state.SelectRoute(route);
             var mode_rail = hud.transform.Find("Mode Rail")
                 .GetComponent<ModeRailView>();
-            var route_panel = hud.transform.Find("Route Panel")
+            var route_panel = hud.transform.Find("Edit Panel/Route Content")
                 .GetComponent<RoutePanelView>();
             DefinitionId? draft_route_id = null;
             mode_rail.Initialize(state);
@@ -589,7 +631,7 @@ namespace Canel.Game.PrototypeUI.Tests
             var world = PrototypeWorldFactory.Create();
             var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
             var state = new PrototypeUiState();
-            state.SetMode(PrototypeUiMode.Routes);
+            state.SetMode(PrototypeUiMode.Edit);
             var route = CreateTestRoute(world);
             state.SelectRoute(route);
             var stop_panel = hud.transform.Find("Route Stop Panel")
@@ -654,12 +696,13 @@ namespace Canel.Game.PrototypeUI.Tests
             var time_progress = card.Find("Time Group/Time Progress");
             var requirements = (RectTransform)card.Find("Requirements");
             var mode_rail = hud.transform.Find("Mode Rail");
-            var route_panel = hud.transform.Find("Route Panel");
+            var edit_panel = hud.transform.Find("Edit Panel");
+            var route_panel = edit_panel.Find("Route Content");
             var route_name_modal = hud.transform.Find("Route Name Modal");
             var route_draft_panel = hud.transform.Find("Route Draft Panel");
             var stop_panel = hud.transform.Find("Route Stop Panel");
             var cargo_modal = hud.transform.Find("Cargo Rule Modal");
-            var build_panel = hud.transform.Find("Build Panel");
+            var build_panel = edit_panel.Find("Building Content");
             var building_detail =
                 build_panel.Find("Building Detail Panel");
             var vessel_purchase_panel =
@@ -667,8 +710,7 @@ namespace Canel.Game.PrototypeUI.Tests
             var vessel_detail =
                 vessel_purchase_panel.Find("Vessel Detail Panel");
             var card_rect = (RectTransform)card;
-            var route_rect = (RectTransform)route_panel;
-            var build_rect = (RectTransform)build_panel;
+            var edit_rect = (RectTransform)edit_panel;
             var stop_rect = (RectTransform)stop_panel;
 
             Assert.That(card_rect.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
@@ -692,9 +734,17 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.Not.Null);
             Assert.That(hud.transform.Find("Mode Caption"), Is.Null);
             Assert.That(card.GetSiblingIndex(), Is.GreaterThan(mode_rail.GetSiblingIndex()));
+            Assert.That(edit_panel.GetComponent<EditPanelView>(), Is.Not.Null);
+            Assert.That(edit_rect.anchorMin, Is.EqualTo(new Vector2(1f, 0f)));
+            Assert.That(edit_rect.anchorMax, Is.EqualTo(new Vector2(1f, 1f)));
+            Assert.That(
+                edit_panel.GetComponent<UiAnimatedVisibility>(),
+                Is.Not.Null);
+            Assert.That(edit_panel.Find("Routes Tab"), Is.Not.Null);
+            Assert.That(edit_panel.Find("Resource Tab"), Is.Not.Null);
+            Assert.That(edit_panel.Find("Production Tab"), Is.Not.Null);
+            Assert.That(edit_panel.Find("Logistics Tab"), Is.Not.Null);
             Assert.That(route_panel.GetComponent<RoutePanelView>(), Is.Not.Null);
-            Assert.That(route_rect.anchorMin, Is.EqualTo(new Vector2(1f, 0f)));
-            Assert.That(route_rect.anchorMax, Is.EqualTo(new Vector2(1f, 1f)));
             Assert.That(
                 route_panel.GetComponent<UiAnimatedVisibility>(),
                 Is.Not.Null);
@@ -767,8 +817,6 @@ namespace Canel.Game.PrototypeUI.Tests
                 cargo_modal.GetComponent<UiAnimatedVisibility>(),
                 Is.Not.Null);
             Assert.That(build_panel.GetComponent<BuildPanelView>(), Is.Not.Null);
-            Assert.That(build_rect.anchorMin, Is.EqualTo(new Vector2(1f, 0f)));
-            Assert.That(build_rect.anchorMax, Is.EqualTo(new Vector2(1f, 1f)));
             Assert.That(
                 build_panel.GetComponent<UiAnimatedVisibility>(),
                 Is.Not.Null);
@@ -877,12 +925,11 @@ namespace Canel.Game.PrototypeUI.Tests
             {
                 hud.transform.Find("Export Goal Card"),
                 hud.transform.Find("Mode Rail"),
-                hud.transform.Find("Route Panel"),
+                hud.transform.Find("Edit Panel"),
                 hud.transform.Find("Route Name Modal/Modal Panel"),
                 hud.transform.Find("Route Draft Panel"),
                 hud.transform.Find("Route Stop Panel"),
-                hud.transform.Find("Cargo Rule Modal/Modal Panel"),
-                hud.transform.Find("Build Panel")
+                hud.transform.Find("Cargo Rule Modal/Modal Panel")
             };
 
             foreach (var panel in panels)

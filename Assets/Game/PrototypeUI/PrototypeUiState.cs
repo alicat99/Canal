@@ -7,10 +7,13 @@ namespace Canel.Game.PrototypeUI
     public sealed class PrototypeUiState
     {
         public PrototypeUiMode Mode { get; private set; }
+        public PrototypeEditTab EditTab { get; private set; }
         public RouteDefinition SelectedRoute { get; private set; }
         public BuildingPlacementDefinition SelectedBuilding { get; private set; }
+        public bool IsBuildingTab => EditTab != PrototypeEditTab.Routes;
 
         public event Action<PrototypeUiMode> ModeChanged;
+        public event Action<PrototypeEditTab> EditTabChanged;
         public event Action<RouteDefinition> RouteSelected;
         public event Action RoutesChanged;
         public event Action VesselsChanged;
@@ -24,13 +27,28 @@ namespace Canel.Game.PrototypeUI
 
             Mode = mode;
 
-            if (mode != PrototypeUiMode.Routes)
+            if (mode != PrototypeUiMode.Edit)
+            {
                 SelectRoute(null);
-
-            if (mode != PrototypeUiMode.Build)
                 SelectBuilding(null);
+            }
 
             ModeChanged?.Invoke(mode);
+        }
+
+        public void SetEditTab(PrototypeEditTab tab)
+        {
+            if (EditTab == tab)
+                return;
+
+            EditTab = tab;
+
+            if (tab == PrototypeEditTab.Routes)
+                SelectBuilding(null);
+            else
+                SelectRoute(null);
+
+            EditTabChanged?.Invoke(tab);
         }
 
         public void SelectRoute(RouteDefinition route)

@@ -12,11 +12,11 @@ namespace Canel.Game.PrototypeUI.Tests
     public sealed class RouteUiStateTests
     {
         [Test]
-        public void LeavingRouteMode_ClearsSelectedRoute()
+        public void LeavingEditMode_ClearsSelectedRoute()
         {
             var state = new PrototypeUiState();
             var route = Route("alpha", new GridPosition(1, 1));
-            state.SetMode(PrototypeUiMode.Routes);
+            state.SetMode(PrototypeUiMode.Edit);
             state.SelectRoute(route);
 
             state.SetMode(PrototypeUiMode.Basic);
@@ -509,7 +509,7 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
-        public void LeavingBuildMode_ClearsSelectedBuilding()
+        public void LeavingEditMode_ClearsSelectedBuilding()
         {
             var state = new PrototypeUiState();
             var building = new BuildingPlacementDefinition(
@@ -519,12 +519,48 @@ namespace Canel.Game.PrototypeUI.Tests
                 1,
                 1,
                 SurfaceType.Land);
-            state.SetMode(PrototypeUiMode.Build);
+            state.SetMode(PrototypeUiMode.Edit);
+            state.SetEditTab(PrototypeEditTab.Resource);
             state.SelectBuilding(building);
 
             state.SetMode(PrototypeUiMode.Basic);
 
             Assert.That(state.SelectedBuilding, Is.Null);
+        }
+
+        [Test]
+        public void SwitchingToBuildingTab_ClearsSelectedRoute()
+        {
+            var state = new PrototypeUiState();
+            var route = Route("alpha", new GridPosition(1, 1));
+            state.SetMode(PrototypeUiMode.Edit);
+            state.SelectRoute(route);
+
+            state.SetEditTab(PrototypeEditTab.Resource);
+
+            Assert.That(state.SelectedRoute, Is.Null);
+            Assert.That(state.IsBuildingTab, Is.True);
+        }
+
+        [Test]
+        public void SwitchingToRoutesTab_ClearsSelectedBuilding()
+        {
+            var state = new PrototypeUiState();
+            var building = new BuildingPlacementDefinition(
+                "mine",
+                "채굴장",
+                BuildingCategory.Resource,
+                1,
+                1,
+                SurfaceType.Land);
+            state.SetMode(PrototypeUiMode.Edit);
+            state.SetEditTab(PrototypeEditTab.Resource);
+            state.SelectBuilding(building);
+
+            state.SetEditTab(PrototypeEditTab.Routes);
+
+            Assert.That(state.SelectedBuilding, Is.Null);
+            Assert.That(state.IsBuildingTab, Is.False);
         }
 
         [Test]

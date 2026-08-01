@@ -132,7 +132,7 @@ namespace Canel.Game.PrototypeUI
             Close();
         }
 
-        void Close()
+        public void Close()
         {
             visibility.SetVisible(false);
         }

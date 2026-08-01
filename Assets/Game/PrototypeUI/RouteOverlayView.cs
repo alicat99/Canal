@@ -223,9 +223,9 @@ namespace Canel.Game.PrototypeUI
 
         void OnModeChanged(PrototypeUiMode mode)
         {
-            var route_mode = mode == PrototypeUiMode.Routes;
-            overlay_root.gameObject.SetActive(route_mode);
-            route_world_root.gameObject.SetActive(route_mode);
+            var edit_mode = mode == PrototypeUiMode.Edit;
+            overlay_root.gameObject.SetActive(edit_mode);
+            route_world_root.gameObject.SetActive(edit_mode);
         }
 
         void OnRouteSelected(RouteDefinition route)

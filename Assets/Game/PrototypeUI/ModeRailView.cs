@@ -5,8 +5,7 @@ namespace Canel.Game.PrototypeUI
     public sealed class ModeRailView : MonoBehaviour
     {
         [SerializeField] UiButtonView basic_button;
-        [SerializeField] UiButtonView routes_button;
-        [SerializeField] UiButtonView build_button;
+        [SerializeField] UiButtonView edit_button;
         [SerializeField] UiAnimatedVisibility visibility;
 
         PrototypeUiState state;
@@ -16,10 +15,8 @@ namespace Canel.Game.PrototypeUI
             state = ui_state;
             basic_button.Button.onClick.AddListener(
                 () => state.SetMode(PrototypeUiMode.Basic));
-            routes_button.Button.onClick.AddListener(
-                () => state.SetMode(PrototypeUiMode.Routes));
-            build_button.Button.onClick.AddListener(
-                () => state.SetMode(PrototypeUiMode.Build));
+            edit_button.Button.onClick.AddListener(
+                () => state.SetMode(PrototypeUiMode.Edit));
             state.ModeChanged += Refresh;
 
             Refresh(state.Mode);
@@ -40,8 +37,7 @@ namespace Canel.Game.PrototypeUI
         void Refresh(PrototypeUiMode mode)
         {
             basic_button.SetSelected(mode == PrototypeUiMode.Basic);
-            routes_button.SetSelected(mode == PrototypeUiMode.Routes);
-            build_button.SetSelected(mode == PrototypeUiMode.Build);
+            edit_button.SetSelected(mode == PrototypeUiMode.Edit);
         }
     }
 }

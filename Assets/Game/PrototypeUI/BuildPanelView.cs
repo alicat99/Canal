@@ -9,10 +9,6 @@ namespace Canel.Game.PrototypeUI
 {
     public sealed class BuildPanelView : MonoBehaviour
     {
-        [SerializeField] UiButtonView resource_tab;
-        [SerializeField] UiButtonView production_tab;
-        [SerializeField] UiButtonView logistics_tab;
-        [SerializeField] UiAnimatedVisibility visibility;
         [SerializeField] RectTransform building_grid;
         [SerializeField] BuildingCardView building_card_prefab;
         [SerializeField] BuildingDetailPanelView detail_panel;
@@ -27,9 +23,9 @@ namespace Canel.Game.PrototypeUI
         GridPosition preview_tile;
         BuildingCategory category;
         bool has_preview;
-        bool initialized;
 
         public BuildingRotation Rotation { get; private set; }
+        public bool IsPlacementActive => state.SelectedBuilding != null;
 
         public void Initialize(
             PrototypeWorld prototype_world,
@@ -47,24 +43,17 @@ namespace Canel.Game.PrototypeUI
             ghost.Initialize(world_view);
             detail_panel.Initialize(world, world_view);
 
-            resource_tab.Button.onClick.AddListener(
-                () => SetCategory(BuildingCategory.Resource));
-            production_tab.Button.onClick.AddListener(
-                () => SetCategory(BuildingCategory.Production));
-            logistics_tab.Button.onClick.AddListener(
-                () => SetCategory(BuildingCategory.Logistics));
-            state.ModeChanged += OnModeChanged;
             state.BuildingSelected += OnBuildingSelected;
 
             SetCategory(BuildingCategory.Resource);
-            OnModeChanged(state.Mode);
         }
 
         public void ShowPreview(GridPosition tile)
         {
             var definition = state.SelectedBuilding;
 
-            if (state.Mode != PrototypeUiMode.Build
+            if (state.Mode != PrototypeUiMode.Edit
+                || !state.IsBuildingTab
                 || definition == null)
             {
                 HidePreview();
@@ -115,8 +104,7 @@ namespace Canel.Game.PrototypeUI
 
         public void CancelSelection()
         {
-            if (state.Mode == PrototypeUiMode.Build
-                && state.SelectedBuilding != null)
+            if (state.SelectedBuilding != null)
             {
                 state.SelectBuilding(null);
             }
@@ -155,7 +143,6 @@ namespace Canel.Game.PrototypeUI
             if (state == null)
                 return;
 
-            state.ModeChanged -= OnModeChanged;
             state.BuildingSelected -= OnBuildingSelected;
 
             if (ghost != null)
@@ -165,16 +152,6 @@ namespace Canel.Game.PrototypeUI
                 else
                     DestroyImmediate(ghost.gameObject);
             }
-        }
-
-        void OnModeChanged(PrototypeUiMode mode)
-        {
-            visibility.SetVisible(mode == PrototypeUiMode.Build, !initialized);
-
-            if (mode != PrototypeUiMode.Build)
-                HidePreview();
-
-            initialized = true;
         }
 
         void OnBuildingSelected(BuildingPlacementDefinition definition)
@@ -199,12 +176,9 @@ namespace Canel.Game.PrototypeUI
                 : $"{definition.DisplayName} 선택 / R: 회전 / 맵 타일을 클릭해 배치";
         }
 
-        void SetCategory(BuildingCategory selected_category)
+        public void SetCategory(BuildingCategory selected_category)
         {
             category = selected_category;
-            resource_tab.SetSelected(category == BuildingCategory.Resource);
-            production_tab.SetSelected(category == BuildingCategory.Production);
-            logistics_tab.SetSelected(category == BuildingCategory.Logistics);
 
             if (state.SelectedBuilding != null
                 && state.SelectedBuilding.Category != category)

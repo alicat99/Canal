@@ -54,9 +54,11 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 호선 항구 표시를 즉시 갱신한다. 전액 환불 공간이 부족하면 건물은 유지되고
 팝업에 실패 이유가 표시된다. 수출항 같은 시스템 건물은 파괴 버튼이 비활성화된다.
 
-왼쪽 중앙의 `기본`, `호선`, `건설` 버튼으로 모드를 바꾼다. 기본 모드에서는
-호선 색이 보이지 않아야 한다. 호선 모드에서는 실제 호선 타일이 각 호선의
-고유 색으로 표시되고 오른쪽에 검색 가능한 호선 목록이 나타나야 한다. 같은
+왼쪽 중앙의 `기본`, `편집` 버튼으로 모드를 바꾼다. 기본 모드에서는 호선 색이
+보이지 않아야 한다. 편집 모드에서는 오른쪽 단일 패널의 `호선`, `자원`, `생산`,
+`물류` 탭으로 호선과 건설 기능을 전환한다. 어느 탭에서도 실제 호선 타일이
+각 호선의 고유 색으로 표시되어 건물 위치와 운송망을 함께 설계할 수 있어야 한다.
+`호선` 탭에는 검색 가능한 호선 목록이 나타난다. 같은
 타일에 여러 호선이 있으면 가장 최근 생성된 호선부터 오래된 순서로 반복
 클릭해 선택 호선을 순환한다.
 선박 위를 클릭하면 선박 재고 팝업이 호선 선택보다 우선한다. 같은 선박을
@@ -96,7 +98,8 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 한다. 중복되지 않은 구간에는 이동 방향을 향한 폭 `0.2`의 정삼각형이 수로 폭
 `0.6` 간격으로 표시되어야 한다.
 
-오른쪽 위 `+ 추가`를 누르면 모드 선택 레일은 왼쪽 화면 밖으로, 호선 목록은
+편집 패널의 `호선` 탭에서 `+ 추가`를 누르면 모드 선택 레일은 왼쪽 화면 밖으로,
+편집 패널은
 오른쪽 화면 밖으로 이동하고 즉시 입력을 차단해야 한다. 중앙의 이름 입력
 팝업에서 이름을 확정하면 화면 아래 중앙에
 `경로로 설정할 수로를 클릭하세요`, `Z: 한 칸 되돌리기`, `호선 생성`, `취소`를
@@ -159,7 +162,7 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 사용한다. 슬라이더가 최댓값이면 숫자 대신 `모두`를 표시한다. `저장`을 누르면
 `SetCargoRulesCommand` 검증을 거쳐 해당 항구 호출에 반영되어야 한다.
 
-건설 모드에서는 오른쪽 패널에 `자원`, `생산`, `물류` 대분류 탭과 해당
+편집 모드의 `자원`, `생산`, `물류` 탭에는 해당
 건물 카드가 2열 그리드로 표시되고, 건설 비용은 아이템 이름 없이 아이콘과
 수량만 나열되어야 한다. 건물을 선택하면 마우스가 가리키는
 격자 위치에 반투명 건물 고스트와 활성 항구의 검은 방향 삼각형이 표시되어야
@@ -179,15 +182,21 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 보유량이 즉시 갱신되어야 한다. 선택된 동안 다른 생산·운송·수출 처리로
 플레이어 인벤토리가 바뀌어도 현재 보유량은 매 프레임 최신 값으로 갱신된다.
 상세 패널의 아래쪽 진입 변위는 `180`으로, 패널 높이보다 작게 설정한다.
+건물이나 선박을 클릭하면 기본 모드와 동일한 월드 상세 팝업을 열람할 수 있어야
+한다. 단, 건물 카드를 선택해 배치를 시작하거나 호선 신규 생성·경로 재설정,
+선박 배치를 시작하면 열려 있던 월드 상세 팝업과 선박 호선 변경 팝업을 즉시
+닫아 맵 입력과 겹치지 않게 한다. 단순히 편집 탭만 전환할 때는 진행 중인
+호선·건물 선택만 정리하고 월드 상세 팝업을 불필요하게 닫지 않는다.
 
 Game 뷰의 종횡비를 16:9, 16:10, 4:3으로 바꾸어도 카드는 왼쪽 위 여백을
 유지하고 잘리지 않아야 한다. Canvas는 1920×1080 기준,
 `Scale With Screen Size / Match 0.5`로 너비와 높이 변화에 균형 있게 대응한다.
-호선·건설 패널은 오른쪽 위아래에 고정되고, 항구 순서 창은 남은 가로 폭을
+편집 패널은 오른쪽 위아래에 고정되고, 항구 순서 창은 남은 가로 폭을
 채우며 화면 왼쪽·아래와 오른쪽 패널 사이에 24px 여백을 유지하고 겹치지
 않아야 한다.
 
-모드 패널은 오른쪽에서 0.24초 동안 슬라이드하고, 항구 순서 창은 아래에서
+편집 패널은 오른쪽에서 0.24초 동안 슬라이드하고, 탭 콘텐츠는 페이드로
+전환되어야 한다. 항구 순서 창은 아래에서
 0.24초 동안 올라오며, 화물 규칙 팝업은 페이드해야 한다. 진행 막대는 값이
 바뀔 때 0.25초 동안 보간되고 버튼은 호버·누름 상태에서 크기가 부드럽게
 변해야 한다.
@@ -223,14 +232,17 @@ Sprite를 사용한다. 빌더의 `ApplyRounded`가 모든 Image를 `Sliced`로 
 `SimulationRunner`를 찾아 수출 카드를 초기화한다. 카드는 수출 시스템의
 읽기 전용 API만 조회하고 플레이어 `Inventory.Changed`를 구독해 일시정지
 중에도 수량을 즉시 갱신하며, 시간 제어는 Runner의 공개 API를 사용한다.
-같은 컨트롤러는 기본 모드 좌클릭만 `PrototypeWorldView`의 실제 보간 선박
-위치와 맵 건물 점유 정보로 검사하고 `WorldInventoryPopup.prefab`을 연다.
-호선·건설 모드의 기존 입력 분기는 변경하지 않는다.
+같은 컨트롤러는 기본·편집 모드 좌클릭을 `PrototypeWorldView`의 실제 보간
+선박 위치와 맵 건물 점유 정보로 검사하고 `WorldInventoryPopup.prefab`을 연다.
+편집의 호선 탭에서는 선박 첫 클릭을 상세 팝업에 우선 배정하고 같은 선박의
+다음 클릭을 아래 호선 선택으로 넘긴다. 건물 배치나 호선·선박 편집이 활성화된
+동안에는 해당 편집 입력을 우선한다.
 
-`PrototypeUiState`가 현재 모드와 선택 호선을 소유한다. `ModeRailView`,
-`RoutePanelView`, `RouteOverlayView`는 이 상태의 이벤트를 구독한다.
-`RoutePanelView`는 생성 흐름 동안 모드 레일과 목록의 공통
-`UiAnimatedVisibility`만 제어한다. 신규 생성과 경로 재설정은 같은
+`PrototypeUiState`가 현재 기본·편집 모드, 편집 탭, 선택 호선과 선택 건물을
+소유한다. `ModeRailView`, `EditPanelView`, `RoutePanelView`,
+`RouteOverlayView`는 이 상태의 이벤트를 구독한다. `EditPanelView`는 오른쪽
+패널과 호선·건물 콘텐츠 전환을 소유하고, `PrototypeHudController`는 생성
+흐름 동안 편집 패널과 모드 레일을 함께 숨긴다. 신규 생성과 경로 재설정은 같은
 `RouteDraftSession`과 오버레이를 사용한다. 재설정에서는 선택 호선을 유지해
 기존 경로를 계속 렌더링하고, 완료 시
 `GameApplication.Execute(new ResetRouteCommand(...))`를 사용한다. 신규 생성은
@@ -248,8 +260,8 @@ Sprite를 사용한다. 빌더의 `ApplyRounded`가 모든 Image를 `Sliced`로 
 선택하면 `RouteDraftSession.IsClosed`를 사용해 같은 타일열을 폐쇄
 `RoundedRoutePath`로 다시 만든다.
 
-`RouteStopPanelView`도 같은 선택 상태를 구독해 선택 호선의 항구 호출을
-순서대로 표시한다. `CargoRuleModalView`는 각 품목을
+`RouteStopPanelView`도 같은 선택 상태를 구독해 편집 모드의 호선 탭에서만
+선택 호선의 항구 호출을 순서대로 표시한다. `CargoRuleModalView`는 각 품목을
 `CargoRuleEditorRow.prefab`으로 만들고 저장 시 아래처럼 Command를 실행한다.
 `ItemIcon.prefab`은 아이템 ID를 `PrototypeItemIconProvider`에 전달해 공통
 아이콘을 표시하고, `CargoRuleBadge.prefab`은 이 아이콘에 선적·하적 부호를
@@ -259,8 +271,9 @@ Sprite를 사용한다. 빌더의 `ApplyRounded`가 모든 Image를 `Sliced`로 
 application.Execute(new SetCargoRulesCommand(port_call_id, cargo_rules));
 ```
 
-`BuildPanelView`는 `GameState.BuildingDefinitions`의 표시 이름과 대분류를
-읽어 카드를 만들며, `BuildingGhostView`와 실제 Command가 동일한
+`BuildPanelView`는 `EditPanelView`가 지정한 대분류와
+`GameState.BuildingDefinitions`를 사용해 카드를 만들며, `BuildingGhostView`와
+실제 Command가 동일한
 `BuildingPlacementValidator`로 회전된 점유 영역, 최소 수역 연결과 기존 항구가
 선점하지 않은 활성 항구를 판정한다.
 배치는 동일한 애플리케이션 API를 사용하고 성공 시 `RoutesChanged`를 알려
@@ -293,7 +306,7 @@ application.Execute(
 | `InventoryItemRowView.cs` | 월드 재고 팝업의 아이템 아이콘·이름·수량 행 표시 |
 | `WorldInventoryPopupView.cs` | 선택 선박을 추적하거나 건물 위에 고정되는 재고 표시와 선박 호선 변경·선박 및 건물 파괴 요청 |
 | `VesselRouteModalView.cs` | 선택 선박의 현재 호선과 전체 호선 목록을 표시하고 배정 Command 실행 |
-| `VesselClickPriority.cs` | 호선 모드에서 첫 클릭은 선박, 후속 클릭은 아래 호선으로 분기 |
+| `VesselClickPriority.cs` | 편집 모드 호선 탭에서 첫 클릭은 선박, 후속 클릭은 아래 호선으로 분기 |
 | `RouteTileSnap.cs` | 포인터에서 가장 가까운 선택 호선 경로 타일 계산 |
 | `RouteIdSequence.cs` | 삭제된 호선 ID를 재사용하지 않는 플레이어 호선 ID 순번 관리 |
 | `VesselPlacementGhostView.cs` | 선박 추가 위치와 배치 가능 여부를 월드 고스트로 표시 |
@@ -306,8 +319,9 @@ application.Execute(
 | `ExportRequirementOrdering.cs` | 수출 품목을 달성률과 ID로 안정적으로 정렬 |
 | `ExportRequirementRowView.cs` | 아이템별 현재량, 목표량과 진행률 표현 |
 | `ExportGoalCardView.cs` | 수출 상태, 인벤토리 즉시 갱신, 수동 수출 버튼, 접힘·펼침, 행 이동 애니메이션과 시간 제어 |
-| `PrototypeUiState.cs` | 현재 UI 모드와 선택 호선 상태 및 이벤트 |
-| `ModeRailView.cs` | 기본·호선·건설 모드 전환 |
+| `PrototypeUiState.cs` | 기본·편집 모드, 편집 탭과 선택 호선·건물 상태 및 이벤트 |
+| `ModeRailView.cs` | 기본·편집 모드 전환 |
+| `EditPanelView.cs` | 오른쪽 편집 패널의 호선·건물 탭과 콘텐츠 전환·입력 차단 |
 | `RouteNameModalView.cs` | 새 호선 이름 입력과 빈 이름 검증 |
 | `RouteDraftPanelView.cs` | 신규 생성·경로 재설정 안내, 진행 상태와 확인·취소 요청 |
 | `RouteDraftSession.cs` | 인접 수로 선택, 반복 경로, 되돌리기와 항구 방문 순서 |
@@ -328,8 +342,8 @@ application.Execute(
 | `BuildingCostView.cs` | 건물·선박 카드의 간결한 아이템 비용 표시 |
 | `BuildingCardView.cs` | 건물 카탈로그 카드의 이름, 크기, 건설 비용과 선택 상태 표시 |
 | `BuildingGhostView.cs` | 회전된 건물 셀, 활성 항구 방향과 배치 유효성 색상 미리보기 |
-| `BuildPanelView.cs` | 건물 대분류 탭, 선택 토글, 상세 패널, 고스트·회전과 Command 배치 |
-| `PrototypeHudController.cs` | Prototype 월드, HUD, 포인터 고스트와 맵 클릭·회전 입력 연결 |
+| `BuildPanelView.cs` | 선택 대분류의 건물 카드, 선택 토글, 상세 패널, 고스트·회전과 Command 배치 |
+| `PrototypeHudController.cs` | Prototype 월드, HUD, 월드 상세와 편집 동작의 입력 우선순위 연결 |
 | `Editor/PrototypeUiPrefabBuilder.cs` | TMP 폰트·슬라이스 Sprite·프리팹 생성과 Scene 설치 |
 | `Tests/PrototypeUiPrefabTests.cs` | prefab 재사용 구조와 해상도 대응 설정 검증 |
 | `Tests/RouteUiStateTests.cs` | 모드 상태와 중첩 호선 순환 검증 |
@@ -338,7 +352,8 @@ application.Execute(
 `PrototypeUI → Prototype/Commands/Exports/GridMap/Logistics/Production/Routes/Simulation`
 이다.
 호선 색은 `Prototype.RouteColorProvider`를 사용해 월드의 선박 색과 일치시킨다.
-시뮬레이션 기능은 UI를 참조하지 않는다. 현재 구현 범위는 수출 카드, 모드
-레일, 호선 목록·검색·추가, 항구 순서와 화물 규칙 편집, 건설 대분류와 배치다.
+시뮬레이션 기능은 UI를 참조하지 않는다. 현재 구현 범위는 수출 카드, 기본·편집
+모드 레일, 통합 편집 패널의 호선 목록·검색·추가, 항구 순서와 화물 규칙 편집,
+건설 대분류와 배치다.
 현재 건설과 파괴 결과는 맵 점유, 생산·항구·호선 호출과 월드 오브젝트까지
 같은 Command 실행 결과로 반영한다.
