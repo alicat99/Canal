@@ -200,7 +200,11 @@ namespace Canel.Game.PrototypeUI.Tests
                 2,
                 7);
 
-            row.Bind(item, source);
+            var policy = new PortCargoPolicy(
+                item.Id,
+                CargoOperationAvailability.LoadAndUnload,
+                CargoOperation.Unload);
+            row.Bind(item, policy, source, 10);
             var succeeded = row.TryBuildRule(out var result, out var error);
 
             Assert.That(succeeded, Is.True, error);
@@ -213,8 +217,12 @@ namespace Canel.Game.PrototypeUI.Tests
                     .GetComponent<TMP_Text>().text,
                 Is.EqualTo("구리 원석을"));
             Assert.That(
-                instance.transform.Find("Target Amount")
-                    .GetComponent<UiInputFieldView>().InputField.text,
+                instance.transform.Find("Target Slider")
+                    .GetComponent<Slider>().value,
+                Is.EqualTo(2));
+            Assert.That(
+                instance.transform.Find("Target Label")
+                    .GetComponent<TMP_Text>().text,
                 Is.EqualTo("2"));
             Assert.That(
                 instance.transform.Find("Operation/Label")
@@ -243,7 +251,11 @@ namespace Canel.Game.PrototypeUI.Tests
                 3,
                 7);
 
-            row.Bind(item, source);
+            var policy = new PortCargoPolicy(
+                item.Id,
+                CargoOperationAvailability.Load,
+                CargoOperation.Load);
+            row.Bind(item, policy, source, 7);
             var succeeded = row.TryBuildRule(out var result, out var error);
 
             Assert.That(succeeded, Is.True, error);
@@ -255,13 +267,21 @@ namespace Canel.Game.PrototypeUI.Tests
                     .GetComponent<TMP_Text>().text,
                 Is.EqualTo("제련 구리를"));
             Assert.That(
-                instance.transform.Find("Target Amount")
-                    .GetComponent<UiInputFieldView>().InputField.text,
-                Is.EqualTo("7"));
+                instance.transform.Find("Target Slider")
+                    .GetComponent<Slider>().value,
+                Is.EqualTo(7));
+            Assert.That(
+                instance.transform.Find("Target Label")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("모두"));
             Assert.That(
                 instance.transform.Find("Operation/Label")
                     .GetComponent<TMP_Text>().text,
                 Is.EqualTo("선적"));
+            Assert.That(
+                instance.transform.Find("Operation")
+                    .GetComponent<Button>().interactable,
+                Is.False);
 
             Object.DestroyImmediate(instance);
         }

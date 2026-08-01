@@ -38,6 +38,7 @@ namespace Canel.Game.PrototypeUI.Editor
             + "현재 변경 파괴 위치 비용 부족 대기 "
             + "경로 재설정 현재 경로로 기존 경로가 대체됩니다 교체 "
             + "구매 재료 화물칸 속력 "
+            + "모두 자동 "
             + "의 를 할 르 업";
 
         static TMP_FontAsset font_asset;
@@ -81,7 +82,6 @@ namespace Canel.Game.PrototypeUI.Editor
                 cargo_rule_badge_prefab);
             var cargo_rule_prefab = BuildCargoRulePrefab(
                 button_prefab,
-                input_field_prefab,
                 cargo_rule_badge_prefab);
             var building_card_prefab = BuildBuildingCardPrefab(
                 button_prefab,
@@ -927,7 +927,6 @@ namespace Canel.Game.PrototypeUI.Editor
 
         static GameObject BuildCargoRulePrefab(
             GameObject button_prefab,
-            GameObject input_field_prefab,
             GameObject cargo_rule_badge_prefab)
         {
             var root = CreateUiObject("Cargo Rule Row", null);
@@ -979,18 +978,72 @@ namespace Canel.Game.PrototypeUI.Editor
                 "Operation",
                 "선적",
                 Vector2.zero,
-                new Vector2(138f, 38f));
+                new Vector2(124f, 38f));
             SetRect(
                 operation.gameObject,
-                new Vector2(157f, 0f),
-                new Vector2(138f, 38f));
+                new Vector2(174f, 0f),
+                new Vector2(124f, 38f));
 
-            var target = InstantiatePrefab(input_field_prefab, root.transform);
-            target.name = "Target Amount";
-            SetRect(target, new Vector2(-47f, 0f), new Vector2(64f, 38f));
-            var target_input = target.GetComponent<UiInputFieldView>().InputField;
-            target_input.contentType = TMP_InputField.ContentType.IntegerNumber;
-            target_input.text = "0";
+            var target = CreateUiObject("Target Slider", root.transform);
+            SetRect(target, new Vector2(-45f, 0f), new Vector2(126f, 30f));
+            var slider = target.AddComponent<Slider>();
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.wholeNumbers = true;
+
+            var track = CreateUiObject("Track", target.transform);
+            var track_rect = (RectTransform)track.transform;
+            Stretch(track_rect, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f));
+            track_rect.offsetMin = new Vector2(7f, -4f);
+            track_rect.offsetMax = new Vector2(-7f, 4f);
+            var track_image = track.AddComponent<Image>();
+            track_image.color = new Color(
+                PrototypeUiPalette.Teal.r,
+                PrototypeUiPalette.Teal.g,
+                PrototypeUiPalette.Teal.b,
+                0.22f);
+            track_image.raycastTarget = false;
+            ApplyRounded(track_image, 4f);
+
+            var fill_area = CreateUiObject("Fill Area", target.transform);
+            var fill_area_rect = (RectTransform)fill_area.transform;
+            Stretch(fill_area_rect, Vector2.zero, Vector2.one);
+            fill_area_rect.offsetMin = new Vector2(7f, 11f);
+            fill_area_rect.offsetMax = new Vector2(-7f, -11f);
+            var fill = CreateUiObject("Fill", fill_area.transform);
+            var fill_rect = (RectTransform)fill.transform;
+            Stretch(fill_rect, Vector2.zero, Vector2.one);
+            var fill_image = fill.AddComponent<Image>();
+            fill_image.color = PrototypeUiPalette.Teal;
+            fill_image.raycastTarget = false;
+            ApplyRounded(fill_image, 4f);
+
+            var handle_area = CreateUiObject("Handle Slide Area", target.transform);
+            var handle_area_rect = (RectTransform)handle_area.transform;
+            Stretch(handle_area_rect, Vector2.zero, Vector2.one);
+            handle_area_rect.offsetMin = new Vector2(8f, 0f);
+            handle_area_rect.offsetMax = new Vector2(-8f, 0f);
+            var handle = CreateUiObject("Handle", handle_area.transform);
+            SetRect(handle, Vector2.zero, new Vector2(18f, 18f));
+            var handle_image = handle.AddComponent<Image>();
+            handle_image.color = PrototypeUiPalette.Teal;
+            ApplyRounded(handle_image, 9f);
+
+            slider.fillRect = fill_rect;
+            slider.handleRect = (RectTransform)handle.transform;
+            slider.targetGraphic = handle_image;
+
+            var target_label = CreateText(
+                "Target Label",
+                root.transform,
+                "0",
+                13,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                PrototypeUiPalette.Ink);
+            SetRect(
+                target_label.gameObject,
+                new Vector2(45f, 0f),
+                new Vector2(38f, 30f));
 
             var unit = CreateText(
                 "Unit",
@@ -1002,8 +1055,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.MutedInk);
             SetRect(
                 unit.gameObject,
-                new Vector2(19f, 0f),
-                new Vector2(58f, 30f));
+                new Vector2(88f, 0f),
+                new Vector2(42f, 30f));
 
             var view = root.AddComponent<CargoRuleEditorRowView>();
             SetReference(view, "enabled_toggle", toggle);
@@ -1013,7 +1066,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 item_badge.GetComponent<CargoRuleBadgeView>());
             SetReference(view, "item_name", item_name);
             SetReference(view, "operation_button", operation);
-            SetReference(view, "target_input", target_input);
+            SetReference(view, "target_slider", slider);
+            SetReference(view, "target_label", target_label);
 
             return SavePrefab(root, "CargoRuleEditorRow.prefab");
         }
@@ -1974,7 +2028,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var columns = CreateText(
                 "Columns",
                 panel.transform,
-                "사용   화물 규칙 · 작업 버튼을 눌러 선적/하적 전환",
+                "사용   항구 취급 화물 · 수량 · 허용되는 경우 작업 전환",
                 12,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,

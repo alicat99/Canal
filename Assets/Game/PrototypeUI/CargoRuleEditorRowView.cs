@@ -12,24 +12,44 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] CargoRuleBadgeView item_badge;
         [SerializeField] TMP_Text item_name;
         [SerializeField] UiButtonView operation_button;
-        [SerializeField] TMP_InputField target_input;
+        [SerializeField] Slider target_slider;
+        [SerializeField] TMP_Text target_label;
 
         ItemDefinition item;
+        PortCargoPolicy policy;
         CargoOperation operation;
 
-        public void Bind(ItemDefinition item_definition, CargoRule cargo_rule)
+        public void Bind(
+            ItemDefinition item_definition,
+            PortCargoPolicy cargo_policy,
+            CargoRule cargo_rule,
+            int maximum_capacity)
         {
             item = item_definition;
+            policy = cargo_policy;
             enabled_toggle.isOn = cargo_rule != null;
             item_name.text =
                 $"{item.DisplayName}{ObjectParticle(item.DisplayName)}";
-            operation = cargo_rule?.Operation ?? CargoOperation.Load;
-            target_input.text = cargo_rule == null
-                ? "0"
-                : TargetAmount(cargo_rule).ToString();
+            operation = cargo_rule?.Operation ?? policy.DefaultOperation;
             operation_button.Button.onClick.RemoveAllListeners();
-            operation_button.Button.onClick.AddListener(ToggleOperation);
+
+            if (policy.CanChangeOperation)
+                operation_button.Button.onClick.AddListener(ToggleOperation);
+
+            operation_button.Button.interactable = policy.CanChangeOperation;
+            target_slider.onValueChanged.RemoveAllListeners();
+            target_slider.minValue = 0f;
+            target_slider.maxValue = maximum_capacity;
+            target_slider.wholeNumbers = true;
+            target_slider.value = cargo_rule == null
+                ? DefaultTarget(maximum_capacity)
+                : Mathf.Clamp(
+                    TargetAmount(cargo_rule),
+                    0,
+                    maximum_capacity);
+            target_slider.onValueChanged.AddListener(_ => RefreshTargetLabel());
             RefreshOperation();
+            RefreshTargetLabel();
         }
 
         public bool TryBuildRule(out CargoRule rule, out string error)
@@ -40,12 +60,7 @@ namespace Canel.Game.PrototypeUI
             if (!enabled_toggle.isOn)
                 return true;
 
-            if (!int.TryParse(target_input.text, out var target)
-                || target < 0)
-            {
-                error = $"{item.DisplayName}: 목표량은 0 이상의 정수여야 합니다.";
-                return false;
-            }
+            var target = Mathf.RoundToInt(target_slider.value);
 
             rule = operation == CargoOperation.Load
                 ? new CargoRule(item.Id, operation, 0, target)
@@ -55,6 +70,9 @@ namespace Canel.Game.PrototypeUI
 
         void ToggleOperation()
         {
+            if (!policy.CanChangeOperation)
+                return;
+
             operation = operation == CargoOperation.Load
                 ? CargoOperation.Unload
                 : CargoOperation.Load;
@@ -69,6 +87,22 @@ namespace Canel.Game.PrototypeUI
                     ? "선적"
                     : "남기고 하적");
             operation_button.SetSelected(operation == CargoOperation.Unload);
+        }
+
+        void RefreshTargetLabel()
+        {
+            var amount = Mathf.RoundToInt(target_slider.value);
+            var maximum = Mathf.RoundToInt(target_slider.maxValue);
+            target_label.text = maximum > 0 && amount == maximum
+                ? "모두"
+                : amount.ToString();
+        }
+
+        int DefaultTarget(int maximum_capacity)
+        {
+            return operation == CargoOperation.Load
+                ? maximum_capacity
+                : 0;
         }
 
         static int TargetAmount(CargoRule rule)

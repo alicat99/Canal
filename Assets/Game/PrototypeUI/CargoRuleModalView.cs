@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using Canel.Game.Commands;
 using Canel.Game.Logistics;
 using Canel.Game.Prototype;
 using Canel.Game.Production;
+using Canel.Game.Simulation;
 using TMPro;
 using UnityEngine;
 
@@ -50,9 +52,14 @@ namespace Canel.Game.PrototypeUI
 
             rows.Clear();
 
-            for (var i = 0; i < world.Items.Count; i++)
+            var policies = port_call.Port.CargoPolicies;
+            var maximum_capacity =
+                world.GameState.GetMaximumCargoCapacity(port_call.Route.Id);
+
+            for (var i = 0; i < policies.Count; i++)
             {
-                var item = world.Items[i];
+                var policy = policies[i];
+                var item = FindItem(policy.ItemId);
                 var row = Instantiate(rule_row_prefab, rules_root);
                 var rect = (RectTransform)row.transform;
                 rect.anchorMin = new Vector2(0.5f, 1f);
@@ -61,9 +68,25 @@ namespace Canel.Game.PrototypeUI
                 rect.anchoredPosition = new Vector2(0f, -i * 62f);
                 row.gameObject.SetActive(true);
                 PrototypeUiFont.ApplyTo(row.gameObject);
-                row.Bind(item, FindRule(item));
+                row.Bind(
+                    item,
+                    policy,
+                    FindRule(item),
+                    maximum_capacity);
                 rows.Add(row);
             }
+        }
+
+        ItemDefinition FindItem(DefinitionId item_id)
+        {
+            foreach (var item in world.Items)
+            {
+                if (item.Id.Equals(item_id))
+                    return item;
+            }
+
+            throw new InvalidOperationException(
+                $"항구 화물 아이템 '{item_id}' 정의를 찾을 수 없습니다.");
         }
 
         CargoRule FindRule(ItemDefinition item)
