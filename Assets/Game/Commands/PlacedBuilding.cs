@@ -7,6 +7,9 @@ namespace Canel.Game.Commands
 {
     public sealed class PlacedBuilding
     {
+        readonly List<PortState> ports;
+        readonly ProductionBuildingDefinition production;
+
         public PlacedBuilding(
             string instance_id,
             BuildingPlacementDefinition definition,
@@ -73,7 +76,8 @@ namespace Canel.Game.Commands
             Origin = origin;
             Rotation = rotation;
             Inventory = inventory;
-            Ports = CreatePorts(
+            this.production = production;
+            ports = CreatePorts(
                 production,
                 active_ports ?? definition.Ports);
         }
@@ -84,9 +88,32 @@ namespace Canel.Game.Commands
         public GridPosition Origin { get; }
         public BuildingRotation Rotation { get; }
         public Inventory Inventory { get; }
-        public IReadOnlyList<PortState> Ports { get; }
+        public IReadOnlyList<PortState> Ports => ports;
 
-        IReadOnlyList<PortState> CreatePorts(
+        internal IReadOnlyList<PortState> ActivatePorts(
+            IReadOnlyList<BuildingPortDefinition> definitions)
+        {
+            var activated = new List<PortState>();
+
+            for (var index = 0; index < Definition.Ports.Count; index++)
+            {
+                var definition = Definition.Ports[index];
+
+                if (!Contains(definitions, definition)
+                    || ContainsPort(index))
+                {
+                    continue;
+                }
+
+                var port = CreatePort(index, definition, production);
+                ports.Add(port);
+                activated.Add(port);
+            }
+
+            return activated;
+        }
+
+        List<PortState> CreatePorts(
             ProductionBuildingDefinition production,
             IReadOnlyList<BuildingPortDefinition> active_ports)
         {
@@ -99,22 +126,43 @@ namespace Canel.Game.Commands
                 if (!Contains(active_ports, port_definition))
                     continue;
 
-                var display_name = Definition.Ports.Count == 1
-                    ? DisplayName
-                    : $"{DisplayName} {index + 1}";
-                ports.Add(new PortState(
-                    $"{InstanceId}-port-{index}",
-                    display_name,
-                    Definition.GetPortTile(
-                        Origin,
-                        port_definition,
-                        Rotation),
-                    Inventory,
-                    port_definition.ResolveCargoPolicies(production),
-                    port_definition.DiscardUnloadOverflow));
+                ports.Add(CreatePort(index, port_definition, production));
             }
 
             return ports;
+        }
+
+        PortState CreatePort(
+            int index,
+            BuildingPortDefinition definition,
+            ProductionBuildingDefinition production_definition)
+        {
+            var display_name = Definition.Ports.Count == 1
+                ? DisplayName
+                : $"{DisplayName} {index + 1}";
+            return new PortState(
+                $"{InstanceId}-port-{index}",
+                display_name,
+                Definition.GetPortTile(
+                    Origin,
+                    definition,
+                    Rotation),
+                Inventory,
+                definition.ResolveCargoPolicies(production_definition),
+                definition.DiscardUnloadOverflow);
+        }
+
+        bool ContainsPort(int definition_index)
+        {
+            var port_id = $"{InstanceId}-port-{definition_index}";
+
+            foreach (var port in ports)
+            {
+                if (port.InstanceId == port_id)
+                    return true;
+            }
+
+            return false;
         }
 
         static bool Contains(

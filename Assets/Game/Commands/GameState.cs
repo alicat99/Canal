@@ -339,6 +339,68 @@ namespace Canel.Game.Commands
             production_buildings.RemoveAll(
                 production => production.InstanceId == building.InstanceId);
             buildings.Remove(building);
+            RestoreAvailableBuildingPorts();
+        }
+
+        void RestoreAvailableBuildingPorts()
+        {
+            var occupied_tiles = new HashSet<GridPosition>();
+
+            foreach (var port in ports.Values)
+                occupied_tiles.Add(port.DockingTile);
+
+            foreach (var building in buildings)
+            {
+                var available = new List<BuildingPortDefinition>();
+
+                foreach (var definition in building.Definition.Ports)
+                {
+                    var tile = building.Definition.GetPortTile(
+                        building.Origin,
+                        definition,
+                        building.Rotation);
+
+                    if (!IsWater(tile) || !occupied_tiles.Add(tile))
+                        continue;
+
+                    available.Add(definition);
+                }
+
+                foreach (var port in building.ActivatePorts(available))
+                {
+                    ports.Add(port.InstanceId, port);
+                    RegisterRouteCalls(port);
+                }
+            }
+        }
+
+        void RegisterRouteCalls(PortState port)
+        {
+            foreach (var route in routes)
+            {
+                if (GetRouteTileIndex(route, port.DockingTile) == int.MaxValue)
+                    continue;
+
+                AddPortCallInRouteOrder(
+                    new RoutePortCall(
+                        route,
+                        port,
+                        port.CreateDefaultCargoRules(
+                            GetMaximumCargoCapacity(route.Id))));
+            }
+        }
+
+        bool IsWater(GridPosition tile)
+        {
+            if (tile.X < 0 || tile.X >= Map.Width
+                || tile.Y < 0 || tile.Y >= Map.Height)
+            {
+                return false;
+            }
+
+            var surface = Map.GetSurface(tile);
+            return surface == SurfaceType.Water
+                || surface == SurfaceType.Sea;
         }
 
         internal void RemoveRoute(RouteDefinition route)

@@ -12,6 +12,21 @@ namespace Canel.Game.Commands
             GridPosition origin,
             BuildingRotation rotation)
         {
+            return Validate(
+                map,
+                definition,
+                origin,
+                rotation,
+                new PortState[0]);
+        }
+
+        public static CommandResult Validate(
+            GridMapState map,
+            BuildingPlacementDefinition definition,
+            GridPosition origin,
+            BuildingRotation rotation,
+            IEnumerable<PortState> existing_ports)
+        {
             var width = definition.GetWidth(rotation);
             var height = definition.GetHeight(rotation);
 
@@ -30,30 +45,18 @@ namespace Canel.Game.Commands
                     return new CommandResult(false, $"{tile}이 이미 점유되어 있습니다.");
             }
 
-            var connected_port_count = 0;
+            var active_ports = ResolveActivePorts(
+                map,
+                definition,
+                origin,
+                rotation,
+                existing_ports);
 
-            foreach (var port in definition.Ports)
-            {
-                var port_tile = definition.GetPortTile(
-                    origin,
-                    port,
-                    rotation);
-
-                if (!Contains(map, port_tile))
-                    return new CommandResult(false, "항구가 맵을 벗어납니다.");
-
-                var surface = map.GetSurface(port_tile);
-
-                if (surface == SurfaceType.Water
-                    || surface == SurfaceType.Sea)
-                    connected_port_count++;
-            }
-
-            if (definition.Ports.Count > 0 && connected_port_count == 0)
+            if (definition.Ports.Count > 0 && active_ports.Count == 0)
             {
                 return new CommandResult(
                     false,
-                    "건물의 항구 중 하나 이상이 연결 가능한 수역을 향해야 합니다.");
+                    "건물의 항구 중 하나 이상이 비어 있는 수역을 향해야 합니다.");
             }
 
             return new CommandResult(true, string.Empty);

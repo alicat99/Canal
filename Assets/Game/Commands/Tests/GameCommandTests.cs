@@ -931,7 +931,7 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
-        public void BuildBuilding_AllowsOverlappingPortAndKeepsEarlierOwner()
+        public void BuildBuilding_RejectsPlacementWhenEveryPortIsAlreadyOwned()
         {
             var map = new GridMapState(3, 3);
             map.SetSurface(new GridPosition(1, 1), SurfaceType.Water);
@@ -978,10 +978,10 @@ namespace Canel.Game.Commands.Tests
                     "west_port",
                     new GridPosition(2, 1)));
 
-            Assert.That(result.Succeeded, Is.True, result.Message);
-            Assert.That(state.Buildings, Has.Count.EqualTo(2));
+            Assert.That(result.Succeeded, Is.False);
+            Assert.That(result.Message, Does.Contain("비어 있는 수역"));
+            Assert.That(state.Buildings, Has.Count.EqualTo(1));
             Assert.That(state.Ports, Has.Count.EqualTo(1));
-            Assert.That(state.Buildings[1].Ports, Is.Empty);
             Assert.That(
                 state.TryGetPort("existing-port-0", out var owner),
                 Is.True);
@@ -991,7 +991,92 @@ namespace Canel.Game.Commands.Tests
                 Is.False);
             Assert.That(
                 map.GetBuilding(new GridPosition(2, 1)),
-                Is.EqualTo("candidate"));
+                Is.Null);
+        }
+
+        [Test]
+        public void DestroyBuilding_RestoresSuppressedPortToNextBuilding()
+        {
+            var map = new GridMapState(5, 4);
+            map.SetSurface(new GridPosition(2, 1), SurfaceType.Water);
+            map.SetSurface(new GridPosition(2, 2), SurfaceType.Water);
+            map.SetSurface(new GridPosition(3, 2), SurfaceType.Water);
+            var route = Route(
+                "route",
+                new[]
+                {
+                    new GridPosition(2, 1),
+                    new GridPosition(2, 2),
+                    new GridPosition(3, 2)
+                });
+            var owner_definition = new BuildingPlacementDefinition(
+                "owner",
+                "선점 건물",
+                BuildingCategory.Logistics,
+                1,
+                1,
+                SurfaceType.Land,
+                new[]
+                {
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.East)
+                });
+            var candidate_definition = new BuildingPlacementDefinition(
+                "candidate",
+                "후순위 건물",
+                BuildingCategory.Logistics,
+                1,
+                1,
+                SurfaceType.Land,
+                new[]
+                {
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.West),
+                    new BuildingPortDefinition(
+                        new GridPosition(0, 0),
+                        BuildingPortDirection.North)
+                });
+            var state = new GameState(
+                map,
+                new[] { owner_definition, candidate_definition },
+                new[] { route },
+                new VesselState[0]);
+            var application = new GameApplication(state);
+
+            var owner_result = application.Execute(
+                new BuildBuildingCommand(
+                    "owner-1",
+                    "owner",
+                    new GridPosition(1, 1)));
+            var candidate_result = application.Execute(
+                new BuildBuildingCommand(
+                    "candidate-1",
+                    "candidate",
+                    new GridPosition(3, 1)));
+
+            Assert.That(owner_result.Succeeded, Is.True, owner_result.Message);
+            Assert.That(candidate_result.Succeeded, Is.True, candidate_result.Message);
+            Assert.That(state.Buildings[1].Ports, Has.Count.EqualTo(1));
+            Assert.That(
+                state.Buildings[1].Ports[0].InstanceId,
+                Is.EqualTo("candidate-1-port-1"));
+
+            var destroy_result = application.Execute(
+                new DestroyBuildingCommand("owner-1"));
+
+            Assert.That(destroy_result.Succeeded, Is.True, destroy_result.Message);
+            Assert.That(state.Buildings, Has.Count.EqualTo(1));
+            Assert.That(state.Buildings[0].Ports, Has.Count.EqualTo(2));
+            Assert.That(
+                state.TryGetPort("candidate-1-port-0", out var restored),
+                Is.True);
+            Assert.That(restored.DockingTile, Is.EqualTo(new GridPosition(2, 1)));
+            Assert.That(state.PortCalls, Has.Count.EqualTo(2));
+            Assert.That(
+                state.TryGetPortCall(route.Id, restored.InstanceId, out _),
+                Is.True);
         }
 
         [Test]

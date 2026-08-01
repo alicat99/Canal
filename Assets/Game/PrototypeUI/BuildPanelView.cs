@@ -66,7 +66,8 @@ namespace Canel.Game.PrototypeUI
                 world.Map,
                 definition,
                 tile,
-                Rotation);
+                Rotation,
+                world.GameState.Ports);
             var active_ports = BuildingPlacementValidator.ResolveActivePorts(
                 world.Map,
                 definition,
