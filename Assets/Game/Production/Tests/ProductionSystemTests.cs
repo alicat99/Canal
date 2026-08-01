@@ -74,8 +74,11 @@ namespace Canel.Game.Production.Tests
                 1,
                 new[] { new ItemAmount(Copper, 1) },
                 new[] { new ItemAmount(RefinedCopper, 2) });
-            var definition = new ProductionBuildingDefinition("smelter", 2, recipe);
-            var building = new ProductionBuilding("smelter-1", definition);
+            var definition = new ProductionBuildingDefinition("smelter", recipe);
+            var building = new ProductionBuilding(
+                "smelter-1",
+                definition,
+                Inventory.CreatePerItemCapacity(2));
             building.Inventory.Add(Copper, 1);
             building.Inventory.Add(RefinedCopper, 1);
 
@@ -108,8 +111,11 @@ namespace Canel.Game.Production.Tests
             int duration_ticks)
         {
             var recipe = new RecipeDefinition("recipe", duration_ticks, inputs, outputs);
-            var definition = new ProductionBuildingDefinition("building", 100, recipe);
-            return new ProductionBuilding("building-1", definition);
+            var definition = new ProductionBuildingDefinition("building", recipe);
+            return new ProductionBuilding(
+                "building-1",
+                definition,
+                Inventory.CreatePerItemCapacity(100));
         }
     }
 }

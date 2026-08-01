@@ -33,8 +33,9 @@ var recipe = new RecipeDefinition(
     10,
     Array.Empty<ItemAmount>(),
     new[] { new ItemAmount(copper, 1) });
-var definition = new ProductionBuildingDefinition("copper_mine", 100, recipe);
-var mine = new ProductionBuilding("mine-1", definition);
+var inventory = Inventory.CreatePerItemCapacity(100);
+var definition = new ProductionBuildingDefinition("copper_mine", recipe);
+var mine = new ProductionBuilding("mine-1", definition, inventory);
 var production = new ProductionSystem(new[] { mine });
 ```
 
@@ -64,8 +65,11 @@ inventory.Changed += RefreshInventory;
 사용한다. `GetAvailableCapacity(item_id)`는 총 잔여 공간과 해당 품목의 잔여
 공간 중 작은 값을 반환하므로 화물 전송 전에 실제 수용량을 계산할 때 사용한다.
 총량 제한 없이 각 품목에 같은 상한만 적용하려면
-`Inventory.CreatePerItemCapacity(per_item_capacity)`를 사용한다. 채굴장·제련소를
-포함한 생산 건물은 정의의 `Inventory Capacity`를 이 품목별 상한으로 사용한다.
+`Inventory.CreatePerItemCapacity(per_item_capacity)`를 사용한다.
+`ProductionBuildingDefinition`은 조합법만 정의하며 재고 용량을 중복 소유하지
+않는다. `ProductionBuilding` 생성자가 받은 재고가 생산 입력·출력 저장소다.
+프로토타입의 건설 경로는 `BuildingPlacementDefinition.InventoryCapacity`로
+재고를 한 번 만들고 배치 건물·항구와 생산 건물이 같은 인스턴스를 공유한다.
 선박 화물칸은 기존처럼 모든 품목을 합산한 총용량이다.
 
 ## 3. 코드 구조와 책임
@@ -75,13 +79,13 @@ inventory.Changed += RefreshInventory;
 | `ItemAmount.cs` | 아이템 ID와 수량 값 |
 | `ItemDefinition.cs` | 아이템 런타임 정의 |
 | `RecipeDefinition.cs` | 입력·출력과 생산 시간 정의 |
-| `ProductionBuildingDefinition.cs` | 생산 건물의 재고 용량과 조합법 정의 |
+| `ProductionBuildingDefinition.cs` | 생산 건물의 조합법 정의 |
 | `Inventory.cs` | 아이템별 수량, 총·품목별 용량과 실제 변경 알림 소유 |
-| `ProductionBuilding.cs` | 단일 생산 사이클 상태 소유 |
+| `ProductionBuilding.cs` | 외부에서 받은 재고를 사용하는 단일 생산 사이클 상태 소유 |
 | `ProductionSystem.cs` | 등록된 생산 건물을 고정 tick 순서로 실행 |
 | `ItemDefinitionAsset.cs` | 아이템 저작 에셋 |
 | `RecipeDefinitionAsset.cs` | 조합법 저작 에셋 |
-| `ProductionBuildingDefinitionAsset.cs` | 생산 건물 저작 에셋 |
+| `ProductionBuildingDefinitionAsset.cs` | 생산 조합법을 연결하는 생산 건물 저작 에셋 |
 | `Tests/InventoryTests.cs` | 재고 용량과 전송 수량 검증 |
 | `Tests/ProductionSystemTests.cs` | 채굴, 제련과 대기 조건 검증 |
 

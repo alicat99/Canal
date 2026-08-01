@@ -32,7 +32,7 @@ namespace Canel.Game.Commands.Tests
                 new PortCargoPolicy[0]);
 
             var policies = port.ResolveCargoPolicies(
-                new ProductionBuildingDefinition("smelter", 100, recipe));
+                new ProductionBuildingDefinition("smelter", recipe));
 
             Assert.That(policies.Count, Is.EqualTo(3));
             Assert.That(policies[0].ItemId, Is.EqualTo(Copper));

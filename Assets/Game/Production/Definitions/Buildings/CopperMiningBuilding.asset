@@ -13,5 +13,4 @@ MonoBehaviour:
   m_Name: CopperMiningBuilding
   m_EditorClassIdentifier: Canel.Game.Production::Canel.Game.Production.ProductionBuildingDefinitionAsset
   id: copper_mining_building
-  inventory_capacity: 25
   recipe: {fileID: 11400000, guid: 24a9e72de2f11c44ab9a7dc1e1547bec, type: 2}

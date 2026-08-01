@@ -2,12 +2,14 @@ namespace Canel.Game.Production
 {
     public sealed class ProductionBuilding
     {
-        public ProductionBuilding(string instance_id, ProductionBuildingDefinition definition)
+        public ProductionBuilding(
+            string instance_id,
+            ProductionBuildingDefinition definition,
+            Inventory inventory)
         {
             InstanceId = instance_id;
             Definition = definition;
-            Inventory = Inventory.CreatePerItemCapacity(
-                definition.InventoryCapacity);
+            Inventory = inventory;
         }
 
         public string InstanceId { get; }

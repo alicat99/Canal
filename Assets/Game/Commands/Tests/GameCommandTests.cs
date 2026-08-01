@@ -407,7 +407,6 @@ namespace Canel.Game.Commands.Tests
                 });
             var production = new ProductionBuildingDefinition(
                 "warehouse_process",
-                10,
                 new RecipeDefinition(
                     "idle_process",
                     1,
@@ -535,7 +534,6 @@ namespace Canel.Game.Commands.Tests
                     new BuildingProductionVariant(
                         new ProductionBuildingDefinition(
                             "copper_mine",
-                            20,
                             recipe),
                         copper.Value)
                 });
@@ -561,6 +559,9 @@ namespace Canel.Game.Commands.Tests
             Assert.That(
                 state.Buildings[0].Inventory,
                 Is.SameAs(state.ProductionBuildings[0].Inventory));
+            Assert.That(
+                state.ProductionBuildings[0].Inventory.PerItemCapacity,
+                Is.EqualTo(definition.InventoryCapacity));
             Assert.That(
                 state.Buildings[0].Inventory.GetQuantity(copper),
                 Is.EqualTo(1));
@@ -597,7 +598,6 @@ namespace Canel.Game.Commands.Tests
                     new BuildingProductionVariant(
                         new ProductionBuildingDefinition(
                             "smelter",
-                            20,
                             recipe))
                 });
             var state = new GameState(
@@ -649,7 +649,6 @@ namespace Canel.Game.Commands.Tests
                     new BuildingProductionVariant(
                         new ProductionBuildingDefinition(
                             "copper_mine",
-                            20,
                             recipe),
                         copper.Value)
                 });

@@ -87,9 +87,11 @@ namespace Canel.Game.Commands
             foreach (var cost in definition.ConstructionCost)
                 state.PlayerInventory.Remove(cost.ItemId, cost.Amount);
 
+            var inventory = Inventory.CreatePerItemCapacity(
+                definition.InventoryCapacity);
             var production_building = production == null
                 ? null
-                : new ProductionBuilding(instance_id, production);
+                : new ProductionBuilding(instance_id, production, inventory);
 
             for (var y = 0; y < definition.GetHeight(rotation); y++)
             for (var x = 0; x < definition.GetWidth(rotation); x++)
@@ -99,22 +101,15 @@ namespace Canel.Game.Commands
                     instance_id);
             }
 
-            var building = production_building == null
-                ? new PlacedBuilding(
-                    instance_id,
-                    definition,
-                    origin,
-                    rotation,
-                    active_ports)
-                : new PlacedBuilding(
-                    instance_id,
-                    definition.DisplayName,
-                    definition,
-                    origin,
-                    rotation,
-                    production_building.Inventory,
-                    production,
-                    active_ports);
+            var building = new PlacedBuilding(
+                instance_id,
+                definition.DisplayName,
+                definition,
+                origin,
+                rotation,
+                inventory,
+                production,
+                active_ports);
             state.AddBuilding(building);
 
             if (production_building != null)

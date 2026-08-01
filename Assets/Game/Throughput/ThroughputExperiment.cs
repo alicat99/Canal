@@ -153,9 +153,11 @@ namespace Canel.Game.Throughput
                 new[] { new ItemAmount(Copper, 1) });
             var definition = new ProductionBuildingDefinition(
                 "copper_mine",
-                100000,
                 recipe);
-            return new ProductionBuilding("mine", definition);
+            return new ProductionBuilding(
+                "mine",
+                definition,
+                Inventory.CreatePerItemCapacity(100000));
         }
 
         static VesselState CreateVessel(
