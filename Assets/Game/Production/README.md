@@ -45,7 +45,9 @@ Unity 에셋을 사용할 때는 `ItemDefinitionAsset`, `RecipeDefinitionAsset`,
 프로토타입의 구리 원석·석탄·제련 구리 아이템 에셋은
 `Definitions/Items`에 있으며 수출 주문과 건물 가격 에셋도 같은 참조를 사용한다.
 기본 채굴·제련 조합법은 `Definitions/Recipes`, 이를 사용하는 생산 건물 정의는
-`Definitions/Buildings`에 있다.
+`Definitions/Buildings`에 있다. 프로토타입의 현재 생산 주기는 구리 채굴
+`8 tick`, 석탄 채굴 `12 tick`, 구리 제련 `12 tick`이며 각 Recipe 에셋의
+`Duration Ticks`에서 조정한다.
 
 ## 3. 코드 구조와 책임
 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CoalMining
   m_EditorClassIdentifier: Canel.Game.Production::Canel.Game.Production.RecipeDefinitionAsset
   id: coal_mining
-  duration_ticks: 3
+  duration_ticks: 12
   inputs: []
   outputs:
   - item: {fileID: 11400000, guid: 55c0934dc3eda834889fa83870b12d3a, type: 2}

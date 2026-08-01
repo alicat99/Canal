@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CopperMining
   m_EditorClassIdentifier: Canel.Game.Production::Canel.Game.Production.RecipeDefinitionAsset
   id: copper_mining
-  duration_ticks: 2
+  duration_ticks: 8
   inputs: []
   outputs:
   - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}

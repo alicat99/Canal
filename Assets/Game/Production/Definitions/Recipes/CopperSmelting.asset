@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CopperSmelting
   m_EditorClassIdentifier: Canel.Game.Production::Canel.Game.Production.RecipeDefinitionAsset
   id: copper_smelting
-  duration_ticks: 3
+  duration_ticks: 12
   inputs:
   - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
     amount: 1
