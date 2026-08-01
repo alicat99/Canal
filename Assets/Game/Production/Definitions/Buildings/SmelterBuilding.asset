@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: SmelterBuilding
   m_EditorClassIdentifier: Canel.Game.Production::Canel.Game.Production.ProductionBuildingDefinitionAsset
   id: smelter
-  inventory_capacity: 1000
+  inventory_capacity: 25
   recipe: {fileID: 11400000, guid: 95cbce8ada00417479ee2fe898753124, type: 2}

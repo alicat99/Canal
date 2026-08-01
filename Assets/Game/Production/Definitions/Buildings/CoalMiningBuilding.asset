@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: CoalMiningBuilding
   m_EditorClassIdentifier: Canel.Game.Production::Canel.Game.Production.ProductionBuildingDefinitionAsset
   id: coal_mining_building
-  inventory_capacity: 1000
+  inventory_capacity: 25
   recipe: {fileID: 11400000, guid: 54e71fca9733f654caa3c7754aa7022f, type: 2}

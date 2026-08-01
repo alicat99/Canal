@@ -25,11 +25,12 @@ MonoBehaviour:
     cell_y: 0
     direction: 0
     use_production_recipe: 1
+    discard_unload_overflow: 0
     cargo_options: []
   construction_cost:
   - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
     amount: 2
-  inventory_capacity: 1000
+  inventory_capacity: 25
   production_variants:
   - required_resource: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
     production: {fileID: 11400000, guid: e9bc231bc7a703f4ebaf419b6d599d8f, type: 2}
