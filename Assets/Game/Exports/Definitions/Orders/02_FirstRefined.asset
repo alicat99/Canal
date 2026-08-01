@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Canel.Game.Exports::Canel.Game.Exports.ExportOrderDefinitionAsset
   id: first_refined
   display_name: "\uCCAB \uC81C\uB828 \uAD6C\uB9AC"
-  time_limit_ticks: 500
+  time_limit_ticks: 600
   requirements:
   - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
-    amount: 10
+    amount: 200
   - item: {fileID: 11400000, guid: a840d51d869e7f24db5eb0b11633b65f, type: 2}
-    amount: 4
+    amount: 30

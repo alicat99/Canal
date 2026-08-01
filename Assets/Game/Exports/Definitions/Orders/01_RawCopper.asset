@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Canel.Game.Exports::Canel.Game.Exports.ExportOrderDefinitionAsset
   id: raw_copper
   display_name: "\uC6D0\uB8CC \uAD6C\uB9AC"
-  time_limit_ticks: 300
+  time_limit_ticks: 800
   requirements:
   - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
-    amount: 8
+    amount: 100
