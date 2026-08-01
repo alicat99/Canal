@@ -39,7 +39,7 @@ namespace Canel.Game.PrototypeUI.Editor
             + "경로 재설정 현재 경로로 기존 경로가 대체됩니다 교체 "
             + "구매 재료 화물칸 속력 "
             + "모두 자동 "
-            + "조건 추가 모든 아이템 선하적 활성 함께 사용할 수 없습니다 없음 × "
+            + "조건 추가 모든 아이템 선하적 활성 함께 사용할 수 없습니다 없음 "
             + "의 를 할 르 업";
 
         static TMP_FontAsset font_asset;
@@ -1048,6 +1048,27 @@ namespace Canel.Game.PrototypeUI.Editor
                 operation.gameObject,
                 new Vector2(137f, 0f),
                 new Vector2(84f, 38f));
+            SetColor(
+                operation,
+                "normal_color",
+                PrototypeUiPalette.Teal);
+            SetColor(
+                operation,
+                "selected_color",
+                PrototypeUiPalette.Coral);
+            SetColor(
+                operation,
+                "normal_text_color",
+                Color.white);
+            SetColor(
+                operation,
+                "selected_text_color",
+                Color.white);
+            var operation_colors = operation.Button.colors;
+            operation_colors.normalColor = Color.white;
+            operation_colors.selectedColor = Color.white;
+            operation_colors.disabledColor = Color.white;
+            operation.Button.colors = operation_colors;
 
             var target = CreateUiObject("Target Slider", root.transform);
             SetRect(target, new Vector2(-48f, 0f), new Vector2(126f, 30f));
@@ -1127,7 +1148,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 button_prefab,
                 root.transform,
                 "Remove",
-                "×",
+                "X",
                 Vector2.zero,
                 new Vector2(38f, 38f));
             SetRect(
@@ -1629,27 +1650,20 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(16f, -57f),
                 new Vector2(118f, 34f));
 
-            var pause_button = CreateButton(
+            var play_pause_button = CreateButton(
                 button_prefab,
                 time_group.transform,
-                "Pause",
+                "Play Pause",
                 "II",
-                new Vector2(234f, -57f),
-                new Vector2(44f, 34f));
-            var play_button = CreateButton(
-                button_prefab,
-                time_group.transform,
-                "Play",
-                ">",
-                new Vector2(286f, -57f),
-                new Vector2(44f, 34f));
+                new Vector2(260f, -57f),
+                new Vector2(64f, 34f));
             var fast_button = CreateButton(
                 button_prefab,
                 time_group.transform,
                 "Fast",
                 "x4",
-                new Vector2(338f, -57f),
-                new Vector2(36f, 34f));
+                new Vector2(332f, -57f),
+                new Vector2(42f, 34f));
 
             var card_view = card.AddComponent<ExportGoalCardView>();
             SetReference(card_view, "order_name", order_name);
@@ -1666,8 +1680,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 "time_progress",
                 time_progress_object.GetComponent<UiProgressBar>());
             SetReference(card_view, "remaining_time", remaining_time);
-            SetReference(card_view, "pause_button", pause_button);
-            SetReference(card_view, "play_button", play_button);
+            SetReference(
+                card_view,
+                "play_pause_button",
+                play_pause_button);
             SetReference(card_view, "fast_button", fast_button);
             SetReference(card_view, "export_button", export_button);
 

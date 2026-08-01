@@ -21,8 +21,7 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] RectTransform time_group;
         [SerializeField] UiProgressBar time_progress;
         [SerializeField] TMP_Text remaining_time;
-        [SerializeField] UiButtonView pause_button;
-        [SerializeField] UiButtonView play_button;
+        [SerializeField] UiButtonView play_pause_button;
         [SerializeField] UiButtonView fast_button;
         [SerializeField] UiButtonView export_button;
 
@@ -52,9 +51,8 @@ namespace Canel.Game.PrototypeUI
                 item_names.Add(item.Id, item.DisplayName);
 
             expansion_button.Button.onClick.AddListener(ToggleExpansion);
-            pause_button.Button.onClick.AddListener(Pause);
-            play_button.Button.onClick.AddListener(Play);
-            fast_button.Button.onClick.AddListener(PlayFast);
+            play_pause_button.Button.onClick.AddListener(TogglePlayback);
+            fast_button.Button.onClick.AddListener(ToggleFastMode);
             export_button.Button.onClick.AddListener(ExportCurrentOrder);
             runner.Ticked += OnTicked;
             world.PlayerInventory.Changed += Refresh;
@@ -123,8 +121,9 @@ namespace Canel.Game.PrototypeUI
             remaining_time.text = FormatRemainingTime(
                 exports.RemainingTicks,
                 runner.Clock.TickSeconds);
-            pause_button.SetSelected(is_paused);
-            play_button.SetSelected(!is_paused && !is_fast);
+            play_pause_button.SetLabel(is_paused ? ">" : "II");
+            play_pause_button.SetSelected(is_paused);
+            fast_button.SetLabel(is_fast ? "x1" : "x4");
             fast_button.SetSelected(!is_paused && is_fast);
             export_button.Button.interactable =
                 exports.CanExportCurrentOrder;
@@ -315,23 +314,16 @@ namespace Canel.Game.PrototypeUI
             card_transition = null;
         }
 
-        void Pause()
+        public void TogglePlayback()
         {
-            runner.SetPaused(true);
+            runner.SetPaused(!runner.Clock.IsPaused);
             Refresh();
         }
 
-        void Play()
+        void ToggleFastMode()
         {
             runner.SetPaused(false);
-            runner.SetFastMode(false);
-            Refresh();
-        }
-
-        void PlayFast()
-        {
-            runner.SetPaused(false);
-            runner.SetFastMode(true);
+            runner.SetFastMode(runner.Clock.Speed <= 1f);
             Refresh();
         }
 

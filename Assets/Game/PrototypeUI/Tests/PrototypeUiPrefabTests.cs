@@ -296,6 +296,49 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void ExportGoalCard_TogglesPlaybackAndSpeedControls()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var runner_object = new GameObject("Playback Export Runner");
+            var runner = runner_object.AddComponent<SimulationRunner>();
+            var settings = AssetDatabase.LoadAssetAtPath<SimulationSettings>(
+                "Assets/Game/Prototype/SimulationSettings.asset");
+            var runner_data = new SerializedObject(runner);
+            runner_data.FindProperty("settings").objectReferenceValue = settings;
+            runner_data.ApplyModifiedPropertiesWithoutUndo();
+            runner.Initialize(world.Systems);
+            var card = hud.transform.Find("Export Goal Card")
+                .GetComponent<ExportGoalCardView>();
+            card.Initialize(world, runner);
+            var play_pause = card.transform.Find("Time Group/Play Pause")
+                .GetComponent<UiButtonView>();
+            var fast = card.transform.Find("Time Group/Fast")
+                .GetComponent<UiButtonView>();
+
+            Assert.That(play_pause.transform.Find("Label")
+                .GetComponent<TMP_Text>().text, Is.EqualTo("II"));
+            play_pause.Button.onClick.Invoke();
+            Assert.That(runner.Clock.IsPaused, Is.True);
+            Assert.That(play_pause.transform.Find("Label")
+                .GetComponent<TMP_Text>().text, Is.EqualTo(">"));
+            play_pause.Button.onClick.Invoke();
+            Assert.That(runner.Clock.IsPaused, Is.False);
+
+            fast.Button.onClick.Invoke();
+            Assert.That(runner.Clock.Speed, Is.GreaterThan(1f));
+            Assert.That(fast.transform.Find("Label")
+                .GetComponent<TMP_Text>().text, Is.EqualTo("x1"));
+            fast.Button.onClick.Invoke();
+            Assert.That(runner.Clock.Speed, Is.EqualTo(1f));
+            Assert.That(fast.transform.Find("Label")
+                .GetComponent<TMP_Text>().text, Is.EqualTo("x4"));
+
+            Object.DestroyImmediate(hud);
+            Object.DestroyImmediate(runner_object);
+        }
+
+        [Test]
         public void CommonPrefabs_UseSlicedRoundedSprite()
         {
             var rounded_sprite =
@@ -398,6 +441,10 @@ namespace Canel.Game.PrototypeUI.Tests
                     .GetComponent<TMP_Text>().text,
                 Is.EqualTo("하적"));
             Assert.That(
+                instance.transform.Find("Operation")
+                    .GetComponent<Image>().color,
+                Is.EqualTo(PrototypeUiPalette.Coral));
+            Assert.That(
                 instance.GetComponentInChildren<ItemIconView>().Image.sprite,
                 Is.Not.Null);
             Assert.That(
@@ -444,6 +491,10 @@ namespace Canel.Game.PrototypeUI.Tests
                 instance.transform.Find("Operation/Label")
                     .GetComponent<TMP_Text>().text,
                 Is.EqualTo("선적"));
+            Assert.That(
+                instance.transform.Find("Operation")
+                    .GetComponent<Image>().color,
+                Is.EqualTo(PrototypeUiPalette.Teal));
             Assert.That(
                 instance.transform.Find("Operation")
                     .GetComponent<Button>().interactable,
@@ -966,7 +1017,7 @@ namespace Canel.Game.PrototypeUI.Tests
             var hud = LoadPrefab("PrototypeHud");
             var card = hud.transform.Find("Export Goal Card");
             var export = card.Find("Time Group/Export");
-            var pause = card.Find("Time Group/Pause");
+            var play_pause = card.Find("Time Group/Play Pause");
             var time_progress = card.Find("Time Group/Time Progress");
             var requirements = (RectTransform)card.Find("Requirements");
             var mode_rail = hud.transform.Find("Mode Rail");
@@ -999,7 +1050,11 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(requirements.pivot, Is.EqualTo(new Vector2(0f, 1f)));
             Assert.That(PrefabUtility.IsAnyPrefabInstanceRoot(card.gameObject), Is.True);
             Assert.That(PrefabUtility.IsAnyPrefabInstanceRoot(export.gameObject), Is.True);
-            Assert.That(PrefabUtility.IsAnyPrefabInstanceRoot(pause.gameObject), Is.True);
+            Assert.That(card.Find("Time Group/Pause"), Is.Null);
+            Assert.That(card.Find("Time Group/Play"), Is.Null);
+            Assert.That(
+                PrefabUtility.IsAnyPrefabInstanceRoot(play_pause.gameObject),
+                Is.True);
             Assert.That(
                 PrefabUtility.IsAnyPrefabInstanceRoot(time_progress.gameObject),
                 Is.True);

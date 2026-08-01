@@ -3,6 +3,7 @@ using Canel.Game.GridMap;
 using Canel.Game.Prototype;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -145,6 +146,13 @@ namespace Canel.Game.PrototypeUI
         void Update()
         {
             var keyboard = Keyboard.current;
+
+            if (keyboard != null
+                && keyboard.spaceKey.wasPressedThisFrame
+                && !HasFocusedTextInput())
+            {
+                export_goal_card.TogglePlayback();
+            }
 
             if (vessel_purchase_panel.IsVisible
                 && keyboard != null
@@ -393,6 +401,19 @@ namespace Canel.Game.PrototypeUI
                 vessel_purchase_panel.IsVisible,
                 vessel_route_modal.IsVisible,
                 cargo_rule_modal.IsVisible);
+        }
+
+        static bool HasFocusedTextInput()
+        {
+            var selected = EventSystem.current == null
+                ? null
+                : EventSystem.current.currentSelectedGameObject;
+            var input = selected == null
+                ? null
+                : selected.GetComponentInParent<TMP_InputField>();
+            return input != null
+                && input.isActiveAndEnabled
+                && input.isFocused;
         }
 
         bool TryGetSelectedPortCall(
