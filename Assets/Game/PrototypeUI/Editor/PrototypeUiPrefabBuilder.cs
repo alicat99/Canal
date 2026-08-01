@@ -39,6 +39,7 @@ namespace Canel.Game.PrototypeUI.Editor
             + "경로 재설정 현재 경로로 기존 경로가 대체됩니다 교체 "
             + "구매 재료 화물칸 속력 "
             + "모두 자동 "
+            + "조건 추가 모든 아이템 선하적 활성 함께 사용할 수 없습니다 없음 × "
             + "의 를 할 르 업";
 
         static TMP_FontAsset font_asset;
@@ -77,9 +78,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 progress_prefab,
                 item_icon_prefab);
             var route_row_prefab = BuildRouteRowPrefab(button_prefab);
-            var port_stop_prefab = BuildPortStopPrefab(
-                button_prefab,
-                cargo_rule_badge_prefab);
+            var route_port_tooltip_row_prefab =
+                BuildRoutePortTooltipRowPrefab(item_icon_prefab);
             var cargo_rule_prefab = BuildCargoRulePrefab(
                 button_prefab,
                 cargo_rule_badge_prefab);
@@ -100,7 +100,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 input_field_prefab,
                 requirement_prefab,
                 route_row_prefab,
-                port_stop_prefab,
+                route_port_tooltip_row_prefab,
                 cargo_rule_prefab,
                 building_card_prefab,
                 building_detail_panel_prefab,
@@ -883,86 +883,50 @@ namespace Canel.Game.PrototypeUI.Editor
             return SavePrefab(root, "RouteListRow.prefab");
         }
 
-        static GameObject BuildPortStopPrefab(
-            GameObject button_prefab,
-            GameObject cargo_rule_badge_prefab)
+        static GameObject BuildRoutePortTooltipRowPrefab(
+            GameObject item_icon_prefab)
         {
-            var root = InstantiatePrefab(button_prefab, null);
-            root.name = "Port Stop Button";
-            SetRect(root, Vector2.zero, new Vector2(136f, 72f));
-            ApplyRounded(root.GetComponent<Image>(), 9f);
-            root.transform.Find("Label").gameObject.SetActive(false);
+            var root = CreateUiObject("Route Port Tooltip Row", null);
+            SetRect(root, Vector2.zero, new Vector2(132f, 28f));
 
-            var route_node = CreateUiObject("Route Node", root.transform);
-            var route_node_image = route_node.AddComponent<Image>();
-            route_node_image.color = PrototypeUiPalette.Teal;
-            route_node_image.raycastTarget = false;
-            ApplyRounded(route_node_image, 10f);
-            SetRect(route_node, new Vector2(0f, 25f), new Vector2(20f, 20f));
+            var icon = InstantiatePrefab(item_icon_prefab, root.transform);
+            icon.name = "Item Icon";
+            SetRect(icon, new Vector2(-50f, 0f), new Vector2(22f, 22f));
 
-            var order = CreateText(
-                "Order",
-                route_node.transform,
-                "1",
-                11,
-                FontStyles.Bold,
-                TextAlignmentOptions.Center,
-                PrototypeUiPalette.Surface);
-            Stretch(order.rectTransform, Vector2.zero, Vector2.one);
-
-            var port_name = CreateText(
-                "Port Name",
+            var amount = CreateText(
+                "Amount",
                 root.transform,
-                "항구",
+                "모두",
                 13,
                 FontStyles.Bold,
-                TextAlignmentOptions.MidlineLeft,
+                TextAlignmentOptions.MidlineRight,
                 PrototypeUiPalette.Ink);
             SetRect(
-                port_name.gameObject,
-                new Vector2(0f, -3f),
-                new Vector2(118f, 22f));
-            port_name.alignment = TextAlignmentOptions.Center;
+                amount.gameObject,
+                new Vector2(-11f, 0f),
+                new Vector2(50f, 24f));
 
-            var rules_root = CreateUiObject("Cargo Rules", root.transform);
-            SetRect(
-                rules_root,
-                new Vector2(0f, -22f),
-                new Vector2(106f, 26f));
-            var rules_layout = rules_root.AddComponent<HorizontalLayoutGroup>();
-            rules_layout.spacing = 4f;
-            rules_layout.childAlignment = TextAnchor.MiddleCenter;
-            rules_layout.childControlWidth = false;
-            rules_layout.childControlHeight = false;
-            rules_layout.childForceExpandWidth = false;
-            rules_layout.childForceExpandHeight = false;
-
-            var empty_rules = CreateText(
-                "Empty Rules",
+            var operation = CreateText(
+                "Operation",
                 root.transform,
-                "화물 규칙 없음",
-                11,
-                FontStyles.Normal,
-                TextAlignmentOptions.Center,
-                PrototypeUiPalette.MutedInk);
+                "하적",
+                13,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineRight,
+                PrototypeUiPalette.Coral);
             SetRect(
-                empty_rules.gameObject,
-                new Vector2(0f, -22f),
-                new Vector2(118f, 18f));
+                operation.gameObject,
+                new Vector2(42f, 0f),
+                new Vector2(44f, 24f));
 
-            var view = root.AddComponent<PortStopButtonView>();
-            SetReference(view, "button", root.GetComponent<UiButtonView>());
-            SetReference(view, "route_node", route_node_image);
-            SetReference(view, "order_number", order);
-            SetReference(view, "port_name", port_name);
-            SetReference(view, "rules_root", rules_root.transform);
+            var view = root.AddComponent<RoutePortTooltipRowView>();
             SetReference(
                 view,
-                "rule_badge_prefab",
-                cargo_rule_badge_prefab.GetComponent<CargoRuleBadgeView>());
-            SetReference(view, "empty_rules", empty_rules);
-
-            return SavePrefab(root, "PortStopButton.prefab");
+                "item_icon",
+                icon.GetComponent<ItemIconView>());
+            SetReference(view, "amount", amount);
+            SetReference(view, "operation", operation);
+            return SavePrefab(root, "RoutePortTooltipRow.prefab");
         }
 
         static GameObject BuildCargoRulePrefab(
@@ -976,28 +940,11 @@ namespace Canel.Game.PrototypeUI.Editor
             background.raycastTarget = true;
             ApplyRounded(background, 10f);
 
-            var toggle_object = CreateUiObject("Enabled", root.transform);
-            SetRect(toggle_object, new Vector2(-226f, 0f), new Vector2(24f, 24f));
-            var toggle_background = toggle_object.AddComponent<Image>();
-            toggle_background.color = PrototypeUiPalette.Surface;
-            ApplyRounded(toggle_background, 5f);
-            var toggle = toggle_object.AddComponent<Toggle>();
-            toggle.targetGraphic = toggle_background;
-
-            var check_object = CreateUiObject("Checkmark", toggle_object.transform);
-            Stretch((RectTransform)check_object.transform, Vector2.zero, Vector2.one);
-            var checkmark = check_object.AddComponent<Image>();
-            checkmark.color = PrototypeUiPalette.Teal;
-            checkmark.raycastTarget = false;
-            ((RectTransform)check_object.transform).offsetMin = new Vector2(5f, 5f);
-            ((RectTransform)check_object.transform).offsetMax = new Vector2(-5f, -5f);
-            toggle.graphic = checkmark;
-
             var item_badge = InstantiatePrefab(
                 cargo_rule_badge_prefab,
                 root.transform);
             item_badge.name = "Item Badge";
-            SetRect(item_badge, new Vector2(-187f, 0f), new Vector2(30f, 26f));
+            SetRect(item_badge, new Vector2(-224f, 0f), new Vector2(30f, 26f));
 
             var item_name = CreateText(
                 "Item Name",
@@ -1009,8 +956,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.Ink);
             SetRect(
                 item_name.gameObject,
-                new Vector2(-132f, 0f),
-                new Vector2(96f, 30f));
+                new Vector2(-162f, 0f),
+                new Vector2(90f, 30f));
 
             var operation = CreateButton(
                 button_prefab,
@@ -1021,11 +968,11 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(124f, 38f));
             SetRect(
                 operation.gameObject,
-                new Vector2(174f, 0f),
-                new Vector2(124f, 38f));
+                new Vector2(137f, 0f),
+                new Vector2(84f, 38f));
 
             var target = CreateUiObject("Target Slider", root.transform);
-            SetRect(target, new Vector2(-45f, 0f), new Vector2(126f, 30f));
+            SetRect(target, new Vector2(-48f, 0f), new Vector2(126f, 30f));
             var slider = target.AddComponent<Slider>();
             slider.direction = Slider.Direction.LeftToRight;
             slider.wholeNumbers = true;
@@ -1082,7 +1029,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.Ink);
             SetRect(
                 target_label.gameObject,
-                new Vector2(45f, 0f),
+                new Vector2(34f, 0f),
                 new Vector2(38f, 30f));
 
             var unit = CreateText(
@@ -1095,11 +1042,22 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.MutedInk);
             SetRect(
                 unit.gameObject,
-                new Vector2(88f, 0f),
+                new Vector2(70f, 0f),
                 new Vector2(42f, 30f));
 
+            var remove = CreateButton(
+                button_prefab,
+                root.transform,
+                "Remove",
+                "×",
+                Vector2.zero,
+                new Vector2(38f, 38f));
+            SetRect(
+                remove.gameObject,
+                new Vector2(220f, 0f),
+                new Vector2(38f, 38f));
+
             var view = root.AddComponent<CargoRuleEditorRowView>();
-            SetReference(view, "enabled_toggle", toggle);
             SetReference(
                 view,
                 "item_badge",
@@ -1108,6 +1066,7 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(view, "operation_button", operation);
             SetReference(view, "target_slider", slider);
             SetReference(view, "target_label", target_label);
+            SetReference(view, "remove_button", remove);
 
             return SavePrefab(root, "CargoRuleEditorRow.prefab");
         }
@@ -1422,7 +1381,7 @@ namespace Canel.Game.PrototypeUI.Editor
             GameObject input_field_prefab,
             GameObject requirement_prefab,
             GameObject route_row_prefab,
-            GameObject port_stop_prefab,
+            GameObject route_port_tooltip_row_prefab,
             GameObject cargo_rule_prefab,
             GameObject building_card_prefab,
             GameObject building_detail_panel_prefab,
@@ -1659,6 +1618,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 vessel_card_prefab,
                 vessel_detail_panel_prefab,
                 root.transform);
+            var route_port_tooltip = BuildRoutePortTooltip(
+                panel_prefab,
+                route_port_tooltip_row_prefab,
+                root.transform);
             var cargo_modal = BuildCargoModal(
                 panel_prefab,
                 button_prefab,
@@ -1668,12 +1631,6 @@ namespace Canel.Game.PrototypeUI.Editor
                 panel_prefab,
                 button_prefab,
                 route_row_prefab,
-                root.transform);
-            var route_stop_panel = BuildRouteStopPanel(
-                panel_prefab,
-                button_prefab,
-                port_stop_prefab,
-                cargo_modal,
                 root.transform);
             cargo_modal.transform.SetAsLastSibling();
             vessel_route_modal.transform.SetAsLastSibling();
@@ -1690,7 +1647,10 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(controller, "edit_panel", edit_panel.View);
             SetReference(controller, "route_panel", edit_panel.RoutePanel);
             SetReference(controller, "route_overlay", route_overlay);
-            SetReference(controller, "route_stop_panel", route_stop_panel);
+            SetReference(
+                controller,
+                "route_port_tooltip",
+                route_port_tooltip);
             SetReference(controller, "cargo_rule_modal", cargo_modal);
             SetReference(controller, "build_panel", edit_panel.BuildPanel);
             SetReference(
@@ -2024,6 +1984,50 @@ namespace Canel.Game.PrototypeUI.Editor
             return view;
         }
 
+        static RoutePortTooltipView BuildRoutePortTooltip(
+            GameObject panel_prefab,
+            GameObject row_prefab,
+            Transform parent)
+        {
+            var panel = InstantiatePrefab(panel_prefab, parent);
+            panel.name = "Route Port Tooltip";
+            var panel_rect = (RectTransform)panel.transform;
+            panel_rect.anchorMin = new Vector2(0f, 0f);
+            panel_rect.anchorMax = new Vector2(0f, 0f);
+            panel_rect.pivot = new Vector2(0f, 1f);
+            panel_rect.sizeDelta = new Vector2(152f, 48f);
+            var panel_image = panel.GetComponent<Image>();
+            panel_image.raycastTarget = false;
+            ApplyRounded(panel_image, 9f);
+
+            var rows = CreateUiObject("Rows", panel.transform);
+            var rows_rect = (RectTransform)rows.transform;
+            Stretch(rows_rect, Vector2.zero, Vector2.one);
+            rows_rect.offsetMin = new Vector2(10f, 10f);
+            rows_rect.offsetMax = new Vector2(-10f, -10f);
+
+            var empty = CreateText(
+                "Empty",
+                panel.transform,
+                "조건 없음",
+                12,
+                FontStyles.Normal,
+                TextAlignmentOptions.Center,
+                PrototypeUiPalette.MutedInk);
+            Stretch(empty.rectTransform, Vector2.zero, Vector2.one);
+            empty.raycastTarget = false;
+
+            var view = panel.AddComponent<RoutePortTooltipView>();
+            SetReference(view, "panel", panel_rect);
+            SetReference(view, "rows_root", rows_rect);
+            SetReference(
+                view,
+                "row_prefab",
+                row_prefab.GetComponent<RoutePortTooltipRowView>());
+            SetReference(view, "empty_label", empty.gameObject);
+            return view;
+        }
+
         static CargoRuleModalView BuildCargoModal(
             GameObject panel_prefab,
             GameObject button_prefab,
@@ -2038,12 +2042,12 @@ namespace Canel.Game.PrototypeUI.Editor
 
             var panel = InstantiatePrefab(panel_prefab, backdrop.transform);
             panel.name = "Modal Panel";
-            SetRect(panel, Vector2.zero, new Vector2(560f, 390f));
+            SetRect(panel, Vector2.zero, new Vector2(600f, 620f));
 
             var title = CreateText(
                 "Title",
                 panel.transform,
-                "항구 / 화물 규칙",
+                "항구 / 선하적 조건",
                 21,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
@@ -2056,7 +2060,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var columns = CreateText(
                 "Columns",
                 panel.transform,
-                "사용   항구 취급 화물 · 수량 · 허용되는 경우 작업 전환",
+                "활성 조건",
                 12,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
@@ -2066,12 +2070,79 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(26f, -62f),
                 new Vector2(500f, 22f));
 
-            var rules_root = CreateUiObject("Rules", panel.transform);
-            var rules_rect = (RectTransform)rules_root.transform;
+            var rules_viewport = CreateUiObject(
+                "Rules Viewport",
+                panel.transform);
+            var rules_viewport_rect =
+                (RectTransform)rules_viewport.transform;
             AnchorTopLeft(
-                rules_rect,
+                rules_viewport_rect,
                 new Vector2(34f, -90f),
-                new Vector2(492f, 190f));
+                new Vector2(532f, 250f));
+            var rules_viewport_image =
+                rules_viewport.AddComponent<Image>();
+            rules_viewport_image.color = new Color(1f, 1f, 1f, 0.01f);
+            rules_viewport.AddComponent<RectMask2D>();
+            var rules_scroll = rules_viewport.AddComponent<ScrollRect>();
+            rules_scroll.horizontal = false;
+            rules_scroll.vertical = true;
+            rules_scroll.movementType = ScrollRect.MovementType.Clamped;
+            rules_scroll.scrollSensitivity = 30f;
+
+            var rules_root = CreateUiObject("Rules", rules_viewport.transform);
+            var rules_rect = (RectTransform)rules_root.transform;
+            rules_rect.anchorMin = new Vector2(0f, 1f);
+            rules_rect.anchorMax = new Vector2(1f, 1f);
+            rules_rect.pivot = new Vector2(0.5f, 1f);
+            rules_rect.anchoredPosition = Vector2.zero;
+            rules_rect.sizeDelta = Vector2.zero;
+            rules_scroll.viewport = rules_viewport_rect;
+            rules_scroll.content = rules_rect;
+
+            var add = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Add Condition",
+                "+ 조건 추가",
+                new Vector2(34f, -354f),
+                new Vector2(132f, 38f));
+
+            var choices_panel = CreateUiObject(
+                "Condition Choices",
+                panel.transform);
+            AnchorTopLeft(
+                (RectTransform)choices_panel.transform,
+                new Vector2(34f, -402f),
+                new Vector2(532f, 96f));
+            var choices_background = choices_panel.AddComponent<Image>();
+            choices_background.color = PrototypeUiPalette.Cream;
+            ApplyRounded(choices_background, 9f);
+
+            var choices_viewport = CreateUiObject(
+                "Choices Viewport",
+                choices_panel.transform);
+            var choices_viewport_rect =
+                (RectTransform)choices_viewport.transform;
+            Stretch(choices_viewport_rect, Vector2.zero, Vector2.one);
+            choices_viewport_rect.offsetMin = new Vector2(10f, 8f);
+            choices_viewport_rect.offsetMax = new Vector2(-10f, -8f);
+            choices_viewport.AddComponent<RectMask2D>();
+            var choices_scroll = choices_viewport.AddComponent<ScrollRect>();
+            choices_scroll.horizontal = false;
+            choices_scroll.vertical = true;
+            choices_scroll.movementType = ScrollRect.MovementType.Clamped;
+
+            var choices_root = CreateUiObject(
+                "Choices",
+                choices_viewport.transform);
+            var choices_rect = (RectTransform)choices_root.transform;
+            choices_rect.anchorMin = new Vector2(0f, 1f);
+            choices_rect.anchorMax = new Vector2(1f, 1f);
+            choices_rect.pivot = new Vector2(0.5f, 1f);
+            choices_rect.anchoredPosition = Vector2.zero;
+            choices_rect.sizeDelta = Vector2.zero;
+            choices_scroll.viewport = choices_viewport_rect;
+            choices_scroll.content = choices_rect;
 
             var status = CreateText(
                 "Status",
@@ -2083,22 +2154,22 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.Coral);
             AnchorTopLeft(
                 status.rectTransform,
-                new Vector2(26f, -292f),
-                new Vector2(500f, 24f));
+                new Vector2(34f, -510f),
+                new Vector2(532f, 36f));
 
             var save = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Save",
                 "저장",
-                new Vector2(326f, -334f),
+                new Vector2(356f, -562f),
                 new Vector2(100f, 38f));
             var cancel = CreateButton(
                 button_prefab,
                 panel.transform,
                 "Cancel",
                 "취소",
-                new Vector2(436f, -334f),
+                new Vector2(466f, -562f),
                 new Vector2(100f, 38f));
 
             var view = backdrop.AddComponent<CargoRuleModalView>();
@@ -2111,154 +2182,15 @@ namespace Canel.Game.PrototypeUI.Editor
                 view,
                 "rule_row_prefab",
                 cargo_rule_prefab.GetComponent<CargoRuleEditorRowView>());
-            SetReference(view, "save_button", save);
-            SetReference(view, "cancel_button", cancel);
-            return view;
-        }
-
-        static RouteStopPanelView BuildRouteStopPanel(
-            GameObject panel_prefab,
-            GameObject button_prefab,
-            GameObject port_stop_prefab,
-            CargoRuleModalView cargo_modal,
-            Transform parent)
-        {
-            var panel = InstantiatePrefab(panel_prefab, parent);
-            panel.name = "Route Stop Panel";
-            var panel_rect = (RectTransform)panel.transform;
-            panel_rect.anchorMin = new Vector2(0f, 0f);
-            panel_rect.anchorMax = new Vector2(1f, 0f);
-            panel_rect.pivot = new Vector2(0.5f, 0f);
-            panel_rect.anchoredPosition = new Vector2(-184f, 24f);
-            panel_rect.sizeDelta = new Vector2(-416f, 178f);
-
-            var swatch = CreateUiObject("Route Color", panel.transform);
-            var swatch_image = swatch.AddComponent<Image>();
-            swatch_image.color = PrototypeUiPalette.Teal;
-            swatch_image.raycastTarget = false;
-            AnchorTopLeft(
-                (RectTransform)swatch.transform,
-                new Vector2(18f, -12f),
-                new Vector2(9f, 34f));
-            ApplyRounded(swatch_image, 4.5f);
-
-            var route_name = CreateText(
-                "Route Name",
-                panel.transform,
-                "호선",
-                19,
-                FontStyles.Bold,
-                TextAlignmentOptions.MidlineLeft,
-                PrototypeUiPalette.Ink);
-            AnchorTopLeft(
-                route_name.rectTransform,
-                new Vector2(38f, -12f),
-                new Vector2(320f, 32f));
-
-            var status = CreateText(
-                "Status",
-                panel.transform,
-                string.Empty,
-                12,
-                FontStyles.Normal,
-                TextAlignmentOptions.MidlineRight,
-                PrototypeUiPalette.MutedInk);
-            AnchorTopRight(
-                status.rectTransform,
-                new Vector2(-544f, -14f),
-                new Vector2(220f, 28f));
-
-            var delete_route = CreateButton(
-                button_prefab,
-                panel.transform,
-                "Delete Route",
-                "호선 삭제",
-                new Vector2(0f, -12f),
-                new Vector2(124f, 38f));
-            var delete_route_rect =
-                (RectTransform)delete_route.transform;
-            delete_route_rect.anchorMin = new Vector2(1f, 1f);
-            delete_route_rect.anchorMax = new Vector2(1f, 1f);
-            delete_route_rect.pivot = new Vector2(1f, 1f);
-            delete_route_rect.anchoredPosition =
-                new Vector2(-280f, -12f);
-
-            var reset_route = CreateButton(
-                button_prefab,
-                panel.transform,
-                "Reset Route",
-                "경로 재설정",
-                new Vector2(0f, -12f),
-                new Vector2(124f, 38f));
-            var reset_route_rect =
-                (RectTransform)reset_route.transform;
-            reset_route_rect.anchorMin = new Vector2(1f, 1f);
-            reset_route_rect.anchorMax = new Vector2(1f, 1f);
-            reset_route_rect.pivot = new Vector2(1f, 1f);
-            reset_route_rect.anchoredPosition =
-                new Vector2(-412f, -12f);
-
-            var add_vessel = CreateButton(
-                button_prefab,
-                panel.transform,
-                "Add Vessel",
-                "선박 추가",
-                new Vector2(0f, -12f),
-                new Vector2(124f, 38f));
-            var add_vessel_rect = (RectTransform)add_vessel.transform;
-            add_vessel_rect.anchorMin = new Vector2(1f, 1f);
-            add_vessel_rect.anchorMax = new Vector2(1f, 1f);
-            add_vessel_rect.pivot = new Vector2(1f, 1f);
-            add_vessel_rect.anchoredPosition =
-                new Vector2(-148f, -12f);
-
-            var header_separator = CreateUiObject("Header Separator", panel.transform);
-            var header_separator_image = header_separator.AddComponent<Image>();
-            header_separator_image.color = PrototypeUiPalette.Line;
-            header_separator_image.raycastTarget = false;
-            var header_separator_rect = (RectTransform)header_separator.transform;
-            header_separator_rect.anchorMin = new Vector2(0f, 1f);
-            header_separator_rect.anchorMax = new Vector2(1f, 1f);
-            header_separator_rect.pivot = new Vector2(0.5f, 1f);
-            header_separator_rect.anchoredPosition = new Vector2(0f, -58f);
-            header_separator_rect.sizeDelta = new Vector2(0f, 1f);
-
-            var flow_line = CreateUiObject("Flow Line", panel.transform);
-            var flow_line_image = flow_line.AddComponent<Image>();
-            flow_line_image.color = PrototypeUiPalette.Teal;
-            flow_line_image.raycastTarget = false;
-            ApplyRounded(flow_line_image, 1.5f);
-            var flow_line_rect = (RectTransform)flow_line.transform;
-            flow_line_rect.anchorMin = new Vector2(0f, 1f);
-            flow_line_rect.anchorMax = new Vector2(1f, 1f);
-            flow_line_rect.pivot = new Vector2(0.5f, 0.5f);
-            flow_line_rect.anchoredPosition = new Vector2(0f, -103f);
-            flow_line_rect.sizeDelta = new Vector2(-180f, 3f);
-
-            var stops_root = CreateUiObject("Port Stops", panel.transform);
-            var stops_rect = (RectTransform)stops_root.transform;
-            stops_rect.anchorMin = new Vector2(0f, 1f);
-            stops_rect.anchorMax = new Vector2(1f, 1f);
-            stops_rect.pivot = new Vector2(0f, 1f);
-            stops_rect.anchoredPosition = new Vector2(0f, -68f);
-            stops_rect.sizeDelta = new Vector2(0f, 96f);
-
-            var view = panel.AddComponent<RouteStopPanelView>();
-            var visibility = AddVisibility(panel, UiEntrance.SlideUp);
-            SetReference(view, "route_color", swatch_image);
-            SetReference(view, "flow_line", flow_line_image);
-            SetReference(view, "route_name", route_name);
-            SetReference(view, "status", status);
-            SetReference(view, "visibility", visibility);
-            SetReference(view, "stops_root", stops_rect);
+            SetReference(view, "add_button", add);
+            SetReference(view, "choices_panel", choices_panel);
+            SetReference(view, "choices_root", choices_rect);
             SetReference(
                 view,
-                "stop_prefab",
-                port_stop_prefab.GetComponent<PortStopButtonView>());
-            SetReference(view, "reset_route_button", reset_route);
-            SetReference(view, "add_vessel_button", add_vessel);
-            SetReference(view, "delete_route_button", delete_route);
-            SetReference(view, "cargo_modal", cargo_modal);
+                "choice_button_prefab",
+                button_prefab.GetComponent<UiButtonView>());
+            SetReference(view, "save_button", save);
+            SetReference(view, "cancel_button", cancel);
             return view;
         }
 
@@ -2368,8 +2300,82 @@ namespace Canel.Game.PrototypeUI.Editor
                 route_content.transform);
             var route_list_rect = (RectTransform)route_list.transform;
             Stretch(route_list_rect, Vector2.zero, Vector2.one);
-            route_list_rect.offsetMin = new Vector2(24f, 18f);
+            route_list_rect.offsetMin = new Vector2(24f, 176f);
             route_list_rect.offsetMax = new Vector2(-24f, -56f);
+
+            var selected_actions = CreateUiObject(
+                "Selected Route Actions",
+                route_content.transform);
+            var selected_actions_rect =
+                (RectTransform)selected_actions.transform;
+            selected_actions_rect.anchorMin = new Vector2(0f, 0f);
+            selected_actions_rect.anchorMax = new Vector2(1f, 0f);
+            selected_actions_rect.pivot = new Vector2(0.5f, 0f);
+            selected_actions_rect.anchoredPosition = new Vector2(0f, 18f);
+            selected_actions_rect.sizeDelta = new Vector2(-36f, 142f);
+            var selected_background = selected_actions.AddComponent<Image>();
+            selected_background.color = PrototypeUiPalette.Cream;
+            ApplyRounded(selected_background, 10f);
+
+            var selected_color = CreateUiObject(
+                "Route Color",
+                selected_actions.transform);
+            var selected_color_image = selected_color.AddComponent<Image>();
+            selected_color_image.color = PrototypeUiPalette.Teal;
+            selected_color_image.raycastTarget = false;
+            ApplyRounded(selected_color_image, 4f);
+            AnchorTopLeft(
+                (RectTransform)selected_color.transform,
+                new Vector2(12f, -12f),
+                new Vector2(8f, 34f));
+
+            var selected_name = CreateText(
+                "Route Name",
+                selected_actions.transform,
+                "호선",
+                17,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            AnchorTopLeft(
+                selected_name.rectTransform,
+                new Vector2(30f, -10f),
+                new Vector2(174f, 28f));
+
+            var selected_status = CreateText(
+                "Status",
+                selected_actions.transform,
+                "선박 0척 / 항구 0곳",
+                11,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            AnchorTopLeft(
+                selected_status.rectTransform,
+                new Vector2(30f, -36f),
+                new Vector2(252f, 22f));
+
+            var reset_route = CreateButton(
+                button_prefab,
+                selected_actions.transform,
+                "Reset Route",
+                "경로 재설정",
+                new Vector2(12f, -82f),
+                new Vector2(88f, 42f));
+            var add_vessel = CreateButton(
+                button_prefab,
+                selected_actions.transform,
+                "Add Vessel",
+                "선박 추가",
+                new Vector2(106f, -82f),
+                new Vector2(88f, 42f));
+            var delete_route = CreateButton(
+                button_prefab,
+                selected_actions.transform,
+                "Delete Route",
+                "호선 삭제",
+                new Vector2(200f, -82f),
+                new Vector2(88f, 42f));
 
             var route_panel =
                 route_content.AddComponent<RoutePanelView>();
@@ -2382,6 +2388,19 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(route_panel, "add_button", add);
             SetReference(route_panel, "name_modal", name_modal);
             SetReference(route_panel, "draft_panel", draft_panel);
+            SetReference(route_panel, "selected_actions", selected_actions);
+            SetReference(
+                route_panel,
+                "selected_route_color",
+                selected_color_image);
+            SetReference(route_panel, "selected_route_name", selected_name);
+            SetReference(
+                route_panel,
+                "selected_route_status",
+                selected_status);
+            SetReference(route_panel, "reset_route_button", reset_route);
+            SetReference(route_panel, "add_vessel_button", add_vessel);
+            SetReference(route_panel, "delete_route_button", delete_route);
 
             var building_content = CreateUiObject(
                 "Building Content",

@@ -46,6 +46,10 @@ namespace Canel.Game.PrototypeUI.Tests
                 cargo_badge.GetComponent<CargoRuleBadgeView>(),
                 Is.Not.Null);
             Assert.That(
+                LoadPrefab("RoutePortTooltipRow")
+                    .GetComponent<RoutePortTooltipRowView>(),
+                Is.Not.Null);
+            Assert.That(
                 LoadPrefab("InventoryItemRow")
                     .GetComponent<InventoryItemRowView>(),
                 Is.Not.Null);
@@ -296,10 +300,9 @@ namespace Canel.Game.PrototypeUI.Tests
                 item.Id,
                 CargoOperationAvailability.LoadAndUnload,
                 CargoOperation.Unload);
-            row.Bind(item, policy, source, 10);
-            var succeeded = row.TryBuildRule(out var result, out var error);
+            row.BindItem(item, policy, source, 10);
+            var result = row.BuildRule();
 
-            Assert.That(succeeded, Is.True, error);
             Assert.That(result.ItemId, Is.EqualTo(item.Id));
             Assert.That(result.Operation, Is.EqualTo(CargoOperation.Unload));
             Assert.That(result.MaximumTransfer, Is.EqualTo(2));
@@ -345,10 +348,9 @@ namespace Canel.Game.PrototypeUI.Tests
                 item.Id,
                 CargoOperationAvailability.Load,
                 CargoOperation.Load);
-            row.Bind(item, policy, source, 7);
-            var succeeded = row.TryBuildRule(out var result, out var error);
+            row.BindItem(item, policy, source, 7);
+            var result = row.BuildRule();
 
-            Assert.That(succeeded, Is.True, error);
             Assert.That(result.Operation, Is.EqualTo(CargoOperation.Load));
             Assert.That(result.MaximumTransfer, Is.EqualTo(7));
             Assert.That(
@@ -373,6 +375,127 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.False);
 
             Object.DestroyImmediate(instance);
+        }
+
+        [Test]
+        public void CargoRuleRow_BuildsAllItemsRuleWithoutItemBadge()
+        {
+            var instance = Object.Instantiate(
+                LoadPrefab("CargoRuleEditorRow"));
+            var row = instance.GetComponent<CargoRuleEditorRowView>();
+
+            row.BindAllItems(
+                CargoRule.AllItems(CargoOperation.Unload, 12),
+                12,
+                true);
+            var result = row.BuildRule();
+
+            Assert.That(result.AppliesToAllItems, Is.True);
+            Assert.That(result.Operation, Is.EqualTo(CargoOperation.Unload));
+            Assert.That(result.MaximumTransfer, Is.EqualTo(12));
+            Assert.That(
+                instance.transform.Find("Item Name")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("모든 아이템을"));
+            Assert.That(
+                instance.transform.Find("Item Badge").gameObject.activeSelf,
+                Is.False);
+            Assert.That(
+                instance.transform.Find("Remove")
+                    .GetComponent<UiButtonView>(),
+                Is.Not.Null);
+
+            Object.DestroyImmediate(instance);
+        }
+
+        [Test]
+        public void CargoRuleModal_RejectsAllItemsAndSpecificRuleConflict()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var state = new PrototypeUiState();
+            var route = CreateTestRoute(world);
+            var port = CreateAllItemsPort(world, route.Tiles[0]);
+            var call = new RoutePortCall(
+                route,
+                port,
+                new[]
+                {
+                    CargoRule.AllItems(CargoOperation.Unload, 20)
+                });
+            world.GameState.AddPortCall(call);
+            var modal = hud.transform.Find("Cargo Rule Modal")
+                .GetComponent<CargoRuleModalView>();
+            modal.Initialize(world, state);
+
+            modal.Open(call);
+            hud.transform.Find("Cargo Rule Modal/Modal Panel/Add Condition")
+                .GetComponent<UiButtonView>().Button.onClick.Invoke();
+            FindButtonByLabel(
+                    hud.transform.Find(
+                        "Cargo Rule Modal/Modal Panel/Condition Choices"),
+                    world.Items[0].DisplayName)
+                .Button.onClick.Invoke();
+
+            Assert.That(modal.VisibleRuleCount, Is.EqualTo(1));
+            Assert.That(
+                hud.transform.Find("Cargo Rule Modal/Modal Panel/Status")
+                    .GetComponent<TMP_Text>().text,
+                Does.Contain("함께 사용할 수 없습니다"));
+
+            modal.GetComponentInChildren<CargoRuleEditorRowView>()
+                .transform.Find("Remove")
+                .GetComponent<UiButtonView>().Button.onClick.Invoke();
+
+            Assert.That(modal.VisibleRuleCount, Is.Zero);
+
+            Object.DestroyImmediate(hud);
+        }
+
+        [Test]
+        public void RoutePortTooltip_ExpandsAllItemsRuleToIconOnlyRows()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var route = CreateTestRoute(world);
+            var port = CreateAllItemsPort(world, route.Tiles[0]);
+            var call = new RoutePortCall(
+                route,
+                port,
+                new[]
+                {
+                    CargoRule.AllItems(CargoOperation.Unload, 20)
+                });
+            var tooltip = hud.transform.Find("Route Port Tooltip")
+                .GetComponent<RoutePortTooltipView>();
+            tooltip.Initialize();
+
+            tooltip.Show(call, 20, Vector2.zero);
+
+            Assert.That(
+                tooltip.VisibleRowCount,
+                Is.EqualTo(port.CargoPolicies.Count));
+            var rows = tooltip.GetComponentsInChildren<
+                RoutePortTooltipRowView>();
+            Assert.That(rows, Has.Length.EqualTo(port.CargoPolicies.Count));
+
+            foreach (var row in rows)
+            {
+                Assert.That(
+                    row.transform.Find("Item Icon")
+                        .GetComponent<ItemIconView>().Image.sprite,
+                    Is.Not.Null);
+                Assert.That(
+                    row.transform.Find("Operation")
+                        .GetComponent<TMP_Text>().text,
+                    Is.EqualTo("하적"));
+                Assert.That(
+                    row.transform.Find("Operation")
+                        .GetComponent<TMP_Text>().color,
+                    Is.EqualTo(PrototypeUiPalette.Coral));
+            }
+
+            Object.DestroyImmediate(hud);
         }
 
         [Test]
@@ -622,7 +745,7 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
-        public void RouteStopPanel_RequestsResetForSelectedRoute()
+        public void RoutePanel_RequestsResetForSelectedRoute()
         {
             var world = PrototypeWorldFactory.Create();
             var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
@@ -630,13 +753,14 @@ namespace Canel.Game.PrototypeUI.Tests
             state.SetMode(PrototypeUiMode.Edit);
             var route = CreateTestRoute(world);
             state.SelectRoute(route);
-            var stop_panel = hud.transform.Find("Route Stop Panel")
-                .GetComponent<RouteStopPanelView>();
+            var route_panel = hud.transform.Find("Edit Panel/Route Content")
+                .GetComponent<RoutePanelView>();
             RouteDefinition requested = null;
-            stop_panel.ResetRouteRequested += value => requested = value;
-            stop_panel.Initialize(world, state);
+            route_panel.ResetRouteRequested += value => requested = value;
+            route_panel.Initialize(world, state);
 
-            hud.transform.Find("Route Stop Panel/Reset Route")
+            hud.transform.Find(
+                    "Edit Panel/Route Content/Selected Route Actions/Reset Route")
                 .GetComponent<UiButtonView>().Button.onClick.Invoke();
 
             Assert.That(requested, Is.SameAs(route));
@@ -696,7 +820,9 @@ namespace Canel.Game.PrototypeUI.Tests
             var route_panel = edit_panel.Find("Route Content");
             var route_name_modal = hud.transform.Find("Route Name Modal");
             var route_draft_panel = hud.transform.Find("Route Draft Panel");
-            var stop_panel = hud.transform.Find("Route Stop Panel");
+            var selected_actions =
+                route_panel.Find("Selected Route Actions");
+            var port_tooltip = hud.transform.Find("Route Port Tooltip");
             var cargo_modal = hud.transform.Find("Cargo Rule Modal");
             var build_panel = edit_panel.Find("Building Content");
             var building_detail =
@@ -707,7 +833,6 @@ namespace Canel.Game.PrototypeUI.Tests
                 vessel_purchase_panel.Find("Vessel Detail Panel");
             var card_rect = (RectTransform)card;
             var edit_rect = (RectTransform)edit_panel;
-            var stop_rect = (RectTransform)stop_panel;
 
             Assert.That(card_rect.anchorMin, Is.EqualTo(new Vector2(0f, 1f)));
             Assert.That(card_rect.anchorMax, Is.EqualTo(new Vector2(0f, 1f)));
@@ -777,31 +902,23 @@ namespace Canel.Game.PrototypeUI.Tests
                 route_draft_panel.Find("Undo Hint")
                     .GetComponent<TMP_Text>().text,
                 Is.EqualTo("Z: 한 칸 되돌리기"));
+            Assert.That(hud.transform.Find("Route Stop Panel"), Is.Null);
+            Assert.That(selected_actions, Is.Not.Null);
             Assert.That(
-                stop_panel.GetComponent<RouteStopPanelView>(),
-                Is.Not.Null);
-            Assert.That(
-                stop_panel.GetComponent<UiAnimatedVisibility>(),
-                Is.Not.Null);
-            Assert.That(stop_rect.anchorMin, Is.EqualTo(new Vector2(0f, 0f)));
-            Assert.That(stop_rect.anchorMax, Is.EqualTo(new Vector2(1f, 0f)));
-            Assert.That(
-                stop_rect.anchoredPosition,
-                Is.EqualTo(new Vector2(-184f, 24f)));
-            Assert.That(stop_rect.sizeDelta.x, Is.EqualTo(-416f));
-            Assert.That(
-                stop_panel.Find("Add Vessel")
+                selected_actions.Find("Add Vessel")
                     .GetComponent<UiButtonView>(),
                 Is.Not.Null);
             Assert.That(
-                stop_panel.Find("Delete Route")
+                selected_actions.Find("Delete Route")
                     .GetComponent<UiButtonView>(),
                 Is.Not.Null);
             Assert.That(
-                stop_panel.Find("Reset Route")
+                selected_actions.Find("Reset Route")
                     .GetComponent<UiButtonView>(),
                 Is.Not.Null);
-            Assert.That(stop_panel.Find("Reverse"), Is.Null);
+            Assert.That(
+                port_tooltip.GetComponent<RoutePortTooltipView>(),
+                Is.Not.Null);
             Assert.That(
                 hud.transform.Find("Vessel Route Modal")
                     .GetComponent<VesselRouteModalView>(),
@@ -924,7 +1041,6 @@ namespace Canel.Game.PrototypeUI.Tests
                 hud.transform.Find("Edit Panel"),
                 hud.transform.Find("Route Name Modal/Modal Panel"),
                 hud.transform.Find("Route Draft Panel"),
-                hud.transform.Find("Route Stop Panel"),
                 hud.transform.Find("Cargo Rule Modal/Modal Panel")
             };
 
@@ -995,6 +1111,47 @@ namespace Canel.Game.PrototypeUI.Tests
         {
             return AssetDatabase.LoadAssetAtPath<GameObject>(
                 $"{PrefabFolder}/{name}.prefab");
+        }
+
+        static UiButtonView FindButtonByLabel(
+            Transform root,
+            string label)
+        {
+            foreach (var button in root.GetComponentsInChildren<
+                         UiButtonView>(true))
+            {
+                if (button.transform.Find("Label")
+                        .GetComponent<TMP_Text>().text == label)
+                {
+                    return button;
+                }
+            }
+
+            return null;
+        }
+
+        static PortState CreateAllItemsPort(
+            PrototypeWorld world,
+            GridPosition tile)
+        {
+            return new PortState(
+                "warehouse-port",
+                "창고",
+                tile,
+                Inventory.CreatePerItemCapacity(200),
+                new[]
+                {
+                    new PortCargoPolicy(
+                        world.Items[0].Id,
+                        CargoOperationAvailability.LoadAndUnload,
+                        CargoOperation.Unload),
+                    new PortCargoPolicy(
+                        world.Items[1].Id,
+                        CargoOperationAvailability.LoadAndUnload,
+                        CargoOperation.Unload)
+                },
+                false,
+                true);
         }
 
         static VesselState CreateTestVessel(PrototypeWorld world)

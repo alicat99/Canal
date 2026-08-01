@@ -349,12 +349,6 @@ namespace Canel.Game.PrototypeUI.Tests
                 RouteOverlayView.PortMarkerSortingOrder,
                 Is.LessThan(PrototypeWorldView.VesselFillSortingOrder));
             Assert.That(
-                RouteOverlayView.PortMarkerTextSortingOrder,
-                Is.GreaterThan(RouteOverlayView.PortMarkerSortingOrder));
-            Assert.That(
-                RouteOverlayView.PortMarkerTextSortingOrder,
-                Is.LessThan(PrototypeWorldView.VesselFillSortingOrder));
-            Assert.That(
                 PrototypeWorldView.VesselOutlineSortingOrder,
                 Is.LessThan(PrototypeWorldView.VesselGroupSortingOrder));
             Assert.That(
@@ -366,9 +360,6 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 RouteOverlayView.PortMarkerAnimationDuration,
                 Is.EqualTo(0.24f));
-            Assert.That(
-                RouteOverlayView.PortMarkerTextBoxRatio,
-                Is.EqualTo(0.28f));
             Assert.That(
                 RouteOverlayView.DraftPathAnimationDuration,
                 Is.EqualTo(0.2f));
@@ -423,6 +414,9 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.EqualTo(0.1f));
             Assert.That(mesh.bounds.size.x, Is.EqualTo(0.5f).Within(0.001f));
             Assert.That(mesh.bounds.size.y, Is.EqualTo(0.5f).Within(0.001f));
+
+            foreach (var color in mesh.colors32)
+                Assert.That(color, Is.EqualTo((Color32)Color.red));
 
             Object.DestroyImmediate(mesh);
         }

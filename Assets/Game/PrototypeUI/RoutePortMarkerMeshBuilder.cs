@@ -10,8 +10,6 @@ namespace Canel.Game.PrototypeUI
 
         const int CircleSections = 24;
 
-        static readonly Color Paper = new Color32(0xFF, 0xFA, 0xF0, 0xFF);
-
         public static Mesh Build(float cell_size, Color route_color)
         {
             var outer_radius = cell_size * DiameterRatio * 0.5f;
@@ -28,12 +26,6 @@ namespace Canel.Game.PrototypeUI
                 inner_radius,
                 outer_radius,
                 route_color);
-            AddDisk(
-                vertices,
-                colors,
-                triangles,
-                inner_radius,
-                Paper);
 
             var mesh = new Mesh
             {
@@ -83,33 +75,6 @@ namespace Canel.Game.PrototypeUI
                 triangles.Add(outer);
                 triangles.Add(next_inner);
                 triangles.Add(inner);
-            }
-        }
-
-        static void AddDisk(
-            List<Vector3> vertices,
-            List<Color32> colors,
-            List<int> triangles,
-            float radius,
-            Color color)
-        {
-            var start = vertices.Count;
-            AddVertex(vertices, colors, Vector2.zero, color);
-
-            for (var index = 0; index <= CircleSections; index++)
-            {
-                AddVertex(
-                    vertices,
-                    colors,
-                    Direction(index) * radius,
-                    color);
-            }
-
-            for (var index = 0; index < CircleSections; index++)
-            {
-                triangles.Add(start);
-                triangles.Add(start + index + 1);
-                triangles.Add(start + index + 2);
             }
         }
 

@@ -5,7 +5,6 @@ using Canel.Game.Logistics;
 using Canel.Game.Prototype;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
-using TMPro;
 using UnityEngine;
 
 namespace Canel.Game.PrototypeUI
@@ -20,14 +19,10 @@ namespace Canel.Game.PrototypeUI
         public const int SelectedRouteSortingOrder = 1000;
         public const int DraftRouteSortingOrder = 1001;
         public const int PortMarkerSortingOrder = 1002;
-        public const int PortMarkerTextSortingOrder = 1003;
         public const float PortMarkerAnimationDuration = 0.24f;
-        public const float PortMarkerTextBoxRatio = 0.28f;
         public const float DraftPathAnimationDuration = 0.2f;
 
         static readonly int TintProperty = Shader.PropertyToID("_Color");
-        static readonly Color PortMarkerTextColor =
-            new Color32(0x3D, 0x45, 0x44, 0xFF);
 
         [SerializeField] RectTransform overlay_root;
 
@@ -192,10 +187,9 @@ namespace Canel.Game.PrototypeUI
             creation_grid_object.SetActive(visible);
         }
 
-        public void SelectAt(GridPosition tile)
+        public RouteDefinition SelectAt(GridPosition tile)
         {
-            state.SelectRoute(
-                tile_selection.SelectNext(route_selection_order, tile));
+            return tile_selection.SelectNext(route_selection_order, tile);
         }
 
         void OnDestroy()
@@ -341,14 +335,10 @@ namespace Canel.Game.PrototypeUI
                 route_color);
             port_marker_mesh.name = $"Port Markers {route.Id.Value}";
             var marked_tiles = new HashSet<GridPosition>();
-            var order_number = 0;
-
             foreach (var port_call in world.PortCalls)
             {
                 if (!port_call.Route.Id.Equals(route.Id))
                     continue;
-
-                order_number++;
 
                 if (!marked_tiles.Add(port_call.Port.DockingTile))
                     continue;
@@ -357,10 +347,8 @@ namespace Canel.Game.PrototypeUI
                     route_world_root,
                     port_marker_mesh,
                     port_call.Port.DockingTile,
-                    order_number,
                     $"Port Marker {port_call.Port.DockingTile.X},"
-                        + $"{port_call.Port.DockingTile.Y}",
-                    out _));
+                        + $"{port_call.Port.DockingTile.Y}"));
             }
 
             if (port_markers.Count == 0)
@@ -378,9 +366,7 @@ namespace Canel.Game.PrototypeUI
             Transform parent,
             Mesh mesh,
             GridPosition position,
-            int order_number,
-            string marker_name,
-            out TextMeshPro label)
+            string marker_name)
         {
             var marker = new GameObject(
                 marker_name,
@@ -396,34 +382,7 @@ namespace Canel.Game.PrototypeUI
             var renderer = marker.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = route_material;
             renderer.sortingOrder = PortMarkerSortingOrder;
-            label = CreatePortMarkerLabel(marker_transform, order_number);
             return marker_transform;
-        }
-
-        TextMeshPro CreatePortMarkerLabel(
-            Transform marker,
-            int order_number)
-        {
-            var label_object = new GameObject(
-                "Order Number",
-                typeof(TextMeshPro));
-            var label = label_object.GetComponent<TextMeshPro>();
-            var rect = label.rectTransform;
-            rect.SetParent(marker, false);
-            rect.localPosition = Vector3.zero;
-            rect.sizeDelta = Vector2.one
-                * world_view.CellSize
-                * PortMarkerTextBoxRatio;
-
-            label.text = order_number.ToString();
-            label.font = PrototypeUiFont.Font;
-            label.color = PortMarkerTextColor;
-            label.alignment = TextAlignmentOptions.Center;
-            label.enableAutoSizing = true;
-            label.fontSizeMin = 1f;
-            label.fontSizeMax = 8f;
-            label.sortingOrder = PortMarkerTextSortingOrder;
-            return label;
         }
 
         IEnumerator AnimatePortMarkers()
@@ -575,18 +534,14 @@ namespace Canel.Game.PrototypeUI
                         draft_world_root,
                         draft_port_marker_mesh,
                         port.DockingTile,
-                        index + 1,
-                        $"Draft Port Marker {port.InstanceId}",
-                        out var label);
+                        $"Draft Port Marker {port.InstanceId}");
                     marker = new DraftPortMarker(
                         port.InstanceId,
-                        marker_transform,
-                        label);
+                        marker_transform);
                     draft_port_markers.Add(port.InstanceId, marker);
                 }
 
                 marker.IsPresent = true;
-                marker.Label.text = (index + 1).ToString();
                 AnimateDraftPortMarker(marker, 1f, false);
             }
 
@@ -795,17 +750,14 @@ namespace Canel.Game.PrototypeUI
         {
             public DraftPortMarker(
                 string id,
-                Transform transform,
-                TextMeshPro label)
+                Transform transform)
             {
                 Id = id;
                 Transform = transform;
-                Label = label;
             }
 
             public string Id { get; }
             public Transform Transform { get; }
-            public TextMeshPro Label { get; }
             public Coroutine Animation { get; set; }
             public bool IsPresent { get; set; }
         }

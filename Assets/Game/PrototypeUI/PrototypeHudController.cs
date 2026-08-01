@@ -19,7 +19,7 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] EditPanelView edit_panel;
         [SerializeField] RoutePanelView route_panel;
         [SerializeField] RouteOverlayView route_overlay;
-        [SerializeField] RouteStopPanelView route_stop_panel;
+        [SerializeField] RoutePortTooltipView route_port_tooltip;
         [SerializeField] CargoRuleModalView cargo_rule_modal;
         [SerializeField] BuildPanelView build_panel;
         [SerializeField] VesselPurchasePanelView vessel_purchase_panel;
@@ -67,8 +67,8 @@ namespace Canel.Game.PrototypeUI
             mode_rail.Initialize(state);
             route_panel.Initialize(world, state);
             route_overlay.Initialize(world, world_view, state);
+            route_port_tooltip.Initialize();
             cargo_rule_modal.Initialize(world, state);
-            route_stop_panel.Initialize(world, state);
             build_panel.Initialize(world, world_view, state);
             edit_panel.Initialize(state);
             vessel_purchase_panel.Initialize(world);
@@ -81,8 +81,8 @@ namespace Canel.Game.PrototypeUI
             state.EditTabChanged += OnEditTabChanged;
             state.RouteSelected += OnRouteSelected;
             state.BuildingSelected += OnBuildingSelected;
-            route_stop_panel.AddVesselRequested += ToggleVesselPurchasePanel;
-            route_stop_panel.ResetRouteRequested += route_panel.BeginReset;
+            route_panel.AddVesselRequested += ToggleVesselPurchasePanel;
+            route_panel.ResetRouteRequested += route_panel.BeginReset;
             vessel_purchase_panel.SelectionChanged +=
                 OnVesselPurchaseSelected;
             PrototypeUiFont.ApplyTo(gameObject);
@@ -107,11 +107,11 @@ namespace Canel.Game.PrototypeUI
                 state.BuildingSelected -= OnBuildingSelected;
             }
 
-            if (route_stop_panel != null)
+            if (route_panel != null)
             {
-                route_stop_panel.AddVesselRequested -=
+                route_panel.AddVesselRequested -=
                     ToggleVesselPurchasePanel;
-                route_stop_panel.ResetRouteRequested -=
+                route_panel.ResetRouteRequested -=
                     route_panel.BeginReset;
             }
 
@@ -194,6 +194,8 @@ namespace Canel.Game.PrototypeUI
             var has_tile = !pointer_over_ui
                 && TryGetPointerTile(pointer, out tile);
 
+            UpdatePortTooltip(pointer, has_tile, tile);
+
             if (state.Mode == PrototypeUiMode.Edit
                 && state.IsBuildingTab
                 && has_tile)
@@ -262,13 +264,77 @@ namespace Canel.Game.PrototypeUI
             if (TryInspectWorld(
                     pointer,
                     tile,
-                    state.EditTab == PrototypeEditTab.Routes))
+                    true))
                 return;
 
             inventory_popup.Close();
 
-            if (state.EditTab == PrototypeEditTab.Routes)
-                route_overlay.SelectAt(tile);
+            if (TryGetSelectedPortCall(tile, out var port_call))
+            {
+                route_port_tooltip.Hide();
+                cargo_rule_modal.Open(port_call);
+                return;
+            }
+
+            var route = route_overlay.SelectAt(tile);
+
+            if (route != null)
+            {
+                state.SetEditTab(PrototypeEditTab.Routes);
+                state.SelectRoute(route);
+            }
+            else if (state.EditTab == PrototypeEditTab.Routes)
+            {
+                state.SelectRoute(null);
+            }
+        }
+
+        void UpdatePortTooltip(
+            Vector2 pointer,
+            bool has_tile,
+            GridPosition tile)
+        {
+            var blocked = state.Mode != PrototypeUiMode.Edit
+                || route_panel.IsCreating
+                || build_panel.IsPlacementActive
+                || vessel_placement_route != null;
+
+            if (blocked
+                || !has_tile
+                || !TryGetSelectedPortCall(tile, out var port_call))
+            {
+                route_port_tooltip.Hide();
+                return;
+            }
+
+            route_port_tooltip.Show(
+                port_call,
+                world.GameState.GetMaximumCargoCapacity(
+                    port_call.Route.Id),
+                pointer);
+        }
+
+        bool TryGetSelectedPortCall(
+            GridPosition tile,
+            out Canel.Game.Logistics.RoutePortCall selected_call)
+        {
+            var route = state.SelectedRoute;
+
+            if (route != null)
+            {
+                foreach (var port_call in world.PortCalls)
+                {
+                    if (port_call.Route.Id.Equals(route.Id)
+                        && port_call.Port.DockingTile.Equals(tile))
+                    {
+                        selected_call = port_call;
+                        return true;
+                    }
+                }
+            }
+
+            selected_call = null;
+            return false;
         }
 
         bool TryInspectWorld(
@@ -340,12 +406,14 @@ namespace Canel.Game.PrototypeUI
             inventory_popup.Close();
             vessel_route_modal.Close();
             cargo_rule_modal.Close();
+            route_port_tooltip.Hide();
         }
 
         void OnEditTabChanged(PrototypeEditTab tab)
         {
             vessel_click_priority.Reset();
             cargo_rule_modal.Close();
+            route_port_tooltip.Hide();
 
             if (tab != PrototypeEditTab.Routes)
                 CancelVesselPlacement();
@@ -414,7 +482,7 @@ namespace Canel.Game.PrototypeUI
 
             if (purchase != null)
             {
-                route_stop_panel.SetStatus(
+                route_panel.SetStatus(
                     "선박을 배치할 위치를 클릭하세요. ESC: 선택 취소");
             }
         }
@@ -452,7 +520,7 @@ namespace Canel.Game.PrototypeUI
                     vessel_placement_route.Id.Value,
                     vessel_placement_purchase.Id.Value,
                     vessel_placement_tile));
-            route_stop_panel.SetStatus(result.Message);
+            route_panel.SetStatus(result.Message);
 
             if (!result.Succeeded)
                 return;
@@ -495,7 +563,7 @@ namespace Canel.Game.PrototypeUI
         {
             var result = world.Application.Execute(
                 new DestroyVesselCommand(vessel.InstanceId));
-            route_stop_panel.SetStatus(result.Message);
+            route_panel.SetStatus(result.Message);
 
             if (!result.Succeeded)
                 return;
@@ -529,7 +597,6 @@ namespace Canel.Game.PrototypeUI
             cargo_rule_modal.Close();
             edit_panel.SetSuppressed(true);
             mode_rail.SetVisible(false);
-            route_stop_panel.SetDraftActive(true);
             world_view.SetVesselAlpha(RouteCreationVesselAlpha);
             route_overlay.SetCreationGridVisible(true);
         }
@@ -538,7 +605,6 @@ namespace Canel.Game.PrototypeUI
         {
             edit_panel.SetSuppressed(false);
             mode_rail.SetVisible(true);
-            route_stop_panel.SetDraftActive(false);
             world_view.SetVesselAlpha(1f);
             route_overlay.SetCreationGridVisible(false);
         }

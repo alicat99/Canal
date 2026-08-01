@@ -8,6 +8,7 @@ using Canel.Game.Routes;
 using Canel.Game.Simulation;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Canel.Game.PrototypeUI
 {
@@ -19,6 +20,13 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] UiButtonView add_button;
         [SerializeField] RouteNameModalView name_modal;
         [SerializeField] RouteDraftPanelView draft_panel;
+        [SerializeField] GameObject selected_actions;
+        [SerializeField] Image selected_route_color;
+        [SerializeField] TMP_Text selected_route_name;
+        [SerializeField] TMP_Text selected_route_status;
+        [SerializeField] UiButtonView reset_route_button;
+        [SerializeField] UiButtonView add_vessel_button;
+        [SerializeField] UiButtonView delete_route_button;
 
         readonly List<RouteListRowView> rows = new();
 
@@ -33,6 +41,8 @@ namespace Canel.Game.PrototypeUI
 
         public bool IsCreating { get; private set; }
 
+        public event Action<RouteDefinition> AddVesselRequested;
+        public event Action<RouteDefinition> ResetRouteRequested;
         public event Action CreationStarted;
         public event Action CreationEnded;
         public event Action<DefinitionId> DraftStarted;
@@ -51,6 +61,9 @@ namespace Canel.Game.PrototypeUI
 
             search_field.onValueChanged.AddListener(_ => RebuildList());
             add_button.Button.onClick.AddListener(BeginCreate);
+            reset_route_button.Button.onClick.AddListener(RequestResetRoute);
+            add_vessel_button.Button.onClick.AddListener(RequestAddVessel);
+            delete_route_button.Button.onClick.AddListener(DeleteRoute);
             name_modal.Initialize();
             draft_panel.Initialize();
             name_modal.Confirmed += StartDraft;
@@ -64,6 +77,11 @@ namespace Canel.Game.PrototypeUI
             state.VesselsChanged += RebuildList;
 
             RebuildList();
+        }
+
+        public void SetStatus(string message)
+        {
+            selected_route_status.text = message;
         }
 
         public void AddDraftTile(GridPosition tile)
@@ -182,6 +200,52 @@ namespace Canel.Game.PrototypeUI
                 rows.Add(row);
                 index++;
             }
+
+            RefreshSelectedActions();
+        }
+
+        void RefreshSelectedActions()
+        {
+            var route = state.SelectedRoute;
+            selected_actions.SetActive(route != null);
+
+            if (route == null)
+                return;
+
+            selected_route_color.color = RouteColorProvider.Get(route.Id);
+            selected_route_name.text = route.DisplayName;
+            selected_route_status.text =
+                $"선박 {CountVessels(route)}척 / 항구 {CountPorts(route)}곳";
+            add_vessel_button.Button.interactable =
+                world.GameState.VesselPurchases.Count > 0;
+            add_vessel_button.SetLabel(
+                add_vessel_button.Button.interactable
+                    ? "선박 추가"
+                    : "추가 불가");
+        }
+
+        void RequestAddVessel()
+        {
+            AddVesselRequested?.Invoke(state.SelectedRoute);
+        }
+
+        void RequestResetRoute()
+        {
+            ResetRouteRequested?.Invoke(state.SelectedRoute);
+        }
+
+        void DeleteRoute()
+        {
+            var route = state.SelectedRoute;
+            var result = world.Application.Execute(
+                new DeleteRouteCommand(route.Id.Value));
+            selected_route_status.text = result.Message;
+
+            if (!result.Succeeded)
+                return;
+
+            state.SelectRoute(null);
+            state.NotifyRoutesChanged();
         }
 
         int CountVessels(RouteDefinition route)
