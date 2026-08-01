@@ -10,6 +10,7 @@ namespace Canel.Game.Logistics.Tests
     public sealed class PortWarehouseTests
     {
         static readonly DefinitionId Copper = new DefinitionId("copper_ore");
+        static readonly DefinitionId Coal = new DefinitionId("coal");
 
         [Test]
         public void WarehousePorts_ShareOneInventory()
@@ -32,6 +33,27 @@ namespace Canel.Game.Logistics.Tests
             Assert.That(warehouse.Ports[1].Inventory.GetQuantity(Copper), Is.EqualTo(30));
             Assert.That(warehouse.Ports[0].Inventory,
                 Is.SameAs(warehouse.Ports[1].Inventory));
+        }
+
+        [Test]
+        public void WarehouseInventory_AppliesCapacityToEachItem()
+        {
+            var definition = new WarehouseDefinition(
+                "warehouse",
+                200,
+                new[] { new GridPosition(1, 0) });
+            var warehouse = new WarehouseState(
+                "warehouse-1",
+                new GridPosition(5, 5),
+                definition);
+
+            warehouse.Inventory.Add(Copper, 300);
+            warehouse.Inventory.Add(Coal, 300);
+
+            Assert.That(warehouse.Inventory.HasTotalCapacity, Is.False);
+            Assert.That(warehouse.Inventory.GetQuantity(Copper), Is.EqualTo(200));
+            Assert.That(warehouse.Inventory.GetQuantity(Coal), Is.EqualTo(200));
+            Assert.That(warehouse.Inventory.Total, Is.EqualTo(400));
         }
 
         [Test]

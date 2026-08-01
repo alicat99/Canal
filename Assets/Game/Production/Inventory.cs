@@ -8,21 +8,39 @@ namespace Canel.Game.Production
         readonly Dictionary<DefinitionId, int> quantities = new();
 
         public Inventory(int capacity)
-            : this(capacity, capacity)
+            : this(capacity, capacity, true)
         {
         }
 
         public Inventory(int capacity, int per_item_capacity)
+            : this(capacity, per_item_capacity, true)
+        {
+        }
+
+        Inventory(
+            int capacity,
+            int per_item_capacity,
+            bool has_total_capacity)
         {
             Capacity = capacity;
             PerItemCapacity = per_item_capacity;
+            HasTotalCapacity = has_total_capacity;
         }
 
         public int Capacity { get; }
         public int PerItemCapacity { get; }
+        public bool HasTotalCapacity { get; }
         public int Total { get; private set; }
 
         public event System.Action Changed;
+
+        public static Inventory CreatePerItemCapacity(int per_item_capacity)
+        {
+            return new Inventory(
+                int.MaxValue,
+                per_item_capacity,
+                false);
+        }
 
         public int GetQuantity(DefinitionId item_id)
         {
@@ -57,8 +75,12 @@ namespace Canel.Game.Production
 
         public int GetAvailableCapacity(DefinitionId item_id)
         {
+            var total_capacity = HasTotalCapacity
+                ? Capacity - Total
+                : int.MaxValue;
+
             return System.Math.Min(
-                Capacity - Total,
+                total_capacity,
                 PerItemCapacity - GetQuantity(item_id));
         }
 
@@ -101,7 +123,7 @@ namespace Canel.Game.Production
                 projected_total += addition.Amount;
             }
 
-            return projected_total <= Capacity;
+            return !HasTotalCapacity || projected_total <= Capacity;
         }
     }
 }

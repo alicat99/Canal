@@ -63,6 +63,10 @@ inventory.Changed += RefreshInventory;
 개별 상한도 적용하려면 `new Inventory(total_capacity, per_item_capacity)`를
 사용한다. `GetAvailableCapacity(item_id)`는 총 잔여 공간과 해당 품목의 잔여
 공간 중 작은 값을 반환하므로 화물 전송 전에 실제 수용량을 계산할 때 사용한다.
+총량 제한 없이 각 품목에 같은 상한만 적용하려면
+`Inventory.CreatePerItemCapacity(per_item_capacity)`를 사용한다. 채굴장·제련소를
+포함한 생산 건물은 정의의 `Inventory Capacity`를 이 품목별 상한으로 사용한다.
+선박 화물칸은 기존처럼 모든 품목을 합산한 총용량이다.
 
 ## 3. 코드 구조와 책임
 

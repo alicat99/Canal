@@ -166,8 +166,7 @@ namespace Canel.Game.PrototypeUI
                 return;
 
             content_hash = next_hash;
-            title.text =
-                $"{title_prefix}  {inventory.Total}/{inventory.Capacity}";
+            title.text = GetInventoryTitle();
             VisibleItemCount = 0;
 
             foreach (var item in world.Items)
@@ -223,6 +222,23 @@ namespace Canel.Game.PrototypeUI
                 + BottomPadding
                 + (has_vessel ? VesselControlsHeight : 0f)
                 + (has_building ? BuildingControlsHeight : 0f));
+        }
+
+        string GetInventoryTitle()
+        {
+            if (!inventory.HasTotalCapacity)
+            {
+                return $"{title_prefix}  품목별 {inventory.PerItemCapacity}";
+            }
+
+            if (inventory.PerItemCapacity < inventory.Capacity)
+            {
+                return
+                    $"{title_prefix}  {inventory.Total}/{inventory.Capacity}"
+                    + $" · 품목별 {inventory.PerItemCapacity}";
+            }
+
+            return $"{title_prefix}  {inventory.Total}/{inventory.Capacity}";
         }
 
         InventoryItemRowView GetRow(int index)

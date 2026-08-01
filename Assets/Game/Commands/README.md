@@ -59,6 +59,8 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 프로토타입 건물 에셋은 `Definitions/Buildings`에 있고
 `Resources/PrototypeBuildingCatalog`가 표시·등록 순서를 소유한다. 건설 비용의
 `Item`은 문자열이 아니라 `ItemDefinitionAsset` 참조로 선택한다.
+`Inventory Capacity`는 건물이 보관할 수 있는 전체 합계가 아니라 각 품목의
+공통 상한이다. 현재는 품목별로 서로 다른 상한을 저작하지 않는다.
 
 ## 2. 기능 사용법
 

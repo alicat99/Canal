@@ -6,7 +6,8 @@ namespace Canel.Game.Production
         {
             InstanceId = instance_id;
             Definition = definition;
-            Inventory = new Inventory(definition.InventoryCapacity);
+            Inventory = Inventory.CreatePerItemCapacity(
+                definition.InventoryCapacity);
         }
 
         public string InstanceId { get; }

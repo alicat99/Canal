@@ -30,6 +30,8 @@ Scene은 필요하지 않다. 통합 실행에서는 `PortServiceSystem`을
 
 일반 항구는 사용할 재고를 `PortState`에 전달한다. 창고는
 `WarehouseState`가 공유 재고와 정의된 모든 항구를 함께 만든다.
+`WarehouseDefinition.InventoryCapacity`는 창고에 들어가는 각 품목의 공통
+상한이며, 서로 다른 품목은 이 용량을 공유하지 않는다.
 
 ```csharp
 var warehouse = new WarehouseState("warehouse-1", origin, warehouse_definition);

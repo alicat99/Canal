@@ -64,5 +64,20 @@ namespace Canel.Game.Production.Tests
 
             Assert.That(can_apply, Is.False);
         }
+
+        [Test]
+        public void PerItemCapacity_AllowsEveryItemToReachTheSharedLimit()
+        {
+            var inventory = Inventory.CreatePerItemCapacity(2);
+
+            inventory.Add(Copper, 3);
+            inventory.Add(Coal, 3);
+
+            Assert.That(inventory.HasTotalCapacity, Is.False);
+            Assert.That(inventory.PerItemCapacity, Is.EqualTo(2));
+            Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(2));
+            Assert.That(inventory.GetQuantity(Coal), Is.EqualTo(2));
+            Assert.That(inventory.Total, Is.EqualTo(4));
+        }
     }
 }

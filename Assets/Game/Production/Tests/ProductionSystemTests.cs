@@ -77,12 +77,29 @@ namespace Canel.Game.Production.Tests
             var definition = new ProductionBuildingDefinition("smelter", 2, recipe);
             var building = new ProductionBuilding("smelter-1", definition);
             building.Inventory.Add(Copper, 1);
-            building.Inventory.Add(Coal, 1);
+            building.Inventory.Add(RefinedCopper, 1);
 
             building.Tick();
 
             Assert.That(building.Inventory.GetQuantity(Copper), Is.EqualTo(1));
-            Assert.That(building.Inventory.GetQuantity(RefinedCopper), Is.Zero);
+            Assert.That(building.Inventory.GetQuantity(RefinedCopper), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void BuildingInventory_AppliesCapacityToEachItem()
+        {
+            var building = CreateBuilding(
+                Array.Empty<ItemAmount>(),
+                Array.Empty<ItemAmount>(),
+                duration_ticks: 1);
+
+            building.Inventory.Add(Copper, 100);
+            building.Inventory.Add(Coal, 100);
+
+            Assert.That(building.Inventory.HasTotalCapacity, Is.False);
+            Assert.That(building.Inventory.GetQuantity(Copper), Is.EqualTo(100));
+            Assert.That(building.Inventory.GetQuantity(Coal), Is.EqualTo(100));
+            Assert.That(building.Inventory.Total, Is.EqualTo(200));
         }
 
         static ProductionBuilding CreateBuilding(

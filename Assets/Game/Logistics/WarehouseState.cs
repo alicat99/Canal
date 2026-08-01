@@ -22,7 +22,8 @@ namespace Canel.Game.Logistics
         {
             InstanceId = instance_id;
             Definition = definition;
-            Inventory = new Inventory(definition.InventoryCapacity);
+            Inventory = Inventory.CreatePerItemCapacity(
+                definition.InventoryCapacity);
             Ports = CreatePorts(
                 instance_id,
                 display_name,
