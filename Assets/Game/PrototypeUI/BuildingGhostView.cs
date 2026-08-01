@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Canel.Game.Commands;
 using Canel.Game.GridMap;
 using Canel.Game.Prototype;
@@ -29,6 +30,24 @@ namespace Canel.Game.PrototypeUI
             cell_renderers == null ? 0 : cell_renderers.Length;
         public int PortCount =>
             port_renderers == null ? 0 : port_renderers.Length;
+        public int VisiblePortCount
+        {
+            get
+            {
+                if (port_renderers == null)
+                    return 0;
+
+                var count = 0;
+
+                foreach (var renderer in port_renderers)
+                {
+                    if (renderer.gameObject.activeSelf)
+                        count++;
+                }
+
+                return count;
+            }
+        }
 
         public void Initialize(PrototypeWorldView prototype_world_view)
         {
@@ -40,7 +59,8 @@ namespace Canel.Game.PrototypeUI
             BuildingPlacementDefinition building_definition,
             GridPosition origin,
             BuildingRotation building_rotation,
-            bool valid)
+            bool valid,
+            IReadOnlyList<BuildingPortDefinition> active_ports = null)
         {
             var rebuild =
                 !ReferenceEquals(definition, building_definition)
@@ -53,6 +73,7 @@ namespace Canel.Game.PrototypeUI
             if (rebuild)
                 Rebuild();
 
+            SetPortVisibility(active_ports ?? definition.Ports);
             transform.position = world_view.GridToWorldPosition(origin);
             SetValidity(valid);
             gameObject.SetActive(true);
@@ -139,6 +160,29 @@ namespace Canel.Game.PrototypeUI
 
             foreach (var renderer in port_renderers)
                 renderer.color = port_color;
+        }
+
+        void SetPortVisibility(
+            IReadOnlyList<BuildingPortDefinition> active_ports)
+        {
+            for (var index = 0; index < definition.Ports.Count; index++)
+            {
+                port_renderers[index].gameObject.SetActive(
+                    Contains(active_ports, definition.Ports[index]));
+            }
+        }
+
+        static bool Contains(
+            IReadOnlyList<BuildingPortDefinition> ports,
+            BuildingPortDefinition candidate)
+        {
+            foreach (var port in ports)
+            {
+                if (object.ReferenceEquals(port, candidate))
+                    return true;
+            }
+
+            return false;
         }
 
         SpriteRenderer CreateSprite(

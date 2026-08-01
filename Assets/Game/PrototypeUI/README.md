@@ -162,9 +162,10 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 건설 모드에서는 오른쪽 패널에 `자원`, `생산`, `물류` 대분류 탭과 해당
 건물 카드가 2열 그리드로 표시되고, 건설 비용은 아이템 이름 없이 아이콘과
 수량만 나열되어야 한다. 건물을 선택하면 마우스가 가리키는
-격자 위치에 반투명 건물 고스트와 검은 항구 방향 삼각형이 표시되어야 한다.
-점유·표면·맵 경계 또는 항구 수역 연결 조건을 만족하지 않으면 고스트 전체가
-빨간색으로 바뀌어야 한다. `R`을 누르면 건물 모양과 고정 항구가 함께 시계
+격자 위치에 반투명 건물 고스트와 활성 항구의 검은 방향 삼각형이 표시되어야
+한다. 육지를 향하거나 기존 항구와 겹치는 항구 삼각형은 고스트와 건설 결과에서
+숨긴다. 점유·표면·맵 경계 또는 모든 항구가 육지를 향해 수역 연결 조건을
+만족하지 않으면 고스트 전체가 빨간색으로 바뀌어야 한다. `R`을 누르면 건물 모양과 고정 항구가 함께 시계
 방향으로 90도 회전한다. 유효한 위치를 클릭하면 현재 회전을 포함한
 `BuildBuildingCommand`를 통해 맵 점유와 건물 오브젝트가 함께 추가되어야 한다.
 설치된 건물의 검은 삼각형은 건물 자식 오브젝트로 남아 연결 수역을 향해야
@@ -260,7 +261,8 @@ application.Execute(new SetCargoRulesCommand(port_call_id, cargo_rules));
 
 `BuildPanelView`는 `GameState.BuildingDefinitions`의 표시 이름과 대분류를
 읽어 카드를 만들며, `BuildingGhostView`와 실제 Command가 동일한
-`BuildingPlacementValidator`로 회전된 점유 영역과 항구 연결을 판정한다.
+`BuildingPlacementValidator`로 회전된 점유 영역, 최소 수역 연결과 기존 항구가
+선점하지 않은 활성 항구를 판정한다.
 배치는 동일한 애플리케이션 API를 사용하고 성공 시 `RoutesChanged`를 알려
 선택 호선 마커·목록·하단 항구 순서를 함께 갱신한다.
 
@@ -325,7 +327,7 @@ application.Execute(
 | `BuildingDetailPanelView.cs` | 선택 건물 스프라이트, 이름, 설명과 건설 재료 상세 표시 |
 | `BuildingCostView.cs` | 건물·선박 카드의 간결한 아이템 비용 표시 |
 | `BuildingCardView.cs` | 건물 카탈로그 카드의 이름, 크기, 건설 비용과 선택 상태 표시 |
-| `BuildingGhostView.cs` | 회전된 건물 셀·항구 방향과 배치 유효성 색상 미리보기 |
+| `BuildingGhostView.cs` | 회전된 건물 셀, 활성 항구 방향과 배치 유효성 색상 미리보기 |
 | `BuildPanelView.cs` | 건물 대분류 탭, 선택 토글, 상세 패널, 고스트·회전과 Command 배치 |
 | `PrototypeHudController.cs` | Prototype 월드, HUD, 포인터 고스트와 맵 클릭·회전 입력 연결 |
 | `Editor/PrototypeUiPrefabBuilder.cs` | TMP 폰트·슬라이스 Sprite·프리팹 생성과 Scene 설치 |

@@ -77,13 +77,19 @@ namespace Canel.Game.PrototypeUI
                 world.Map,
                 definition,
                 tile,
+                Rotation);
+            var active_ports = BuildingPlacementValidator.ResolveActivePorts(
+                world.Map,
+                definition,
+                tile,
                 Rotation,
                 world.GameState.Ports);
             ghost.Show(
                 definition,
                 tile,
                 Rotation,
-                validation.Succeeded);
+                validation.Succeeded,
+                active_ports);
         }
 
         public void HidePreview()

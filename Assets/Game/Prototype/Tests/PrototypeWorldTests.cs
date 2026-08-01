@@ -786,6 +786,40 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
+        public void WorldView_HidesLandFacingBuildingPorts()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var origin = new GridPosition(10, 10);
+            world.Map.SetSurface(origin, SurfaceType.Land);
+            world.Map.SetSurface(new GridPosition(11, 10), SurfaceType.Water);
+            world.Map.SetSurface(new GridPosition(10, 11), SurfaceType.Land);
+            world.Map.SetSurface(new GridPosition(9, 10), SurfaceType.Land);
+            world.Map.SetSurface(new GridPosition(10, 9), SurfaceType.Land);
+            world.PlayerInventory.Add(
+                new DefinitionId("refined_copper"),
+                2);
+            var result = world.Application.Execute(
+                new BuildBuildingCommand(
+                    "warehouse-ports",
+                    "warehouse",
+                    origin));
+            var root = new GameObject("World View Port Visibility Test");
+            var view = root.AddComponent<PrototypeWorldView>();
+
+            view.Initialize(world);
+
+            var building = root.transform.Find(
+                "World/Buildings/Building warehouse-ports");
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(building.Find("Port 1"), Is.Not.Null);
+            Assert.That(building.Find("Port 2"), Is.Null);
+            Assert.That(building.Find("Port 3"), Is.Null);
+            Assert.That(building.Find("Port 4"), Is.Null);
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
         public void WorldView_RefreshesPurchasedVesselVisuals()
         {
             var world = PrototypeWorldFactory.Create();

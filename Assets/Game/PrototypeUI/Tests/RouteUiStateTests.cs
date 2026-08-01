@@ -580,6 +580,50 @@ namespace Canel.Game.PrototypeUI.Tests
             Object.DestroyImmediate(world_root);
         }
 
+        [Test]
+        public void BuildingGhost_HidesInactivePortMarkers()
+        {
+            var world_root = new GameObject("Building Ghost Port World");
+            var world_view =
+                world_root.AddComponent<PrototypeWorldView>();
+            var world = PrototypeWorldFactory.Create();
+            world_view.Initialize(world);
+            var ghost_object = new GameObject(
+                "Building Ghost",
+                typeof(BuildingGhostView));
+            var ghost = ghost_object.GetComponent<BuildingGhostView>();
+            ghost.Initialize(world_view);
+            BuildingPlacementDefinition warehouse = null;
+
+            foreach (var definition in world.GameState.BuildingDefinitions)
+            {
+                if (definition.Id.Value == "warehouse")
+                {
+                    warehouse = definition;
+                    break;
+                }
+            }
+
+            ghost.Show(
+                warehouse,
+                new GridPosition(15, 13),
+                BuildingRotation.Degrees0,
+                true,
+                new[] { warehouse.Ports[1] });
+
+            Assert.That(ghost.PortCount, Is.EqualTo(4));
+            Assert.That(ghost.VisiblePortCount, Is.EqualTo(1));
+            Assert.That(
+                ghost.transform.Find("Visuals/Port 1").gameObject.activeSelf,
+                Is.False);
+            Assert.That(
+                ghost.transform.Find("Visuals/Port 2").gameObject.activeSelf,
+                Is.True);
+
+            Object.DestroyImmediate(ghost_object);
+            Object.DestroyImmediate(world_root);
+        }
+
         static RouteDefinition Route(string id, params GridPosition[] tiles)
         {
             return new RouteDefinition(id, id, tiles);

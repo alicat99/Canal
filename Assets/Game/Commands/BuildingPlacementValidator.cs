@@ -12,21 +12,6 @@ namespace Canel.Game.Commands
             GridPosition origin,
             BuildingRotation rotation)
         {
-            return Validate(
-                map,
-                definition,
-                origin,
-                rotation,
-                new PortState[0]);
-        }
-
-        public static CommandResult Validate(
-            GridMapState map,
-            BuildingPlacementDefinition definition,
-            GridPosition origin,
-            BuildingRotation rotation,
-            IEnumerable<PortState> existing_ports)
-        {
             var width = definition.GetWidth(rotation);
             var height = definition.GetHeight(rotation);
 
@@ -45,7 +30,6 @@ namespace Canel.Game.Commands
                     return new CommandResult(false, $"{tile}이 이미 점유되어 있습니다.");
             }
 
-            var port_tiles = new HashSet<GridPosition>();
             var connected_port_count = 0;
 
             foreach (var port in definition.Ports)
@@ -55,9 +39,6 @@ namespace Canel.Game.Commands
                     port,
                     rotation);
 
-                if (!port_tiles.Add(port_tile))
-                    return new CommandResult(false, "항구 위치가 서로 겹칩니다.");
-
                 if (!Contains(map, port_tile))
                     return new CommandResult(false, "항구가 맵을 벗어납니다.");
 
@@ -66,16 +47,6 @@ namespace Canel.Game.Commands
                 if (surface == SurfaceType.Water
                     || surface == SurfaceType.Sea)
                     connected_port_count++;
-
-                foreach (var existing_port in existing_ports)
-                {
-                    if (!existing_port.DockingTile.Equals(port_tile))
-                        continue;
-
-                    return new CommandResult(
-                        false,
-                        $"{port_tile}은 다른 항구가 사용 중입니다.");
-                }
             }
 
             if (definition.Ports.Count > 0 && connected_port_count == 0)
@@ -86,6 +57,47 @@ namespace Canel.Game.Commands
             }
 
             return new CommandResult(true, string.Empty);
+        }
+
+        public static IReadOnlyList<BuildingPortDefinition> ResolveActivePorts(
+            GridMapState map,
+            BuildingPlacementDefinition definition,
+            GridPosition origin,
+            BuildingRotation rotation,
+            IEnumerable<PortState> existing_ports)
+        {
+            var occupied_tiles = new HashSet<GridPosition>();
+
+            foreach (var existing_port in existing_ports)
+                occupied_tiles.Add(existing_port.DockingTile);
+
+            var active_ports = new List<BuildingPortDefinition>();
+
+            foreach (var port in definition.Ports)
+            {
+                var port_tile = definition.GetPortTile(
+                    origin,
+                    port,
+                    rotation);
+
+                if (!Contains(map, port_tile))
+                    continue;
+
+                var surface = map.GetSurface(port_tile);
+
+                if (surface != SurfaceType.Water
+                    && surface != SurfaceType.Sea)
+                {
+                    continue;
+                }
+
+                if (!occupied_tiles.Add(port_tile))
+                    continue;
+
+                active_ports.Add(port);
+            }
+
+            return active_ports;
         }
 
         static bool Contains(GridMapState map, GridPosition tile)

@@ -920,7 +920,11 @@ namespace Canel.Game.Commands.Tests
 
             Assert.That(result.Succeeded, Is.True, result.Message);
             Assert.That(state.Buildings, Has.Count.EqualTo(1));
-            Assert.That(state.Ports, Has.Count.EqualTo(4));
+            Assert.That(state.Ports, Has.Count.EqualTo(1));
+            Assert.That(state.Buildings[0].Ports, Has.Count.EqualTo(1));
+            Assert.That(
+                state.Buildings[0].Ports[0].InstanceId,
+                Is.EqualTo("warehouse-1-port-1"));
             Assert.That(state.PortCalls, Has.Count.EqualTo(1));
             Assert.That(
                 state.PortCalls[0].Port.DockingTile,
@@ -928,7 +932,7 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
-        public void BuildBuilding_RejectsDockingTileUsedByAnotherPort()
+        public void BuildBuilding_AllowsOverlappingPortAndKeepsEarlierOwner()
         {
             var map = new GridMapState(3, 3);
             map.SetSurface(new GridPosition(1, 1), SurfaceType.Water);
@@ -975,10 +979,20 @@ namespace Canel.Game.Commands.Tests
                     "west_port",
                     new GridPosition(2, 1)));
 
-            Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Message, Does.Contain("다른 항구"));
-            Assert.That(state.Buildings, Has.Count.EqualTo(1));
-            Assert.That(map.GetBuilding(new GridPosition(2, 1)), Is.Null);
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(state.Buildings, Has.Count.EqualTo(2));
+            Assert.That(state.Ports, Has.Count.EqualTo(1));
+            Assert.That(state.Buildings[1].Ports, Is.Empty);
+            Assert.That(
+                state.TryGetPort("existing-port-0", out var owner),
+                Is.True);
+            Assert.That(owner.DockingTile, Is.EqualTo(new GridPosition(1, 1)));
+            Assert.That(
+                state.TryGetPort("candidate-port-0", out _),
+                Is.False);
+            Assert.That(
+                map.GetBuilding(new GridPosition(2, 1)),
+                Is.EqualTo("candidate"));
         }
 
         [Test]

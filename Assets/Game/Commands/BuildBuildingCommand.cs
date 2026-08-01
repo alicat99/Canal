@@ -54,11 +54,17 @@ namespace Canel.Game.Commands
                 state.Map,
                 definition,
                 origin,
-                rotation,
-                state.Ports);
+                rotation);
 
             if (!validation.Succeeded)
                 return validation;
+
+            var active_ports = BuildingPlacementValidator.ResolveActivePorts(
+                state.Map,
+                definition,
+                origin,
+                rotation,
+                state.Ports);
 
             var production_result = ResolveProduction(
                 state.Map,
@@ -98,7 +104,8 @@ namespace Canel.Game.Commands
                     instance_id,
                     definition,
                     origin,
-                    rotation)
+                    rotation,
+                    active_ports)
                 : new PlacedBuilding(
                     instance_id,
                     definition.DisplayName,
@@ -106,7 +113,8 @@ namespace Canel.Game.Commands
                     origin,
                     rotation,
                     production_building.Inventory,
-                    production);
+                    production,
+                    active_ports);
             state.AddBuilding(building);
 
             if (production_building != null)

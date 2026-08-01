@@ -342,6 +342,9 @@ namespace Canel.Game.Prototype
 
             for (var index = 0; index < definition.Ports.Count; index++)
             {
+                if (!HasActivePort(placement, index))
+                    continue;
+
                 var port = definition.Ports[index];
                 var cell_offset = definition.RotateCellOffset(
                     port.CellOffset,
@@ -372,6 +375,22 @@ namespace Canel.Game.Prototype
                     0f,
                     BuildingAppearance.DirectionAngle(direction));
             }
+        }
+
+        static bool HasActivePort(
+            PlacedBuilding placement,
+            int definition_index)
+        {
+            var port_id =
+                $"{placement.InstanceId}-port-{definition_index}";
+
+            foreach (var port in placement.Ports)
+            {
+                if (port.InstanceId == port_id)
+                    return true;
+            }
+
+            return false;
         }
 
         PlacedBuilding FindBuildingPlacement(string instance_id)
