@@ -13,7 +13,7 @@ namespace Canel.Game.PrototypeUI.Tests
     public sealed class RouteUiStateTests
     {
         [Test]
-        public void TutorialFlow_RequiresPanAndZoomBeforeGoalIntroduction()
+        public void TutorialFlow_AdvancesImmediatelyAfterPanAndZoom()
         {
             var world = PrototypeWorldFactory.Create();
             var state = new PrototypeUiState();
@@ -25,18 +25,27 @@ namespace Canel.Game.PrototypeUI.Tests
                 tutorial.Step,
                 Is.EqualTo(PrototypeTutorialStep.CameraControls));
 
-            tutorial.Acknowledge();
-            Assert.That(
-                tutorial.Step,
-                Is.EqualTo(PrototypeTutorialStep.CameraControls));
             Assert.That(tutorial.CanAcknowledgeCameraControls, Is.False);
 
             tutorial.NotifyCameraNavigationUsed(true, false);
             Assert.That(tutorial.CanAcknowledgeCameraControls, Is.False);
             tutorial.NotifyCameraNavigationUsed(false, true);
             Assert.That(tutorial.CanAcknowledgeCameraControls, Is.True);
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.GoalCardIntroduction));
+        }
 
+        [Test]
+        public void TutorialFlow_AllowsCameraGuideToBeSkippedAfterTimeout()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var state = new PrototypeUiState();
+            using var tutorial = new PrototypeTutorialFlow(world, state);
             tutorial.Acknowledge();
+
+            tutorial.AcknowledgeCameraControlsAfterTimeout();
+
             Assert.That(
                 tutorial.Step,
                 Is.EqualTo(PrototypeTutorialStep.GoalCardIntroduction));

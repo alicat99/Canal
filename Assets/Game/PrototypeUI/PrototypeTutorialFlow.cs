@@ -183,16 +183,6 @@ namespace Canel.Game.PrototypeUI
                 return;
             }
 
-            if (Step == PrototypeTutorialStep.CameraControls)
-            {
-                if (!CanAcknowledgeCameraControls)
-                    return;
-
-                camera_controls_acknowledged = true;
-                Refresh();
-                return;
-            }
-
             if (Step == PrototypeTutorialStep.GoalCardIntroduction)
             {
                 goal_card_introduction_acknowledged = true;
@@ -221,6 +211,19 @@ namespace Canel.Game.PrototypeUI
 
             camera_pan_used |= panned;
             camera_zoom_used |= zoomed;
+
+            if (CanAcknowledgeCameraControls)
+                camera_controls_acknowledged = true;
+
+            Refresh();
+        }
+
+        public void AcknowledgeCameraControlsAfterTimeout()
+        {
+            if (Step != PrototypeTutorialStep.CameraControls)
+                return;
+
+            camera_controls_acknowledged = true;
             Refresh();
         }
 

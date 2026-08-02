@@ -10,6 +10,7 @@ namespace Canel.Game.PrototypeUI
         static readonly DefinitionId GeneralVesselId =
             new DefinitionId("general_vessel");
         const float WarehouseExplanationDelay = 1f;
+        const float CameraControlsFallbackDelay = 20f;
 
         PrototypeWorld world;
         PrototypeUiState state;
@@ -31,6 +32,7 @@ namespace Canel.Game.PrototypeUI
         UiAttentionPulse research_pulse;
         int completed_export_count;
         float warehouse_explanation_due_at = float.PositiveInfinity;
+        float camera_controls_fallback_due_at = float.PositiveInfinity;
 
         public void Initialize(
             PrototypeWorld prototype_world,
@@ -79,6 +81,8 @@ namespace Canel.Game.PrototypeUI
             flow.StepChanged += OnStepChanged;
             flow.GoalCelebrationRequested += ShowGoalCelebration;
             overlay.Acknowledged += flow.Acknowledge;
+            overlay.CameraControlsAcknowledged +=
+                flow.AcknowledgeCameraControlsAfterTimeout;
             overlay.WarehouseExplanationDismissed +=
                 OnWarehouseExplanationDismissed;
             research_screen.Closed += OnResearchScreenClosed;
@@ -99,6 +103,8 @@ namespace Canel.Game.PrototypeUI
             if (overlay != null)
             {
                 overlay.Acknowledged -= flow.Acknowledge;
+                overlay.CameraControlsAcknowledged -=
+                    flow.AcknowledgeCameraControlsAfterTimeout;
                 overlay.WarehouseExplanationDismissed -=
                     OnWarehouseExplanationDismissed;
             }
@@ -132,6 +138,13 @@ namespace Canel.Game.PrototypeUI
             research_pulse.SetPulsing(false);
             goal_card.SetGuidanceMessage(null);
             warehouse_explanation_due_at = float.PositiveInfinity;
+            camera_controls_fallback_due_at = float.PositiveInfinity;
+
+            if (step == PrototypeTutorialStep.CameraControls)
+            {
+                camera_controls_fallback_due_at =
+                    Time.unscaledTime + CameraControlsFallbackDelay;
+            }
 
             if (step == PrototypeTutorialStep.WarehouseExplanation)
             {
@@ -176,7 +189,9 @@ namespace Canel.Game.PrototypeUI
                 case PrototypeTutorialStep.CameraControls:
                     overlay.ShowCenteredCallout(
                         "우클릭 드래그로 이동, 휠로 줌인&줌아웃할 수 있습니다.",
-                        flow.CanAcknowledgeCameraControls);
+                        Time.unscaledTime
+                            >= camera_controls_fallback_due_at,
+                        false);
                     break;
                 case PrototypeTutorialStep.GoalCardIntroduction:
                     overlay.ShowCallout(

@@ -48,6 +48,7 @@ namespace Canel.Game.PrototypeUI
         public bool IsCelebrating => completion_overlay.gameObject.activeSelf;
 
         public event Action Acknowledged;
+        public event Action CameraControlsAcknowledged;
         public event Action WarehouseExplanationDismissed;
 
         public static TutorialOverlayView Create(
@@ -77,6 +78,7 @@ namespace Canel.Game.PrototypeUI
             callout_text.text = message;
             acknowledge_button.gameObject.SetActive(can_acknowledge);
             acknowledge_button.Button.interactable = true;
+            SetAcknowledgeAction(true);
             callout.sizeDelta = new Vector2(330f, can_acknowledge ? 112f : 86f);
             callout_text.rectTransform.offsetMin = new Vector2(
                 18f,
@@ -91,16 +93,24 @@ namespace Canel.Game.PrototypeUI
 
         public void ShowCenteredCallout(
             string message,
-            bool acknowledge_interactable)
+            bool show_acknowledge,
+            bool uses_standard_acknowledgement = true)
         {
             tracked_target = null;
             callout_text.text = message;
-            acknowledge_button.gameObject.SetActive(true);
-            acknowledge_button.Button.interactable = acknowledge_interactable;
-            callout.sizeDelta = new Vector2(480f, 126f);
-            callout_text.rectTransform.offsetMin = new Vector2(22f, 52f);
+            acknowledge_button.gameObject.SetActive(show_acknowledge);
+            acknowledge_button.Button.interactable = show_acknowledge;
+            SetAcknowledgeAction(uses_standard_acknowledgement);
+            callout.sizeDelta = new Vector2(
+                480f,
+                show_acknowledge ? 126f : 96f);
+            callout_text.rectTransform.offsetMin = new Vector2(
+                22f,
+                show_acknowledge ? 52f : 22f);
             focus.gameObject.SetActive(false);
-            ShowAnimatedCallout($"center|{message}");
+            ShowAnimatedCallout(
+                $"center|{message}|{show_acknowledge}"
+                + $"|{uses_standard_acknowledgement}");
             callout.anchoredPosition = Vector2.zero;
         }
 
@@ -364,6 +374,15 @@ namespace Canel.Game.PrototypeUI
             }
 
             callout.gameObject.SetActive(true);
+        }
+
+        void SetAcknowledgeAction(bool uses_standard_acknowledgement)
+        {
+            acknowledge_button.Button.onClick.RemoveAllListeners();
+            acknowledge_button.Button.onClick.AddListener(
+                uses_standard_acknowledgement
+                    ? () => Acknowledged?.Invoke()
+                    : () => CameraControlsAcknowledged?.Invoke());
         }
 
         void UpdateCalloutAnimation()
