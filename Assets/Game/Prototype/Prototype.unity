@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1001 &199495279
+--- !u!1001 &164187980
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -216,10 +216,10 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f370aa1123f3b2242b3d2516a7a6860f, type: 3}
---- !u!224 &199495280 stripped
+--- !u!224 &164187981 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5192282275373011789, guid: f370aa1123f3b2242b3d2516a7a6860f, type: 3}
-  m_PrefabInstance: {fileID: 199495279}
+  m_PrefabInstance: {fileID: 164187980}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &788327502
 GameObject:
@@ -725,7 +725,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 199495280}
+  - {fileID: 164187981}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

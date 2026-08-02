@@ -102,6 +102,9 @@ Play Mode에서 왼쪽 위 수출 목표 카드에 현재 주문명, 주문 순�
 경고 상태를 표시한다. 선박
 파괴는 `DestroyVesselCommand`를 실행해 표현과 호선별 선박 수를 즉시 갱신하며,
 구매에 사용한 자원은 돌려주지 않는다.
+처음 `선박 파괴`를 누르면 건설 자원이 환불되지 않는다는 확인 모달을 표시한다.
+취소하면 다음 시도에도 다시 표시하고, 파괴를 확인하면 확인 상태를 `PlayerPrefs`에
+저장해 이후 파괴는 기존처럼 즉시 실행한다. 확인 모달은 `ESC`로 취소할 수 있다.
 호선을 선택한 뒤 오른쪽 선택 호선 카드의 `선박 추가` 버튼을 누르면 호선 목록 대신 선박
 구매 패널이 열린다. 구매 정의의 대분류 ID·이름을 기준으로 탭을 동적으로 만들고
 연구로 해금된 선택 대분류의 선박 카드만 2열로 표시한다. 현재 프로토타입에는 `일반` 대분류의
@@ -361,6 +364,8 @@ application.Execute(
 | `CargoRuleBadgeView.cs` | 아이템 아이콘과 선적·하적 부호를 한 배지로 표시 |
 | `InventoryItemRowView.cs` | 월드 재고 팝업의 아이템 아이콘·이름·수량 행 표시 |
 | `WorldInventoryPopupView.cs` | 선택 선박을 추적하거나 건물 위에 고정되는 재고 표시와 선박 호선 변경·선박 및 건물 파괴 요청 |
+| `VesselDestroyConfirmationView.cs` | 최초 선박 파괴의 비환불 경고와 확인·취소 요청 |
+| `VesselDestroyWarningState.cs` | 선박 파괴 경고 확인 여부의 PlayerPrefs 저장 |
 | `InventoryTooltipItemView.cs` | 월드 호버 툴팁의 아이템 아이콘·수량 셀 표시 |
 | `WorldInventoryTooltipView.cs` | 건물·선박 재고의 3열 가변 높이 호버 툴팁 배치 |
 | `WorldHoverPolicy.cs` | 배치·경로 편집·모달 등 월드 호버 차단 상태 판정 |

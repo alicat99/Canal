@@ -42,6 +42,7 @@ namespace Canel.Game.PrototypeUI.Editor
             + "조건 추가 모든 아이템 선하적 활성 함께 사용할 수 없습니다 없음 "
             + "연구 기술 기초 취급 대형 관제 가능 선행 부족 드래그 휠 닫기 "
             + "아이콘을 클릭해 연구하세요 완료 "
+            + "환불되지 않습니다 계속할까요 경고 "
             + "의 를 할 르 업";
 
         static TMP_FontAsset font_asset;
@@ -1941,8 +1942,14 @@ namespace Canel.Game.PrototypeUI.Editor
                 button_prefab,
                 route_row_prefab,
                 root.transform);
+            var vessel_destroy_confirmation =
+                BuildVesselDestroyConfirmation(
+                    panel_prefab,
+                    button_prefab,
+                    root.transform);
             cargo_modal.transform.SetAsLastSibling();
             vessel_route_modal.transform.SetAsLastSibling();
+            vessel_destroy_confirmation.transform.SetAsLastSibling();
             route_name_modal.transform.SetAsLastSibling();
             var research_screen = BuildResearchScreen(
                 button_prefab,
@@ -1987,6 +1994,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 controller,
                 "vessel_route_modal",
                 vessel_route_modal);
+            SetReference(
+                controller,
+                "vessel_destroy_confirmation",
+                vessel_destroy_confirmation);
             SetReference(
                 controller,
                 "inventory_popup_prefab",
@@ -2473,6 +2484,92 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(view, "route_length", route_length);
             SetReference(view, "status", status);
             SetReference(view, "create_button", create);
+            SetReference(view, "cancel_button", cancel);
+            return view;
+        }
+
+        static VesselDestroyConfirmationView BuildVesselDestroyConfirmation(
+            GameObject panel_prefab,
+            GameObject button_prefab,
+            Transform parent)
+        {
+            var backdrop = CreateUiObject(
+                "Vessel Destroy Confirmation",
+                parent);
+            Stretch(
+                (RectTransform)backdrop.transform,
+                Vector2.zero,
+                Vector2.one);
+            var backdrop_image = backdrop.AddComponent<Image>();
+            backdrop_image.color = new Color(0.1f, 0.16f, 0.16f, 0.42f);
+            backdrop_image.raycastTarget = true;
+
+            var panel = InstantiatePrefab(panel_prefab, backdrop.transform);
+            panel.name = "Modal Panel";
+            SetRect(panel, Vector2.zero, new Vector2(460f, 238f));
+
+            var title = CreateText(
+                "Title",
+                panel.transform,
+                "선박 파괴",
+                22,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            AnchorTopLeft(
+                title.rectTransform,
+                new Vector2(24f, -20f),
+                new Vector2(280f, 32f));
+
+            var vessel_name = CreateText(
+                "Vessel Name",
+                panel.transform,
+                "선박",
+                13,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineRight,
+                PrototypeUiPalette.TealInk);
+            AnchorTopRight(
+                vessel_name.rectTransform,
+                new Vector2(-24f, -22f),
+                new Vector2(150f, 28f));
+
+            var warning = CreateText(
+                "Warning",
+                panel.transform,
+                "선박을 파괴하면 건설에 사용한 자원이 환불되지 않습니다.\n"
+                + "계속할까요?",
+                16,
+                FontStyles.Normal,
+                TextAlignmentOptions.Center,
+                PrototypeUiPalette.Coral);
+            warning.textWrappingMode = TextWrappingModes.Normal;
+            warning.overflowMode = TextOverflowModes.Overflow;
+            AnchorTopLeft(
+                warning.rectTransform,
+                new Vector2(30f, -70f),
+                new Vector2(400f, 72f));
+
+            var confirm = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Confirm Destroy",
+                "파괴",
+                new Vector2(122f, -166f),
+                new Vector2(100f, 44f));
+            var cancel = CreateButton(
+                button_prefab,
+                panel.transform,
+                "Cancel",
+                "취소",
+                new Vector2(238f, -166f),
+                new Vector2(100f, 44f));
+
+            var visibility = AddVisibility(backdrop, UiEntrance.Scale);
+            var view = backdrop.AddComponent<VesselDestroyConfirmationView>();
+            SetReference(view, "visibility", visibility);
+            SetReference(view, "vessel_name", vessel_name);
+            SetReference(view, "confirm_button", confirm);
             SetReference(view, "cancel_button", cancel);
             return view;
         }

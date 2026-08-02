@@ -28,6 +28,8 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] BuildPanelView build_panel;
         [SerializeField] VesselPurchasePanelView vessel_purchase_panel;
         [SerializeField] VesselRouteModalView vessel_route_modal;
+        [SerializeField] VesselDestroyConfirmationView
+            vessel_destroy_confirmation;
         [SerializeField] WorldInventoryPopupView inventory_popup_prefab;
 
         PrototypeUiState state;
@@ -54,10 +56,12 @@ namespace Canel.Game.PrototypeUI
             inventory_popup.name = "World Inventory Popup";
             inventory_popup.Initialize(world, world_view, world_camera);
             vessel_route_modal.Initialize(world, world_view, state);
+            vessel_destroy_confirmation.Initialize();
             inventory_popup.RouteChangeRequested += OpenVesselRouteModal;
             inventory_popup.DestroyRequested += DestroyVessel;
             inventory_popup.DestroyBuildingRequested += DestroyBuilding;
             vessel_route_modal.VesselAssigned += OnVesselAssigned;
+            vessel_destroy_confirmation.Confirmed += ExecuteDestroyVessel;
             vessel_placement_ghost = new GameObject(
                     "Vessel Placement Ghost",
                     typeof(VesselPlacementGhostView))
@@ -148,6 +152,12 @@ namespace Canel.Game.PrototypeUI
             if (vessel_route_modal != null)
                 vessel_route_modal.VesselAssigned -= OnVesselAssigned;
 
+            if (vessel_destroy_confirmation != null)
+            {
+                vessel_destroy_confirmation.Confirmed -=
+                    ExecuteDestroyVessel;
+            }
+
             if (vessel_placement_ghost != null)
                 Destroy(vessel_placement_ghost.gameObject);
         }
@@ -162,6 +172,17 @@ namespace Canel.Game.PrototypeUI
                     && keyboard.escapeKey.wasPressedThisFrame)
                 {
                     research_screen.Close();
+                }
+
+                return;
+            }
+
+            if (vessel_destroy_confirmation.IsOpen)
+            {
+                if (keyboard != null
+                    && keyboard.escapeKey.wasPressedThisFrame)
+                {
+                    vessel_destroy_confirmation.Close();
                 }
 
                 return;
@@ -716,6 +737,18 @@ namespace Canel.Game.PrototypeUI
 
         void DestroyVessel(VesselState vessel)
         {
+            if (!VesselDestroyWarningState.IsAcknowledged)
+            {
+                inventory_popup.Close();
+                vessel_destroy_confirmation.Open(vessel);
+                return;
+            }
+
+            ExecuteDestroyVessel(vessel);
+        }
+
+        void ExecuteDestroyVessel(VesselState vessel)
+        {
             var result = world.Application.Execute(
                 new DestroyVesselCommand(vessel.InstanceId));
             route_panel.SetStatus(result.Message);
@@ -750,6 +783,7 @@ namespace Canel.Game.PrototypeUI
             inventory_popup.Close();
             vessel_route_modal.Close();
             cargo_rule_modal.Close();
+            vessel_destroy_confirmation.Close();
             world_inventory_tooltip.Hide();
             edit_panel.SetSuppressed(true);
             mode_rail.SetVisible(false);

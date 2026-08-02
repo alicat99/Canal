@@ -1066,6 +1066,8 @@ namespace Canel.Game.PrototypeUI.Tests
                 vessel_purchase_panel.Find("Vessel Detail Panel");
             var research_button = hud.transform.Find("Research Button");
             var research_screen = hud.transform.Find("Research Screen");
+            var vessel_destroy_confirmation = hud.transform.Find(
+                "Vessel Destroy Confirmation");
             var card_rect = (RectTransform)card;
             var edit_rect = (RectTransform)edit_panel;
 
@@ -1245,6 +1247,14 @@ namespace Canel.Game.PrototypeUI.Tests
                     .GetComponent<ResearchNodeTooltipView>(),
                 Is.Not.Null);
             Assert.That(research_screen.gameObject.activeSelf, Is.False);
+            Assert.That(
+                vessel_destroy_confirmation
+                    .GetComponent<VesselDestroyConfirmationView>(),
+                Is.Not.Null);
+            Assert.That(
+                vessel_destroy_confirmation.Find("Modal Panel/Warning")
+                    .GetComponent<TMP_Text>().text,
+                Does.Contain("환불되지 않습니다"));
         }
 
         [Test]
@@ -1434,6 +1444,61 @@ namespace Canel.Game.PrototypeUI.Tests
             Object.DestroyImmediate(hud);
             Object.DestroyImmediate(world_root);
             Object.DestroyImmediate(camera_object);
+        }
+
+        [Test]
+        public void VesselDestroyWarning_AcknowledgesOnlyAfterConfirmation()
+        {
+            var had_value = PlayerPrefs.HasKey(
+                VesselDestroyWarningState.PlayerPrefsKey);
+            var previous_value = PlayerPrefs.GetInt(
+                VesselDestroyWarningState.PlayerPrefsKey,
+                0);
+
+            try
+            {
+                PlayerPrefs.DeleteKey(VesselDestroyWarningState.PlayerPrefsKey);
+                var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+                var modal = hud.transform.Find("Vessel Destroy Confirmation")
+                    .GetComponent<VesselDestroyConfirmationView>();
+                var vessel = CreateTestVessel(PrototypeWorldFactory.Create());
+                VesselState confirmed = null;
+                modal.Confirmed += value => confirmed = value;
+                modal.Initialize();
+
+                modal.Open(vessel);
+                hud.transform.Find(
+                        "Vessel Destroy Confirmation/Modal Panel/Cancel")
+                    .GetComponent<UiButtonView>().Button.onClick.Invoke();
+
+                Assert.That(VesselDestroyWarningState.IsAcknowledged, Is.False);
+                Assert.That(confirmed, Is.Null);
+
+                modal.Open(vessel);
+                hud.transform.Find(
+                        "Vessel Destroy Confirmation/Modal Panel/Confirm Destroy")
+                    .GetComponent<UiButtonView>().Button.onClick.Invoke();
+
+                Assert.That(VesselDestroyWarningState.IsAcknowledged, Is.True);
+                Assert.That(confirmed, Is.SameAs(vessel));
+                Object.DestroyImmediate(hud);
+            }
+            finally
+            {
+                if (had_value)
+                {
+                    PlayerPrefs.SetInt(
+                        VesselDestroyWarningState.PlayerPrefsKey,
+                        previous_value);
+                }
+                else
+                {
+                    PlayerPrefs.DeleteKey(
+                        VesselDestroyWarningState.PlayerPrefsKey);
+                }
+
+                PlayerPrefs.Save();
+            }
         }
 
         [Test]
