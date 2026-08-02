@@ -457,6 +457,15 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 completion.Find("Message").GetComponent<TMP_Text>().text,
                 Is.EqualTo("연구 완료"));
+
+            card.GetComponent<ExportGoalCardView>().PrepareGoalReveal();
+
+            foreach (Transform child in card)
+            {
+                Assert.That(
+                    child.GetComponent<CanvasGroup>().alpha,
+                    Is.Zero);
+            }
             Assert.That(
                 completion.Find("Message").GetComponent<TMP_Text>().color,
                 Is.EqualTo(Color.white));

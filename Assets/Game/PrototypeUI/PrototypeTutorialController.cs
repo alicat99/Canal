@@ -83,6 +83,7 @@ namespace Canel.Game.PrototypeUI
             overlay.Acknowledged += flow.Acknowledge;
             overlay.CameraControlsAcknowledged +=
                 flow.AcknowledgeCameraControlsAfterTimeout;
+            overlay.CelebrationFinished += goal_card.RevealGoal;
             overlay.WarehouseExplanationDismissed +=
                 OnWarehouseExplanationDismissed;
             research_screen.Closed += OnResearchScreenClosed;
@@ -105,6 +106,7 @@ namespace Canel.Game.PrototypeUI
                 overlay.Acknowledged -= flow.Acknowledge;
                 overlay.CameraControlsAcknowledged -=
                     flow.AcknowledgeCameraControlsAfterTimeout;
+                overlay.CelebrationFinished -= goal_card.RevealGoal;
                 overlay.WarehouseExplanationDismissed -=
                     OnWarehouseExplanationDismissed;
             }
@@ -425,6 +427,7 @@ namespace Canel.Game.PrototypeUI
 
         void ShowGoalCelebration(string message)
         {
+            goal_card.PrepareGoalReveal();
             overlay.ShowCelebration(goal_card.RectTransform, message);
         }
 
@@ -434,6 +437,7 @@ namespace Canel.Game.PrototypeUI
                 return;
 
             completed_export_count = world.Exports.CompletedOrderCount;
+            goal_card.PrepareGoalReveal();
             overlay.ShowCelebration(goal_card.RectTransform, "수출 성공");
         }
     }

@@ -14,6 +14,7 @@ namespace Canel.Game.PrototypeUI
     {
         const float RequirementSpacing = 47f;
         const float LayoutDuration = 0.26f;
+        const float GoalRevealDuration = 0.3f;
 
         [SerializeField] TMP_Text order_name;
         [SerializeField] TMP_Text order_index;
@@ -30,6 +31,7 @@ namespace Canel.Game.PrototypeUI
         readonly Dictionary<DefinitionId, RequirementEntry> requirement_entries = new();
         readonly List<RequirementEntry> ordered_entries = new();
         readonly Dictionary<DefinitionId, string> item_names = new();
+        readonly List<CanvasGroup> goal_content_groups = new();
 
         PrototypeWorld world;
         SimulationRunner runner;
@@ -44,6 +46,7 @@ namespace Canel.Game.PrototypeUI
         GameObject control_separator_object;
         Coroutine requirement_transition;
         Coroutine card_transition;
+        Coroutine goal_reveal_transition;
         string displayed_goal_key;
         bool goal_has_deadline = true;
         bool layout_initialized;
@@ -67,6 +70,7 @@ namespace Canel.Game.PrototypeUI
             time_progress_object = time_progress.gameObject;
             remaining_time_object = remaining_time.gameObject;
             control_separator_object = time_group.Find("Control Separator").gameObject;
+            CollectGoalContent();
 
             foreach (var item in world.Items)
                 item_names.Add(item.Id, item.DisplayName);
@@ -121,6 +125,31 @@ namespace Canel.Game.PrototypeUI
             Refresh();
         }
 
+        public void PrepareGoalReveal()
+        {
+            if (goal_content_groups.Count == 0)
+            {
+                card_rect ??= (RectTransform)transform;
+                CollectGoalContent();
+            }
+
+            if (goal_reveal_transition != null)
+            {
+                StopCoroutine(goal_reveal_transition);
+                goal_reveal_transition = null;
+            }
+
+            SetGoalContentAlpha(0f);
+        }
+
+        public void RevealGoal()
+        {
+            if (goal_reveal_transition != null)
+                StopCoroutine(goal_reveal_transition);
+
+            goal_reveal_transition = StartCoroutine(AnimateGoalReveal());
+        }
+
         void RefreshExportGoal()
         {
             var exports = world.Exports;
@@ -146,6 +175,41 @@ namespace Canel.Game.PrototypeUI
             export_button.Button.interactable =
                 exports.CanExportCurrentOrder;
             export_button.SetSelected(exports.CanExportCurrentOrder);
+        }
+
+        void CollectGoalContent()
+        {
+            for (var index = 0; index < card_rect.childCount; index++)
+            {
+                var child = card_rect.GetChild(index).gameObject;
+                var group = child.GetComponent<CanvasGroup>();
+
+                if (group == null)
+                    group = child.AddComponent<CanvasGroup>();
+
+                goal_content_groups.Add(group);
+            }
+        }
+
+        IEnumerator AnimateGoalReveal()
+        {
+            var elapsed = 0f;
+
+            while (elapsed < GoalRevealDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                SetGoalContentAlpha(Ease(elapsed / GoalRevealDuration));
+                yield return null;
+            }
+
+            SetGoalContentAlpha(1f);
+            goal_reveal_transition = null;
+        }
+
+        void SetGoalContentAlpha(float alpha)
+        {
+            foreach (var group in goal_content_groups)
+                group.alpha = alpha;
         }
 
         void RefreshResearchGoal(ResearchDefinition research_goal)

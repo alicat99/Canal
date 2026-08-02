@@ -92,7 +92,8 @@ Play Mode에서 왼쪽 위 목표 카드에는 캠페인 단계에 따라 연구
 닫으면 목표 카드와 같은 Sliced Sprite와 PPU 배율을 사용해 모서리 반지름까지
 일치하는 반투명 `#229D8F` 오버레이가 카드 전체에 나타나고,
 흰색 `연구 완료` 문구가 왼쪽에서 OutExpo로 들어와 머문 뒤 오른쪽으로 InExpo
-퇴장한다. 실제 수출 완료도 같은 연출로 `수출 성공`을 표시한다. 첫 수출 목표가
+퇴장한다. 다음 목표 콘텐츠는 오버레이가 완전히 사라질 때까지 숨겨 두었다가
+그 뒤에 페이드인한다. 실제 수출 완료도 같은 연출로 `수출 성공`을 표시한다. 첫 수출 목표가
 열리면 목표 카드를 다시 강조하고 제한 시간 안에 목표 자원을 모으라는 안내를
 확인할 때까지 표시한다.
 
@@ -483,12 +484,12 @@ application.Execute(
 | `ExportGoalCardLayout.cs` | 품목 수와 펼침 상태에 따른 카드 높이·그룹 위치 계산 |
 | `ExportRequirementOrdering.cs` | 수출 품목을 달성률과 ID로 안정적으로 정렬 |
 | `ExportRequirementRowView.cs` | 아이템별 현재량, 목표량과 진행률 표현 |
-| `ExportGoalCardView.cs` | 연구·수출 목표 전환, 인벤토리 즉시 갱신, 수동 수출, 접힘·펼침, 행 이동 애니메이션과 시간 제어 |
+| `ExportGoalCardView.cs` | 연구·수출 목표 전환, 완료 오버레이 뒤 콘텐츠 페이드인, 인벤토리 즉시 갱신, 수동 수출, 접힘·펼침, 행 이동 애니메이션과 시간 제어 |
 | `PrototypeUiState.cs` | 기본·편집 모드, 편집 탭과 선택 호선·건물 상태 및 이벤트 |
 | `PrototypeTutorialFlow.cs` | 현재 월드·UI 상태와 실제 항구 방문을 바탕으로 순서 독립적인 튜토리얼 단계 결정 |
 | `PrototypeTutorialStep.cs` | 환영·카메라 조작부터 목표 카드, 창고 조건 편집과 첫 수출 안내까지의 튜토리얼 단계 |
 | `PrototypeTutorialController.cs` | 카메라 입력과 튜토리얼 흐름을 HUD 목표·버튼·탭·월드 항구 및 완료 연출에 연결 |
-| `TutorialOverlayView.cs` | 중앙 시작 안내, 대상 추적 안내, 완료 오버레이와 창고 설명 팝업 구성 |
+| `TutorialOverlayView.cs` | 중앙 시작 안내, 대상 추적 안내, 퇴장 완료 이벤트를 제공하는 완료 오버레이와 창고 설명 팝업 구성 |
 | `TutorialFocusGraphic.cs` | 대상 크기와 반지름을 따르는 청록색 둥근 UI 강조선 메시 |
 | `TutorialWarehouseDiagramRenderer.cs` | 실제 맵과 동일한 SDF 수면 렌더러로 중앙 창고 양옆의 직선 수로를 구성하고 실제 선박·석탄 Sprite의 순차 운송 애니메이션을 RenderTexture에 렌더링 |
 | `TutorialWorldHighlightView.cs` | 구리 타일의 둥근 사각 강조, 첫 호선 항구의 흰색 원형 강조와 창고 항구의 청록색 원형 강조 메시 |

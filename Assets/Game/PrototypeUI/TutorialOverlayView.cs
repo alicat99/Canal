@@ -49,6 +49,7 @@ namespace Canel.Game.PrototypeUI
 
         public event Action Acknowledged;
         public event Action CameraControlsAcknowledged;
+        public event Action CelebrationFinished;
         public event Action WarehouseExplanationDismissed;
 
         public static TutorialOverlayView Create(
@@ -450,6 +451,7 @@ namespace Canel.Game.PrototypeUI
             {
                 completion_overlay.gameObject.SetActive(false);
                 completion_target = null;
+                CelebrationFinished?.Invoke();
                 return;
             }
 
