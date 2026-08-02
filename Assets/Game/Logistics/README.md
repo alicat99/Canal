@@ -15,6 +15,8 @@ EditMode에서 `Canel.Game.Logistics.Tests`를 실행한다.
   않는지 검증한다.
 - 항구의 저장 공간 부족으로 하역이 일부만 처리되어도 같은 방문 중 다음
   tick에 추가 하역하지 않는지 검증한다.
+- 선적 규칙이 목록 앞에 있어도 한 항구 방문에서는 모든 하적을 마친 뒤
+  선적하여, 만재 선박이 내린 공간을 같은 방문의 선적에 사용하는지 검증한다.
 - 호선 정의가 갱신되어 객체가 교체되어도 같은 정의 ID의 항구 호출을 계속
   서비스하는지 검증한다.
 - 선박이 새 호선까지 접근 경로를 이동 중인 동안에는 경로가 항구 타일을
@@ -52,6 +54,9 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 공급·선박 화물·목적지 저장 공간이 부족하면 가능한 수량만 옮기며 조건을
 맞출 때까지 기다리지 않는다. 정박은 한 tick만 유지되며, 선박이 항구 타일을
 떠났다가 다시 돌아와야 다음 서비스가 실행된다.
+한 항구에 선적과 하적 규칙이 함께 있으면 규칙의 저장 순서와 무관하게 모든
+하적을 먼저 처리한 뒤 선적한다. 같은 작업 방향 안에서는 규칙의 저장 순서를
+유지한다.
 `PortServiceSystem.PortVisited`는 화물 규칙 처리를 마친 물리적 방문마다 한 번만
 선박과 `RoutePortCall`을 전달한다. 튜토리얼이나 피드백처럼 방문 자체를 관찰하는
 표현 계층은 재고 전송을 다시 구현하지 않고 이 이벤트를 구독한다.
@@ -93,7 +98,7 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 | `WarehouseDefinition.cs` | 창고 용량과 항구 오프셋 정의 |
 | `WarehouseState.cs` | 공유 재고와 다중 항구 상태 생성 |
 | `RoutePortCall.cs` | 호선별 항구와 교체 가능한 화물 규칙 연결 |
-| `PortServiceSystem.cs` | 정박 수명, 방문별 중복 정박 방지, 아이템별·전체 화물 작업과 방문 완료 이벤트 |
+| `PortServiceSystem.cs` | 정박 수명, 방문별 중복 정박 방지, 하적 우선의 아이템별·전체 화물 작업과 방문 완료 이벤트 |
 | `WarehouseDefinitionAsset.cs` | 창고 종류 저작 에셋 |
 | `Tests/CargoTransferTests.cs` | 최대 이동량, 공급·화물·저장 공간 부족 조건 검증 |
 | `Tests/PortWarehouseTests.cs` | 공유 재고, 정박 수명과 방문별 단일 서비스 검증 |

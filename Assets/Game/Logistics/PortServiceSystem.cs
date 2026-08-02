@@ -75,23 +75,41 @@ namespace Canel.Game.Logistics
                     vessel.Route.Id,
                     port_call.Port.DockingTile);
 
-                foreach (var cargo_rule in port_call.CargoRules)
-                {
-                    if (cargo_rule.AppliesToAllItems)
-                    {
-                        ServiceAllItems(
-                            port_call.Port,
-                            vessel,
-                            cargo_rule);
-                        continue;
-                    }
-
-                    ServiceItem(port_call.Port, vessel, cargo_rule);
-                }
+                ServiceRules(
+                    port_call,
+                    vessel,
+                    CargoOperation.Unload);
+                ServiceRules(
+                    port_call,
+                    vessel,
+                    CargoOperation.Load);
 
                 PortVisited?.Invoke(vessel, port_call);
 
                 return;
+            }
+        }
+
+        static void ServiceRules(
+            RoutePortCall port_call,
+            VesselState vessel,
+            CargoOperation operation)
+        {
+            foreach (var cargo_rule in port_call.CargoRules)
+            {
+                if (cargo_rule.Operation != operation)
+                    continue;
+
+                if (cargo_rule.AppliesToAllItems)
+                {
+                    ServiceAllItems(
+                        port_call.Port,
+                        vessel,
+                        cargo_rule);
+                    continue;
+                }
+
+                ServiceItem(port_call.Port, vessel, cargo_rule);
             }
         }
 

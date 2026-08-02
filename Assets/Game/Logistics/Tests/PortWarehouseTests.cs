@@ -223,6 +223,53 @@ namespace Canel.Game.Logistics.Tests
         }
 
         [Test]
+        public void PortService_UnloadsBeforeLoadingRegardlessOfRuleOrder()
+        {
+            var port_tile = new GridPosition(0, 0);
+            var route = new RouteDefinition(
+                "route",
+                "Route",
+                new[] { port_tile, new GridPosition(1, 0) });
+            var vessel = new VesselState(
+                "vessel-1",
+                new VesselDefinition("barge", 1f, 50),
+                route);
+            vessel.Cargo.Add(Copper, 50);
+            var port = new PortState(
+                "port-1",
+                port_tile,
+                new Inventory(100));
+            port.Inventory.Add(Coal, 50);
+            var service = new PortServiceSystem(
+                new[] { vessel },
+                new[]
+                {
+                    new RoutePortCall(
+                        route,
+                        port,
+                        new[]
+                        {
+                            new CargoRule(
+                                Coal,
+                                CargoOperation.Load,
+                                50),
+                            new CargoRule(
+                                Copper,
+                                CargoOperation.Unload,
+                                50)
+                        })
+                },
+                new DockingRegistry());
+
+            service.Tick(1);
+
+            Assert.That(vessel.Cargo.GetQuantity(Copper), Is.Zero);
+            Assert.That(vessel.Cargo.GetQuantity(Coal), Is.EqualTo(50));
+            Assert.That(port.Inventory.GetQuantity(Copper), Is.EqualTo(50));
+            Assert.That(port.Inventory.GetQuantity(Coal), Is.Zero);
+        }
+
+        [Test]
         public void PortService_AllItemsRuleUnloadsEverySupportedCargoType()
         {
             var port_tile = new GridPosition(0, 0);
