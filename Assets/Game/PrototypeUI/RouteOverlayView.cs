@@ -18,7 +18,7 @@ namespace Canel.Game.PrototypeUI
         public const int RouteSortingOrder = 100;
         public const int SelectedRouteSortingOrder = 1000;
         public const int DraftRouteSortingOrder = 1001;
-        public const int PortMarkerSortingOrder = 31000;
+        public const int PortMarkerSortingOrder = 1002;
         public const float PortMarkerAnimationDuration = 0.24f;
         public const float DraftPathAnimationDuration = 0.2f;
 

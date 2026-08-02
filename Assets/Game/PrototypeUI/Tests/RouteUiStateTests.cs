@@ -682,7 +682,7 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.LessThan(RouteOverlayView.PortMarkerSortingOrder));
             Assert.That(
                 RouteOverlayView.PortMarkerSortingOrder,
-                Is.GreaterThan(PrototypeWorldView.VesselGroupSortingOrder));
+                Is.LessThan(PrototypeWorldView.VesselGroupSortingOrder));
             Assert.That(
                 RouteOverlayView.PortMarkerSortingOrder,
                 Is.GreaterThan(PrototypeWorldView.BuildingPortSortingOrder));

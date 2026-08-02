@@ -341,6 +341,14 @@ namespace Canel.Game.PrototypeUI
                 return;
             }
 
+            if (TryGetSelectedPortCall(tile, out var port_call))
+            {
+                inventory_popup.Close();
+                route_port_tooltip.Hide();
+                cargo_rule_modal.Open(port_call);
+                return;
+            }
+
             if (TryInspectWorld(
                     pointer,
                     tile,
@@ -348,13 +356,6 @@ namespace Canel.Game.PrototypeUI
                 return;
 
             inventory_popup.Close();
-
-            if (TryGetSelectedPortCall(tile, out var port_call))
-            {
-                route_port_tooltip.Hide();
-                cargo_rule_modal.Open(port_call);
-                return;
-            }
 
             var route = route_overlay.SelectAt(tile);
 
@@ -381,7 +382,6 @@ namespace Canel.Game.PrototypeUI
 
             if (blocked
                 || !has_tile
-                || HasVesselAtPointer(pointer)
                 || !TryGetSelectedPortCall(tile, out var port_call))
             {
                 route_port_tooltip.Hide();
@@ -395,22 +395,20 @@ namespace Canel.Game.PrototypeUI
                 pointer);
         }
 
-        bool HasVesselAtPointer(Vector2 pointer)
-        {
-            var world_position = world_camera.ScreenToWorldPoint(pointer);
-            world_position.z = 0f;
-            return world_view.TryGetVesselAtWorld(
-                world_position,
-                out _);
-        }
-
         void UpdateWorldInventoryTooltip(
             Vector2 pointer,
             bool pointer_over_ui,
             bool has_tile,
             GridPosition tile)
         {
-            if (IsWorldHoverBlocked(pointer_over_ui) || !has_tile)
+            var selected_port_has_priority =
+                state.Mode == PrototypeUiMode.Edit
+                && has_tile
+                && TryGetSelectedPortCall(tile, out _);
+
+            if (selected_port_has_priority
+                || IsWorldHoverBlocked(pointer_over_ui)
+                || !has_tile)
             {
                 world_inventory_tooltip.Hide();
                 return;
