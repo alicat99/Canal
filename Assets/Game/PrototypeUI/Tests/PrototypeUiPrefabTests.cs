@@ -409,7 +409,28 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.True);
             Assert.That(
                 overlay.transform.Find(
-                    "Warehouse Explanation/Panel/Diagram/창고"),
+                    "Warehouse Explanation/Panel/Diagram/Warehouse"),
+                Is.Not.Null);
+            var catalog = Resources.Load<PrototypeTileVisualCatalog>(
+                PrototypeTileVisualCatalog.ResourcePath);
+            Assert.That(
+                overlay.transform.Find(
+                        "Warehouse Explanation/Panel/Diagram/Warehouse")
+                    .GetComponent<Image>().sprite,
+                Is.SameAs(catalog.GetBuilding("warehouse")));
+            Assert.That(
+                overlay.transform.Find(
+                        "Warehouse Explanation/Panel/Diagram/Coal Transfer")
+                    .GetComponent<Image>().sprite,
+                Is.SameAs(catalog.GetItem("coal")));
+            Assert.That(
+                overlay.transform.Find(
+                        "Warehouse Explanation/Panel/Diagram/Water 1")
+                    .GetComponent<Image>().material.name,
+                Does.Contain("WaterSurfaceMaterial"));
+            Assert.That(
+                overlay.transform.Find("Focus")
+                    .GetComponent<TutorialFocusGraphic>(),
                 Is.Not.Null);
             Assert.That(
                 overlay.transform.Find(

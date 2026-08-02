@@ -41,6 +41,45 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void TutorialFlow_IntroducesExportsAfterSmelterResearch()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var state = new PrototypeUiState();
+            using var tutorial = new PrototypeTutorialFlow(world, state);
+            tutorial.Acknowledge();
+
+            foreach (var item in world.Items)
+                world.PlayerInventory.Add(item.Id, 1000);
+
+            Assert.That(
+                world.Research.Research(
+                    PrototypeCampaignProgression.WarehouseResearchId)
+                    .Succeeded,
+                Is.True);
+            tutorial.Acknowledge();
+            tutorial.NotifyResearchScreenClosed();
+            Assert.That(
+                world.Research.Research(
+                    PrototypeCampaignProgression.SmelterResearchId)
+                    .Succeeded,
+                Is.True);
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.FirstExportIntroduction));
+            string celebration = null;
+            tutorial.GoalCelebrationRequested += message =>
+                celebration = message;
+
+            tutorial.NotifyResearchScreenClosed();
+
+            Assert.That(celebration, Is.EqualTo("연구 완료"));
+            tutorial.Acknowledge();
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.Finished));
+        }
+
+        [Test]
         public void TutorialFlow_FollowsEditModeAndMineSelectionState()
         {
             var world = PrototypeWorldFactory.Create();
