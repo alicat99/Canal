@@ -288,7 +288,7 @@ namespace Canel.Game.PrototypeUI
 
             draft_purpose = DraftPurpose.Create;
             BeginDraftFlow(true);
-            name_modal.Open();
+            name_modal.Open(search_field.text.Trim());
         }
 
         void StartDraft(string route_name)

@@ -1338,6 +1338,33 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void RouteSearch_PrefillsNewRouteNameModal()
+        {
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var route_content = hud.transform.Find("Edit Panel/Route Content");
+            var route_panel = route_content.GetComponent<RoutePanelView>();
+            var search = route_content.Find("Route Search")
+                .GetComponent<TMP_InputField>();
+            var name_modal = hud.transform.Find("Route Name Modal")
+                .GetComponent<RouteNameModalView>();
+            route_panel.Initialize(
+                PrototypeWorldFactory.Create(),
+                new PrototypeUiState());
+
+            search.text = "구리 장거리선";
+            route_content.Find("Add Route")
+                .GetComponent<UiButtonView>().Button.onClick.Invoke();
+
+            Assert.That(name_modal.IsOpen, Is.True);
+            Assert.That(
+                hud.transform.Find("Route Name Modal/Modal Panel/Route Name")
+                    .GetComponent<TMP_InputField>().text,
+                Is.EqualTo("구리 장거리선"));
+
+            Object.DestroyImmediate(hud);
+        }
+
+        [Test]
         public void ExportGoalCardLayout_CollapsesToThreeAndExpandsDownward()
         {
             var collapsed = ExportGoalCardLayout.Calculate(5, false);

@@ -2864,7 +2864,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(18f, 0f),
                 new Vector2(212f, 40f));
             var input_field = input.GetComponent<UiInputFieldView>().InputField;
-            ((TMP_Text)input_field.placeholder).text = "호선 검색";
+            ((TMP_Text)input_field.placeholder).text = "호선 검색 또는 새 이름";
 
             var route_list = CreateUiObject(
                 "Route List",

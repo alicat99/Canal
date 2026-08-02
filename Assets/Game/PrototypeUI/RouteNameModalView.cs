@@ -25,9 +25,9 @@ namespace Canel.Game.PrototypeUI
             visibility.SetVisible(false, true);
         }
 
-        public void Open()
+        public void Open(string initial_name = "")
         {
-            name_field.text = string.Empty;
+            name_field.text = initial_name;
             status.text = string.Empty;
             transform.SetAsLastSibling();
             visibility.SetVisible(true);
