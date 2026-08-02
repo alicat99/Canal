@@ -4,11 +4,15 @@ using Canel.Game.Production;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
 using NUnit.Framework;
+using UnityEditor;
 
 namespace Canel.Game.Commands.Tests
 {
     public sealed class PortCargoPolicyCommandTests
     {
+        const string WarehouseDefinitionPath =
+            "Assets/Game/Commands/Definitions/Buildings/Warehouse.asset";
+
         static readonly DefinitionId Copper = new("copper");
         static readonly DefinitionId Coal = new("coal");
         static readonly DefinitionId RefinedCopper = new("refined_copper");
@@ -139,6 +143,28 @@ namespace Canel.Game.Commands.Tests
             Assert.That(result.Succeeded, Is.False);
             Assert.That(result.Message, Does.Contain("함께 사용할 수 없습니다"));
             Assert.That(call.CargoRules, Is.SameAs(defaults));
+        }
+
+        [Test]
+        public void WarehouseDefinition_DefaultsEveryPortToUnload()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<
+                BuildingPlacementDefinitionAsset>(WarehouseDefinitionPath);
+            Assert.That(asset, Is.Not.Null);
+            var definition = asset.ToDefinition();
+            Assert.That(definition.Ports, Is.Not.Empty);
+
+            foreach (var port in definition.Ports)
+            {
+                Assert.That(port.UsesAllItemsDefaultRule, Is.True);
+
+                foreach (var policy in port.CargoPolicies)
+                {
+                    Assert.That(
+                        policy.DefaultOperation,
+                        Is.EqualTo(CargoOperation.Unload));
+                }
+            }
         }
 
         [Test]
