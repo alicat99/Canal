@@ -110,6 +110,32 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void TutorialFlow_CelebratesWarehouseResearchCloseOnlyOnce()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var state = new PrototypeUiState();
+            using var tutorial = new PrototypeTutorialFlow(world, state);
+            CompleteOpeningTutorial(tutorial);
+
+            foreach (var item in world.Items)
+                world.PlayerInventory.Add(item.Id, 1000);
+
+            Assert.That(
+                world.Research.Research(
+                    PrototypeCampaignProgression.WarehouseResearchId)
+                    .Succeeded,
+                Is.True);
+            tutorial.Acknowledge();
+            var celebration_count = 0;
+            tutorial.GoalCelebrationRequested += _ => celebration_count++;
+
+            tutorial.NotifyResearchScreenClosed();
+            tutorial.NotifyResearchScreenClosed();
+
+            Assert.That(celebration_count, Is.EqualTo(1));
+        }
+
+        [Test]
         public void TutorialFlow_FollowsEditModeAndMineSelectionState()
         {
             var world = PrototypeWorldFactory.Create();

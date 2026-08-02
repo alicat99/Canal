@@ -244,6 +244,9 @@ namespace Canel.Game.PrototypeUI
                 return;
             }
 
+            if (warehouse_research_screen_closed)
+                return;
+
             warehouse_research_screen_closed = true;
             Refresh();
             GoalCelebrationRequested?.Invoke("연구 완료");
