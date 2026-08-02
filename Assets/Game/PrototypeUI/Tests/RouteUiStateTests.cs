@@ -70,6 +70,91 @@ namespace Canel.Game.PrototypeUI.Tests
                 tutorial.Step,
                 Is.EqualTo(PrototypeTutorialStep.BuildCopperMine));
         }
+
+        [Test]
+        public void TutorialFlow_PromptsWarehouseUnloadAfterSecondCoalVisit()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var state = new PrototypeUiState();
+            using var tutorial = new PrototypeTutorialFlow(world, state);
+            tutorial.Acknowledge();
+
+            foreach (var item in world.Items)
+                world.PlayerInventory.Add(item.Id, 1000);
+
+            world.Research.Research(
+                PrototypeCampaignProgression.WarehouseResearchId);
+            tutorial.Acknowledge();
+            tutorial.NotifyResearchScreenClosed();
+
+            var coal = new DefinitionId("coal");
+            var warehouse = AddTutorialBuilding(
+                world,
+                "warehouse-tutorial",
+                "warehouse",
+                new GridPosition(4, 4),
+                coal,
+                true);
+            var mine = AddTutorialBuilding(
+                world,
+                "mine-tutorial",
+                "mine",
+                new GridPosition(8, 4),
+                coal,
+                false);
+            world.Map.SetResource(mine.Origin, coal);
+            var route = new RouteDefinition(
+                "coal-tutorial",
+                "석탄 튜토리얼",
+                new[]
+                {
+                    warehouse.Ports[0].DockingTile,
+                    mine.Ports[0].DockingTile
+                });
+            world.GameState.SetRoute(route);
+            var warehouse_call = new RoutePortCall(
+                route,
+                warehouse.Ports[0],
+                new[]
+                {
+                    CargoRule.AllItems(CargoOperation.Load, 50)
+                });
+            world.GameState.AddPortCall(warehouse_call);
+            world.GameState.AddPortCall(new RoutePortCall(
+                route,
+                mine.Ports[0],
+                new[]
+                {
+                    new CargoRule(coal, CargoOperation.Load, 50)
+                }));
+            Assert.That(
+                world.Application.Execute(new AddVesselCommand(
+                    route.Id.Value,
+                    world.GameState.VesselPurchases[0].Id.Value,
+                    warehouse.Ports[0].DockingTile)).Succeeded,
+                Is.True);
+            var vessel = world.Vessels[0];
+            vessel.Cargo.Add(coal, 5);
+
+            world.PortService.Tick(1);
+            vessel.AssignRoute(route, 1);
+            world.PortService.Tick(2);
+            world.PortService.Tick(3);
+            world.PortService.Tick(4);
+            vessel.AssignRoute(route, 0);
+            world.PortService.Tick(5);
+
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.EditWarehousePort));
+            Assert.That(tutorial.TargetWarehousePort, Is.SameAs(warehouse_call));
+
+            tutorial.NotifyCargoRuleOpened(warehouse_call);
+
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.Finished));
+        }
         [Test]
         public void LeavingEditMode_ClearsSelectedRoute()
         {
@@ -872,6 +957,47 @@ namespace Canel.Game.PrototypeUI.Tests
 
             Object.DestroyImmediate(ghost_object);
             Object.DestroyImmediate(world_root);
+        }
+
+        static PlacedBuilding AddTutorialBuilding(
+            PrototypeWorld world,
+            string instance_id,
+            string definition_id,
+            GridPosition origin,
+            DefinitionId item_id,
+            bool all_items_default)
+        {
+            var policy = new PortCargoPolicy(
+                item_id,
+                all_items_default
+                    ? CargoOperationAvailability.Load
+                        | CargoOperationAvailability.Unload
+                    : CargoOperationAvailability.Load,
+                CargoOperation.Load);
+            var port = new BuildingPortDefinition(
+                new GridPosition(0, 0),
+                BuildingPortDirection.East,
+                false,
+                new[] { policy },
+                false,
+                all_items_default,
+                CargoOperation.Load);
+            var definition = new BuildingPlacementDefinition(
+                definition_id,
+                definition_id,
+                all_items_default
+                    ? BuildingCategory.Logistics
+                    : BuildingCategory.Resource,
+                1,
+                1,
+                SurfaceType.Land,
+                new[] { port });
+            var building = new PlacedBuilding(
+                instance_id,
+                definition,
+                origin);
+            world.GameState.AddBuilding(building);
+            return building;
         }
 
         static RouteDefinition Route(string id, params GridPosition[] tiles)

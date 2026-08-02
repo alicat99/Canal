@@ -40,6 +40,7 @@ namespace Canel.Game.PrototypeUI
         VesselPlacementGhostView vessel_placement_ghost;
         RouteDefinition vessel_placement_route;
         VesselPurchaseDefinition vessel_placement_purchase;
+        PrototypeTutorialController tutorial_controller;
         GridPosition vessel_placement_tile;
         readonly VesselClickPriority vessel_click_priority = new();
         GridPosition route_drag_tile;
@@ -100,6 +101,21 @@ namespace Canel.Game.PrototypeUI
             vessel_purchase_panel.SelectionChanged +=
                 OnVesselPurchaseSelected;
             PrototypeUiFont.ApplyTo(gameObject);
+            tutorial_controller = gameObject.AddComponent<
+                PrototypeTutorialController>();
+            tutorial_controller.Initialize(
+                world,
+                state,
+                world_view,
+                world_camera,
+                export_goal_card,
+                research_button,
+                research_screen,
+                mode_rail,
+                edit_panel,
+                route_panel,
+                build_panel,
+                cargo_rule_modal);
         }
 
         void OnDestroy()

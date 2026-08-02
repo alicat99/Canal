@@ -47,6 +47,7 @@ namespace Canel.Game.PrototypeUI
         string displayed_goal_key;
         bool goal_has_deadline = true;
         bool layout_initialized;
+        string guidance_message;
 
         public bool IsExpanded { get; private set; }
         public RectTransform RectTransform => card_rect != null
@@ -109,6 +110,15 @@ namespace Canel.Game.PrototypeUI
                 RefreshResearchGoal(research_goal);
 
             RefreshPlaybackControls();
+
+            if (!string.IsNullOrEmpty(guidance_message))
+                order_name.text = guidance_message;
+        }
+
+        public void SetGuidanceMessage(string message)
+        {
+            guidance_message = message;
+            Refresh();
         }
 
         void RefreshExportGoal()

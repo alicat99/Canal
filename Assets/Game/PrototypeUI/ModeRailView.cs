@@ -10,6 +10,9 @@ namespace Canel.Game.PrototypeUI
 
         PrototypeUiState state;
 
+        public RectTransform EditButtonRect =>
+            (RectTransform)edit_button.transform;
+
         public void Initialize(PrototypeUiState ui_state)
         {
             state = ui_state;

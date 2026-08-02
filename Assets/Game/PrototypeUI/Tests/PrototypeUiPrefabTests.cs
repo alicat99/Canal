@@ -377,6 +377,50 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void TutorialOverlay_ShowsCompactCalloutAndWarehouseDiagram()
+        {
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var card = hud.transform.Find("Export Goal Card");
+            var research_button = hud.transform.Find("Research Button")
+                .GetComponent<UiButtonView>();
+            var overlay = TutorialOverlayView.Create(
+                hud.transform,
+                card.GetComponent<Image>().sprite,
+                research_button);
+
+            overlay.ShowCallout(
+                "현재 목표를 확인하세요.",
+                (RectTransform)card,
+                new Vector2(360f, 0f),
+                true);
+
+            Assert.That(
+                overlay.transform.Find("Callout/Message")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("현재 목표를 확인하세요."));
+            Assert.That(
+                overlay.transform.Find("Callout/Acknowledge").gameObject.activeSelf,
+                Is.True);
+
+            overlay.ShowWarehouseExplanation();
+
+            Assert.That(
+                overlay.transform.Find("Warehouse Explanation").gameObject.activeSelf,
+                Is.True);
+            Assert.That(
+                overlay.transform.Find(
+                    "Warehouse Explanation/Panel/Diagram/창고"),
+                Is.Not.Null);
+            Assert.That(
+                overlay.transform.Find(
+                    "Warehouse Explanation/Panel/Diagram")
+                    .GetComponentsInChildren<RectTransform>(),
+                Has.Length.GreaterThan(5));
+
+            Object.DestroyImmediate(hud);
+        }
+
+        [Test]
         public void CommonPrefabs_UseSlicedRoundedSprite()
         {
             var rounded_sprite =
@@ -1528,8 +1572,9 @@ namespace Canel.Game.PrototypeUI.Tests
         public void RouteDraftOverlay_HidesUnlimitedLengthButShowsWorldError()
         {
             var world = PrototypeWorldFactory.Create();
-            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 100);
-            world.PlayerInventory.Add(new DefinitionId("coal"), 100);
+
+            foreach (var item in world.Items)
+                world.PlayerInventory.Add(item.Id, 1000);
             Assert.That(
                 world.Research.Research(
                     new DefinitionId("unlock_warehouse")).Succeeded,

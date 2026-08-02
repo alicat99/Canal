@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Canel.Game.Commands;
 using Canel.Game.GridMap;
 using Canel.Game.Prototype;
+using Canel.Game.Simulation;
 using TMPro;
 using UnityEngine;
 
@@ -26,6 +27,17 @@ namespace Canel.Game.PrototypeUI
 
         public BuildingRotation Rotation { get; private set; }
         public bool IsPlacementActive => state.SelectedBuilding != null;
+
+        public RectTransform FindBuildingCard(DefinitionId definition_id)
+        {
+            foreach (var card in cards)
+            {
+                if (card.Definition.Id.Equals(definition_id))
+                    return (RectTransform)card.transform;
+            }
+
+            return null;
+        }
 
         public void Initialize(
             PrototypeWorld prototype_world,

@@ -47,6 +47,8 @@ namespace Canel.Game.PrototypeUI
         public int VisibleChoiceCount => choice_buttons.Count;
         public bool IsVisible => visibility.IsVisible;
 
+        public event Action<RoutePortCall> Opened;
+
         public void Initialize(
             PrototypeWorld prototype_world,
             PrototypeUiState ui_state)
@@ -68,6 +70,7 @@ namespace Canel.Game.PrototypeUI
             RebuildRows();
             transform.SetAsLastSibling();
             visibility.SetVisible(true);
+            Opened?.Invoke(port_call);
         }
 
         void RebuildRows()

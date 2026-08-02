@@ -24,6 +24,7 @@ namespace Canel.Game.PrototypeUI
         bool introduction_acknowledged;
         bool warehouse_explanation_acknowledged;
         bool warehouse_research_screen_closed;
+        bool condition_guidance_completed;
 
         public PrototypeTutorialFlow(
             PrototypeWorld prototype_world,
@@ -72,6 +73,9 @@ namespace Canel.Game.PrototypeUI
                 SetStep(PrototypeTutorialStep.Finished);
                 return;
             }
+
+            if (Step == PrototypeTutorialStep.EditWarehousePort)
+                return;
 
             if (!introduction_acknowledged)
             {
@@ -159,6 +163,7 @@ namespace Canel.Game.PrototypeUI
                 return;
             }
 
+            condition_guidance_completed = true;
             SetStep(PrototypeTutorialStep.Finished);
         }
 
@@ -173,6 +178,12 @@ namespace Canel.Game.PrototypeUI
             if (!warehouse_research_screen_closed)
             {
                 SetStep(PrototypeTutorialStep.WaitingForResearchClose);
+                return;
+            }
+
+            if (condition_guidance_completed)
+            {
+                SetStep(PrototypeTutorialStep.Finished);
                 return;
             }
 

@@ -20,6 +20,11 @@ namespace Canel.Game.PrototypeUI
         bool initialized;
         bool suppressed;
 
+        public RectTransform RoutesTabRect =>
+            (RectTransform)routes_tab.transform;
+        public RectTransform ResourceTabRect =>
+            (RectTransform)resource_tab.transform;
+
         public void Initialize(PrototypeUiState ui_state)
         {
             state = ui_state;
