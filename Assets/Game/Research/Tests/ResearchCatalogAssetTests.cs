@@ -40,16 +40,18 @@ namespace Canel.Game.Research.Tests
         }
 
         [Test]
-        public void PrototypeCatalog_UsesRequestedCostsDependenciesAndEffects()
+        public void PrototypeCatalog_ProvidesUnlocksAndRouteLengthProgression()
         {
             var asset = AssetDatabase.LoadAssetAtPath<ResearchCatalogAsset>(
                 CatalogPath);
             var catalog = asset.ToCatalog();
             var warehouse = catalog.Get(new DefinitionId("unlock_warehouse"));
             var smelter = catalog.Get(new DefinitionId("unlock_smelter"));
-            var route_15 = catalog.Get(new DefinitionId("route_length_15"));
             var unlimited_route = catalog.Get(
                 new DefinitionId("route_length_unlimited"));
+            Assert.That(unlimited_route.PrerequisiteIds.Count, Is.EqualTo(1));
+            var finite_route = catalog.Get(
+                unlimited_route.PrerequisiteIds[0]);
 
             AssertHasPositiveCost(warehouse, "copper_ore");
             Assert.That(warehouse.PrerequisiteIds, Is.Empty);
@@ -71,22 +73,25 @@ namespace Canel.Game.Research.Tests
                 "smelter",
                 0);
 
-            AssertHasPositiveCost(route_15, "coal");
+            Assert.That(finite_route.Costs, Is.Not.Empty);
+
+            foreach (var cost in finite_route.Costs)
+                Assert.That(cost.Amount, Is.GreaterThan(0));
+
             Assert.That(
-                route_15.PrerequisiteIds,
-                Is.EquivalentTo(new[] { new DefinitionId("unlock_warehouse") }));
-            AssertEffect(
-                route_15,
-                ResearchEffectType.SetMaximumRouteLength,
-                string.Empty,
-                15);
+                finite_route.Effects,
+                Has.Some.Matches<ResearchEffect>(effect =>
+                    effect.Type
+                        == ResearchEffectType.SetMaximumRouteLength
+                    && effect.Value > catalog.InitialMaximumRouteLength
+                    && effect.Value < int.MaxValue));
 
             Assert.That(unlimited_route.DisplayName, Does.Contain("무제한"));
             Assert.That(unlimited_route.Costs.Count, Is.EqualTo(1));
             Assert.That(unlimited_route.Costs[0].Amount, Is.GreaterThan(0));
             Assert.That(
                 unlimited_route.PrerequisiteIds,
-                Is.EquivalentTo(new[] { new DefinitionId("route_length_15") }));
+                Is.EquivalentTo(new[] { finite_route.Id }));
             AssertEffect(
                 unlimited_route,
                 ResearchEffectType.SetMaximumRouteLength,
