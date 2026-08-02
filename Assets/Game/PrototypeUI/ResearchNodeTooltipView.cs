@@ -74,6 +74,13 @@ namespace Canel.Game.PrototypeUI
                 Destroy(cost_view.gameObject);
 
             cost_views.Clear();
+            var cost_count = Mathf.Max(1, definition.Costs.Count);
+            costs_root.sizeDelta = new Vector2(
+                costs_root.sizeDelta.x,
+                cost_count * 24f);
+            panel.sizeDelta = new Vector2(
+                panel.sizeDelta.x,
+                168f + cost_count * 24f);
 
             for (var index = 0; index < definition.Costs.Count; index++)
             {

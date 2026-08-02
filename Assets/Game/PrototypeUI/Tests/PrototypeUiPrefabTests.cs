@@ -80,6 +80,13 @@ namespace Canel.Game.PrototypeUI.Tests
                 research_cost.GetComponent<ResearchCostView>(),
                 Is.Not.Null);
             Assert.That(
+                ((RectTransform)research_cost.transform).sizeDelta.x,
+                Is.EqualTo(122f));
+            Assert.That(
+                research_cost.transform.Find("Quantity")
+                    .GetComponent<TMP_Text>().overflowMode,
+                Is.EqualTo(TextOverflowModes.Overflow));
+            Assert.That(
                 research_node.GetComponent<ResearchNodeView>(),
                 Is.Not.Null);
         }
@@ -1192,7 +1199,13 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.Not.Null);
             Assert.That(
                 ((RectTransform)research_button).anchorMin,
-                Is.EqualTo(Vector2.one));
+                Is.EqualTo(new Vector2(0f, 1f)));
+            Assert.That(
+                ((RectTransform)research_button).anchoredPosition,
+                Is.EqualTo(new Vector2(420f, -18f)));
+            Assert.That(
+                ((RectTransform)research_button).sizeDelta,
+                Is.EqualTo(new Vector2(76f, 38f)));
             Assert.That(
                 research_button.GetSiblingIndex(),
                 Is.GreaterThan(edit_panel.GetSiblingIndex()));
@@ -1265,15 +1278,28 @@ namespace Canel.Game.PrototypeUI.Tests
             root.Button.onClick.Invoke();
 
             var visible_after = 0;
+            ResearchNodeView smelter_node = null;
 
             foreach (var node in screen.GetComponentsInChildren<
                          ResearchNodeView>(true))
             {
                 if (node.gameObject.activeSelf)
                     visible_after++;
+
+                if (node.Definition.Id.Value == "unlock_smelter")
+                    smelter_node = node;
             }
 
             Assert.That(visible_after, Is.EqualTo(3));
+            Assert.That(smelter_node, Is.Not.Null);
+            Assert.That(
+                ((RectTransform)smelter_node.transform).sizeDelta.y,
+                Is.EqualTo(150f));
+            var smelter_costs = smelter_node.transform.Find("Costs");
+            Assert.That(smelter_costs.childCount, Is.EqualTo(2));
+            Assert.That(
+                ((RectTransform)smelter_costs.GetChild(1)).anchoredPosition.y,
+                Is.EqualTo(-24f));
             Assert.That(
                 world.Research.Progress.IsCompleted(
                     new DefinitionId("unlock_warehouse")),

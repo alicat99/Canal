@@ -322,7 +322,10 @@ namespace Canel.Game.PrototypeUI.Editor
         static GameObject BuildResearchCostPrefab(GameObject item_icon_prefab)
         {
             var root = CreateUiObject("Research Cost", null);
-            SetRect(root, Vector2.zero, new Vector2(52f, 22f));
+            SetRect(root, Vector2.zero, new Vector2(122f, 22f));
+            var layout = root.AddComponent<LayoutElement>();
+            layout.preferredWidth = 122f;
+            layout.preferredHeight = 22f;
 
             var icon = InstantiatePrefab(item_icon_prefab, root.transform);
             icon.name = "Item Icon";
@@ -335,14 +338,15 @@ namespace Canel.Game.PrototypeUI.Editor
                 "Quantity",
                 root.transform,
                 "0/0",
-                11,
+                12,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Coral);
             AnchorTopLeft(
                 quantity.rectTransform,
                 new Vector2(23f, 0f),
-                new Vector2(29f, 20f));
+                new Vector2(99f, 20f));
+            quantity.overflowMode = TextOverflowModes.Overflow;
 
             var view = root.AddComponent<ResearchCostView>();
             SetReference(
@@ -1822,11 +1826,11 @@ namespace Canel.Game.PrototypeUI.Editor
                 "Research Button",
                 "연구",
                 Vector2.zero,
-                new Vector2(104f, 42f));
-            AnchorTopRight(
+                new Vector2(76f, 38f));
+            AnchorTopLeft(
                 (RectTransform)research_button.transform,
-                new Vector2(-18f, -18f),
-                new Vector2(104f, 42f));
+                new Vector2(420f, -18f),
+                new Vector2(76f, 38f));
             var route_name_modal = BuildRouteNameModal(
                 panel_prefab,
                 button_prefab,
@@ -2158,10 +2162,10 @@ namespace Canel.Game.PrototypeUI.Editor
             AnchorTopLeft(
                 costs_rect,
                 new Vector2(16f, -154f),
-                new Vector2(308f, 22f));
-            var costs_layout = costs.AddComponent<HorizontalLayoutGroup>();
-            costs_layout.spacing = 10f;
-            costs_layout.childAlignment = TextAnchor.MiddleLeft;
+                new Vector2(308f, 46f));
+            var costs_layout = costs.AddComponent<VerticalLayoutGroup>();
+            costs_layout.spacing = 2f;
+            costs_layout.childAlignment = TextAnchor.UpperLeft;
             costs_layout.childControlWidth = false;
             costs_layout.childControlHeight = false;
             costs_layout.childForceExpandWidth = false;

@@ -94,17 +94,23 @@ namespace Canel.Game.PrototypeUI
                 Destroy(cost_view.gameObject);
 
             cost_views.Clear();
+            var cost_count = Mathf.Max(1, definition.Costs.Count);
+            costs_root.sizeDelta = new Vector2(
+                costs_root.sizeDelta.x,
+                cost_count * 24f);
+            var root_rect = (RectTransform)transform;
+            root_rect.sizeDelta = new Vector2(
+                root_rect.sizeDelta.x,
+                102f + cost_count * 24f);
 
             for (var index = 0; index < definition.Costs.Count; index++)
             {
                 var cost_view = Instantiate(cost_prefab, costs_root);
                 var rect = (RectTransform)cost_view.transform;
-                rect.anchorMin = new Vector2(0.5f, 0.5f);
+                rect.anchorMin = new Vector2(0f, 1f);
                 rect.anchorMax = rect.anchorMin;
-                rect.pivot = new Vector2(0.5f, 0.5f);
-                rect.anchoredPosition = new Vector2(
-                    (index - (definition.Costs.Count - 1) * 0.5f) * 54f,
-                    0f);
+                rect.pivot = new Vector2(0f, 1f);
+                rect.anchoredPosition = new Vector2(6f, -index * 24f);
                 cost_view.gameObject.SetActive(true);
                 cost_view.Bind(definition.Costs[index], application.Inventory);
                 cost_views.Add(cost_view);
