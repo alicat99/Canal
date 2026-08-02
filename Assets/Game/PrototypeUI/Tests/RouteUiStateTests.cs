@@ -214,12 +214,24 @@ namespace Canel.Game.PrototypeUI.Tests
 
             var renderer = highlight_object.GetComponent<MeshRenderer>();
             var mesh = highlight_object.GetComponent<MeshFilter>().sharedMesh;
+            var pulse = typeof(TutorialWorldHighlightView).GetMethod(
+                "UpdateRouteGuidePulse",
+                System.Reflection.BindingFlags.Instance
+                    | System.Reflection.BindingFlags.NonPublic);
             Assert.That(highlight_object.activeSelf, Is.True);
             Assert.That(mesh.name, Is.EqualTo("Tutorial Route Port Highlights"));
             Assert.That(mesh.vertexCount, Is.GreaterThan(0));
             Assert.That(renderer.sharedMaterial.color.r, Is.EqualTo(1f));
             Assert.That(renderer.sharedMaterial.color.g, Is.EqualTo(1f));
             Assert.That(renderer.sharedMaterial.color.b, Is.EqualTo(1f));
+
+            pulse.Invoke(highlight, new object[] { Mathf.PI / 10f });
+            var maximum_size = mesh.bounds.size.y;
+            var maximum_alpha = renderer.sharedMaterial.color.a;
+            pulse.Invoke(highlight, new object[] { 3f * Mathf.PI / 10f });
+
+            Assert.That(mesh.bounds.size.y, Is.LessThan(maximum_size));
+            Assert.That(renderer.sharedMaterial.color.a, Is.LessThan(maximum_alpha));
 
             Object.DestroyImmediate(highlight_object);
             Object.DestroyImmediate(world_object);

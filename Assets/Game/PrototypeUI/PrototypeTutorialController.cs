@@ -315,13 +315,12 @@ namespace Canel.Game.PrototypeUI
             if (route_panel.IsCreating)
             {
                 world_highlight.ShowCircles(flow.CopperRouteGuidePorts);
-                var screen_point = RectTransformUtility.WorldToScreenPoint(
-                    null,
-                    route_panel.DraftPanelRect.position);
+                var screen_point = world_camera.WorldToScreenPoint(
+                    FindRouteGuideWorldAnchor());
                 overlay.ShowWorldCallout(
                     "수출항과 광산을 잇는 호선 경로를 그리세요.",
                     screen_point,
-                    new Vector2(0f, 124f),
+                    new Vector2(0f, 96f),
                     false);
                 return;
             }
@@ -352,6 +351,22 @@ namespace Canel.Game.PrototypeUI
                 new Vector2(-360f, 0f),
                 false,
                 9f);
+        }
+
+        Vector3 FindRouteGuideWorldAnchor()
+        {
+            var ports = flow.CopperRouteGuidePorts;
+            var minimum = world_view.GridToWorldPosition(ports[0]);
+            var maximum = minimum;
+
+            for (var index = 1; index < ports.Count; index++)
+            {
+                var position = world_view.GridToWorldPosition(ports[index]);
+                minimum = Vector3.Min(minimum, position);
+                maximum = Vector3.Max(maximum, position);
+            }
+
+            return (minimum + maximum) * 0.5f;
         }
 
         void OnWarehouseExplanationDismissed()
