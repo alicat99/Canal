@@ -96,6 +96,11 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(mine.ProductionVariants.Count, Is.EqualTo(2));
             Assert.That(smelter.ProductionVariants.Count, Is.EqualTo(1));
             Assert.That(warehouse.Ports.Count, Is.EqualTo(4));
+            Assert.That(warehouse.ConstructionCost.Count, Is.EqualTo(1));
+            Assert.That(
+                warehouse.ConstructionCost[0].ItemId.Value,
+                Is.EqualTo("copper_ore"));
+            Assert.That(warehouse.ConstructionCost[0].Amount, Is.EqualTo(10));
 
             var world_mine = FindBuildingDefinition(
                 new List<BuildingPlacementDefinition>(
@@ -754,9 +759,7 @@ namespace Canel.Game.Prototype.Tests
             var view = root.AddComponent<PrototypeWorldView>();
             view.Initialize(world);
             var initial_count = view.BuildingObjectCount;
-            world.PlayerInventory.Add(
-                new DefinitionId("refined_copper"),
-                2);
+            UnlockWarehouse(world);
             var origin = new GridPosition(10, 10);
             world.Map.SetSurface(origin, SurfaceType.Land);
             world.Map.SetSurface(new GridPosition(10, 11), SurfaceType.Water);
@@ -774,7 +777,7 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(result.Succeeded, Is.True, result.Message);
             Assert.That(
                 world.PlayerInventory.GetQuantity(
-                    new DefinitionId("refined_copper")),
+                    new DefinitionId("copper_ore")),
                 Is.Zero);
             Assert.That(view.BuildingObjectCount, Is.EqualTo(initial_count + 1));
             Assert.That(world.GameState.Ports, Has.Count.EqualTo(5));
@@ -793,9 +796,7 @@ namespace Canel.Game.Prototype.Tests
             world.Map.SetSurface(new GridPosition(10, 11), SurfaceType.Land);
             world.Map.SetSurface(new GridPosition(9, 10), SurfaceType.Land);
             world.Map.SetSurface(new GridPosition(10, 9), SurfaceType.Land);
-            world.PlayerInventory.Add(
-                new DefinitionId("refined_copper"),
-                2);
+            UnlockWarehouse(world);
             var result = world.Application.Execute(
                 new BuildBuildingCommand(
                     "warehouse-ports",
@@ -892,6 +893,14 @@ namespace Canel.Game.Prototype.Tests
             {
                 world.PlayerInventory.Add(cost.ItemId, cost.Amount);
             }
+        }
+
+        static void UnlockWarehouse(PrototypeWorld world)
+        {
+            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 50);
+            var result = world.Research.Research(
+                new DefinitionId("unlock_warehouse"));
+            Assert.That(result.Succeeded, Is.True, result.Message);
         }
 
         static BuildingPlacementDefinition FindBuildingDefinition(

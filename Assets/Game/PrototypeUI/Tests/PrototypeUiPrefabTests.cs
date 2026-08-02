@@ -1218,7 +1218,7 @@ namespace Canel.Game.PrototypeUI.Tests
         public void ResearchScreen_PausesAndRevealsDirectSuccessors()
         {
             var world = PrototypeWorldFactory.Create();
-            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 20);
+            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 50);
             var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
             var runner_object = new GameObject("Research Runner");
             var runner = runner_object.AddComponent<SimulationRunner>();
@@ -1245,7 +1245,7 @@ namespace Canel.Game.PrototypeUI.Tests
                 if (node.gameObject.activeSelf)
                     visible_before++;
 
-                if (node.Definition.Id.Value == "basic_logistics")
+                if (node.Definition.Id.Value == "unlock_warehouse")
                     root = node;
             }
 
@@ -1276,7 +1276,7 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(visible_after, Is.EqualTo(3));
             Assert.That(
                 world.Research.Progress.IsCompleted(
-                    new DefinitionId("basic_logistics")),
+                    new DefinitionId("unlock_warehouse")),
                 Is.True);
             Assert.That(root.transform.Find("Costs").gameObject.activeSelf, Is.False);
             var connections = screen.GetComponentInChildren<
@@ -1285,18 +1285,22 @@ namespace Canel.Game.PrototypeUI.Tests
             var root_position = new Vector2(
                 root.Definition.Position.X,
                 root.Definition.Position.Y);
-            var ore = world.Research.Catalog.Get(
-                new DefinitionId("ore_handling"));
-            var coal = world.Research.Catalog.Get(
-                new DefinitionId("coal_handling"));
+            var smelter = world.Research.Catalog.Get(
+                new DefinitionId("unlock_smelter"));
+            var route_length = world.Research.Catalog.Get(
+                new DefinitionId("route_length_15"));
             Assert.That(connections.Segments[0].Start, Is.EqualTo(root_position));
             Assert.That(
                 connections.Segments[0].End,
-                Is.EqualTo(new Vector2(ore.Position.X, ore.Position.Y)));
+                Is.EqualTo(new Vector2(
+                    smelter.Position.X,
+                    smelter.Position.Y)));
             Assert.That(connections.Segments[1].Start, Is.EqualTo(root_position));
             Assert.That(
                 connections.Segments[1].End,
-                Is.EqualTo(new Vector2(coal.Position.X, coal.Position.Y)));
+                Is.EqualTo(new Vector2(
+                    route_length.Position.X,
+                    route_length.Position.Y)));
 
             Assert.That(ResearchConnectionGraphic.LineWidth, Is.EqualTo(6f));
 

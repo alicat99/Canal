@@ -13,80 +13,69 @@ MonoBehaviour:
   m_Name: PrototypeResearchCatalog
   m_EditorClassIdentifier: Canel.Game.Research::Canel.Game.Research.ResearchCatalogAsset
   nodes:
-  - id: basic_logistics
-    display_name: "\uAE30\uCD08 \uBB3C\uB958"
-    description: "\uAE30\uBCF8\uC801\uC778 \uD654\uBB3C \uC6B4\uC1A1 \uCCB4\uACC4\uB97C
-      \uC5F0\uAD6C\uD569\uB2C8\uB2E4."
+  - id: unlock_warehouse
+    display_name: "\uCC3D\uACE0"
+    description: "\uC5EC\uB7EC \uC885\uB958\uC758 \uD654\uBB3C\uC744 \uBCF4\uAD00\uD558\uACE0
+      \uD658\uC801\uD560 \uC218 \uC788\uB294 \uCC3D\uACE0\uB97C \uD574\uAE08\uD569\uB2C8\uB2E4."
     icon: {fileID: 21300000, guid: 67bd58773b44cea429163cce78bd3033, type: 3}
-    position: {x: 0, y: -360}
+    position: {x: 0, y: -300}
     costs:
     - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
-      amount: 2
+      amount: 50
     prerequisite_ids: []
-  - id: ore_handling
-    display_name: "\uAD11\uC11D \uCDE8\uAE09"
-    description: "\uAD6C\uB9AC \uC6D0\uC11D \uC6B4\uC1A1\uACFC \uBCF4\uAD00 \uAE30\uC220\uC744
-      \uAC1C\uC120\uD569\uB2C8\uB2E4."
+    unlock_building_ids:
+    - warehouse
+    unlock_vessel_ids: []
+    maximum_route_length: 0
+  - id: unlock_smelter
+    display_name: "\uC81C\uB828\uC18C"
+    description: "\uAD6C\uB9AC \uC6D0\uC11D\uACFC \uC11D\uD0C4\uC73C\uB85C \uC81C\uB828
+      \uAD6C\uB9AC\uB97C \uC0DD\uC0B0\uD558\uB294 \uC81C\uB828\uC18C\uB97C \uD574\uAE08\uD569\uB2C8\uB2E4."
     icon: {fileID: 21300000, guid: 67bd58773b44cea429163cce78bd3033, type: 3}
-    position: {x: -270, y: -100}
+    position: {x: -240, y: 0}
     costs:
     - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
-      amount: 4
+      amount: 50
+    - item: {fileID: 11400000, guid: 55c0934dc3eda834889fa83870b12d3a, type: 2}
+      amount: 50
     prerequisite_ids:
-    - basic_logistics
-  - id: coal_handling
-    display_name: "\uC11D\uD0C4 \uCDE8\uAE09"
-    description: "\uC11D\uD0C4 \uC6B4\uC1A1\uACFC \uBCF4\uAD00 \uAE30\uC220\uC744
-      \uAC1C\uC120\uD569\uB2C8\uB2E4."
+    - unlock_warehouse
+    unlock_building_ids:
+    - smelter
+    unlock_vessel_ids: []
+    maximum_route_length: 0
+  - id: route_length_15
+    display_name: "\uD638\uC120 \uAE38\uC774 15\uCE78"
+    description: "\uD638\uC120\uC758 \uCD5C\uB300 \uC655\uBCF5 \uAE38\uC774\uB97C
+      15\uCE78\uC73C\uB85C \uB298\uB9BD\uB2C8\uB2E4."
     icon: {fileID: 21300000, guid: 275ca57fab6697a4781c9777d8d29ce4, type: 3}
-    position: {x: 270, y: -100}
+    position: {x: 240, y: 0}
     costs:
     - item: {fileID: 11400000, guid: 55c0934dc3eda834889fa83870b12d3a, type: 2}
-      amount: 4
+      amount: 50
     prerequisite_ids:
-    - basic_logistics
-  - id: copper_smelting
-    display_name: "\uAD6C\uB9AC \uC81C\uB828"
-    description: "\uAD6C\uB9AC \uC6D0\uC11D\uACFC \uC11D\uD0C4\uC744 \uC81C\uB828\uD558\uB294
-      \uAE30\uC220\uC744 \uC5F0\uAD6C\uD569\uB2C8\uB2E4."
+    - unlock_warehouse
+    unlock_building_ids: []
+    unlock_vessel_ids: []
+    maximum_route_length: 15
+  - id: route_length_31
+    display_name: "\uD638\uC120 \uAE38\uC774 31\uCE78"
+    description: "\uD638\uC120\uC758 \uCD5C\uB300 \uC655\uBCF5 \uAE38\uC774\uB97C
+      31\uCE78\uC73C\uB85C \uB298\uB9BD\uB2C8\uB2E4."
     icon: {fileID: 21300000, guid: 9e10f42b87e135145b37b53597c9bb15, type: 3}
-    position: {x: 0, y: 170}
+    position: {x: 240, y: 300}
     costs:
     - item: {fileID: 11400000, guid: a840d51d869e7f24db5eb0b11633b65f, type: 2}
-      amount: 3
+      amount: 50
     prerequisite_ids:
-    - ore_handling
-    - coal_handling
-  - id: warehouse_operations
-    display_name: "\uCC3D\uACE0 \uC6B4\uC601"
-    description: "\uC5EC\uB7EC \uD654\uBB3C\uC744 \uD55C \uAC70\uC810\uC5D0\uC11C
-      \uB2E4\uB8E8\uB294 \uC6B4\uC601 \uBC29\uC2DD\uC744 \uC5F0\uAD6C\uD569\uB2C8\uB2E4."
-    icon: {fileID: 21300000, guid: 67bd58773b44cea429163cce78bd3033, type: 3}
-    position: {x: -380, y: 190}
-    costs:
-    - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
-      amount: 6
-    prerequisite_ids:
-    - ore_handling
-  - id: vessel_capacity
-    display_name: "\uB300\uD615 \uD654\uBB3C\uCE78"
-    description: "\uC120\uBC15 \uD55C \uCC99\uC774 \uB354 \uB9CE\uC740 \uD654\uBB3C\uC744
-      \uC6B4\uBC18\uD560 \uC218 \uC788\uAC8C \uD569\uB2C8\uB2E4."
-    icon: {fileID: 21300000, guid: 9e10f42b87e135145b37b53597c9bb15, type: 3}
-    position: {x: -80, y: 440}
-    costs:
-    - item: {fileID: 11400000, guid: a840d51d869e7f24db5eb0b11633b65f, type: 2}
-      amount: 6
-    prerequisite_ids:
-    - copper_smelting
-  - id: traffic_control
-    display_name: "\uAD50\uD1B5 \uAD00\uC81C"
-    description: "\uBCF5\uC7A1\uD55C \uC218\uB85C\uC758 \uC120\uBC15 \uD750\uB984\uC744
-      \uAD00\uB9AC\uD558\uB294 \uAE30\uC220\uC744 \uC5F0\uAD6C\uD569\uB2C8\uB2E4."
-    icon: {fileID: 21300000, guid: 9e10f42b87e135145b37b53597c9bb15, type: 3}
-    position: {x: 300, y: 450}
-    costs:
-    - item: {fileID: 11400000, guid: a840d51d869e7f24db5eb0b11633b65f, type: 2}
-      amount: 8
-    prerequisite_ids:
-    - copper_smelting
+    - route_length_15
+    unlock_building_ids: []
+    unlock_vessel_ids: []
+    maximum_route_length: 31
+  restrict_building_unlocks: 1
+  initially_unlocked_building_ids:
+  - mine
+  restrict_vessel_unlocks: 1
+  initially_unlocked_vessel_ids:
+  - general_vessel
+  initial_maximum_route_length: 9

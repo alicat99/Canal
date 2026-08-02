@@ -72,6 +72,8 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 프로토타입 건물 에셋은 `Definitions/Buildings`에 있고
 `Resources/PrototypeBuildingCatalog`가 표시·등록 순서를 소유한다. 건설 비용의
 `Item`은 문자열이 아니라 `ItemDefinitionAsset` 참조로 선택한다.
+현재 창고는 `Warehouse.asset`에서 구리 원석 10개로 설정되어 있으며, 이 값을
+바꾸면 건설 UI 표시·실제 차감·파괴 환불이 함께 변경된다.
 `Inventory Capacity Mode`가 `Per Item`이면 `Inventory Capacity`가 각 품목에
 동일하게 적용되고, `Total`이면 모든 품목이 하나의 총량을 공유한다. 채굴장과
 제련소는 `Per Item`, 창고는 `Total`을 사용한다. 생산 변형 에셋은 레시피만

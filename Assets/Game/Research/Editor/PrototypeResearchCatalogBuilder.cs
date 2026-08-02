@@ -23,71 +23,57 @@ namespace Canel.Game.Research.Editor
             }
 
             var serialized = new SerializedObject(catalog);
+            ConfigureInitialProgression(serialized);
             var nodes = serialized.FindProperty("nodes");
-            nodes.arraySize = 7;
+            nodes.arraySize = 4;
             ConfigureNode(
                 nodes.GetArrayElementAtIndex(0),
-                "basic_logistics",
-                "기초 물류",
-                "기본적인 화물 운송 체계를 연구합니다.",
-                new Vector2(0f, -360f),
+                "unlock_warehouse",
+                "창고",
+                "여러 종류의 화물을 보관하고 환적할 수 있는 창고를 해금합니다.",
+                new Vector2(0f, -300f),
                 "CopperOre",
-                2);
+                new[] { "CopperOre" },
+                new[] { 50 },
+                System.Array.Empty<string>(),
+                new[] { "warehouse" },
+                0);
             ConfigureNode(
                 nodes.GetArrayElementAtIndex(1),
-                "ore_handling",
-                "광석 취급",
-                "구리 원석 운송과 보관 기술을 개선합니다.",
-                new Vector2(-270f, -100f),
+                "unlock_smelter",
+                "제련소",
+                "구리 원석과 석탄으로 제련 구리를 생산하는 제련소를 해금합니다.",
+                new Vector2(-240f, 0f),
                 "CopperOre",
-                4,
-                "basic_logistics");
+                new[] { "CopperOre", "Coal" },
+                new[] { 50, 50 },
+                new[] { "unlock_warehouse" },
+                new[] { "smelter" },
+                0);
             ConfigureNode(
                 nodes.GetArrayElementAtIndex(2),
-                "coal_handling",
-                "석탄 취급",
-                "석탄 운송과 보관 기술을 개선합니다.",
-                new Vector2(270f, -100f),
+                "route_length_15",
+                "호선 길이 15칸",
+                "호선의 최대 왕복 길이를 15칸으로 늘립니다.",
+                new Vector2(240f, 0f),
                 "Coal",
-                4,
-                "basic_logistics");
+                new[] { "Coal" },
+                new[] { 50 },
+                new[] { "unlock_warehouse" },
+                System.Array.Empty<string>(),
+                15);
             ConfigureNode(
                 nodes.GetArrayElementAtIndex(3),
-                "copper_smelting",
-                "구리 제련",
-                "구리 원석과 석탄을 제련하는 기술을 연구합니다.",
-                new Vector2(0f, 170f),
+                "route_length_31",
+                "호선 길이 31칸",
+                "호선의 최대 왕복 길이를 31칸으로 늘립니다.",
+                new Vector2(240f, 300f),
                 "RefinedCopper",
-                3,
-                "ore_handling",
-                "coal_handling");
-            ConfigureNode(
-                nodes.GetArrayElementAtIndex(4),
-                "warehouse_operations",
-                "창고 운영",
-                "여러 화물을 한 거점에서 다루는 운영 방식을 연구합니다.",
-                new Vector2(-380f, 190f),
-                "CopperOre",
-                6,
-                "ore_handling");
-            ConfigureNode(
-                nodes.GetArrayElementAtIndex(5),
-                "vessel_capacity",
-                "대형 화물칸",
-                "선박 한 척이 더 많은 화물을 운반할 수 있게 합니다.",
-                new Vector2(-80f, 440f),
-                "RefinedCopper",
-                6,
-                "copper_smelting");
-            ConfigureNode(
-                nodes.GetArrayElementAtIndex(6),
-                "traffic_control",
-                "교통 관제",
-                "복잡한 수로의 선박 흐름을 관리하는 기술을 연구합니다.",
-                new Vector2(300f, 450f),
-                "RefinedCopper",
-                8,
-                "copper_smelting");
+                new[] { "RefinedCopper" },
+                new[] { 50 },
+                new[] { "route_length_15" },
+                System.Array.Empty<string>(),
+                31);
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
@@ -100,9 +86,12 @@ namespace Canel.Game.Research.Editor
             string display_name,
             string description,
             Vector2 position,
-            string item_name,
-            int amount,
-            params string[] prerequisites)
+            string icon_item_name,
+            string[] cost_item_names,
+            int[] cost_amounts,
+            string[] prerequisites,
+            string[] unlocked_building_ids,
+            int maximum_route_length)
         {
             node.FindPropertyRelative("id").stringValue = id;
             node.FindPropertyRelative("display_name").stringValue = display_name;
@@ -111,14 +100,21 @@ namespace Canel.Game.Research.Editor
             node.FindPropertyRelative("icon").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<Sprite>(
                     "Assets/Game/Prototype/TileVisuals/Resources/PrototypeTileVisuals/"
-                    + $"Item{item_name}.png");
+                    + $"Item{icon_item_name}.png");
             var costs = node.FindPropertyRelative("costs");
-            costs.arraySize = 1;
-            var cost = costs.GetArrayElementAtIndex(0);
-            cost.FindPropertyRelative("item").objectReferenceValue =
-                AssetDatabase.LoadAssetAtPath<ItemDefinitionAsset>(
-                    $"Assets/Game/Production/Definitions/Items/{item_name}.asset");
-            cost.FindPropertyRelative("amount").intValue = amount;
+            costs.arraySize = cost_item_names.Length;
+
+            for (var index = 0; index < cost_item_names.Length; index++)
+            {
+                var cost = costs.GetArrayElementAtIndex(index);
+                cost.FindPropertyRelative("item").objectReferenceValue =
+                    AssetDatabase.LoadAssetAtPath<ItemDefinitionAsset>(
+                        "Assets/Game/Production/Definitions/Items/"
+                        + $"{cost_item_names[index]}.asset");
+                cost.FindPropertyRelative("amount").intValue =
+                    cost_amounts[index];
+            }
+
             var prerequisite_ids = node.FindPropertyRelative("prerequisite_ids");
             prerequisite_ids.arraySize = prerequisites.Length;
 
@@ -127,6 +123,36 @@ namespace Canel.Game.Research.Editor
                 prerequisite_ids.GetArrayElementAtIndex(index).stringValue =
                     prerequisites[index];
             }
+
+            SetStringArray(
+                node.FindPropertyRelative("unlock_building_ids"),
+                unlocked_building_ids);
+            node.FindPropertyRelative("unlock_vessel_ids").arraySize = 0;
+            node.FindPropertyRelative("maximum_route_length").intValue =
+                maximum_route_length;
+        }
+
+        static void ConfigureInitialProgression(SerializedObject catalog)
+        {
+            catalog.FindProperty("restrict_building_unlocks").boolValue = true;
+            SetStringArray(
+                catalog.FindProperty("initially_unlocked_building_ids"),
+                new[] { "mine" });
+            catalog.FindProperty("restrict_vessel_unlocks").boolValue = true;
+            SetStringArray(
+                catalog.FindProperty("initially_unlocked_vessel_ids"),
+                new[] { "general_vessel" });
+            catalog.FindProperty("initial_maximum_route_length").intValue = 9;
+        }
+
+        static void SetStringArray(
+            SerializedProperty property,
+            string[] values)
+        {
+            property.arraySize = values.Length;
+
+            for (var index = 0; index < values.Length; index++)
+                property.GetArrayElementAtIndex(index).stringValue = values[index];
         }
 
         static void EnsureResourcesFolder()

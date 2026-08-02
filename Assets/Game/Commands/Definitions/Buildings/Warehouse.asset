@@ -86,8 +86,8 @@ MonoBehaviour:
       available_operations: 3
       default_operation: 1
   construction_cost:
-  - item: {fileID: 11400000, guid: a840d51d869e7f24db5eb0b11633b65f, type: 2}
-    amount: 2
+  - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
+    amount: 10
   inventory_capacity: 200
   inventory_capacity_mode: 1
   production_variants: []
