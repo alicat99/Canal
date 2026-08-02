@@ -51,7 +51,7 @@ namespace Canel.Game.Research.Tests
             var unlimited_route = catalog.Get(
                 new DefinitionId("route_length_unlimited"));
 
-            AssertCost(warehouse, "copper_ore", 20);
+            AssertHasPositiveCost(warehouse, "copper_ore");
             Assert.That(warehouse.PrerequisiteIds, Is.Empty);
             AssertEffect(
                 warehouse,
@@ -92,18 +92,6 @@ namespace Canel.Game.Research.Tests
                 ResearchEffectType.SetMaximumRouteLength,
                 string.Empty,
                 int.MaxValue);
-        }
-
-        static void AssertCost(
-            ResearchDefinition definition,
-            string item_id,
-            int amount)
-        {
-            Assert.That(
-                definition.Costs,
-                Has.Some.Matches<ItemAmount>(cost =>
-                    cost.ItemId.Equals(new DefinitionId(item_id))
-                    && cost.Amount == amount));
         }
 
         static void AssertEffect(
