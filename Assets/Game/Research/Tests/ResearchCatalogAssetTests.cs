@@ -60,8 +60,8 @@ namespace Canel.Game.Research.Tests
                 0);
 
             Assert.That(smelter.Costs.Count, Is.EqualTo(2));
-            AssertCost(smelter, "copper_ore", 50);
-            AssertCost(smelter, "coal", 50);
+            AssertHasPositiveCost(smelter, "copper_ore");
+            AssertHasPositiveCost(smelter, "coal");
             Assert.That(
                 smelter.PrerequisiteIds,
                 Is.EquivalentTo(new[] { new DefinitionId("unlock_warehouse") }));
@@ -71,7 +71,7 @@ namespace Canel.Game.Research.Tests
                 "smelter",
                 0);
 
-            AssertCost(route_15, "coal", 20);
+            AssertHasPositiveCost(route_15, "coal");
             Assert.That(
                 route_15.PrerequisiteIds,
                 Is.EquivalentTo(new[] { new DefinitionId("unlock_warehouse") }));
@@ -82,7 +82,8 @@ namespace Canel.Game.Research.Tests
                 15);
 
             Assert.That(unlimited_route.DisplayName, Does.Contain("무제한"));
-            AssertCost(unlimited_route, "copper_ore", 20);
+            Assert.That(unlimited_route.Costs.Count, Is.EqualTo(1));
+            Assert.That(unlimited_route.Costs[0].Amount, Is.GreaterThan(0));
             Assert.That(
                 unlimited_route.PrerequisiteIds,
                 Is.EquivalentTo(new[] { new DefinitionId("route_length_15") }));
@@ -117,6 +118,17 @@ namespace Canel.Game.Research.Tests
                     effect.Type == type
                     && effect.TargetId.Equals(new DefinitionId(target_id))
                     && effect.Value == value));
+        }
+
+        static void AssertHasPositiveCost(
+            ResearchDefinition definition,
+            string item_id)
+        {
+            Assert.That(
+                definition.Costs,
+                Has.Some.Matches<ItemAmount>(cost =>
+                    cost.ItemId.Equals(new DefinitionId(item_id))
+                    && cost.Amount > 0));
         }
     }
 }

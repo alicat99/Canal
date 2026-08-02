@@ -813,6 +813,13 @@ namespace Canel.Game.Prototype.Tests
             world.Map.SetSurface(new GridPosition(11, 10), SurfaceType.Water);
             world.Map.SetSurface(new GridPosition(10, 9), SurfaceType.Water);
             world.Map.SetSurface(new GridPosition(9, 10), SurfaceType.Water);
+            var copper = new DefinitionId("copper_ore");
+            var inventory_before_build =
+                world.PlayerInventory.GetQuantity(copper);
+            var warehouse = FindBuildingDefinition(
+                new List<BuildingPlacementDefinition>(
+                    world.GameState.BuildingDefinitions),
+                "warehouse");
 
             var result = world.Application.Execute(
                 new BuildBuildingCommand(
@@ -823,9 +830,10 @@ namespace Canel.Game.Prototype.Tests
 
             Assert.That(result.Succeeded, Is.True, result.Message);
             Assert.That(
-                world.PlayerInventory.GetQuantity(
-                    new DefinitionId("copper_ore")),
-                Is.Zero);
+                world.PlayerInventory.GetQuantity(copper),
+                Is.EqualTo(
+                    inventory_before_build
+                    - warehouse.ConstructionCost[0].Amount));
             Assert.That(view.BuildingObjectCount, Is.EqualTo(initial_count + 1));
             Assert.That(world.GameState.Ports, Has.Count.EqualTo(5));
             Assert.That(world.PortCalls, Is.Empty);
