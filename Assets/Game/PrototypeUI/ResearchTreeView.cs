@@ -8,12 +8,11 @@ namespace Canel.Game.PrototypeUI
 {
     public sealed class ResearchTreeView : MonoBehaviour
     {
-        public const float NodeHeight = 126f;
-
         [SerializeField] RectTransform content;
         [SerializeField] ResearchConnectionGraphic connections;
         [SerializeField] ResearchNodeView node_prefab;
         [SerializeField] ResearchTreePanZoom pan_zoom;
+        [SerializeField] ResearchNodeTooltipView tooltip;
 
         readonly Dictionary<DefinitionId, ResearchNodeView> nodes = new();
         readonly List<ResearchConnectionSegment> connection_segments = new();
@@ -31,6 +30,7 @@ namespace Canel.Game.PrototypeUI
         {
             application = source;
             asset = catalog_asset;
+            tooltip.Initialize();
             application.Progress.Changed += OnProgressChanged;
             application.Inventory.Changed += OnInventoryChanged;
             BuildNodes();
@@ -90,6 +90,8 @@ namespace Canel.Game.PrototypeUI
                     asset.GetIcon(definition.Id),
                     application,
                     ResearchNodeClicked);
+                node.HoverEntered += ShowTooltip;
+                node.HoverExited += tooltip.Hide;
                 nodes.Add(definition.Id, node);
 
                 if (first)
@@ -138,10 +140,10 @@ namespace Canel.Game.PrototypeUI
                     connection_segments.Add(new ResearchConnectionSegment(
                         new Vector2(
                             prerequisite.Position.X,
-                            prerequisite.Position.Y + NodeHeight * 0.5f),
+                            prerequisite.Position.Y),
                         new Vector2(
                             definition.Position.X,
-                            definition.Position.Y - NodeHeight * 0.5f),
+                            definition.Position.Y),
                         completed
                             ? new Color(
                                 PrototypeUiPalette.Teal.r,
@@ -171,11 +173,30 @@ namespace Canel.Game.PrototypeUI
         void OnProgressChanged()
         {
             Refresh(true);
+            tooltip.Refresh();
         }
 
         void OnInventoryChanged()
         {
             Refresh(false);
+            tooltip.Refresh();
+        }
+
+        public void HideTooltip()
+        {
+            tooltip.Hide();
+        }
+
+        void ShowTooltip(
+            ResearchDefinition definition,
+            Vector2 screen_position,
+            Camera event_camera)
+        {
+            tooltip.Show(
+                definition,
+                application,
+                screen_position,
+                event_camera);
         }
     }
 }

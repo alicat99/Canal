@@ -52,6 +52,7 @@ namespace Canel.Game.PrototypeUI
             if (!IsVisible)
                 return;
 
+            tree.HideTooltip();
             visibility.SetVisible(false);
 
             if (!was_paused)

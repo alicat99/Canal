@@ -6,7 +6,11 @@
 화면이 열린 동안 시뮬레이션은 일시정지되고, `ESC` 또는 `닫기`로 닫으면 기존
 정지 상태가 복원되어야 한다. 처음에는 루트 연구만 보이고, 비용을 보유한 상태로
 아이콘을 클릭하면 완료 색으로 바뀌며 직접 후속 연구가 확대 애니메이션과 함께
-공개되어야 한다. 휠로 확대·축소하고 트리 빈 공간을 드래그해 패닝한다.
+공개되어야 한다. 연결선은 각 노드의 중앙 좌표를 잇는 두께 `6`의 직선이며,
+노드 카드에 가려지는 부분을 포함해 중앙에서 중앙까지 이어져야 한다. 노드에
+마우스를 올리면 이름, 상태, 설명과 자원별 `보유 / 필요`를 담은 세부 툴팁이
+포인터 옆에 나타나고, 포인터가 벗어나거나 연구 화면을 닫으면 사라져야 한다.
+휠로 확대·축소하고 트리 빈 공간을 드래그해 패닝한다.
 
 `Assets/Game/Prototype/Prototype.unity`를 열고
 `Canel > Prototype UI > Rebuild Prefabs and Scene`을 실행한다. Scene에 다음
@@ -355,8 +359,9 @@ application.Execute(
 | `VesselPurchasePanelView.cs` | 데이터 기반 대분류 탭, 선박 카드·상세 카드 선택 흐름 |
 | `UiAnimatedVisibility.cs` | 패널의 페이드·슬라이드·스케일 전환 |
 | `ResearchCostView.cs` | 연구 비용 아이콘과 현재 보유량·필요량 표시 |
-| `ResearchConnectionGraphic.cs` | 연구 노드 사이의 곡선 연결선 렌더링 |
-| `ResearchNodeView.cs` | 연구 상태별 노드 표현, 비용 표시와 공개 애니메이션 |
+| `ResearchConnectionGraphic.cs` | 연구 노드 중앙 사이의 굵은 직선 연결선 렌더링 |
+| `ResearchNodeView.cs` | 연구 상태별 노드 표현, 비용 표시, 공개 애니메이션과 호버 이벤트 |
+| `ResearchNodeTooltipView.cs` | 호버 연구의 설명·상태·실시간 보유량과 비용 툴팁 표시 |
 | `ResearchTreePanZoom.cs` | 연구 그래프의 드래그 패닝·휠 줌과 전체 프레이밍 |
 | `ResearchTreeView.cs` | 공개 노드·연결선 구성과 연구 요청 연결 |
 | `ResearchScreenView.cs` | 전체 화면 연구 UI와 기존 일시정지 상태 복원 |

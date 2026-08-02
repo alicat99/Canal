@@ -4,11 +4,14 @@ using System.Collections.Generic;
 using Canel.Game.Research;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Canel.Game.PrototypeUI
 {
-    public sealed class ResearchNodeView : MonoBehaviour
+    public sealed class ResearchNodeView : MonoBehaviour,
+        IPointerEnterHandler,
+        IPointerExitHandler
     {
         [SerializeField] Button button;
         [SerializeField] Image background;
@@ -30,6 +33,9 @@ namespace Canel.Game.PrototypeUI
 
         public ResearchDefinition Definition => definition;
         public Button Button => button;
+
+        public event Action<ResearchDefinition, Vector2, Camera> HoverEntered;
+        public event Action HoverExited;
 
         public void Bind(
             ResearchDefinition value,
@@ -165,6 +171,19 @@ namespace Canel.Game.PrototypeUI
         void OnClicked()
         {
             clicked?.Invoke(definition);
+        }
+
+        public void OnPointerEnter(PointerEventData event_data)
+        {
+            HoverEntered?.Invoke(
+                definition,
+                event_data.position,
+                event_data.enterEventCamera);
+        }
+
+        public void OnPointerExit(PointerEventData event_data)
+        {
+            HoverExited?.Invoke();
         }
     }
 }

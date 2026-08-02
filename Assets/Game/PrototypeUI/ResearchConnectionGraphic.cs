@@ -23,10 +23,11 @@ namespace Canel.Game.PrototypeUI
 
     public sealed class ResearchConnectionGraphic : MaskableGraphic
     {
-        const int CurveSteps = 16;
-        const float LineWidth = 3f;
+        public const float LineWidth = 6f;
 
         readonly List<ResearchConnectionSegment> segments = new();
+
+        public IReadOnlyList<ResearchConnectionSegment> Segments => segments;
 
         public void SetSegments(
             IReadOnlyList<ResearchConnectionSegment> value)
@@ -44,50 +45,12 @@ namespace Canel.Game.PrototypeUI
             vertex_helper.Clear();
 
             foreach (var segment in segments)
-                AddCurve(vertex_helper, segment);
-        }
-
-        static void AddCurve(
-            VertexHelper vertex_helper,
-            ResearchConnectionSegment segment)
-        {
-            var vertical_distance = Mathf.Abs(segment.End.y - segment.Start.y);
-            var tangent = Mathf.Max(52f, vertical_distance * 0.42f);
-            var first_control = segment.Start + Vector2.up * tangent;
-            var second_control = segment.End + Vector2.down * tangent;
-            var previous = segment.Start;
-
-            for (var step = 1; step <= CurveSteps; step++)
-            {
-                var progress = step / (float)CurveSteps;
-                var current = CubicBezier(
-                    segment.Start,
-                    first_control,
-                    second_control,
-                    segment.End,
-                    progress);
                 AddLine(
                     vertex_helper,
-                    previous,
-                    current,
+                    segment.Start,
+                    segment.End,
                     LineWidth,
                     segment.Color);
-                previous = current;
-            }
-        }
-
-        static Vector2 CubicBezier(
-            Vector2 start,
-            Vector2 first_control,
-            Vector2 second_control,
-            Vector2 end,
-            float progress)
-        {
-            var inverse = 1f - progress;
-            return inverse * inverse * inverse * start
-                + 3f * inverse * inverse * progress * first_control
-                + 3f * inverse * progress * progress * second_control
-                + progress * progress * progress * end;
         }
 
         static void AddLine(

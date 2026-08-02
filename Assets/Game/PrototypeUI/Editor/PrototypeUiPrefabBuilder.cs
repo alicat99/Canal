@@ -121,7 +121,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 vessel_detail_panel_prefab,
                 inventory_tooltip_item_prefab,
                 world_inventory_popup_prefab,
-                research_node_prefab);
+                research_node_prefab,
+                research_cost_prefab);
 
             InstallScene(hud_prefab);
             AssetDatabase.SaveAssets();
@@ -1613,7 +1614,8 @@ namespace Canel.Game.PrototypeUI.Editor
             GameObject vessel_detail_panel_prefab,
             GameObject inventory_tooltip_item_prefab,
             GameObject world_inventory_popup_prefab,
-            GameObject research_node_prefab)
+            GameObject research_node_prefab,
+            GameObject research_cost_prefab)
         {
             var root = CreateUiObject("Prototype HUD", null);
             Stretch((RectTransform)root.transform, Vector2.zero, Vector2.one);
@@ -1875,6 +1877,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var research_screen = BuildResearchScreen(
                 button_prefab,
                 research_node_prefab,
+                research_cost_prefab,
                 root.transform);
             research_screen.transform.SetAsLastSibling();
             var route_overlay = root.AddComponent<RouteOverlayView>();
@@ -1921,6 +1924,7 @@ namespace Canel.Game.PrototypeUI.Editor
         static ResearchScreenView BuildResearchScreen(
             GameObject button_prefab,
             GameObject research_node_prefab,
+            GameObject research_cost_prefab,
             Transform parent)
         {
             var screen = CreateUiObject("Research Screen", parent);
@@ -2009,6 +2013,11 @@ namespace Canel.Game.PrototypeUI.Editor
                 research_node_prefab.GetComponent<ResearchNodeView>());
             SetReference(tree, "pan_zoom", pan_zoom);
 
+            var tooltip = BuildResearchNodeTooltip(
+                research_cost_prefab,
+                screen.transform);
+            SetReference(tree, "tooltip", tooltip);
+
             var legend = CreateText(
                 "Legend",
                 screen.transform,
@@ -2046,6 +2055,129 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(view, "tree", tree);
             SetReference(view, "status", status);
             screen.SetActive(false);
+            return view;
+        }
+
+        static ResearchNodeTooltipView BuildResearchNodeTooltip(
+            GameObject research_cost_prefab,
+            Transform parent)
+        {
+            var panel = CreateUiObject("Research Node Tooltip", parent);
+            var panel_rect = (RectTransform)panel.transform;
+            panel_rect.anchorMin = Vector2.zero;
+            panel_rect.anchorMax = Vector2.zero;
+            panel_rect.pivot = new Vector2(0f, 1f);
+            panel_rect.sizeDelta = new Vector2(340f, 190f);
+
+            var background = panel.AddComponent<Image>();
+            background.color = PrototypeUiPalette.Surface;
+            background.raycastTarget = false;
+            ApplyRounded(background, 12f);
+
+            var outline = panel.AddComponent<Outline>();
+            outline.effectColor = new Color(
+                PrototypeUiPalette.Gold.r,
+                PrototypeUiPalette.Gold.g,
+                PrototypeUiPalette.Gold.b,
+                0.72f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            var title = CreateText(
+                "Research Name",
+                panel.transform,
+                "기초 물류",
+                18,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            AnchorTopLeft(
+                title.rectTransform,
+                new Vector2(16f, -14f),
+                new Vector2(210f, 28f));
+
+            var state_object = CreateUiObject("State Badge", panel.transform);
+            var state_background = state_object.AddComponent<Image>();
+            state_background.color = PrototypeUiPalette.Gold;
+            state_background.raycastTarget = false;
+            ApplyRounded(state_background, 7f);
+            AnchorTopRight(
+                (RectTransform)state_object.transform,
+                new Vector2(-16f, -15f),
+                new Vector2(92f, 26f));
+
+            var state = CreateText(
+                "State",
+                state_object.transform,
+                "연구 가능",
+                11,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                PrototypeUiPalette.Ink);
+            Stretch(state.rectTransform, Vector2.zero, Vector2.one);
+
+            var description = CreateText(
+                "Description",
+                panel.transform,
+                "기본적인 화물 운송 체계를 연구합니다.",
+                13,
+                FontStyles.Normal,
+                TextAlignmentOptions.TopLeft,
+                PrototypeUiPalette.MutedInk);
+            description.textWrappingMode = TextWrappingModes.Normal;
+            description.overflowMode = TextOverflowModes.Ellipsis;
+            AnchorTopLeft(
+                description.rectTransform,
+                new Vector2(16f, -52f),
+                new Vector2(308f, 58f));
+
+            var separator = CreateUiObject("Separator", panel.transform);
+            var separator_image = separator.AddComponent<Image>();
+            separator_image.color = PrototypeUiPalette.Line;
+            separator_image.raycastTarget = false;
+            AnchorTopLeft(
+                (RectTransform)separator.transform,
+                new Vector2(16f, -119f),
+                new Vector2(308f, 1f));
+
+            var costs_label = CreateText(
+                "Costs Label",
+                panel.transform,
+                "연구 비용  ·  보유 / 필요",
+                11,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Ink);
+            AnchorTopLeft(
+                costs_label.rectTransform,
+                new Vector2(16f, -128f),
+                new Vector2(308f, 20f));
+
+            var costs = CreateUiObject("Costs", panel.transform);
+            var costs_rect = (RectTransform)costs.transform;
+            AnchorTopLeft(
+                costs_rect,
+                new Vector2(16f, -154f),
+                new Vector2(308f, 22f));
+            var costs_layout = costs.AddComponent<HorizontalLayoutGroup>();
+            costs_layout.spacing = 10f;
+            costs_layout.childAlignment = TextAnchor.MiddleLeft;
+            costs_layout.childControlWidth = false;
+            costs_layout.childControlHeight = false;
+            costs_layout.childForceExpandWidth = false;
+            costs_layout.childForceExpandHeight = false;
+
+            var view = panel.AddComponent<ResearchNodeTooltipView>();
+            SetReference(view, "panel", panel_rect);
+            SetReference(view, "research_name", title);
+            SetReference(view, "state_background", state_background);
+            SetReference(view, "state_label", state);
+            SetReference(view, "description", description);
+            SetReference(view, "costs_root", costs_rect);
+            SetReference(
+                view,
+                "cost_prefab",
+                research_cost_prefab.GetComponent<ResearchCostView>());
+            panel.SetActive(false);
             return view;
         }
 

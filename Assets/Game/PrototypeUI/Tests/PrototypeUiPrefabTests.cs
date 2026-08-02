@@ -11,6 +11,7 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -1199,6 +1200,10 @@ namespace Canel.Game.PrototypeUI.Tests
                 research_screen.Find("Tree Viewport")
                     .GetComponent<ResearchTreePanZoom>(),
                 Is.Not.Null);
+            Assert.That(
+                research_screen.Find("Research Node Tooltip")
+                    .GetComponent<ResearchNodeTooltipView>(),
+                Is.Not.Null);
             Assert.That(research_screen.gameObject.activeSelf, Is.False);
         }
 
@@ -1239,6 +1244,16 @@ namespace Canel.Game.PrototypeUI.Tests
 
             Assert.That(visible_before, Is.EqualTo(1));
             Assert.That(root, Is.Not.Null);
+            var tooltip = screen.GetComponentInChildren<
+                ResearchNodeTooltipView>(true);
+            root.OnPointerEnter(new PointerEventData(null)
+            {
+                position = Vector2.zero
+            });
+            Assert.That(tooltip.IsVisible, Is.True);
+            Assert.That(tooltip.Definition, Is.SameAs(root.Definition));
+            root.OnPointerExit(new PointerEventData(null));
+            Assert.That(tooltip.IsVisible, Is.False);
             root.Button.onClick.Invoke();
 
             var visible_after = 0;
@@ -1255,6 +1270,26 @@ namespace Canel.Game.PrototypeUI.Tests
                 world.Research.Progress.IsCompleted(
                     new DefinitionId("basic_logistics")),
                 Is.True);
+            var connections = screen.GetComponentInChildren<
+                ResearchConnectionGraphic>(true);
+            Assert.That(connections.Segments, Has.Count.EqualTo(2));
+            var root_position = new Vector2(
+                root.Definition.Position.X,
+                root.Definition.Position.Y);
+            var ore = world.Research.Catalog.Get(
+                new DefinitionId("ore_handling"));
+            var coal = world.Research.Catalog.Get(
+                new DefinitionId("coal_handling"));
+            Assert.That(connections.Segments[0].Start, Is.EqualTo(root_position));
+            Assert.That(
+                connections.Segments[0].End,
+                Is.EqualTo(new Vector2(ore.Position.X, ore.Position.Y)));
+            Assert.That(connections.Segments[1].Start, Is.EqualTo(root_position));
+            Assert.That(
+                connections.Segments[1].End,
+                Is.EqualTo(new Vector2(coal.Position.X, coal.Position.Y)));
+
+            Assert.That(ResearchConnectionGraphic.LineWidth, Is.EqualTo(6f));
 
             screen.Close();
             Assert.That(runner.Clock.IsPaused, Is.False);
