@@ -7,6 +7,9 @@ namespace Canel.Game.PrototypeUI
     public sealed class PrototypeTutorialController : MonoBehaviour
     {
         static readonly DefinitionId MineId = new DefinitionId("mine");
+        static readonly DefinitionId GeneralVesselId =
+            new DefinitionId("general_vessel");
+        const float WarehouseExplanationDelay = 1f;
 
         PrototypeWorld world;
         PrototypeUiState state;
@@ -19,12 +22,14 @@ namespace Canel.Game.PrototypeUI
         EditPanelView edit_panel;
         RoutePanelView route_panel;
         BuildPanelView build_panel;
+        VesselPurchasePanelView vessel_purchase_panel;
         CargoRuleModalView cargo_rule_modal;
         PrototypeTutorialFlow flow;
         TutorialOverlayView overlay;
         TutorialWorldHighlightView world_highlight;
         UiAttentionPulse research_pulse;
         int completed_export_count;
+        float warehouse_explanation_due_at = float.PositiveInfinity;
 
         public void Initialize(
             PrototypeWorld prototype_world,
@@ -38,6 +43,7 @@ namespace Canel.Game.PrototypeUI
             EditPanelView edit_panel_view,
             RoutePanelView route_panel_view,
             BuildPanelView build_panel_view,
+            VesselPurchasePanelView vessel_purchase_panel_view,
             CargoRuleModalView cargo_rule_modal_view)
         {
             world = prototype_world;
@@ -51,6 +57,7 @@ namespace Canel.Game.PrototypeUI
             edit_panel = edit_panel_view;
             route_panel = route_panel_view;
             build_panel = build_panel_view;
+            vessel_purchase_panel = vessel_purchase_panel_view;
             cargo_rule_modal = cargo_rule_modal_view;
             completed_export_count = world.Exports.CompletedOrderCount;
 
@@ -73,6 +80,7 @@ namespace Canel.Game.PrototypeUI
             overlay.WarehouseExplanationDismissed +=
                 OnWarehouseExplanationDismissed;
             research_screen.Closed += OnResearchScreenClosed;
+            research_screen.Opened += OnResearchScreenOpened;
             OnStepChanged(flow.Step);
         }
 
@@ -93,7 +101,10 @@ namespace Canel.Game.PrototypeUI
             }
 
             if (research_screen != null)
+            {
                 research_screen.Closed -= OnResearchScreenClosed;
+                research_screen.Opened -= OnResearchScreenOpened;
+            }
 
         }
 
@@ -114,10 +125,12 @@ namespace Canel.Game.PrototypeUI
             world_highlight.Hide();
             research_pulse.SetPulsing(false);
             goal_card.SetGuidanceMessage(null);
+            warehouse_explanation_due_at = float.PositiveInfinity;
 
             if (step == PrototypeTutorialStep.WarehouseExplanation)
             {
-                overlay.ShowWarehouseExplanation();
+                warehouse_explanation_due_at =
+                    Time.unscaledTime + WarehouseExplanationDelay;
                 return;
             }
 
@@ -194,20 +207,28 @@ namespace Canel.Game.PrototypeUI
                     ShowRouteCreationGuide();
                     break;
                 case PrototypeTutorialStep.AddVessel:
-                    overlay.ShowCallout(
-                        "하단의 '선박 추가'로 호선에 선박을 배치하세요.",
-                        route_panel.AddVesselButtonRect,
-                        new Vector2(-360f, 0f),
-                        false,
-                        10f);
+                    ShowVesselPlacementGuide();
                     break;
                 case PrototypeTutorialStep.ResearchWarehouse:
+                    if (research_screen.IsVisible)
+                    {
+                        overlay.HideCallout();
+                        break;
+                    }
+
                     overlay.ShowCallout(
                         "창고 연구에 필요한 재료를 모았습니다. '연구'를 눌러 진행하세요.",
                         (RectTransform)research_button.transform,
-                        new Vector2(-352f, -72f),
+                        new Vector2(220f, -62f),
                         false,
                         10f);
+                    break;
+                case PrototypeTutorialStep.WarehouseExplanation:
+                    overlay.HideCallout();
+
+                    if (Time.unscaledTime >= warehouse_explanation_due_at)
+                        overlay.ShowWarehouseExplanation();
+
                     break;
                 case PrototypeTutorialStep.EditWarehousePort:
                     ShowWarehousePortGuide();
@@ -253,6 +274,42 @@ namespace Canel.Game.PrototypeUI
                 false);
         }
 
+        void ShowVesselPlacementGuide()
+        {
+            if (!vessel_purchase_panel.IsVisible)
+            {
+                overlay.ShowCallout(
+                    "하단의 '선박 추가'로 호선에 선박을 배치하세요.",
+                    route_panel.AddVesselButtonRect,
+                    new Vector2(-360f, 0f),
+                    false,
+                    10f);
+                return;
+            }
+
+            if (vessel_purchase_panel.SelectedPurchase != null)
+            {
+                overlay.HideCallout();
+                return;
+            }
+
+            var card = vessel_purchase_panel.FindPurchaseCard(
+                GeneralVesselId);
+
+            if (card == null)
+            {
+                overlay.HideCallout();
+                return;
+            }
+
+            overlay.ShowCallout(
+                "'일반 선박'을 선택하세요.",
+                card,
+                new Vector2(-360f, 0f),
+                false,
+                10f);
+        }
+
         void ShowRouteCreationGuide()
         {
             if (route_panel.IsEditing)
@@ -292,6 +349,11 @@ namespace Canel.Game.PrototypeUI
         void OnResearchScreenClosed()
         {
             flow.NotifyResearchScreenClosed();
+        }
+
+        void OnResearchScreenOpened()
+        {
+            overlay.HideCallout();
         }
 
         void ShowGoalCelebration(string message)

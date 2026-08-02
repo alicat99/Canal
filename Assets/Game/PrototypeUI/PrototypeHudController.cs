@@ -115,6 +115,7 @@ namespace Canel.Game.PrototypeUI
                 edit_panel,
                 route_panel,
                 build_panel,
+                vessel_purchase_panel,
                 cargo_rule_modal);
         }
 

@@ -8,6 +8,7 @@ namespace Canel.Game.PrototypeUI
     public sealed class TutorialOverlayView : MonoBehaviour
     {
         const float CalloutAnimationDuration = 0.24f;
+        const float CalloutExitDuration = 0.18f;
         const float CompletionEnterDuration = 0.32f;
         const float CompletionHoldDuration = 0.7f;
         const float CompletionExitDuration = 0.32f;
@@ -35,9 +36,13 @@ namespace Canel.Game.PrototypeUI
         Vector2 tracked_offset;
         float tracked_corner_radius;
         float callout_started_at = float.NegativeInfinity;
+        float callout_hide_started_at = float.NegativeInfinity;
+        float callout_hide_start_alpha;
+        Vector3 callout_hide_start_scale;
         float warehouse_started_at = float.NegativeInfinity;
         float completion_started_at = float.NegativeInfinity;
         string callout_signature;
+        bool callout_hiding;
 
         public bool IsCelebrating => completion_overlay.gameObject.activeSelf;
 
@@ -113,8 +118,17 @@ namespace Canel.Game.PrototypeUI
         {
             tracked_target = null;
             callout_signature = null;
-            callout.gameObject.SetActive(false);
             focus.gameObject.SetActive(false);
+
+            if (!callout.gameObject.activeSelf || callout_hiding)
+                return;
+
+            callout_hiding = true;
+            callout_hide_started_at = Time.unscaledTime;
+            callout_hide_start_alpha = callout_group.alpha;
+            callout_hide_start_scale = callout.localScale;
+            callout_group.blocksRaycasts = false;
+            callout_group.interactable = false;
         }
 
         public void ShowWarehouseExplanation()
@@ -319,6 +333,10 @@ namespace Canel.Game.PrototypeUI
 
         void ShowAnimatedCallout(string signature)
         {
+            callout_hiding = false;
+            callout_group.blocksRaycasts = true;
+            callout_group.interactable = true;
+
             if (!callout.gameObject.activeSelf || callout_signature != signature)
             {
                 callout_signature = signature;
@@ -334,6 +352,30 @@ namespace Canel.Game.PrototypeUI
         {
             if (!callout.gameObject.activeSelf)
                 return;
+
+            if (callout_hiding)
+            {
+                var exit_progress = Mathf.Clamp01(
+                    (Time.unscaledTime - callout_hide_started_at)
+                    / CalloutExitDuration);
+                var exit_eased = InExpo(exit_progress);
+                callout_group.alpha = Mathf.Lerp(
+                    callout_hide_start_alpha,
+                    0f,
+                    exit_eased);
+                callout.localScale = Vector3.Lerp(
+                    callout_hide_start_scale,
+                    Vector3.one * 0.96f,
+                    exit_eased);
+
+                if (exit_progress >= 1f)
+                {
+                    callout_hiding = false;
+                    callout.gameObject.SetActive(false);
+                }
+
+                return;
+            }
 
             var progress = Mathf.Clamp01(
                 (Time.unscaledTime - callout_started_at)

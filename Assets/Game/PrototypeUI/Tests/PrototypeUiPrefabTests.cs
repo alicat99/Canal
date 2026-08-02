@@ -410,6 +410,24 @@ namespace Canel.Game.PrototypeUI.Tests
                     .GetComponent<CanvasGroup>().interactable,
                 Is.True);
 
+            overlay.HideCallout();
+            Assert.That(
+                overlay.transform.Find("Callout").gameObject.activeSelf,
+                Is.True);
+            Assert.That(
+                overlay.transform.Find("Callout")
+                    .GetComponent<CanvasGroup>().blocksRaycasts,
+                Is.False);
+            overlay.ShowCallout(
+                "현재 목표를 확인하세요.",
+                (RectTransform)card,
+                new Vector2(360f, 0f),
+                true);
+            Assert.That(
+                overlay.transform.Find("Callout")
+                    .GetComponent<CanvasGroup>().blocksRaycasts,
+                Is.True);
+
             overlay.ShowCelebration((RectTransform)card, "연구 완료");
             var completion = overlay.transform.Find("Completion Overlay");
             var completion_image = completion.GetComponent<Image>();
@@ -1117,6 +1135,9 @@ namespace Canel.Game.PrototypeUI.Tests
                 .Find("Vessel Purchase Panel/Vessel Grid")
                 .GetComponentInChildren<VesselPurchaseCardView>();
             Assert.That(card.Definition.DisplayName, Is.EqualTo("일반 선박"));
+            Assert.That(
+                panel.FindPurchaseCard(new DefinitionId("general_vessel")),
+                Is.SameAs((RectTransform)card.transform));
 
             card.GetComponent<UiButtonView>().Button.onClick.Invoke();
 

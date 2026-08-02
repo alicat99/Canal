@@ -33,6 +33,17 @@ namespace Canel.Game.PrototypeUI
 
         public event Action<VesselPurchaseDefinition> SelectionChanged;
 
+        public RectTransform FindPurchaseCard(DefinitionId definition_id)
+        {
+            foreach (var card in cards)
+            {
+                if (card.Definition.Id.Equals(definition_id))
+                    return (RectTransform)card.transform;
+            }
+
+            return null;
+        }
+
         public void Initialize(PrototypeWorld prototype_world)
         {
             world = prototype_world;
