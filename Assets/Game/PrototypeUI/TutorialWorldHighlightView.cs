@@ -12,7 +12,7 @@ namespace Canel.Game.PrototypeUI
         const int SegmentsPerCorner = 6;
 
         static readonly Color TileColor =
-            new Color(1f, 1f, 1f, 0.82f);
+            new Color32(0x22, 0x9D, 0x8F, 0xF2);
         static readonly Color PortColor =
             new Color32(0x22, 0x9D, 0x8F, 0xF2);
 

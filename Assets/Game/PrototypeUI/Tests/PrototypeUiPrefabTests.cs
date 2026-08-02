@@ -444,6 +444,10 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 completion.Find("Message").GetComponent<TMP_Text>().color,
                 Is.EqualTo(Color.white));
+            Assert.That(
+                completion_image.pixelsPerUnitMultiplier,
+                Is.EqualTo(card.GetComponent<Image>()
+                    .pixelsPerUnitMultiplier));
 
             overlay.ShowWarehouseExplanation();
 
@@ -468,6 +472,10 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.True);
             Assert.That(diagram_renderer.UsesSdfWaterRenderer, Is.True);
             Assert.That(diagram_renderer.WaterTileCount, Is.EqualTo(6));
+            Assert.That(
+                diagram_renderer.CameraOrthographicSize,
+                Is.EqualTo(1.08f));
+            Assert.That(diagram_renderer.CargoIconScale, Is.EqualTo(0.76f));
             Assert.That(
                 diagram.GetComponent<RawImage>().texture,
                 Is.TypeOf<RenderTexture>());

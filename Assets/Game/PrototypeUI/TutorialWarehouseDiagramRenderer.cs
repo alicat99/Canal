@@ -10,6 +10,8 @@ namespace Canel.Game.PrototypeUI
     {
         const int TextureWidth = 1088;
         const int TextureHeight = 308;
+        const float CargoScale = 0.76f;
+        const string RenderWorldName = "Tutorial Warehouse Render World";
 
         RawImage display;
         RenderTexture render_texture;
@@ -26,6 +28,10 @@ namespace Canel.Game.PrototypeUI
         public int WaterTileCount =>
             water_surface == null ? 0 : water_surface.WaterTileCount;
         public bool UsesSdfWaterRenderer => water_surface != null;
+        public float CameraOrthographicSize => render_camera == null
+            ? 0f
+            : render_camera.orthographicSize;
+        public float CargoIconScale => CargoScale;
 
         public void Initialize(RawImage raw_image)
         {
@@ -53,6 +59,14 @@ namespace Canel.Game.PrototypeUI
         void OnEnable()
         {
             animation_started_at = Time.unscaledTime;
+
+            if (display != null && scene_root == null)
+                BuildScene();
+        }
+
+        void OnDisable()
+        {
+            ReleaseScene();
         }
 
         void LateUpdate()
@@ -67,7 +81,10 @@ namespace Canel.Game.PrototypeUI
 
         void OnDestroy()
         {
-            display.texture = null;
+            if (display != null)
+                display.texture = null;
+
+            ReleaseScene();
 
             if (render_texture != null)
             {
@@ -75,16 +92,12 @@ namespace Canel.Game.PrototypeUI
                 DestroyObject(render_texture);
             }
 
-            if (water_material != null)
-                DestroyObject(water_material);
-
-            if (scene_root != null)
-                DestroyObject(scene_root);
         }
 
         void BuildScene()
         {
-            scene_root = new GameObject("Tutorial Warehouse Render World")
+            DestroyStaleRenderWorlds();
+            scene_root = new GameObject(RenderWorldName)
             {
                 hideFlags = HideFlags.HideAndDontSave
             };
@@ -96,7 +109,7 @@ namespace Canel.Game.PrototypeUI
             render_camera = camera_object.GetComponent<Camera>();
             render_camera.enabled = false;
             render_camera.orthographic = true;
-            render_camera.orthographicSize = 1.35f;
+            render_camera.orthographicSize = 1.08f;
             render_camera.clearFlags = CameraClearFlags.SolidColor;
             render_camera.backgroundColor =
                 new Color32(0x9C, 0xD7, 0x7E, 0xFF);
@@ -140,7 +153,7 @@ namespace Canel.Game.PrototypeUI
                 "Coal Transfer",
                 CargoSprite,
                 new Vector3(4f, 1f, 0f),
-                Vector3.one * 0.38f,
+                Vector3.zero,
                 Color.white,
                 8);
         }
@@ -192,46 +205,93 @@ namespace Canel.Game.PrototypeUI
             var phase = Mathf.Repeat(
                 (Time.unscaledTime - animation_started_at) / 4.6f,
                 1f);
-            var color = cargo.color;
 
-            if (phase < 0.1f)
+            if (phase < 0.08f)
             {
-                cargo.transform.localPosition =
-                    new Vector3(4f, 1f, 0f);
-                color.a = 1f;
-            }
-            else if (phase < 0.32f)
-            {
-                var progress = Smooth((phase - 0.1f) / 0.22f);
-                cargo.transform.localPosition = Vector3.Lerp(
+                SetCargo(
                     new Vector3(4f, 1f, 0f),
-                    new Vector3(3f, 1f, 0f),
-                    progress);
-                color.a = 1f;
+                    Smooth(phase / 0.08f));
             }
-            else if (phase < 0.53f)
+            else if (phase < 0.28f)
             {
-                cargo.transform.localPosition =
-                    new Vector3(3f, 1f, 0f);
-                color.a = 0f;
+                SetCargo(
+                    Vector3.Lerp(
+                        new Vector3(4f, 1f, 0f),
+                        new Vector3(3f, 1f, 0f),
+                        Smooth((phase - 0.08f) / 0.2f)),
+                    1f);
             }
-            else if (phase < 0.75f)
+            else if (phase < 0.36f)
             {
-                var progress = Smooth((phase - 0.53f) / 0.22f);
-                cargo.transform.localPosition = Vector3.Lerp(
+                SetCargo(
                     new Vector3(3f, 1f, 0f),
+                    1f - Smooth((phase - 0.28f) / 0.08f));
+            }
+            else if (phase < 0.5f)
+            {
+                SetCargo(new Vector3(3f, 1f, 0f), 0f);
+            }
+            else if (phase < 0.58f)
+            {
+                SetCargo(
+                    new Vector3(3f, 1f, 0f),
+                    Smooth((phase - 0.5f) / 0.08f));
+            }
+            else if (phase < 0.78f)
+            {
+                SetCargo(
+                    Vector3.Lerp(
+                        new Vector3(3f, 1f, 0f),
+                        new Vector3(2f, 1f, 0f),
+                        Smooth((phase - 0.58f) / 0.2f)),
+                    1f);
+            }
+            else if (phase < 0.86f)
+            {
+                SetCargo(
                     new Vector3(2f, 1f, 0f),
-                    progress);
-                color.a = 1f;
+                    1f - Smooth((phase - 0.78f) / 0.08f));
             }
             else
             {
-                cargo.transform.localPosition =
-                    new Vector3(2f, 1f, 0f);
-                color.a = 0f;
+                SetCargo(new Vector3(2f, 1f, 0f), 0f);
+            }
+        }
+
+        void SetCargo(Vector3 position, float scale)
+        {
+            cargo.transform.localPosition = position;
+            cargo.transform.localScale = Vector3.one * CargoScale * scale;
+        }
+
+        void ReleaseScene()
+        {
+            if (scene_root != null)
+            {
+                scene_root.SetActive(false);
+                DestroyObject(scene_root);
             }
 
-            cargo.color = color;
+            if (water_material != null)
+                DestroyObject(water_material);
+
+            scene_root = null;
+            render_camera = null;
+            water_surface = null;
+            water_material = null;
+            cargo = null;
+        }
+
+        static void DestroyStaleRenderWorlds()
+        {
+            foreach (var candidate in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                if (candidate.name != RenderWorldName)
+                    continue;
+
+                candidate.SetActive(false);
+                DestroyObject(candidate);
+            }
         }
 
         static float Smooth(float value)

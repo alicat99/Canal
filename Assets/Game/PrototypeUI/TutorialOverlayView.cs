@@ -29,6 +29,7 @@ namespace Canel.Game.PrototypeUI
         CanvasGroup warehouse_group;
         RectTransform warehouse_panel;
         RectTransform completion_overlay;
+        Image completion_image;
         CanvasGroup completion_group;
         TMP_Text completion_text;
         RectTransform tracked_target;
@@ -302,7 +303,8 @@ namespace Canel.Game.PrototypeUI
                 transform,
                 rounded_sprite,
                 new Color32(0x22, 0x9D, 0x8F, 0xD8));
-            completion_overlay.GetComponent<Image>().raycastTarget = false;
+            completion_image = completion_overlay.GetComponent<Image>();
+            completion_image.raycastTarget = false;
             completion_group = completion_overlay.gameObject.AddComponent<
                 CanvasGroup>();
             completion_group.blocksRaycasts = false;
@@ -467,6 +469,11 @@ namespace Canel.Game.PrototypeUI
             var maximum = (Vector2)root.InverseTransformPoint(corners[2]);
             completion_overlay.anchoredPosition = (minimum + maximum) * 0.5f;
             completion_overlay.sizeDelta = maximum - minimum;
+            var target_image = completion_target.GetComponent<Image>();
+
+            if (target_image != null)
+                completion_image.pixelsPerUnitMultiplier =
+                    target_image.pixelsPerUnitMultiplier;
         }
 
         void PositionCallout(Vector2 desired)
