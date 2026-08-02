@@ -49,9 +49,9 @@ namespace Canel.Game.Research.Tests
             var smelter = catalog.Get(new DefinitionId("unlock_smelter"));
             var route_15 = catalog.Get(new DefinitionId("route_length_15"));
             var unlimited_route = catalog.Get(
-                new DefinitionId("route_length_31"));
+                new DefinitionId("route_length_unlimited"));
 
-            AssertCost(warehouse, "copper_ore", 50);
+            AssertCost(warehouse, "copper_ore", 20);
             Assert.That(warehouse.PrerequisiteIds, Is.Empty);
             AssertEffect(
                 warehouse,

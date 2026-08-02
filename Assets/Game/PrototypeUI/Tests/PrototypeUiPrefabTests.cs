@@ -1484,6 +1484,69 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void RouteDraftOverlay_HidesUnlimitedLengthButShowsWorldError()
+        {
+            var world = PrototypeWorldFactory.Create();
+            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 100);
+            world.PlayerInventory.Add(new DefinitionId("coal"), 100);
+            Assert.That(
+                world.Research.Research(
+                    new DefinitionId("unlock_warehouse")).Succeeded,
+                Is.True);
+            Assert.That(
+                world.Research.Research(
+                    new DefinitionId("route_length_15")).Succeeded,
+                Is.True);
+            Assert.That(
+                world.Research.Research(
+                    new DefinitionId("route_length_unlimited")).Succeeded,
+                Is.True);
+            Assert.That(
+                world.GameState.Progression.MaximumRouteLength,
+                Is.EqualTo(int.MaxValue));
+
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var world_root = new GameObject("Unlimited Draft Bubble World");
+            var world_view = world_root.AddComponent<PrototypeWorldView>();
+            world_view.Initialize(world);
+            var camera_object = new GameObject("Unlimited Draft Bubble Camera");
+            camera_object.tag = "MainCamera";
+            camera_object.transform.position = new Vector3(0f, 0f, -10f);
+            var camera = camera_object.AddComponent<Camera>();
+            camera.orthographic = true;
+            var overlay = hud.GetComponent<RouteOverlayView>();
+            overlay.Initialize(world, world_view, new PrototypeUiState());
+            overlay.BeginDraft(new DefinitionId("unlimited-bubble-test"));
+            var tiles = new[]
+            {
+                new GridPosition(0, 0),
+                new GridPosition(1, 0)
+            };
+
+            overlay.SetDraft(
+                tiles,
+                System.Array.Empty<PortState>(),
+                false);
+
+            var overlay_root = hud.transform.Find("Route Overlay");
+            var start = overlay_root.Find("Draft Start Bubble");
+            var length = overlay_root.Find("Draft Length Bubble");
+            Assert.That(start.gameObject.activeSelf, Is.True);
+            Assert.That(length.gameObject.activeSelf, Is.False);
+
+            overlay.ShowDraftError(tiles[1], "수로 타일이 아닙니다.");
+
+            Assert.That(length.gameObject.activeSelf, Is.True);
+            Assert.That(
+                length.Find("Label").GetComponent<TMP_Text>().text,
+                Does.Contain("수로"));
+
+            Object.DestroyImmediate(hud);
+            Object.DestroyImmediate(world_root);
+            Object.DestroyImmediate(camera_object);
+        }
+
+        [Test]
         public void VesselDestroyWarning_AcknowledgesOnlyAfterConfirmation()
         {
             var had_value = PlayerPrefs.HasKey(

@@ -21,7 +21,7 @@ MonoBehaviour:
     position: {x: 0, y: -300}
     costs:
     - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
-      amount: 50
+      amount: 20
     prerequisite_ids: []
     unlock_building_ids:
     - warehouse
@@ -58,11 +58,11 @@ MonoBehaviour:
     unlock_building_ids: []
     unlock_vessel_ids: []
     maximum_route_length: 15
-  - id: route_length_31
+  - id: route_length_unlimited
     display_name: "\uD638\uC120 \uAE38\uC774 \uBB34\uC81C\uD55C"
-    description: "\uD638\uC120\uC758 \uCD5C\uB300 \uC655\uBCF5 \uAE38\uC774
-      \uC81C\uD55C\uC744 \uD574\uC81C\uD569\uB2C8\uB2E4."
-    icon: {fileID: 21300000, guid: 9e10f42b87e135145b37b53597c9bb15, type: 3}
+    description: "\uD638\uC120\uC758 \uCD5C\uB300 \uC655\uBCF5 \uAE38\uC774 \uC81C\uD55C\uC744
+      \uD574\uC81C\uD569\uB2C8\uB2E4."
+    icon: {fileID: 21300000, guid: 67bd58773b44cea429163cce78bd3033, type: 3}
     position: {x: 240, y: 300}
     costs:
     - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}

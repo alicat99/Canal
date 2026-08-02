@@ -875,8 +875,10 @@ namespace Canel.Game.PrototypeUI
             var maximum = world.GameState.Progression.MaximumRouteLength;
             var endpoint_overlaps_start = draft_tiles.Count == 1
                 || draft_closed;
+            var should_hide_length_bubble = endpoint_overlaps_start
+                || maximum == int.MaxValue;
 
-            if (endpoint_overlaps_start)
+            if (should_hide_length_bubble)
             {
                 draft_length_bubble.Hide();
                 has_draft_length_bubble_position = false;
@@ -884,9 +886,7 @@ namespace Canel.Game.PrototypeUI
             else
             {
                 draft_length_bubble.Show(
-                    maximum == int.MaxValue
-                        ? $"{travel_length}칸"
-                        : $"{travel_length}/{maximum}",
+                    $"{travel_length}/{maximum}",
                     false);
                 var target = world_view.GridToWorldPosition(
                     draft_tiles[draft_tiles.Count - 1]);

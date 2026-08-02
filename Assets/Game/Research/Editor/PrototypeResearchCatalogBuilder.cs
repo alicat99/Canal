@@ -34,7 +34,7 @@ namespace Canel.Game.Research.Editor
                 new Vector2(0f, -300f),
                 "CopperOre",
                 new[] { "CopperOre" },
-                new[] { 50 },
+                new[] { 20 },
                 System.Array.Empty<string>(),
                 new[] { "warehouse" },
                 0);
@@ -64,7 +64,7 @@ namespace Canel.Game.Research.Editor
                 15);
             ConfigureNode(
                 nodes.GetArrayElementAtIndex(3),
-                "route_length_31",
+                "route_length_unlimited",
                 "호선 길이 무제한",
                 "호선의 최대 왕복 길이 제한을 해제합니다.",
                 new Vector2(240f, 300f),
