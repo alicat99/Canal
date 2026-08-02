@@ -94,13 +94,14 @@ namespace Canel.Game.PrototypeUI.Tests
                 route_draft_bubble.GetComponent<RouteDraftBubbleView>(),
                 Is.Not.Null);
             Assert.That(
-                route_draft_bubble.transform.Find("Tail")
-                    .GetComponent<RouteDraftBubbleTailGraphic>(),
+                route_draft_bubble.GetComponent<RouteDraftBubbleGraphic>(),
                 Is.Not.Null);
             Assert.That(
-                route_draft_bubble.transform.Find("Border")
-                    .GetComponent<Image>().type,
-                Is.EqualTo(Image.Type.Sliced));
+                route_draft_bubble.transform.childCount,
+                Is.EqualTo(1));
+            Assert.That(
+                ((RectTransform)route_draft_bubble.transform).pivot,
+                Is.EqualTo(new Vector2(0.5f, 0f)));
         }
 
         [Test]
@@ -1135,6 +1136,8 @@ namespace Canel.Game.PrototypeUI.Tests
                 draft_rect.anchorMin,
                 Is.EqualTo(new Vector2(0.5f, 0f)));
             Assert.That(draft_rect.anchorMax, Is.EqualTo(draft_rect.anchorMin));
+            Assert.That(draft_rect.sizeDelta.y, Is.EqualTo(96f));
+            Assert.That(route_draft_panel.Find("Status"), Is.Null);
             Assert.That(
                 route_draft_panel.Find("Instruction")
                     .GetComponent<TMP_Text>().text,
@@ -1254,7 +1257,12 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 vessel_destroy_confirmation.Find("Modal Panel/Warning")
                     .GetComponent<TMP_Text>().text,
-                Does.Contain("환불되지 않습니다"));
+                Is.EqualTo(
+                    "선박 건설에 사용된 비용이 환불되지 않습니다.\n"
+                    + "계속할까요?"));
+            Assert.That(
+                vessel_destroy_confirmation.Find("Modal Panel/Vessel Name"),
+                Is.Null);
         }
 
         [Test]
@@ -1440,6 +1448,27 @@ namespace Canel.Game.PrototypeUI.Tests
             var error_label = length.Find("Label").GetComponent<TMP_Text>();
             Assert.That(error_label.text, Does.Contain("시작점"));
             Assert.That(error_label.color, Is.EqualTo(PrototypeUiPalette.Coral));
+
+            overlay.SetDraft(
+                new[] { tiles[0] },
+                System.Array.Empty<PortState>(),
+                false);
+
+            Assert.That(start.gameObject.activeSelf, Is.True);
+            Assert.That(length.gameObject.activeSelf, Is.False);
+
+            overlay.SetDraft(
+                new[]
+                {
+                    tiles[0],
+                    tiles[1],
+                    new GridPosition(1, 1),
+                    new GridPosition(0, 1)
+                },
+                System.Array.Empty<PortState>(),
+                true);
+
+            Assert.That(length.gameObject.activeSelf, Is.False);
 
             Object.DestroyImmediate(hud);
             Object.DestroyImmediate(world_root);

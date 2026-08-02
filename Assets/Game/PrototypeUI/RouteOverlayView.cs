@@ -30,6 +30,7 @@ namespace Canel.Game.PrototypeUI
         readonly List<RouteVisual> route_visuals = new();
         readonly List<RouteDefinition> route_selection_order = new();
         readonly List<GridPosition> draft_tiles = new();
+        readonly Queue<DraftUpdate> draft_updates = new();
         readonly List<Transform> port_markers = new();
         readonly Dictionary<string, DraftPortMarker> draft_port_markers = new();
         readonly Dictionary<DefinitionId, int> route_sort_ordinals = new();
@@ -50,14 +51,17 @@ namespace Canel.Game.PrototypeUI
         MeshFilter draft_path_filter;
         Coroutine port_marker_animation;
         Coroutine draft_path_animation;
+        bool draft_animation_running;
         DefinitionId draft_route_id;
         Color draft_color;
         RouteDraftBubbleView draft_start_bubble;
         RouteDraftBubbleView draft_length_bubble;
-        GridPosition draft_length_bubble_tile;
-        bool has_draft_length_bubble_tile;
+        Vector3 draft_length_bubble_world_position;
+        bool has_draft_length_bubble_position;
+        bool draft_length_bubble_is_error;
         bool has_draft;
         bool draft_closed;
+        DraftError pending_draft_error;
 
         public void Initialize(
             PrototypeWorld prototype_world,
@@ -160,33 +164,81 @@ namespace Canel.Game.PrototypeUI
             if (!has_draft)
                 return;
 
-            if (draft_path_animation != null)
-            {
-                StopCoroutine(draft_path_animation);
-                draft_path_animation = null;
-                ApplyDraftMesh(draft_tiles, draft_tiles);
-            }
+            pending_draft_error = null;
+            HideOverlappingDraftLengthBubble(tiles, closed);
+            draft_updates.Enqueue(new DraftUpdate(tiles, ports, closed));
 
+            if (!draft_animation_running)
+            {
+                draft_animation_running = true;
+                draft_path_animation = StartCoroutine(AnimateDraftUpdates());
+            }
+        }
+
+        void HideOverlappingDraftLengthBubble(
+            IReadOnlyList<GridPosition> tiles,
+            bool closed)
+        {
+            if (tiles.Count > 1 && !closed)
+                return;
+
+            draft_length_bubble_is_error = false;
+            draft_length_bubble.Hide();
+            has_draft_length_bubble_position = false;
+
+            if (tiles.Count == 0)
+                draft_start_bubble.Hide();
+            else
+                draft_start_bubble.Show("시작", false);
+        }
+
+        IEnumerator AnimateDraftUpdates()
+        {
+            while (draft_updates.Count > 0)
+                yield return ApplyDraftUpdate(draft_updates.Dequeue());
+
+            draft_animation_running = false;
+            draft_path_animation = null;
+
+            if (pending_draft_error != null)
+                ApplyDraftError(pending_draft_error);
+        }
+
+        IEnumerator ApplyDraftUpdate(DraftUpdate update)
+        {
             var previous_tiles = new List<GridPosition>(draft_tiles);
+            var previous_closed = draft_closed;
             draft_tiles.Clear();
-            draft_tiles.AddRange(tiles);
-            draft_closed = closed;
-            SyncDraftPortMarkers(ports);
-            RefreshDraftBubbles();
+            draft_tiles.AddRange(update.Tiles);
+            draft_closed = update.Closed;
+            SyncDraftPortMarkers(update.Ports);
+            var added = IsAddedStep(previous_tiles, draft_tiles);
+            var undone = IsUndoneStep(previous_tiles, draft_tiles);
+            var closing = IsClosingStep(
+                previous_tiles,
+                previous_closed,
+                draft_tiles,
+                draft_closed);
+            var reopening = IsReopeningStep(
+                previous_tiles,
+                previous_closed,
+                draft_tiles,
+                draft_closed);
+            RefreshDraftBubbles(
+                !added && !undone && !closing && !reopening);
 
-            if (IsAddedStep(previous_tiles, draft_tiles))
-            {
-                draft_path_animation = StartCoroutine(
-                    AnimateDraftAddition(previous_tiles));
-            }
-            else if (IsUndoneStep(previous_tiles, draft_tiles))
-            {
-                draft_path_animation = StartCoroutine(
-                    AnimateDraftUndo(previous_tiles));
-            }
+            if (added)
+                yield return AnimateDraftAddition(previous_tiles);
+            else if (undone)
+                yield return AnimateDraftUndo(previous_tiles);
+            else if (closing || reopening)
+                yield return AnimateDraftClosure(reopening);
             else
             {
-                ApplyDraftMesh(draft_tiles, draft_tiles);
+                ApplyDraftMesh(
+                    draft_tiles,
+                    draft_tiles,
+                    draft_closed);
             }
         }
 
@@ -205,9 +257,27 @@ namespace Canel.Game.PrototypeUI
             if (!has_draft)
                 return;
 
-            draft_length_bubble_tile = tile;
-            has_draft_length_bubble_tile = true;
-            draft_length_bubble.Show(message, true);
+            pending_draft_error = new DraftError(tile, message);
+
+            if (draft_updates.Count == 0)
+                ApplyDraftError(pending_draft_error);
+        }
+
+        void ApplyDraftError(DraftError error)
+        {
+            pending_draft_error = null;
+            draft_length_bubble_is_error = true;
+            draft_length_bubble_world_position =
+                world_view.GridToWorldPosition(error.Tile);
+            has_draft_length_bubble_position = true;
+
+            if (draft_tiles.Count > 0
+                && draft_tiles[0].Equals(error.Tile))
+            {
+                draft_start_bubble.Hide();
+            }
+
+            draft_length_bubble.Show(error.Message, true);
             UpdateDraftBubblePositions();
         }
 
@@ -448,29 +518,38 @@ namespace Canel.Game.PrototypeUI
         {
             if (previous_tiles.Count == 0)
             {
-                ApplyDraftMesh(draft_tiles, draft_tiles);
-                draft_path_animation = null;
+                ApplyDraftMesh(
+                    draft_tiles,
+                    draft_tiles,
+                    draft_closed);
                 yield break;
             }
 
             var points = ToWorldPoints(draft_tiles);
             var start = points[points.Count - 2];
             var end = points[points.Count - 1];
+            SetDraftLengthBubblePosition(start);
             var elapsed = 0f;
+            var duration = GetDraftAnimationDuration();
 
-            while (elapsed < DraftPathAnimationDuration)
+            while (elapsed < duration)
             {
                 elapsed += Time.unscaledDeltaTime;
                 var progress = SmoothProgress(
-                    elapsed / DraftPathAnimationDuration);
+                    elapsed / duration);
                 points[points.Count - 1] =
                     Vector3.Lerp(start, end, progress);
-                ApplyDraftMesh(points, draft_tiles);
+                SetDraftLengthBubblePosition(points[points.Count - 1]);
+                ApplyDraftMesh(
+                    points,
+                    draft_tiles,
+                    false,
+                    points.Count - 2);
                 yield return null;
             }
 
-            ApplyDraftMesh(draft_tiles, draft_tiles);
-            draft_path_animation = null;
+            SetDraftLengthBubblePosition(end);
+            ApplyDraftMesh(draft_tiles, draft_tiles, draft_closed);
         }
 
         IEnumerator AnimateDraftUndo(
@@ -478,8 +557,10 @@ namespace Canel.Game.PrototypeUI
         {
             if (draft_tiles.Count == 0)
             {
-                ApplyDraftMesh(draft_tiles, draft_tiles);
-                draft_path_animation = null;
+                ApplyDraftMesh(
+                    draft_tiles,
+                    draft_tiles,
+                    draft_closed);
                 yield break;
             }
 
@@ -488,36 +569,108 @@ namespace Canel.Game.PrototypeUI
             var start = world_view.GridToWorldPosition(
                 previous_tiles[previous_tiles.Count - 1]);
             points.Add(start);
+            SetDraftLengthBubblePosition(start);
             var elapsed = 0f;
+            var duration = GetDraftAnimationDuration();
 
-            while (elapsed < DraftPathAnimationDuration)
+            while (elapsed < duration)
             {
                 elapsed += Time.unscaledDeltaTime;
                 var progress = SmoothProgress(
-                    elapsed / DraftPathAnimationDuration);
+                    elapsed / duration);
                 points[points.Count - 1] =
                     Vector3.Lerp(start, end, progress);
-                ApplyDraftMesh(points, previous_tiles);
+                SetDraftLengthBubblePosition(points[points.Count - 1]);
+                ApplyDraftMesh(
+                    points,
+                    previous_tiles,
+                    false,
+                    points.Count - 2);
                 yield return null;
             }
 
-            ApplyDraftMesh(draft_tiles, draft_tiles);
-            draft_path_animation = null;
+            SetDraftLengthBubblePosition(end);
+            ApplyDraftMesh(draft_tiles, draft_tiles, draft_closed);
+        }
+
+        IEnumerator AnimateDraftClosure(bool reopening)
+        {
+            var points = ToWorldPoints(draft_tiles);
+            var topology_tiles = new List<GridPosition>(draft_tiles)
+            {
+                draft_tiles[0]
+            };
+            var first = points[0];
+            var last = points[points.Count - 1];
+            points.Add(reopening ? first : last);
+
+            if (reopening)
+                SetDraftLengthBubblePosition(first);
+
+            var elapsed = 0f;
+            var duration = GetDraftAnimationDuration();
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                var progress = SmoothProgress(
+                    elapsed / duration);
+                points[points.Count - 1] = reopening
+                    ? Vector3.Lerp(first, last, progress)
+                    : Vector3.Lerp(last, first, progress);
+
+                if (reopening)
+                {
+                    SetDraftLengthBubblePosition(
+                        points[points.Count - 1]);
+                }
+
+                ApplyDraftMesh(
+                    points,
+                    topology_tiles,
+                    false,
+                    points.Count - 2);
+                yield return null;
+            }
+
+            if (reopening)
+                SetDraftLengthBubblePosition(last);
+
+            ApplyDraftMesh(draft_tiles, draft_tiles, draft_closed);
+        }
+
+        float GetDraftAnimationDuration()
+        {
+            return DraftPathAnimationDuration
+                / Mathf.Clamp(draft_updates.Count + 1, 1, 3);
         }
 
         void ApplyDraftMesh(
             IReadOnlyList<GridPosition> point_tiles,
-            IReadOnlyList<GridPosition> topology_tiles)
+            IReadOnlyList<GridPosition> topology_tiles,
+            bool closed,
+            int growing_overlap_segment = -1)
         {
-            ApplyDraftMesh(ToWorldPoints(point_tiles), topology_tiles);
+            ApplyDraftMesh(
+                ToWorldPoints(point_tiles),
+                topology_tiles,
+                closed,
+                growing_overlap_segment);
         }
 
         void ApplyDraftMesh(
             IReadOnlyList<Vector3> points,
-            IReadOnlyList<GridPosition> topology_tiles)
+            IReadOnlyList<GridPosition> topology_tiles,
+            bool closed,
+            int growing_overlap_segment = -1)
         {
             if (draft_path_mesh != null)
-                Destroy(draft_path_mesh);
+            {
+                if (Application.isPlaying)
+                    Destroy(draft_path_mesh);
+                else
+                    DestroyImmediate(draft_path_mesh);
+            }
 
             if (points.Count == 0)
             {
@@ -528,13 +681,14 @@ namespace Canel.Game.PrototypeUI
 
             var topology = new RoutePathTopology(
                 topology_tiles,
-                draft_closed);
+                closed);
             draft_path_mesh = RoutePathMeshBuilder.Build(
                 points,
                 topology,
                 world_view.CellSize,
                 draft_color,
-                draft_closed);
+                closed,
+                growing_overlap_segment);
             draft_path_mesh.name =
                 $"Route Draft Path {draft_route_id.Value}";
             draft_path_filter.sharedMesh = draft_path_mesh;
@@ -653,6 +807,36 @@ namespace Canel.Game.PrototypeUI
                 && HasPrefix(previous, current);
         }
 
+        static bool IsClosingStep(
+            IReadOnlyList<GridPosition> previous,
+            bool previous_closed,
+            IReadOnlyList<GridPosition> current,
+            bool current_closed)
+        {
+            return !previous_closed
+                && current_closed
+                && HasSameTiles(previous, current);
+        }
+
+        static bool IsReopeningStep(
+            IReadOnlyList<GridPosition> previous,
+            bool previous_closed,
+            IReadOnlyList<GridPosition> current,
+            bool current_closed)
+        {
+            return previous_closed
+                && !current_closed
+                && HasSameTiles(previous, current);
+        }
+
+        static bool HasSameTiles(
+            IReadOnlyList<GridPosition> first,
+            IReadOnlyList<GridPosition> second)
+        {
+            return first.Count == second.Count
+                && HasPrefix(first, second);
+        }
+
         static bool HasPrefix(
             IReadOnlyList<GridPosition> longer,
             IReadOnlyList<GridPosition> prefix)
@@ -672,13 +856,15 @@ namespace Canel.Game.PrototypeUI
             return progress * progress * (3f - 2f * progress);
         }
 
-        void RefreshDraftBubbles()
+        void RefreshDraftBubbles(bool snap_length_position)
         {
+            draft_length_bubble_is_error = false;
+
             if (draft_tiles.Count == 0)
             {
                 draft_start_bubble.Hide();
                 draft_length_bubble.Hide();
-                has_draft_length_bubble_tile = false;
+                has_draft_length_bubble_position = false;
                 return;
             }
 
@@ -687,13 +873,33 @@ namespace Canel.Game.PrototypeUI
                 draft_tiles,
                 draft_closed);
             var maximum = world.GameState.Progression.MaximumRouteLength;
-            draft_length_bubble.Show(
-                maximum == int.MaxValue
-                    ? $"{travel_length}칸"
-                    : $"{travel_length}/{maximum}",
-                false);
-            draft_length_bubble_tile = draft_tiles[draft_tiles.Count - 1];
-            has_draft_length_bubble_tile = true;
+            var endpoint_overlaps_start = draft_tiles.Count == 1
+                || draft_closed;
+
+            if (endpoint_overlaps_start)
+            {
+                draft_length_bubble.Hide();
+                has_draft_length_bubble_position = false;
+            }
+            else
+            {
+                draft_length_bubble.Show(
+                    maximum == int.MaxValue
+                        ? $"{travel_length}칸"
+                        : $"{travel_length}/{maximum}",
+                    false);
+                var target = world_view.GridToWorldPosition(
+                    draft_tiles[draft_tiles.Count - 1]);
+
+                if (snap_length_position
+                    || !has_draft_length_bubble_position)
+                {
+                    draft_length_bubble_world_position = target;
+                }
+
+                has_draft_length_bubble_position = true;
+            }
+
             UpdateDraftBubblePositions();
         }
 
@@ -709,43 +915,43 @@ namespace Canel.Game.PrototypeUI
 
             if (draft_tiles.Count > 0)
             {
-                var same_tile = has_draft_length_bubble_tile
-                    && draft_tiles[0].Equals(draft_length_bubble_tile);
                 PositionDraftBubble(
                     draft_start_bubble,
-                    draft_tiles[0],
-                    same_tile
-                        ? -draft_start_bubble.Width * 0.45f
-                        : 0f);
+                    world_view.GridToWorldPosition(draft_tiles[0]));
             }
 
-            if (has_draft_length_bubble_tile)
+            if (has_draft_length_bubble_position)
             {
-                var same_tile = draft_tiles.Count > 0
-                    && draft_tiles[0].Equals(draft_length_bubble_tile);
                 PositionDraftBubble(
                     draft_length_bubble,
-                    draft_length_bubble_tile,
-                    same_tile
-                        ? draft_length_bubble.Width * 0.45f
-                        : 0f);
+                    draft_length_bubble_world_position);
             }
         }
 
         void PositionDraftBubble(
             RouteDraftBubbleView bubble,
-            GridPosition tile,
-            float horizontal_offset)
+            Vector3 world_position)
         {
             var screen_position = world_camera.WorldToScreenPoint(
-                world_view.GridToWorldPosition(tile));
+                world_position);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 overlay_root,
                 screen_position,
                 null,
                 out var local_position);
-            bubble.RectTransform.anchoredPosition = local_position
-                + new Vector2(horizontal_offset, 10f);
+            bubble.RectTransform.anchoredPosition = local_position;
+        }
+
+        void SetDraftLengthBubblePosition(Vector3 world_position)
+        {
+            if (!has_draft_length_bubble_position
+                || draft_length_bubble_is_error)
+            {
+                return;
+            }
+
+            draft_length_bubble_world_position = world_position;
+            UpdateDraftBubblePositions();
         }
 
         void ClearRoutes()
@@ -767,9 +973,13 @@ namespace Canel.Game.PrototypeUI
                 draft_path_animation = null;
             }
 
+            draft_animation_running = false;
+            draft_updates.Clear();
+            pending_draft_error = null;
             draft_tiles.Clear();
             draft_closed = false;
-            has_draft_length_bubble_tile = false;
+            has_draft_length_bubble_position = false;
+            draft_length_bubble_is_error = false;
 
             if (draft_start_bubble != null)
                 Destroy(draft_start_bubble.gameObject);
@@ -803,6 +1013,35 @@ namespace Canel.Game.PrototypeUI
                 Destroy(draft_port_marker_mesh);
 
             draft_port_marker_mesh = null;
+        }
+
+        sealed class DraftUpdate
+        {
+            public DraftUpdate(
+                IReadOnlyList<GridPosition> tiles,
+                IReadOnlyList<PortState> ports,
+                bool closed)
+            {
+                Tiles = new List<GridPosition>(tiles);
+                Ports = new List<PortState>(ports);
+                Closed = closed;
+            }
+
+            public IReadOnlyList<GridPosition> Tiles { get; }
+            public IReadOnlyList<PortState> Ports { get; }
+            public bool Closed { get; }
+        }
+
+        sealed class DraftError
+        {
+            public DraftError(GridPosition tile, string message)
+            {
+                Tile = tile;
+                Message = message;
+            }
+
+            public GridPosition Tile { get; }
+            public string Message { get; }
         }
 
         void ClearPortMarkers()

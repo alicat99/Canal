@@ -9,7 +9,6 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] UiAnimatedVisibility visibility;
         [SerializeField] TMP_Text instruction;
         [SerializeField] TMP_Text route_length;
-        [SerializeField] TMP_Text status;
         [SerializeField] UiButtonView create_button;
         [SerializeField] UiButtonView cancel_button;
 
@@ -41,7 +40,6 @@ namespace Canel.Game.PrototypeUI
 
         void Show(int maximum_route_length)
         {
-            status.text = string.Empty;
             create_button.Button.interactable = false;
             SetProgress(0, maximum_route_length, false);
             transform.SetAsLastSibling();
@@ -61,14 +59,8 @@ namespace Canel.Game.PrototypeUI
             route_length.text = maximum_route_length == int.MaxValue
                 ? $"왕복 {travel_length}칸 / 제한 없음"
                 : $"왕복 {travel_length}/{maximum_route_length}칸";
-            status.text = string.Empty;
             create_button.Button.interactable = travel_length >= 2
                 && travel_length <= maximum_route_length;
-        }
-
-        public void SetError(string message)
-        {
-            status.text = message;
         }
     }
 }

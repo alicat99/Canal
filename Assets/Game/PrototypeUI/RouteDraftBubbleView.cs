@@ -12,7 +12,6 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] TMP_Text label;
 
         public RectTransform RectTransform => (RectTransform)transform;
-        public float Width => RectTransform.sizeDelta.x;
 
         public void Show(string message, bool is_error)
         {

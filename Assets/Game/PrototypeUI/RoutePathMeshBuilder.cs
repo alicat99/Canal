@@ -24,7 +24,8 @@ namespace Canel.Game.PrototypeUI
             RoutePathTopology topology,
             float canal_width,
             Color route_color,
-            bool closed = true)
+            bool closed = true,
+            int growing_overlap_segment = -1)
         {
             var data = new MeshData();
 
@@ -77,7 +78,9 @@ namespace Canel.Game.PrototypeUI
             {
                 var segment = path.Segments[index];
 
-                if (topology.IsOverlapping(index))
+                if (topology.IsOverlapVisible(
+                        index,
+                        growing_overlap_segment))
                 {
                     foreach (var element in segment.Elements)
                     {
@@ -105,14 +108,16 @@ namespace Canel.Game.PrototypeUI
                 topology,
                 canal_width * OverlapLineWidthRatio,
                 WithAlpha(Paper, route_color.a),
-                closed);
+                closed,
+                growing_overlap_segment);
             AddOpenOverlapCaps(
                 data,
                 points,
                 topology,
                 canal_width * OverlapLineWidthRatio,
                 WithAlpha(Paper, route_color.a),
-                closed);
+                closed,
+                growing_overlap_segment);
 
             return data.CreateMesh();
         }
@@ -137,16 +142,21 @@ namespace Canel.Game.PrototypeUI
             RoutePathTopology topology,
             float width,
             Color color,
-            bool closed)
+            bool closed,
+            int growing_overlap_segment)
         {
             if (closed || topology.SegmentCount == 0)
                 return;
 
-            if (topology.IsOverlapping(0))
+            if (topology.IsOverlapVisible(0, growing_overlap_segment))
                 data.AddCircle(points[0], width * 0.5f, color);
 
-            if (topology.IsOverlapping(topology.SegmentCount - 1))
+            if (topology.IsOverlapVisible(
+                    topology.SegmentCount - 1,
+                    growing_overlap_segment))
+            {
                 data.AddCircle(points[points.Count - 1], width * 0.5f, color);
+            }
         }
 
         static void AddReversalCaps(
@@ -169,7 +179,8 @@ namespace Canel.Game.PrototypeUI
             RoutePathTopology topology,
             float width,
             Color color,
-            bool closed)
+            bool closed,
+            int growing_overlap_segment)
         {
             for (var index = 0; index < points.Count; index++)
             {
@@ -181,8 +192,12 @@ namespace Canel.Game.PrototypeUI
                     % topology.SegmentCount;
 
                 if (IsReversal(points, index, closed)
-                    && topology.IsOverlapping(previous_segment)
-                    && topology.IsOverlapping(index))
+                    && topology.IsOverlapVisible(
+                        previous_segment,
+                        growing_overlap_segment)
+                    && topology.IsOverlapVisible(
+                        index,
+                        growing_overlap_segment))
                 {
                     data.AddCircle(points[index], width * 0.5f, color);
                 }

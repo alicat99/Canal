@@ -447,43 +447,13 @@ namespace Canel.Game.PrototypeUI.Editor
         {
             var root = CreateUiObject("Route Draft Bubble", null);
             SetRect(root, Vector2.zero, new Vector2(80f, 50f));
-
-            var tail_object = CreateUiObject("Tail", root.transform);
-            var tail = tail_object.AddComponent<RouteDraftBubbleTailGraphic>();
-            tail.raycastTarget = false;
-            tail.SetColors(
+            var root_rect = (RectTransform)root.transform;
+            root_rect.pivot = new Vector2(0.5f, 0f);
+            var bubble = root.AddComponent<RouteDraftBubbleGraphic>();
+            bubble.raycastTarget = false;
+            bubble.SetColors(
                 new Color(0.48f, 0.5f, 0.48f),
                 PrototypeUiPalette.Surface);
-            var tail_rect = (RectTransform)tail_object.transform;
-            tail_rect.anchorMin = new Vector2(0.5f, 0f);
-            tail_rect.anchorMax = tail_rect.anchorMin;
-            tail_rect.pivot = new Vector2(0.5f, 0f);
-            tail_rect.anchoredPosition = Vector2.zero;
-            tail_rect.sizeDelta = new Vector2(22f, 15f);
-
-            var border_object = CreateUiObject("Border", root.transform);
-            var border = border_object.AddComponent<Image>();
-            border.color = new Color(0.48f, 0.5f, 0.48f);
-            border.raycastTarget = false;
-            ApplyRounded(border, 12f);
-            var border_rect = (RectTransform)border_object.transform;
-            border_rect.anchorMin = new Vector2(0f, 0f);
-            border_rect.anchorMax = new Vector2(1f, 0f);
-            border_rect.pivot = new Vector2(0.5f, 0f);
-            border_rect.anchoredPosition = new Vector2(0f, 12f);
-            border_rect.sizeDelta = new Vector2(0f, 38f);
-
-            var body_object = CreateUiObject("Body", root.transform);
-            var body = body_object.AddComponent<Image>();
-            body.color = PrototypeUiPalette.Surface;
-            body.raycastTarget = false;
-            ApplyRounded(body, 10f);
-            var body_rect = (RectTransform)body_object.transform;
-            body_rect.anchorMin = new Vector2(0f, 0f);
-            body_rect.anchorMax = new Vector2(1f, 0f);
-            body_rect.pivot = new Vector2(0.5f, 0f);
-            body_rect.anchoredPosition = new Vector2(0f, 14f);
-            body_rect.sizeDelta = new Vector2(-4f, 34f);
 
             var label = CreateText(
                 "Label",
@@ -2408,7 +2378,7 @@ namespace Canel.Game.PrototypeUI.Editor
             panel_rect.anchorMax = new Vector2(0.5f, 0f);
             panel_rect.pivot = new Vector2(0.5f, 0f);
             panel_rect.anchoredPosition = new Vector2(0f, 24f);
-            panel_rect.sizeDelta = new Vector2(720f, 120f);
+            panel_rect.sizeDelta = new Vector2(720f, 96f);
 
             var instruction = CreateText(
                 "Instruction",
@@ -2449,19 +2419,6 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(282f, -48f),
                 new Vector2(160f, 24f));
 
-            var status = CreateText(
-                "Status",
-                panel.transform,
-                string.Empty,
-                12,
-                FontStyles.Normal,
-                TextAlignmentOptions.MidlineLeft,
-                PrototypeUiPalette.Coral);
-            AnchorTopLeft(
-                status.rectTransform,
-                new Vector2(22f, -79f),
-                new Vector2(420f, 24f));
-
             var create = CreateButton(
                 button_prefab,
                 panel.transform,
@@ -2482,7 +2439,6 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(view, "visibility", visibility);
             SetReference(view, "instruction", instruction);
             SetReference(view, "route_length", route_length);
-            SetReference(view, "status", status);
             SetReference(view, "create_button", create);
             SetReference(view, "cancel_button", cancel);
             return view;
@@ -2521,23 +2477,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(24f, -20f),
                 new Vector2(280f, 32f));
 
-            var vessel_name = CreateText(
-                "Vessel Name",
-                panel.transform,
-                "선박",
-                13,
-                FontStyles.Bold,
-                TextAlignmentOptions.MidlineRight,
-                PrototypeUiPalette.TealInk);
-            AnchorTopRight(
-                vessel_name.rectTransform,
-                new Vector2(-24f, -22f),
-                new Vector2(150f, 28f));
-
             var warning = CreateText(
                 "Warning",
                 panel.transform,
-                "선박을 파괴하면 건설에 사용한 자원이 환불되지 않습니다.\n"
+                "선박 건설에 사용된 비용이 환불되지 않습니다.\n"
                 + "계속할까요?",
                 16,
                 FontStyles.Normal,
@@ -2568,7 +2511,6 @@ namespace Canel.Game.PrototypeUI.Editor
             var visibility = AddVisibility(backdrop, UiEntrance.Scale);
             var view = backdrop.AddComponent<VesselDestroyConfirmationView>();
             SetReference(view, "visibility", visibility);
-            SetReference(view, "vessel_name", vessel_name);
             SetReference(view, "confirm_button", confirm);
             SetReference(view, "cancel_button", cancel);
             return view;

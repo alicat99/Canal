@@ -42,6 +42,8 @@ namespace Canel.Game.PrototypeUI
         VesselPurchaseDefinition vessel_placement_purchase;
         GridPosition vessel_placement_tile;
         readonly VesselClickPriority vessel_click_priority = new();
+        GridPosition route_drag_tile;
+        bool route_drag_active;
 
         void Start()
         {
@@ -268,6 +270,16 @@ namespace Canel.Game.PrototypeUI
             else
                 HideVesselPlacementPreview();
 
+            if (route_panel.IsCreating)
+            {
+                UpdateRouteDraftDrag(
+                    mouse,
+                    pointer_over_ui,
+                    has_tile,
+                    tile);
+                return;
+            }
+
             if (!mouse.leftButton.wasPressedThisFrame)
                 return;
 
@@ -303,12 +315,6 @@ namespace Canel.Game.PrototypeUI
 
             if (pointer_over_ui || !has_tile)
                 return;
-
-            if (route_panel.IsCreating)
-            {
-                route_panel.AddDraftTile(tile);
-                return;
-            }
 
             if (state.IsBuildingTab
                 && build_panel.IsPlacementActive)
@@ -549,6 +555,45 @@ namespace Canel.Game.PrototypeUI
                 out tile);
         }
 
+        void UpdateRouteDraftDrag(
+            Mouse mouse,
+            bool pointer_over_ui,
+            bool has_tile,
+            GridPosition tile)
+        {
+            if (mouse.leftButton.wasReleasedThisFrame)
+            {
+                route_drag_active = false;
+                return;
+            }
+
+            if (!mouse.leftButton.isPressed
+                || pointer_over_ui
+                || !has_tile)
+            {
+                return;
+            }
+
+            if (!route_drag_active)
+            {
+                if (!mouse.leftButton.wasPressedThisFrame)
+                    return;
+
+                route_drag_active = true;
+                route_drag_tile = tile;
+                route_panel.AddDraftTile(tile);
+                return;
+            }
+
+            if (route_drag_tile.Equals(tile))
+                return;
+
+            route_drag_tile = RouteDraftDrag.StepToward(
+                route_drag_tile,
+                tile);
+            route_panel.AddDraftTile(route_drag_tile);
+        }
+
         void InspectWorld(Vector2 pointer, GridPosition tile)
         {
             world_inventory_tooltip.Hide();
@@ -779,6 +824,7 @@ namespace Canel.Game.PrototypeUI
 
         void OnRouteCreationStarted()
         {
+            route_drag_active = false;
             CancelVesselPlacement();
             inventory_popup.Close();
             vessel_route_modal.Close();
@@ -793,6 +839,7 @@ namespace Canel.Game.PrototypeUI
 
         void OnRouteCreationEnded()
         {
+            route_drag_active = false;
             edit_panel.SetSuppressed(false);
             mode_rail.SetVisible(true);
             world_view.SetVesselAlpha(1f);

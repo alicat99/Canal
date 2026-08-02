@@ -145,6 +145,26 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(topology.IsOverlapping(0), Is.False);
             Assert.That(topology.IsOverlapping(1), Is.True);
             Assert.That(topology.IsOverlapping(2), Is.True);
+            Assert.That(topology.SharesEdge(1, 2), Is.True);
+            Assert.That(topology.SharesEdge(0, 1), Is.False);
+        }
+
+        [Test]
+        public void RouteDraftDrag_AdvancesOneAdjacentTilePerFrame()
+        {
+            var current = new GridPosition(0, 0);
+            var target = new GridPosition(3, 2);
+
+            current = RouteDraftDrag.StepToward(current, target);
+            Assert.That(current, Is.EqualTo(new GridPosition(1, 0)));
+            current = RouteDraftDrag.StepToward(current, target);
+            Assert.That(current, Is.EqualTo(new GridPosition(2, 0)));
+            current = RouteDraftDrag.StepToward(current, target);
+            Assert.That(current, Is.EqualTo(new GridPosition(2, 1)));
+
+            Assert.That(
+                Mathf.Abs(current.X - 2) + Mathf.Abs(current.Y - 0),
+                Is.EqualTo(1));
         }
 
         [Test]
@@ -345,6 +365,28 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 RoutePathMeshBuilder.CornerRadiusRatio,
                 Is.EqualTo(0.28f));
+        }
+
+        [Test]
+        public void GrowingOverlap_RevealsOnlyTheNewRepeatedSegment()
+        {
+            var tiles = new[]
+            {
+                new GridPosition(0, 0),
+                new GridPosition(1, 0),
+                new GridPosition(2, 0),
+                new GridPosition(1, 0)
+            };
+            var topology = new RoutePathTopology(tiles, false);
+
+            Assert.That(
+                topology.IsOverlapVisible(1, 2),
+                Is.False);
+            Assert.That(
+                topology.IsOverlapVisible(2, 2),
+                Is.True);
+            Assert.That(topology.IsOverlapVisible(1), Is.True);
+            Assert.That(topology.IsOverlapVisible(2), Is.True);
         }
 
         [Test]

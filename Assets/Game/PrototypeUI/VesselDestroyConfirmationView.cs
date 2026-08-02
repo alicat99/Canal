@@ -1,6 +1,5 @@
 using System;
 using Canel.Game.Routes;
-using TMPro;
 using UnityEngine;
 
 namespace Canel.Game.PrototypeUI
@@ -8,7 +7,6 @@ namespace Canel.Game.PrototypeUI
     public sealed class VesselDestroyConfirmationView : MonoBehaviour
     {
         [SerializeField] UiAnimatedVisibility visibility;
-        [SerializeField] TMP_Text vessel_name;
         [SerializeField] UiButtonView confirm_button;
         [SerializeField] UiButtonView cancel_button;
 
@@ -28,7 +26,6 @@ namespace Canel.Game.PrototypeUI
         public void Open(VesselState vessel)
         {
             pending_vessel = vessel;
-            vessel_name.text = $"선박 {vessel.InstanceId}";
             transform.SetAsLastSibling();
             visibility.SetVisible(true);
         }

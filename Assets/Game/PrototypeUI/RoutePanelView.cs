@@ -86,17 +86,16 @@ namespace Canel.Game.PrototypeUI
             selected_route_status.text = message;
         }
 
-        public void AddDraftTile(GridPosition tile)
+        public bool AddDraftTile(GridPosition tile)
         {
             if (!draft.TryAdd(tile, out var error))
             {
-                draft_panel.SetError(error);
                 DraftError?.Invoke(
                     draft.Tiles.Count > 0
                         ? draft.Tiles[draft.Tiles.Count - 1]
                         : tile,
                     error);
-                return;
+                return false;
             }
 
             UpdateDraftProgress();
@@ -104,6 +103,7 @@ namespace Canel.Game.PrototypeUI
                 draft.Tiles,
                 draft.EncounteredPorts,
                 draft.IsClosed);
+            return true;
         }
 
         public void BeginReset(RouteDefinition route)
@@ -348,9 +348,10 @@ namespace Canel.Game.PrototypeUI
         {
             if (!draft.TryValidateCompletion(out var completion_error))
             {
-                draft_panel.SetError(completion_error);
                 DraftError?.Invoke(
-                    draft.Tiles[draft.Tiles.Count - 1],
+                    draft.Tiles.Count > 0
+                        ? draft.Tiles[draft.Tiles.Count - 1]
+                        : default,
                     completion_error);
                 return;
             }
@@ -376,7 +377,11 @@ namespace Canel.Game.PrototypeUI
 
             if (!result.Succeeded)
             {
-                draft_panel.SetError(result.Message);
+                DraftError?.Invoke(
+                    draft.Tiles.Count > 0
+                        ? draft.Tiles[draft.Tiles.Count - 1]
+                        : default,
+                    result.Message);
                 return;
             }
 
