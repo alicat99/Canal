@@ -8,6 +8,9 @@
 표식이 즉시 바뀌고 `PrototypeMapDefinition.asset`에 Undo 가능한 변경으로
 기록되어야 한다. 수출항은 Inspector의 방향으로 검은 방향점이 나타나며, 그
 방향의 수로와 다른 인접면의 바다가 모두 칠해지면 유효 안내가 표시된다.
+같은 Inspector의 `초기 카메라`에서 `현재 Scene 뷰로 설정`을 누르면 현재 Scene
+뷰 중심과 줌이 맵 에셋에 저장되고, Prototype Play 시작 구도에 적용되어야 한다.
+`직접 설정`을 끄면 맵 중심과 기본 줌을 사용하는 기존 자동 구도로 돌아간다.
 
 Unity 상단 메뉴의 `Canel > Scenes > Open Map Editor Scene`과
 `Open Prototype Scene`을 각각 선택해 두 Scene이 전환되는지 확인한다. 수정된
@@ -31,6 +34,8 @@ var definition = Resources.Load<MapDefinitionAsset>(
 var map = definition.CreateMapState();
 var export_port = definition.ExportPortPosition;
 var docking_tile = definition.ExportPortDockingTile;
+var camera_position = definition.InitialCameraPosition;
+var camera_size = definition.InitialCameraOrthographicSize;
 ```
 
 Scene 편집 상세 절차는 `Docs/User/맵 편집과 적용.md`를 참고한다.
@@ -41,11 +46,11 @@ Unity 상단의 `Canel > Scenes` 메뉴를 사용하면 프로젝트 창에서 S
 
 | 파일 | 책임 |
 |---|---|
-| `MapDefinitionAsset.cs` | 맵 크기, 평면 타일 데이터, 수출항 위치·방향을 직렬화하고 `GridMapState`로 변환 |
+| `MapDefinitionAsset.cs` | 맵 크기, 평면 타일 데이터, 수출항 위치·방향과 선택적 초기 카메라 구도를 직렬화하고 `GridMapState`로 변환 |
 | `MapDirection.cs` | 수출항의 네 방향과 격자 오프셋 변환 |
 | `MapAuthoringBrush.cs` | Scene 페인팅 도구 종류 |
 | `MapAuthoringCanvas.cs` | 편집 Scene의 브러시 적용과 맵 Gizmo 표시 |
-| `Editor/MapAuthoringCanvasEditor.cs` | Scene 뷰 마우스 드래그, Undo와 유효성 안내 |
+| `Editor/MapAuthoringCanvasEditor.cs` | Scene 뷰 마우스 드래그, 초기 카메라 구도 캡처, Undo와 유효성 안내 |
 | `Editor/CanalSceneMenu.cs` | 상단 `Canel` 메뉴의 맵 편집·프로토타입 Scene 전환 |
 | `Tests/MapDefinitionAssetTests.cs` | 타일 변환, 크기 변경 보존, 수출항·바다 경계와 메뉴 대상 Scene 검증 |
 

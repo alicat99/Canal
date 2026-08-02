@@ -15,9 +15,18 @@ namespace Canel.Game.Prototype
 
             var world_view = GetComponent<PrototypeWorldView>();
             world_view.Initialize(World, runner);
+            var camera_focus = PrototypeMapFactory.OverridesInitialCamera
+                ? PrototypeMapFactory.InitialCameraPosition
+                    * world_view.CellSize
+                : world_view.FocusPoint;
+            float? camera_size = PrototypeMapFactory.OverridesInitialCamera
+                ? PrototypeMapFactory.InitialCameraOrthographicSize
+                    * world_view.CellSize
+                : null;
             Camera.main.GetComponent<PrototypeMapCameraController>().Initialize(
                 world_view.WorldBounds,
-                world_view.FocusPoint);
+                camera_focus,
+                camera_size);
         }
     }
 }

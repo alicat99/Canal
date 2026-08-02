@@ -45,6 +45,8 @@ Sprite는 투명 여백을 포함해 광석 일부가 드러나야 한다. 건�
 복구되어야 한다. UI 위에서는 패닝을 시작할 수 없지만, 맵에서 시작한 패닝은
 UI 위를 지나더라도 입력 프레임을 누락하지 않고 이어져야 한다. `EventSystem`이
 UI 위 포인터를 감지하는 동안에는 줌 입력을 처리하지 않는다.
+초기 중심과 줌은 맵 에셋의 선택적 카메라 설정을 우선 사용하고, 설정이 꺼져
+있으면 기존처럼 월드 중심과 `PrototypeMapCameraController`의 기본 줌을 사용한다.
 
 `x4`로 배속하면 한 프레임에 여러 tick이 실행되어도 선박이 각 tick에서 승인된
 이동량을 같은 시뮬레이션 시간 동안 순서대로 소비해야 한다. 직선에서 멈춤 없이
@@ -123,8 +125,9 @@ clock.Advance(frame_seconds);
 선박 생명주기 Command 실행 뒤 `PrototypeWorldView.RefreshVessels()`를
 호출하면 기존 표현은 유지하면서 추가·제거된 선박 표현만 동기화한다.
 
-카메라는 `PrototypeBootstrap`이 `PrototypeWorldView.WorldBounds`와
-`FocusPoint`를 전달해 초기화한다. `PrototypeMapCameraController`는 현재 화면
+카메라는 `PrototypeBootstrap`이 `PrototypeWorldView.WorldBounds`와 맵별 초기
+카메라 중심·줌을 전달해 초기화한다. 맵 설정이 비활성화되어 있으면 `FocusPoint`
+와 컨트롤러 기본 줌을 전달한다. `PrototypeMapCameraController`는 현재 화면
 비율과 직교 카메라 크기를 사용해 이동 범위를 매 프레임 제한한다.
 `PrototypeWorldView.Initialize(world, runner)`에 Runner를 전달하면 tick마다
 선박의 누적 승인 이동량이 시간 구간으로 기록되어 배속 중에도 속력과 경로

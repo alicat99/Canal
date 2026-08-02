@@ -14,6 +14,9 @@ namespace Canel.Game.MapAuthoring
         [SerializeField, Min(1)] int height = 24;
         [SerializeField] Vector2Int export_port_position = new(7, 2);
         [SerializeField] MapDirection export_port_direction = MapDirection.North;
+        [SerializeField] bool override_initial_camera;
+        [SerializeField] Vector2 initial_camera_position = new(17.5f, 11.5f);
+        [SerializeField, Min(0.1f)] float initial_camera_orthographic_size = 7.5f;
         [SerializeField, HideInInspector] int tile_width = 36;
         [SerializeField, HideInInspector] int tile_height = 24;
         [SerializeField, HideInInspector] MapTileData[] tiles =
@@ -25,6 +28,10 @@ namespace Canel.Game.MapAuthoring
             export_port_position.x,
             export_port_position.y);
         public MapDirection ExportPortDirection => export_port_direction;
+        public bool OverridesInitialCamera => override_initial_camera;
+        public Vector2 InitialCameraPosition => initial_camera_position;
+        public float InitialCameraOrthographicSize =>
+            initial_camera_orthographic_size;
         public GridPosition ExportPortDockingTile
         {
             get
@@ -145,6 +152,19 @@ namespace Canel.Game.MapAuthoring
             export_port_direction = direction;
             SetSurface(position, SurfaceType.Land);
             ClearDetails(position);
+        }
+
+        public void ConfigureInitialCamera(
+            bool override_camera,
+            Vector2 position,
+            float orthographic_size)
+        {
+            if (orthographic_size <= 0f)
+                throw new ArgumentOutOfRangeException(nameof(orthographic_size));
+
+            override_initial_camera = override_camera;
+            initial_camera_position = position;
+            initial_camera_orthographic_size = orthographic_size;
         }
 
         public bool TryValidate(out string message)

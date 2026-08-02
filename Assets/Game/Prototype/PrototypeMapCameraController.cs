@@ -20,7 +20,10 @@ namespace Canel.Game.Prototype
         int pan_anchor_pixel_height;
         bool is_panning;
 
-        public void Initialize(Bounds bounds, Vector2 focus_point)
+        public void Initialize(
+            Bounds bounds,
+            Vector2 focus_point,
+            float? requested_orthographic_size = null)
         {
             controlled_camera = GetComponent<Camera>();
             controlled_camera.orthographic = true;
@@ -33,7 +36,7 @@ namespace Canel.Game.Prototype
                 maximum_map_coverage);
             var minimum_size = Mathf.Min(minimum_orthographic_size, maximum_size);
             controlled_camera.orthographicSize = Mathf.Clamp(
-                initial_orthographic_size,
+                requested_orthographic_size ?? initial_orthographic_size,
                 minimum_size,
                 maximum_size);
             transform.position = ClampPosition(

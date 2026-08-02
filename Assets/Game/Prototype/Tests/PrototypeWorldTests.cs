@@ -718,6 +718,31 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
+        public void CameraInitialization_UsesRequestedMapView()
+        {
+            var camera_object = new GameObject(
+                "Configured Camera",
+                typeof(Camera),
+                typeof(PrototypeMapCameraController));
+            var camera = camera_object.GetComponent<Camera>();
+            var controller = camera_object.GetComponent<
+                PrototypeMapCameraController>();
+            var bounds = new Bounds(
+                new Vector3(17.5f, 11.5f),
+                new Vector3(36f, 24f));
+
+            controller.Initialize(
+                bounds,
+                new Vector2(12f, 8f),
+                5.25f);
+
+            Assert.That(camera.orthographicSize, Is.EqualTo(5.25f));
+            Assert.That(camera.transform.position.x, Is.EqualTo(12f));
+            Assert.That(camera.transform.position.y, Is.EqualTo(8f));
+            Object.DestroyImmediate(camera_object);
+        }
+
+        [Test]
         public void CameraPan_MatchesPointerPixelsAtCurrentZoom()
         {
             var translation =

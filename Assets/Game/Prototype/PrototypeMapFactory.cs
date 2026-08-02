@@ -23,6 +23,12 @@ namespace Canel.Game.Prototype
             Definition.ExportPortDockingTile;
         public static BuildingPortDirection ExportPortDirection =>
             ToBuildingPortDirection(Definition.ExportPortDirection);
+        public static bool OverridesInitialCamera =>
+            Definition.OverridesInitialCamera;
+        public static Vector2 InitialCameraPosition =>
+            Definition.InitialCameraPosition;
+        public static float InitialCameraOrthographicSize =>
+            Definition.InitialCameraOrthographicSize;
 
         public static GridMapState Create()
         {

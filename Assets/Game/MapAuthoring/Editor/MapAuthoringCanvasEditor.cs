@@ -31,6 +31,7 @@ namespace Canel.Game.MapAuthoring.Editor
             else
                 EditorGUILayout.HelpBox(message, MessageType.Warning);
 
+            DrawInitialCamera(canvas);
             EditorGUILayout.Space();
             EditorGUILayout.LabelField(
                 "Scene 뷰에서 왼쪽 클릭 또는 드래그로 현재 Brush를 칠합니다.",
@@ -38,6 +39,54 @@ namespace Canel.Game.MapAuthoring.Editor
 
             if (GUILayout.Button("Prototype Scene 열기"))
                 EditorSceneManager.OpenScene(PrototypeScenePath);
+        }
+
+        void DrawInitialCamera(MapAuthoringCanvas canvas)
+        {
+            var map = canvas.Map;
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("초기 카메라", EditorStyles.boldLabel);
+            var override_camera = EditorGUILayout.Toggle(
+                "직접 설정",
+                map.OverridesInitialCamera);
+            var position = EditorGUILayout.Vector2Field(
+                "중심 좌표",
+                map.InitialCameraPosition);
+            var size = EditorGUILayout.FloatField(
+                "줌 크기",
+                map.InitialCameraOrthographicSize);
+
+            if (override_camera != map.OverridesInitialCamera
+                || position != map.InitialCameraPosition
+                || !Mathf.Approximately(
+                    size,
+                    map.InitialCameraOrthographicSize))
+            {
+                Undo.RecordObject(map, "Configure Initial Camera");
+                map.ConfigureInitialCamera(
+                    override_camera,
+                    position,
+                    Mathf.Max(0.1f, size));
+                EditorUtility.SetDirty(map);
+            }
+
+            if (!GUILayout.Button("현재 Scene 뷰로 설정"))
+                return;
+
+            var scene_view = SceneView.lastActiveSceneView;
+
+            if (scene_view == null)
+                return;
+
+            var local_focus = canvas.transform.InverseTransformPoint(
+                scene_view.pivot);
+            var grid_focus = new Vector2(
+                local_focus.x / canvas.CellSize,
+                local_focus.y / canvas.CellSize);
+            var grid_size = scene_view.size / canvas.CellSize;
+            Undo.RecordObject(map, "Capture Initial Camera");
+            map.ConfigureInitialCamera(true, grid_focus, grid_size);
+            EditorUtility.SetDirty(map);
         }
 
         void OnSceneGUI()

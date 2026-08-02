@@ -79,6 +79,26 @@ namespace Canel.Game.MapAuthoring.Tests
         }
 
         [Test]
+        public void InitialCamera_CanBeConfiguredPerMap()
+        {
+            var definition = ScriptableObject.CreateInstance<MapDefinitionAsset>();
+
+            definition.ConfigureInitialCamera(
+                true,
+                new Vector2(9.5f, 6.25f),
+                5.5f);
+
+            Assert.That(definition.OverridesInitialCamera, Is.True);
+            Assert.That(
+                definition.InitialCameraPosition,
+                Is.EqualTo(new Vector2(9.5f, 6.25f)));
+            Assert.That(
+                definition.InitialCameraOrthographicSize,
+                Is.EqualTo(5.5f));
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
         public void SceneMenu_TargetScenesExist()
         {
             Assert.That(
