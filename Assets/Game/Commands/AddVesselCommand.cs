@@ -90,6 +90,9 @@ namespace Canel.Game.Commands
             if (!ResolvePurchase(state, purchase_id, out var purchase))
                 return new CommandResult(false, "구매 가능한 선박이 없습니다.");
 
+            if (!state.Progression.IsVesselUnlocked(purchase.Id))
+                return new CommandResult(false, $"'{purchase.DisplayName}' 연구가 필요합니다.");
+
             if (!state.TryGetRoute(route_id, out var route))
                 return new CommandResult(false, $"호선 '{route_id}'을 찾을 수 없습니다.");
 

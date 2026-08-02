@@ -50,6 +50,9 @@ namespace Canel.Game.Commands
             if (!state.TryGetBuildingDefinition(definition_id, out var definition))
                 return new CommandResult(false, $"건물 정의 '{definition_id}'을 찾을 수 없습니다.");
 
+            if (!state.Progression.IsBuildingUnlocked(definition_id))
+                return new CommandResult(false, $"'{definition.DisplayName}' 연구가 필요합니다.");
+
             var validation = BuildingPlacementValidator.Validate(
                 state.Map,
                 definition,

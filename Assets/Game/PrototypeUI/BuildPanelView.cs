@@ -44,6 +44,7 @@ namespace Canel.Game.PrototypeUI
             detail_panel.Initialize(world, world_view);
 
             state.BuildingSelected += OnBuildingSelected;
+            world.Research.Progress.Changed += RebuildGrid;
 
             SetCategory(BuildingCategory.Resource);
         }
@@ -145,6 +146,7 @@ namespace Canel.Game.PrototypeUI
                 return;
 
             state.BuildingSelected -= OnBuildingSelected;
+            world.Research.Progress.Changed -= RebuildGrid;
 
             if (ghost != null)
             {
@@ -206,7 +208,9 @@ namespace Canel.Game.PrototypeUI
 
             foreach (var definition in world.GameState.BuildingDefinitions)
             {
-                if (definition.Category != category)
+                if (definition.Category != category
+                    || !world.GameState.Progression.IsBuildingUnlocked(
+                        definition.Id))
                     continue;
 
                 var card = Instantiate(building_card_prefab, building_grid);

@@ -2,6 +2,7 @@
   "name": "Canel.Game.Research",
   "rootNamespace": "Canel.Game.Research",
   "references": [
+    "Canel.Game.Commands",
     "Canel.Game.Production",
     "Canel.Game.Simulation"
   ],

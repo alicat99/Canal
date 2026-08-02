@@ -100,6 +100,58 @@ namespace Canel.Game.Research.Tests
                 Throws.ArgumentException);
         }
 
+        [Test]
+        public void CompletedEffects_UnlockContentAndExtendRouteLength()
+        {
+            var definition = new ResearchDefinition(
+                "warehouse_research",
+                "창고 연구",
+                string.Empty,
+                new ResearchNodePosition(0f, 0f),
+                new[] { new ItemAmount(Copper, 5) },
+                System.Array.Empty<DefinitionId>(),
+                new[]
+                {
+                    ResearchEffect.UnlockBuilding(
+                        new DefinitionId("warehouse")),
+                    ResearchEffect.SetMaximumRouteLength(15)
+                });
+            var catalog = new ResearchCatalog(
+                new[] { definition },
+                true,
+                new[] { new DefinitionId("miner") },
+                true,
+                new[] { new DefinitionId("general_vessel") },
+                9);
+            var inventory = new Inventory(100);
+            inventory.Add(Copper, 10);
+            var application = new ResearchApplication(
+                catalog,
+                new ResearchProgress(),
+                inventory);
+
+            Assert.That(
+                application.IsBuildingUnlocked(new DefinitionId("miner")),
+                Is.True);
+            Assert.That(
+                application.IsBuildingUnlocked(new DefinitionId("warehouse")),
+                Is.False);
+            Assert.That(
+                application.IsVesselUnlocked(new DefinitionId("general_vessel")),
+                Is.True);
+            Assert.That(
+                application.IsVesselUnlocked(new DefinitionId("barge")),
+                Is.False);
+            Assert.That(application.MaximumRouteLength, Is.EqualTo(9));
+
+            application.Research(definition.Id);
+
+            Assert.That(
+                application.IsBuildingUnlocked(new DefinitionId("warehouse")),
+                Is.True);
+            Assert.That(application.MaximumRouteLength, Is.EqualTo(15));
+        }
+
         static ResearchApplication CreateApplication(int copper)
         {
             var catalog = new ResearchCatalog(new[]

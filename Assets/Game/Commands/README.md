@@ -48,6 +48,9 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
 - 선박 호선 변경은 현재 이동 구간을 보존한 뒤 연결된 일반 수로의 BFS 최단
   경로로 새 호선의 비점유 타일까지 이동하며, 접근 불가능하면 순간이동하지
   않고 정지 상태로 전환되는지 검증한다.
+- `GameState.Progression`에서 잠긴 건물과 선박 구매 정의는 UI를 우회해 Command를
+  직접 실행해도 거부되는지 검증한다. 진행 시스템이 없는 독립 테스트와 도구는
+  기본 `UnrestrictedGameProgression`을 사용한다.
 
 건물 배치 정의는 Create 메뉴의 `Canel/Commands/Building Placement`으로 저작할
 수 있으며 표시 이름, 상세 설명, 대분류, 크기, 허용 표면, 항구의 기준
@@ -103,7 +106,7 @@ var result = application.Execute(
   정지시킨다.
 - `AddVesselCommand`: 구매 정의 ID로 선택한 선박을 호선 타일에 추가하고
   플레이어 인벤토리에서 현재 누적 구매 비용을 차감한다. 구매 정의가 하나인
-  기존 호출은 ID를 생략할 수 있다.
+  기존 호출은 ID를 생략할 수 있다. 잠긴 구매 정의는 자원 차감 전에 거부한다.
 - `VesselPurchaseDefinition`: 카탈로그 ID, 표시명, 설명, 데이터 기반 대분류와
   선박 종류, 기본 비용 및 누적 구매 횟수별 비용을 정의한다.
 - `VesselPurchaseDefinitionAsset`: 선박 종류 에셋과 기본·누적 비용을 Inspector에서
@@ -117,7 +120,8 @@ var result = application.Execute(
   해당 타일을 지나는 호선 호출을 자동으로 회복한다.
 - `DeleteRouteCommand`: 배정 선박이 없는 호선과 그 항구 호출을 제거한다.
 - `BuildBuildingCommand`: 데이터 정의의 건설 비용을 플레이어 인벤토리에서
-  차감한 뒤 회전된 크기, 허용 표면과 고정 항구 방향에 따라 건설한다. 정의된
+  차감하기 전에 연구 해금을 확인한 뒤 회전된 크기, 허용 표면과 고정 항구
+  방향에 따라 건설한다. 정의된
   항구 중 하나 이상이 다른 항구가 선점하지 않은 일반 수로 `Water`를 향해야 배치할 수 있다. 육지·바다를 향하거나
   먼저 지은 항구와 겹치는 항구는 비활성화하고, 남은 활성 항구 타일을 지나는
   기존 호선에만 호출을 등록한다. 생산 변형이 있으면 배치 자원에 맞는
@@ -135,6 +139,7 @@ var result = application.Execute(
 |---|---|
 | `CommandResult.cs` | 사용자 입력 처리 결과와 메시지 |
 | `IGameCommand.cs` | 상태 변경 Command 계약 |
+| `IGameProgression.cs` | 건물·선박 해금과 최대 호선 길이를 Command에 제공하는 진행 계약 |
 | `BuildingCategory.cs` | 건설 UI의 자원·생산·물류 대분류 |
 | `BuildingRotation.cs` | 건물의 90도 단위 회전 상태 |
 | `BuildingPortDirection.cs` | 건물 항구의 동서남북 방향과 격자 오프셋 변환 |
@@ -145,7 +150,7 @@ var result = application.Execute(
 | `BuildingPlacementCatalogAsset.cs` | 건물 저작 에셋의 등록 및 UI 표시 순서를 런타임 정의 목록으로 변환 |
 | `PlacedBuilding.cs` | 건설된 건물의 회전·재고와 활성 항구 인스턴스 상태 |
 | `BuildingPlacementValidator.cs` | 회전된 점유 영역·최소 수역 연결 검증과 선점되지 않은 활성 항구 결정 |
-| `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의·인스턴스, 동적 생산 목록과 플레이어 인벤토리 소유 |
+| `GameState.cs` | 맵, 호선, 선박, 항구 호출, 건물 정의·인스턴스, 동적 생산 목록, 플레이어 인벤토리와 진행 규칙 소유 |
 | `VesselPurchaseDefinition.cs` | 구매 선박과 누적 구매 횟수별 자원 비용 정의 |
 | `VesselPurchaseDefinitionAsset.cs` | 선박 종류 참조, 대분류와 기본·누적 구매 비용 저작 |
 | `VesselPurchaseCatalogAsset.cs` | 구매 가능한 선박 에셋의 등록·표시 순서와 런타임 변환 |

@@ -78,10 +78,12 @@ namespace Canel.Game.Commands
             IEnumerable<RoutePortCall> port_calls,
             Inventory player_inventory,
             IEnumerable<VesselPurchaseDefinition> vessel_purchases = null,
-            IEnumerable<ProductionBuilding> production_buildings = null)
+            IEnumerable<ProductionBuilding> production_buildings = null,
+            IGameProgression progression = null)
         {
             Map = map;
             PlayerInventory = player_inventory;
+            Progression = progression ?? UnrestrictedGameProgression.Instance;
 
             foreach (var definition in building_definitions)
                 this.building_definitions.Add(definition.Id, definition);
@@ -119,6 +121,7 @@ namespace Canel.Game.Commands
 
         public GridMapState Map { get; }
         public Inventory PlayerInventory { get; }
+        public IGameProgression Progression { get; }
         public int PurchasedVesselCount { get; private set; }
         public IReadOnlyCollection<BuildingPlacementDefinition> BuildingDefinitions =>
             building_definitions.Values;

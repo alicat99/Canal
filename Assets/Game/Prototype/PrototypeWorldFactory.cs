@@ -41,6 +41,7 @@ namespace Canel.Game.Prototype
             var docking = new DockingRegistry();
             var campaign = CreateCampaign();
             var export_inventory = CreateInitialInventory(campaign);
+            var research = CreateResearch(export_inventory);
             var game_state = new GameState(
                 map,
                 building_definitions,
@@ -49,7 +50,8 @@ namespace Canel.Game.Prototype
                 System.Array.Empty<RoutePortCall>(),
                 export_inventory,
                 CreateVesselPurchaseDefinitions(),
-                production_buildings);
+                production_buildings,
+                research);
             var production = new ProductionSystem(
                 game_state.ProductionBuildings);
 
@@ -66,7 +68,6 @@ namespace Canel.Game.Prototype
                 new MergeRoundRobin(),
                 CreateTrafficSettings());
             var exports = new ExportSystem(campaign, export_inventory);
-            var research = CreateResearch(export_inventory);
             var systems = new ISimulationSystem[]
             {
                 production,

@@ -37,7 +37,14 @@ namespace Canel.Game.PrototypeUI
         {
             world = prototype_world;
             detail_panel.Initialize(world);
+            world.Research.Progress.Changed += OnResearchChanged;
             visibility.SetVisible(false, true);
+        }
+
+        void OnDestroy()
+        {
+            if (world != null)
+                world.Research.Progress.Changed -= OnResearchChanged;
         }
 
         public void Open(RouteDefinition route)
@@ -89,7 +96,8 @@ namespace Canel.Game.PrototypeUI
 
             foreach (var purchase in world.GameState.VesselPurchases)
             {
-                if (ContainsCategory(purchase.CategoryId))
+                if (!world.GameState.Progression.IsVesselUnlocked(purchase.Id)
+                    || ContainsCategory(purchase.CategoryId))
                     continue;
 
                 categories.Add(purchase);
@@ -166,7 +174,8 @@ namespace Canel.Game.PrototypeUI
 
             foreach (var purchase in world.GameState.VesselPurchases)
             {
-                if (!purchase.CategoryId.Equals(selected_category_id))
+                if (!purchase.CategoryId.Equals(selected_category_id)
+                    || !world.GameState.Progression.IsVesselUnlocked(purchase.Id))
                     continue;
 
                 var card = Instantiate(vessel_card_prefab, vessel_grid);
@@ -222,6 +231,12 @@ namespace Canel.Game.PrototypeUI
             }
 
             return false;
+        }
+
+        void OnResearchChanged()
+        {
+            if (IsVisible)
+                RebuildCategories();
         }
 
         readonly struct CategoryTab

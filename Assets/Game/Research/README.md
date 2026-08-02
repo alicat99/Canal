@@ -7,7 +7,8 @@ EditMode에서 `Canel.Game.Research.Tests`를 실행한다. 루트 연구만 처
 일부 선행 연구 완료 시 보이되 모두 완료하기 전에는 잠겨야 한다. 요구 자원이
 충분하면 연구 비용이 플레이어 인벤토리에서 차감되고, 부족하면 완료 상태와
 인벤토리가 모두 유지되어야 한다. 순환 선후관계는 카탈로그 생성 시 거부되어야
-한다.
+한다. 카탈로그가 제한 모드일 때 초기 건물·선박만 공개되고, 완료 연구의 효과가
+대상 건물·선박을 해금하거나 최대 호선 길이를 확장하는지도 검증한다.
 
 ## 2. 기능 사용법
 
@@ -24,6 +25,11 @@ var result = research.Research(new DefinitionId("basic_logistics"));
 Unity 콘텐츠는 `ResearchCatalogAsset`에 저작한다. 각 노드는 아이콘과 위치를
 추가로 가지며 `ToCatalog()`으로 Scene에 의존하지 않는 런타임 정의를 만든다.
 `GetNodeState`는 `Hidden`, `Locked`, `Available`, `Completed` 중 하나를 반환한다.
+카탈로그의 초기 건물·선박 ID와 초기 최대 호선 길이는 연구 전 진행 상태를
+정의한다. 각 연구의 `Effects`에는 건물 해금, 선박 해금 또는 최대 호선 길이
+설정을 넣는다. `ResearchApplication`은 Command 계층의 `IGameProgression`을
+구현하므로 `GameState`에 전달하면 UI뿐 아니라 실제 건설·구매 Command도 같은
+해금 상태를 사용한다.
 
 `Canel > Research > Research Tree Editor`를 열고 `ResearchCatalogAsset`을
 선택하면 전용 그래프 도구가 열린다. 노드는 드래그해 배치하고 휠로 확대·축소,
@@ -37,10 +43,11 @@ Inspector에서 ID, 이름, 설명, 아이콘과 요구 자원을 수정하고 �
 | 파일 | 책임 |
 |---|---|
 | `ResearchDefinition.cs` | 연구 비용·선행 관계·표시 데이터의 불변 정의 |
+| `ResearchEffect.cs` | 건물·선박 해금과 최대 호선 길이 연구 효과 정의 |
 | `ResearchNodePosition.cs` | Unity와 분리된 그래프 좌표 값 |
 | `ResearchCatalog.cs` | 연구 ID 조회와 선행 관계 무결성·순환 검증 |
 | `ResearchProgress.cs` | 완료 연구 상태와 변경 이벤트 |
-| `ResearchApplication.cs` | 공개 범위 판정, 선행 연구 검증, 비용 차감과 완료 처리 |
+| `ResearchApplication.cs` | 공개 범위, 비용 차감, 완료 효과와 현재 콘텐츠 해금 상태 계산 |
 | `ResearchNodeState.cs` | 연구 노드의 런타임 표시 상태 |
 | `ResearchResult.cs` | 연구 요청 결과와 사용자 메시지 |
 | `ResearchNodeAsset.cs` | Unity 아이콘·위치를 포함한 노드 저작 데이터 |
@@ -48,6 +55,5 @@ Inspector에서 ID, 이름, 설명, 아이콘과 요구 자원을 수정하고 �
 | `Editor/ResearchTreeEditorWindow.cs` | 노드 배치·연결·데이터 편집 그래프 창 |
 | `Editor/PrototypeResearchCatalogBuilder.cs` | 프로토타입 연구 트리 에셋 생성 메뉴 |
 
-현재 연구 완료 상태는 콘텐츠 잠금 해제 효과를 직접 실행하지 않는다. 건물이나
-선박 해금이 필요해지면 별도 효과 정의를 추가하고 완료 이벤트를 통해 해당
-카탈로그의 공개 범위를 갱신한다.
+효과는 완료 시 콘텐츠 인스턴스를 직접 만들지 않는다. 완료 상태에서 현재
+해금 범위와 길이 상한을 계산하고, 건설·선박·호선 Command가 이를 검증한다.

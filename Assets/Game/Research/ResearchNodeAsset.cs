@@ -16,6 +16,9 @@ namespace Canel.Game.Research
         [SerializeField] Vector2 position;
         [SerializeField] List<ResearchCostAsset> costs = new();
         [SerializeField] List<string> prerequisite_ids = new();
+        [SerializeField] List<string> unlock_building_ids = new();
+        [SerializeField] List<string> unlock_vessel_ids = new();
+        [SerializeField, Min(0)] int maximum_route_length;
 
         public string Id => id;
         public string DisplayName => display_name;
@@ -28,6 +31,10 @@ namespace Canel.Game.Research
         {
             var amounts = new ItemAmount[costs.Count];
             var prerequisites = new DefinitionId[prerequisite_ids.Count];
+            var effect_count = unlock_building_ids.Count
+                + unlock_vessel_ids.Count
+                + (maximum_route_length > 0 ? 1 : 0);
+            var effects = new ResearchEffect[effect_count];
 
             for (var index = 0; index < costs.Count; index++)
                 amounts[index] = costs[index].ToAmount();
@@ -35,13 +42,34 @@ namespace Canel.Game.Research
             for (var index = 0; index < prerequisite_ids.Count; index++)
                 prerequisites[index] = new DefinitionId(prerequisite_ids[index]);
 
+            var effect_index = 0;
+
+            foreach (var building_id in unlock_building_ids)
+            {
+                effects[effect_index++] = ResearchEffect.UnlockBuilding(
+                    new DefinitionId(building_id));
+            }
+
+            foreach (var vessel_id in unlock_vessel_ids)
+            {
+                effects[effect_index++] = ResearchEffect.UnlockVessel(
+                    new DefinitionId(vessel_id));
+            }
+
+            if (maximum_route_length > 0)
+            {
+                effects[effect_index] = ResearchEffect.SetMaximumRouteLength(
+                    maximum_route_length);
+            }
+
             return new ResearchDefinition(
                 id,
                 display_name,
                 description,
                 new ResearchNodePosition(position.x, position.y),
                 amounts,
-                prerequisites);
+                prerequisites,
+                effects);
         }
 
         public void SetPosition(Vector2 value)

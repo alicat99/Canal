@@ -11,6 +11,11 @@ namespace Canel.Game.Research
     public sealed class ResearchCatalogAsset : ScriptableObject
     {
         [SerializeField] List<ResearchNodeAsset> nodes = new();
+        [SerializeField] bool restrict_building_unlocks;
+        [SerializeField] List<string> initially_unlocked_building_ids = new();
+        [SerializeField] bool restrict_vessel_unlocks;
+        [SerializeField] List<string> initially_unlocked_vessel_ids = new();
+        [SerializeField, Min(0)] int initial_maximum_route_length;
 
         public IReadOnlyList<ResearchNodeAsset> Nodes => nodes;
 
@@ -21,7 +26,15 @@ namespace Canel.Game.Research
             for (var index = 0; index < nodes.Count; index++)
                 definitions[index] = nodes[index].ToDefinition();
 
-            return new ResearchCatalog(definitions);
+            return new ResearchCatalog(
+                definitions,
+                restrict_building_unlocks,
+                ToIds(initially_unlocked_building_ids),
+                restrict_vessel_unlocks,
+                ToIds(initially_unlocked_vessel_ids),
+                initial_maximum_route_length > 0
+                    ? initial_maximum_route_length
+                    : int.MaxValue);
         }
 
         public Sprite GetIcon(DefinitionId id)
@@ -146,6 +159,16 @@ namespace Canel.Game.Research
             }
 
             return false;
+        }
+
+        static DefinitionId[] ToIds(IReadOnlyList<string> values)
+        {
+            var ids = new DefinitionId[values.Count];
+
+            for (var index = 0; index < values.Count; index++)
+                ids[index] = new DefinitionId(values[index]);
+
+            return ids;
         }
     }
 }

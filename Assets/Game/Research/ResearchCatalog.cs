@@ -9,9 +9,42 @@ namespace Canel.Game.Research
         readonly Dictionary<DefinitionId, ResearchDefinition> definitions_by_id =
             new();
         readonly List<ResearchDefinition> definitions = new();
+        readonly HashSet<DefinitionId> initially_unlocked_buildings;
+        readonly HashSet<DefinitionId> initially_unlocked_vessels;
 
         public ResearchCatalog(IEnumerable<ResearchDefinition> definitions)
+            : this(
+                definitions,
+                false,
+                Array.Empty<DefinitionId>(),
+                false,
+                Array.Empty<DefinitionId>(),
+                int.MaxValue)
         {
+        }
+
+        public ResearchCatalog(
+            IEnumerable<ResearchDefinition> definitions,
+            bool restrict_building_unlocks,
+            IEnumerable<DefinitionId> initial_buildings,
+            bool restrict_vessel_unlocks,
+            IEnumerable<DefinitionId> initial_vessels,
+            int initial_maximum_route_length)
+        {
+            if (initial_maximum_route_length <= 0)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(initial_maximum_route_length));
+            }
+
+            RestrictsBuildingUnlocks = restrict_building_unlocks;
+            RestrictsVesselUnlocks = restrict_vessel_unlocks;
+            InitialMaximumRouteLength = initial_maximum_route_length;
+            initially_unlocked_buildings = new HashSet<DefinitionId>(
+                initial_buildings);
+            initially_unlocked_vessels = new HashSet<DefinitionId>(
+                initial_vessels);
+
             foreach (var definition in definitions)
             {
                 if (!definitions_by_id.TryAdd(definition.Id, definition))
@@ -28,6 +61,19 @@ namespace Canel.Game.Research
         }
 
         public IReadOnlyList<ResearchDefinition> Definitions => definitions;
+        public bool RestrictsBuildingUnlocks { get; }
+        public bool RestrictsVesselUnlocks { get; }
+        public int InitialMaximumRouteLength { get; }
+
+        public bool IsBuildingInitiallyUnlocked(DefinitionId id)
+        {
+            return initially_unlocked_buildings.Contains(id);
+        }
+
+        public bool IsVesselInitiallyUnlocked(DefinitionId id)
+        {
+            return initially_unlocked_vessels.Contains(id);
+        }
 
         public ResearchDefinition Get(DefinitionId id)
         {

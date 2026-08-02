@@ -1,10 +1,11 @@
 using System;
+using Canel.Game.Commands;
 using Canel.Game.Production;
 using Canel.Game.Simulation;
 
 namespace Canel.Game.Research
 {
-    public sealed class ResearchApplication
+    public sealed class ResearchApplication : IGameProgression
     {
         static readonly ItemAmount[] NoAdditions = Array.Empty<ItemAmount>();
 
@@ -25,6 +26,41 @@ namespace Canel.Game.Research
         public ResearchCatalog Catalog => catalog;
         public ResearchProgress Progress => progress;
         public Inventory Inventory => inventory;
+        public int MaximumRouteLength
+        {
+            get
+            {
+                var maximum = catalog.InitialMaximumRouteLength;
+
+                foreach (var definition in catalog.Definitions)
+                {
+                    if (!progress.IsCompleted(definition.Id))
+                        continue;
+
+                    foreach (var effect in definition.Effects)
+                    {
+                        if (effect.Type == ResearchEffectType.SetMaximumRouteLength)
+                            maximum = Math.Max(maximum, effect.Value);
+                    }
+                }
+
+                return maximum;
+            }
+        }
+
+        public bool IsBuildingUnlocked(DefinitionId id)
+        {
+            return !catalog.RestrictsBuildingUnlocks
+                || catalog.IsBuildingInitiallyUnlocked(id)
+                || HasCompletedUnlock(ResearchEffectType.UnlockBuilding, id);
+        }
+
+        public bool IsVesselUnlocked(DefinitionId id)
+        {
+            return !catalog.RestrictsVesselUnlocks
+                || catalog.IsVesselInitiallyUnlocked(id)
+                || HasCompletedUnlock(ResearchEffectType.UnlockVessel, id);
+        }
 
         public ResearchNodeState GetNodeState(DefinitionId id)
         {
@@ -92,6 +128,28 @@ namespace Canel.Game.Research
             }
 
             return true;
+        }
+
+        bool HasCompletedUnlock(
+            ResearchEffectType effect_type,
+            DefinitionId target_id)
+        {
+            foreach (var definition in catalog.Definitions)
+            {
+                if (!progress.IsCompleted(definition.Id))
+                    continue;
+
+                foreach (var effect in definition.Effects)
+                {
+                    if (effect.Type == effect_type
+                        && effect.TargetId.Equals(target_id))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
     }
 }
