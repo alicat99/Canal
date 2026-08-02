@@ -769,7 +769,7 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
-        public void RoutePortTooltip_ExpandsAllItemsRuleToIconOnlyRows()
+        public void RoutePortTooltip_SummarizesAllItemsRuleAsAllIcon()
         {
             var world = PrototypeWorldFactory.Create();
             var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
@@ -790,17 +790,21 @@ namespace Canel.Game.PrototypeUI.Tests
 
             Assert.That(
                 tooltip.VisibleRowCount,
-                Is.EqualTo(port.CargoPolicies.Count));
+                Is.EqualTo(1));
             var rows = tooltip.GetComponentsInChildren<
                 RoutePortTooltipRowView>();
-            Assert.That(rows, Has.Length.EqualTo(port.CargoPolicies.Count));
+            Assert.That(rows, Has.Length.EqualTo(1));
 
             foreach (var row in rows)
             {
                 Assert.That(
                     row.transform.Find("Item Icon")
-                        .GetComponent<ItemIconView>().Image.sprite,
-                    Is.Not.Null);
+                        .GetComponent<ItemIconView>().Image.enabled,
+                    Is.False);
+                Assert.That(
+                    row.transform.Find("Item Icon/All Items Icon/Label")
+                        .GetComponent<TMP_Text>().text,
+                    Is.EqualTo("ALL"));
                 Assert.That(
                     row.transform.Find("Operation Badge/Operation")
                         .GetComponent<TMP_Text>().text,

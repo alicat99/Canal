@@ -35,18 +35,10 @@ namespace Canel.Game.PrototypeUI
             {
                 if (rule.AppliesToAllItems)
                 {
-                    foreach (var policy in port_call.Port.CargoPolicies)
-                    {
-                        if (!policy.Allows(rule.Operation))
-                            continue;
-
-                        BindRow(
-                            row_index++,
-                            policy.ItemId,
-                            rule,
-                            vessel_capacity);
-                    }
-
+                    BindAllItemsRow(
+                        row_index++,
+                        rule,
+                        vessel_capacity);
                     continue;
                 }
 
@@ -81,6 +73,28 @@ namespace Canel.Game.PrototypeUI
             CargoRule rule,
             int vessel_capacity)
         {
+            var target = GetRow(index);
+            target.Bind(
+                item_id,
+                rule.Operation,
+                rule.MaximumTransfer,
+                vessel_capacity);
+        }
+
+        void BindAllItemsRow(
+            int index,
+            CargoRule rule,
+            int vessel_capacity)
+        {
+            var target = GetRow(index);
+            target.BindAllItems(
+                rule.Operation,
+                rule.MaximumTransfer,
+                vessel_capacity);
+        }
+
+        RoutePortTooltipRowView GetRow(int index)
+        {
             while (rows.Count <= index)
             {
                 var row = Instantiate(row_prefab, rows_root);
@@ -97,11 +111,7 @@ namespace Canel.Game.PrototypeUI
             rect.anchoredPosition = new Vector2(0f, -index * RowHeight);
             rect.sizeDelta = new Vector2(0f, RowHeight);
             target.gameObject.SetActive(true);
-            target.Bind(
-                item_id,
-                rule.Operation,
-                rule.MaximumTransfer,
-                vessel_capacity);
+            return target;
         }
 
         void PositionAt(Vector2 screen_position)
