@@ -2377,7 +2377,7 @@ namespace Canel.Game.PrototypeUI.Editor
             panel_rect.anchorMin = new Vector2(0.5f, 0f);
             panel_rect.anchorMax = new Vector2(0.5f, 0f);
             panel_rect.pivot = new Vector2(0.5f, 0f);
-            panel_rect.anchoredPosition = new Vector2(0f, 24f);
+            panel_rect.anchoredPosition = new Vector2(0f, 48f);
             panel_rect.sizeDelta = new Vector2(720f, 96f);
 
             var instruction = CreateText(

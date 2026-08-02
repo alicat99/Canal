@@ -1136,6 +1136,9 @@ namespace Canel.Game.PrototypeUI.Tests
                 draft_rect.anchorMin,
                 Is.EqualTo(new Vector2(0.5f, 0f)));
             Assert.That(draft_rect.anchorMax, Is.EqualTo(draft_rect.anchorMin));
+            Assert.That(
+                draft_rect.anchoredPosition.y,
+                Is.EqualTo(48f));
             Assert.That(draft_rect.sizeDelta.y, Is.EqualTo(96f));
             Assert.That(route_draft_panel.Find("Status"), Is.Null);
             Assert.That(
