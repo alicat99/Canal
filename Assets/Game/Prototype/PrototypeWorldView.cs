@@ -116,6 +116,14 @@ namespace Canel.Game.Prototype
                     continue;
                 }
 
+                if (visual.NavigationRevision
+                    != vessel.NavigationRevision)
+                {
+                    visual.ResetMotion(
+                        vessel.NavigationRevision,
+                        CreateVesselMotion(vessel));
+                }
+
                 visual.Motion.Advance(simulation_seconds);
 
                 if (visual.Motion.Direction.sqrMagnitude > 0.001f)

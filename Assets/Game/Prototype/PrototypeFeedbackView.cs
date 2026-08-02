@@ -194,7 +194,9 @@ namespace Canel.Game.Prototype
 
         static string ShortName(VesselState vessel)
         {
-            return vessel.Route.DisplayName.Substring(0, 1);
+            return vessel.HasRoute
+                ? vessel.Route.DisplayName.Substring(0, 1)
+                : "-";
         }
 
         static Color SurfaceColor(SurfaceType surface)

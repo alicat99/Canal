@@ -21,7 +21,7 @@ namespace Canel.Game.Commands
             if (!state.TryGetRoute(route_id, out var route))
                 return new CommandResult(false, $"호선 '{route_id}'을 찾을 수 없습니다.");
 
-            if (vessel.Route.Id.Equals(route_id))
+            if (vessel.HasRoute && vessel.Route.Id.Equals(route_id))
                 return new CommandResult(true, $"선박 '{vessel_id}'은 이미 해당 호선에 있습니다.");
 
             if (!VesselRoutePlanner.TryPlan(

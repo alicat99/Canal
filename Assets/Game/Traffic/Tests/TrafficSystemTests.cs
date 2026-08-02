@@ -352,6 +352,31 @@ namespace Canel.Game.Traffic.Tests
                 Is.Zero);
         }
 
+        [Test]
+        public void UnassignedVessel_StaysOnItsOccupiedTile()
+        {
+            var map = WaterMap(4, 1);
+            var vessel = Vessel("unassigned", 1f, HorizontalLoop());
+            vessel.DetachRoute();
+            var traffic = System(
+                map,
+                new DockingRegistry(),
+                vessel);
+
+            traffic.Tick(1);
+
+            Assert.That(vessel.Position, Is.EqualTo(new GridPosition(0, 0)));
+            Assert.That(
+                map.GetVessel(vessel.Position),
+                Is.EqualTo(vessel.InstanceId));
+            Assert.That(
+                traffic.GetStatus(vessel.InstanceId),
+                Is.EqualTo(TrafficStatus.Unassigned));
+            Assert.That(
+                traffic.GetSpeedMultiplier(vessel.InstanceId),
+                Is.Zero);
+        }
+
         static TrafficSystem System(
             GridMapState map,
             DockingRegistry docking,

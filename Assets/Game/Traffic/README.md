@@ -24,6 +24,8 @@ EditMode에서 `Canel.Game.Traffic.Tests`를 실행한다.
   참여하고 제거된 선박의 정박·상태 기록이 정리되는지 검증한다.
 - 새 호선까지 연결 경로가 없는 선박이 `RouteUnreachable` 상태와 0배 속력으로
   현재 타일 점유를 유지하는지 검증한다.
+- 삭제된 호선에서 분리된 선박이 `Unassigned` 상태와 0배 속력으로 현재 타일
+  점유를 유지하는지 검증한다.
 
 Scene 없이 `GridMapState`, `VesselState`와 `TrafficSystem`만으로 실행한다. 매 tick
 뒤 `GridMapState.GetVessel`로 실제 점유 결과를 확인할 수 있다.
@@ -45,6 +47,8 @@ var clock = new SimulationClock(0.1f, new ISimulationSystem[] { traffic });
 `Undock`한다. 화면 표시에서는 `TrafficSystem.GetStatus`와
 `GetSpeedMultiplier`를 사용한다. `RouteUnreachable`은 호선 접근 실패로
 정지한 상태이며 다른 선박에게는 현재 타일을 계속 점유한 것으로 처리된다.
+`Unassigned`도 같은 점유 규칙을 사용하지만 다시 배정할 호선 자체가 없는
+상태를 뜻한다.
 `EnableRouteSpacing`이 참이면 같은 호선의 정상 운항 선박은 목표 등간격을 향해
 기본 속도의
 `Settings.MinimumSpacingSpeedMultiplier..MaximumSpacingSpeedMultiplier` 범위에서
@@ -59,7 +63,7 @@ var clock = new SimulationClock(0.1f, new ISimulationSystem[] { traffic });
 
 | 파일 | 책임 |
 |---|---|
-| `TrafficStatus.cs` | 이동, 추종, 감속과 대기 상태 구분 |
+| `TrafficStatus.cs` | 이동, 추종, 감속, 대기, 접근 불가와 무소속 상태 구분 |
 | `DockingRegistry.cs` | 정박 선박과 정박 타일의 배타적 점유 상태 소유 및 제거된 선박 점유 정리 |
 | `MergeRoundRobin.cs` | 합류 타일별 마지막 승인 방향과 다음 방향 선택 |
 | `TrafficSettings.cs` | 교행 감속과 선택 가능한 등간격 반응·상하한의 순수 시뮬레이션 설정 |

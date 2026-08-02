@@ -8,6 +8,7 @@ namespace Canel.Game.Traffic
         WaitingForMerge,
         WaitingForOccupancy,
         Docked,
-        RouteUnreachable
+        RouteUnreachable,
+        Unassigned
     }
 }

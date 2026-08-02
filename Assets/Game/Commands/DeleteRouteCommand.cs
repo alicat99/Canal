@@ -18,14 +18,17 @@ namespace Canel.Game.Commands
 
             foreach (var vessel in state.Vessels)
             {
-                if (vessel.Route.Id.Equals(route_id))
-                    return new CommandResult(false, "선박이 배정된 호선은 삭제할 수 없습니다.");
+                if (vessel.HasRoute
+                    && vessel.Route.Id.Equals(route_id))
+                {
+                    vessel.DetachRoute();
+                }
             }
 
             state.RemoveRoute(route);
             return new CommandResult(
                 true,
-                $"호선 '{route.DisplayName}'을 삭제했습니다.");
+                $"호선 '{route.DisplayName}'을 삭제하고 배정 선박을 정지했습니다.");
         }
     }
 }

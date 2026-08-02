@@ -36,7 +36,8 @@ namespace Canel.Game.Commands
 
             foreach (var vessel in state.Vessels)
             {
-                if (!vessel.Route.Id.Equals(route_id))
+                if (!vessel.HasRoute
+                    || !vessel.Route.Id.Equals(route_id))
                     continue;
 
                 if (VesselRoutePlanner.TryPlan(

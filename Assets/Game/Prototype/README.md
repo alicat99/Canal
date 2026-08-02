@@ -173,7 +173,8 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 `PrototypeWorldView`는 `VesselState.NavigationRevision`이 바뀌면 배정 호선
 자체가 아니라 현재 `NavigationTiles`로 보간 경로를 다시 만든다. 따라서 열린
 호선 접근 경로에도 직선·원호 이동이 적용되고 합류 뒤에는 목표 호선 경로로
-전환된다.
+전환된다. 호선 삭제로 단일 위치만 남은 무소속 선박은 정지 경로로 표현하며,
+시뮬레이션이 일시정지되어도 revision 변경을 같은 프레임에 반영한다.
 건설 Command가 성공한 뒤 `PrototypeWorldView.RefreshBuildings()`를 호출하면
 맵 점유 상태를 기준으로 건물 GameObject와 고정 항구 자식 마커를 다시
 생성한다. 건물 Sprite는 인스턴스 ID를 우선 조회하고, 플레이어가 건설한

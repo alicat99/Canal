@@ -204,7 +204,8 @@ namespace Canel.Game.Commands
 
             foreach (var vessel in vessels)
             {
-                if (vessel.Route.Id.Equals(route_id))
+                if (vessel.HasRoute
+                    && vessel.Route.Id.Equals(route_id))
                 {
                     maximum_capacity = System.Math.Max(
                         maximum_capacity,

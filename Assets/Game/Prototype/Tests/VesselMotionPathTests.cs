@@ -110,6 +110,24 @@ namespace Canel.Game.Prototype.Tests
         }
 
         [Test]
+        public void SinglePointPath_RemainsStationary()
+        {
+            var position = new Vector3(3f, 4f);
+            var motion = new VesselMotionPath(
+                new[] { position },
+                0,
+                0f,
+                0f,
+                0.28f);
+            motion.Enqueue(1f, 0.1f);
+
+            motion.Advance(0.1f);
+
+            Assert.That(motion.Position, Is.EqualTo(position));
+            Assert.That(motion.Direction, Is.EqualTo(Vector3.zero));
+        }
+
+        [Test]
         public void InterpolationDelay_WaitsForOneFutureTick()
         {
             var motion = StraightMotion(1);

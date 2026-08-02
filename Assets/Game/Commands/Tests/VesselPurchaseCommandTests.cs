@@ -148,7 +148,7 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
-        public void DeleteRoute_RejectsAssignedVesselsAndRemovesEmptyRoute()
+        public void DeleteRoute_DetachesAssignedVesselsAndRemovesRoute()
         {
             var first = Route();
             var second = new RouteDefinition(
@@ -172,15 +172,55 @@ namespace Canel.Game.Commands.Tests
                 });
             var application = new GameApplication(state);
 
+            var vessel = state.Vessels[0];
+            var position = vessel.Position;
             var assigned = application.Execute(
                 new DeleteRouteCommand(first.Id.Value));
             var empty = application.Execute(
                 new DeleteRouteCommand(second.Id.Value));
 
-            Assert.That(assigned.Succeeded, Is.False);
+            Assert.That(assigned.Succeeded, Is.True, assigned.Message);
             Assert.That(empty.Succeeded, Is.True);
-            Assert.That(state.Routes, Has.Count.EqualTo(1));
+            Assert.That(state.Routes, Is.Empty);
+            Assert.That(vessel.HasRoute, Is.False);
+            Assert.That(vessel.Route, Is.Null);
+            Assert.That(vessel.Position, Is.EqualTo(position));
+            Assert.That(vessel.Advance(), Is.Zero);
             Assert.That(state.TryGetRoute(second.Id, out _), Is.False);
+        }
+
+        [Test]
+        public void AssignVessel_ReassignsDetachedVesselFromCurrentTile()
+        {
+            var first = Route();
+            var second = new RouteDefinition(
+                "second",
+                "새 호선",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0)
+                });
+            var vessel = new VesselState(
+                "vessel",
+                new VesselDefinition("barge", 1f, 10),
+                first);
+            var state = new GameState(
+                WaterMap(),
+                new BuildingPlacementDefinition[0],
+                new[] { first, second },
+                new[] { vessel });
+            var application = new GameApplication(state);
+            application.Execute(new DeleteRouteCommand(first.Id.Value));
+
+            var result = application.Execute(
+                new AssignVesselCommand(
+                    vessel.InstanceId,
+                    second.Id.Value));
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(vessel.Route, Is.SameAs(second));
+            Assert.That(vessel.IsFollowingRoute, Is.True);
         }
 
         static GameState State(

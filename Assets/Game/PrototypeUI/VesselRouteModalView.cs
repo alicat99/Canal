@@ -48,7 +48,9 @@ namespace Canel.Game.PrototypeUI
         {
             vessel = selected_vessel;
             title.text = $"{vessel.InstanceId} 호선 변경";
-            status.text = $"현재 호선: {vessel.Route.DisplayName}";
+            status.text = vessel.HasRoute
+                ? $"현재 호선: {vessel.Route.DisplayName}"
+                : "현재 호선: 무소속";
             Rebuild();
             visibility.SetVisible(true, !initialized);
             initialized = true;
@@ -86,7 +88,8 @@ namespace Canel.Game.PrototypeUI
                     RouteColorProvider.Get(route.Id),
                     CountVessels(route),
                     CountPorts(route),
-                    vessel.Route.Id.Equals(route.Id),
+                    vessel.HasRoute
+                        && vessel.Route.Id.Equals(route.Id),
                     Assign);
                 rows.Add(row);
                 index++;
@@ -121,7 +124,8 @@ namespace Canel.Game.PrototypeUI
 
             foreach (var candidate in world.Vessels)
             {
-                if (candidate.Route.Id.Equals(route.Id))
+                if (candidate.HasRoute
+                    && candidate.Route.Id.Equals(route.Id))
                     count++;
             }
 

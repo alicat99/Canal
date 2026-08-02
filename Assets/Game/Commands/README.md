@@ -127,7 +127,8 @@ var result = application.Execute(
   모두 수용할 인벤토리 공간이 없거나 수출항 같은 시스템 건물이면 거부한다.
   제거된 항구 타일을 후보로 가진 후순위 건물은 건설 순서에 따라 항구 소유권과
   해당 타일을 지나는 호선 호출을 자동으로 회복한다.
-- `DeleteRouteCommand`: 배정 선박이 없는 호선과 그 항구 호출을 제거한다.
+- `DeleteRouteCommand`: 호선과 항구 호출을 제거한다. 배정 선박은 현재 타일과
+  화물을 유지한 무소속 상태로 바뀌어 정지하며 이후 다시 배정할 수 있다.
 - `BuildBuildingCommand`: 데이터 정의의 건설 비용을 플레이어 인벤토리에서
   차감하기 전에 연구 해금을 확인한 뒤 회전된 크기, 허용 표면과 고정 항구
   방향에 따라 건설한다. 정의된
@@ -167,7 +168,7 @@ var result = application.Execute(
 | `DestroyVesselCommand.cs` | 환불 없이 선박 점유와 상태 제거 |
 | `ClearVesselCargoCommand.cs` | 선박을 유지한 채 적재된 모든 화물 폐기 |
 | `DestroyBuildingCommand.cs` | 플레이어 건물 상태 제거와 건설 비용 전액 환불 |
-| `DeleteRouteCommand.cs` | 배정 선박을 검증한 뒤 호선과 항구 호출 제거 |
+| `DeleteRouteCommand.cs` | 배정 선박을 무소속 정지 상태로 전환한 뒤 호선과 항구 호출 제거 |
 | `GameApplication.cs` | UI와 디버그 도구의 단일 Command 실행 API |
 | `SetRouteCommand.cs` | 폐쇄·수로·연구 기반 왕복 길이 제한을 포함한 호선 검증·생성·수정 |
 | `CreateRouteCommand.cs` | 새 호선과 경유 항구 호출의 원자적 생성 |

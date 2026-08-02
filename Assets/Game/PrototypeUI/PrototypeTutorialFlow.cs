@@ -480,7 +480,8 @@ namespace Canel.Game.PrototypeUI
         {
             foreach (var vessel in world.Vessels)
             {
-                if (vessel.Route.Id.Equals(route.Id))
+                if (vessel.HasRoute
+                    && vessel.Route.Id.Equals(route.Id))
                     return true;
             }
 

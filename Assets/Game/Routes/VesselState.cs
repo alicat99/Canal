@@ -27,6 +27,7 @@ namespace Canel.Game.Routes
         public VesselDefinition Definition { get; }
         public Inventory Cargo { get; }
         public RouteDefinition Route { get; private set; }
+        public bool HasRoute => Route != null;
         public int RouteIndex =>
             IsChangingRoute || IsRouteUnreachable
                 ? target_route_index
@@ -38,25 +39,27 @@ namespace Canel.Game.Routes
         public bool IsChangingRoute { get; private set; }
         public bool IsRouteUnreachable { get; private set; }
         public bool IsFollowingRoute =>
-            !IsChangingRoute && !IsRouteUnreachable;
+            HasRoute && !IsChangingRoute && !IsRouteUnreachable;
         public bool IsNavigationClosed => !IsChangingRoute;
         public float TravelProgress => travel_progress;
         public float TotalTravelDistance { get; private set; }
         public GridPosition Position => navigation_tiles[navigation_index];
         public GridPosition NextPosition =>
-            IsRouteUnreachable
+            !HasRoute || IsRouteUnreachable
                 ? Position
                 : navigation_tiles[
                     (navigation_index + 1) % navigation_tiles.Count];
 
         public bool WillEnterNextTile(float speed_multiplier = 1f)
         {
-            return travel_progress + Definition.TilesPerTick * speed_multiplier >= 1f;
+            return HasRoute
+                && travel_progress
+                    + Definition.TilesPerTick * speed_multiplier >= 1f;
         }
 
         public int Advance(float speed_multiplier = 1f)
         {
-            if (IsRouteUnreachable)
+            if (!HasRoute || IsRouteUnreachable)
                 return 0;
 
             var travel_distance =
@@ -130,6 +133,20 @@ namespace Canel.Game.Routes
             IsChangingRoute = false;
             IsRouteUnreachable = true;
             travel_progress = 0f;
+        }
+
+        public void DetachRoute()
+        {
+            var position = Position;
+            Route = null;
+            navigation_tiles = new[] { position };
+            navigation_index = 0;
+            target_route_index = 0;
+            IsChangingRoute = false;
+            IsRouteUnreachable = false;
+            travel_progress = 0f;
+            TotalTravelDistance = 0f;
+            NavigationRevision++;
         }
 
         void CompleteRouteChange()

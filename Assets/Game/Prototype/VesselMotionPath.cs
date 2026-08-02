@@ -11,6 +11,7 @@ namespace Canel.Game.Prototype
         readonly Queue<MotionInterval> intervals = new();
         readonly float route_offset;
         readonly int interpolation_delay_intervals;
+        readonly Vector3 stationary_position;
 
         MotionInterval active_interval;
         bool has_active_interval;
@@ -27,6 +28,16 @@ namespace Canel.Game.Prototype
             int interpolation_delay_intervals = 0,
             bool closed = true)
         {
+            if (route_points.Count < 2)
+            {
+                stationary_position = route_points[0];
+                this.interpolation_delay_intervals = 0;
+                last_enqueued_distance = total_travel_distance;
+                Position = stationary_position;
+                Direction = Vector3.zero;
+                return;
+            }
+
             route = new RoundedRoutePath(
                 route_points,
                 corner_radius,
@@ -114,6 +125,13 @@ namespace Canel.Game.Prototype
 
         void ApplyPose(float travel_distance)
         {
+            if (route == null)
+            {
+                Position = stationary_position;
+                Direction = Vector3.zero;
+                return;
+            }
+
             var pose = route.Sample(route_offset + travel_distance);
             Position = pose.Position;
             Direction = pose.Direction;

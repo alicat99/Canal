@@ -201,7 +201,12 @@ namespace Canel.Game.PrototypeUI
                 next_hash = next_hash * 31 + inventory.GetQuantity(item.Id);
 
             if (selected_vessel != null)
-                next_hash = next_hash * 31 + selected_vessel.Route.Id.GetHashCode();
+            {
+                next_hash = next_hash * 31
+                    + (selected_vessel.HasRoute
+                        ? selected_vessel.Route.Id.GetHashCode()
+                        : 0);
+            }
 
             if (next_hash == content_hash)
                 return;
@@ -248,7 +253,9 @@ namespace Canel.Game.PrototypeUI
             if (has_vessel)
             {
                 vessel_route.text =
-                    $"현재 호선  {selected_vessel.Route.DisplayName}";
+                    selected_vessel.HasRoute
+                        ? $"현재 호선  {selected_vessel.Route.DisplayName}"
+                        : "현재 호선  무소속";
                 vessel_controls.anchoredPosition = new Vector2(
                     vessel_controls.anchoredPosition.x,
                     -HeaderHeight - content_rows * RowHeight);

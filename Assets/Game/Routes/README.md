@@ -37,7 +37,8 @@ var movement = new VesselMovementSystem(new[] { vessel });
 호선 변경 중에는 `NavigationTiles`가 열린 접근 경로를 가리키며
 `IsChangingRoute`가 참이다. 마지막 접근 타일에 도착하면 같은 위치의 목표
 호선 인덱스로 전환된다. `IsRouteUnreachable`이 참이면 `Advance`는 이동하지
-않는다.
+않는다. `DetachRoute()`는 현재 타일을 단일 내비게이션 위치로 보존하고 `Route`를
+비워 무소속 상태로 전환한다. 무소속 선박도 `Advance`에서 이동하지 않는다.
 `TotalTravelDistance`는 교통 시스템이 승인한 실제 이동량을 누적하며 Unity
 표현 계층이 고정 tick 사이를 보간할 때 사용한다. 화물은 생산 기능과 같은
 `Inventory`를 사용한다. Unity 저작 환경에서는
@@ -55,7 +56,7 @@ Prototype의 일반 선박은 `Definitions/Vessels/GeneralVessel.asset`이며
 | `RouteLength.cs` | 반복 방문과 폐쇄 복귀를 포함한 호선 전체 왕복 길이 계산 |
 | `RouteDefinition.cs` | 이름과 반복 가능한 순환 타일열 정의 |
 | `VesselDefinition.cs` | 선박 속도와 적재 용량 정의 |
-| `VesselState.cs` | 배정 호선, 열린 접근 경로, 접근 불가 상태, 구간·누적 이동 진행도와 화물 상태 소유 |
+| `VesselState.cs` | 배정·무소속 호선 상태, 열린 접근 경로, 접근 불가 상태, 구간·누적 이동 진행도와 화물 상태 소유 |
 | `VesselMovementSystem.cs` | 등록된 선박의 고정 tick 이동 실행 |
 | `RouteDefinitionAsset.cs` | 호선 타일열 저작 에셋 |
 | `VesselDefinitionAsset.cs` | 선박 종류 저작 에셋 |
