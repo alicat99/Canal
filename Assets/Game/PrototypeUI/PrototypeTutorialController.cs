@@ -336,7 +336,7 @@ namespace Canel.Game.PrototypeUI
                 overlay.ShowWorldCallout(
                     "수출항과 광산을 잇는 호선 경로를 그리세요.",
                     screen_point,
-                    new Vector2(0f, 96f),
+                    new Vector2(-250f, 96f),
                     false);
                 return;
             }
