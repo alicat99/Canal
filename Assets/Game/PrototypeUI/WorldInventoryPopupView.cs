@@ -13,7 +13,7 @@ namespace Canel.Game.PrototypeUI
         const float HeaderHeight = 46f;
         const float RowHeight = 28f;
         const float BottomPadding = 10f;
-        const float VesselControlsHeight = 64f;
+        const float VesselControlsHeight = 100f;
         const float BuildingControlsHeight = 64f;
         const float ReferenceResolutionHeight = 1080f;
 
@@ -25,6 +25,7 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] RectTransform vessel_controls;
         [SerializeField] TMP_Text vessel_route;
         [SerializeField] UiButtonView change_route_button;
+        [SerializeField] UiButtonView clear_vessel_cargo_button;
         [SerializeField] UiButtonView destroy_vessel_button;
         [SerializeField] RectTransform building_controls;
         [SerializeField] TMP_Text building_status;
@@ -43,6 +44,7 @@ namespace Canel.Game.PrototypeUI
         int content_hash;
 
         public event System.Action<VesselState> RouteChangeRequested;
+        public event System.Action<VesselState> ClearCargoRequested;
         public event System.Action<VesselState> DestroyRequested;
         public event System.Action<PlacedBuilding> DestroyBuildingRequested;
 
@@ -70,13 +72,40 @@ namespace Canel.Game.PrototypeUI
             world_view = prototype_world_view;
             world_camera = camera;
             GetComponent<Canvas>().worldCamera = camera;
+            EnsureClearCargoButton();
             change_route_button.Button.onClick.AddListener(
                 RequestRouteChange);
+            clear_vessel_cargo_button.Button.onClick.AddListener(
+                RequestClearCargo);
             destroy_vessel_button.Button.onClick.AddListener(
                 RequestDestroy);
             destroy_building_button.Button.onClick.AddListener(
                 RequestDestroyBuilding);
             gameObject.SetActive(false);
+        }
+
+        void EnsureClearCargoButton()
+        {
+            if (clear_vessel_cargo_button != null)
+                return;
+
+            clear_vessel_cargo_button = Instantiate(
+                destroy_vessel_button,
+                vessel_controls);
+            clear_vessel_cargo_button.name = "Clear Cargo";
+            clear_vessel_cargo_button.SetLabel("화물 비우기");
+            clear_vessel_cargo_button.Button.onClick.RemoveAllListeners();
+            var clear_rect =
+                (RectTransform)clear_vessel_cargo_button.transform;
+            clear_rect.anchoredPosition = new Vector2(102f, -26f);
+            clear_rect.sizeDelta = new Vector2(94f, 30f);
+            vessel_controls.sizeDelta = new Vector2(
+                vessel_controls.sizeDelta.x,
+                94f);
+            var destroy_rect =
+                (RectTransform)destroy_vessel_button.transform;
+            destroy_rect.anchoredPosition = new Vector2(0f, -62f);
+            destroy_rect.sizeDelta = new Vector2(196f, 30f);
         }
 
         public void OpenVessel(VesselState vessel)
@@ -269,6 +298,11 @@ namespace Canel.Game.PrototypeUI
         void RequestDestroy()
         {
             DestroyRequested?.Invoke(selected_vessel);
+        }
+
+        void RequestClearCargo()
+        {
+            ClearCargoRequested?.Invoke(selected_vessel);
         }
 
         void RequestDestroyBuilding()

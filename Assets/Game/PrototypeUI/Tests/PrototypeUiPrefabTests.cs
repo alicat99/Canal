@@ -121,9 +121,12 @@ namespace Canel.Game.PrototypeUI.Tests
                 LoadPrefab("WorldInventoryPopup"));
             var popup = instance.GetComponent<WorldInventoryPopupView>();
             VesselState route_request = null;
+            VesselState clear_request = null;
             VesselState destroy_request = null;
             popup.RouteChangeRequested +=
                 requested => route_request = requested;
+            popup.ClearCargoRequested +=
+                requested => clear_request = requested;
             popup.DestroyRequested +=
                 requested => destroy_request = requested;
 
@@ -147,6 +150,10 @@ namespace Canel.Game.PrototypeUI.Tests
                     .GetComponent<UiButtonView>(),
                 Is.Not.Null);
             Assert.That(
+                instance.transform.Find("Vessel Controls/Clear Cargo")
+                    .GetComponent<UiButtonView>(),
+                Is.Not.Null);
+            Assert.That(
                 instance.transform.Find("Vessel Controls/Destroy Vessel")
                     .GetComponent<UiButtonView>(),
                 Is.Not.Null);
@@ -165,9 +172,12 @@ namespace Canel.Game.PrototypeUI.Tests
                     $"선박 화물  {vessel.Cargo.Total}/{vessel.Cargo.Capacity}"));
             instance.transform.Find("Vessel Controls/Change Route")
                 .GetComponent<UiButtonView>().Button.onClick.Invoke();
+            instance.transform.Find("Vessel Controls/Clear Cargo")
+                .GetComponent<UiButtonView>().Button.onClick.Invoke();
             instance.transform.Find("Vessel Controls/Destroy Vessel")
                 .GetComponent<UiButtonView>().Button.onClick.Invoke();
             Assert.That(route_request, Is.SameAs(vessel));
+            Assert.That(clear_request, Is.SameAs(vessel));
             Assert.That(destroy_request, Is.SameAs(vessel));
 
             Object.DestroyImmediate(instance);

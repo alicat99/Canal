@@ -137,6 +137,8 @@ Play Mode에서 왼쪽 위 목표 카드에는 캠페인 단계에 따라 연구
 늘어나야 한다. 선택되어 상세 팝업이 열린 같은 오브젝트에는 중복 표시하지
 않는다. 건물 배치, 호선 신규 생성·경로 재설정, 선박 구매·배치, 선박 호선 변경,
 화물 조건 편집 또는 다른 UI 위에서는 월드 툴팁을 숨긴다.
+선박 상세 팝업의 `화물 비우기`는 선박을 유지한 채 모든 적재 품목을 버리고
+변경된 빈 재고를 즉시 표시한다.
 플레이어가 건설한 건물 팝업에는 `건물 파괴` 버튼과 건설 비용 전액 환불 안내가
 나타나야 한다. 버튼은 `DestroyBuildingCommand`를 실행하고 성공 시 건물 표현과
 호선 항구 표시를 즉시 갱신한다. 전액 환불 공간이 부족하면 건물은 유지되고
@@ -458,7 +460,7 @@ application.Execute(
 | `ItemIconView.cs` | 공통 아이템 ID를 카탈로그 Sprite로 표시 |
 | `CargoRuleBadgeView.cs` | 아이템 아이콘과 선적·하적 부호를 한 배지로 표시 |
 | `InventoryItemRowView.cs` | 월드 재고 팝업의 아이템 아이콘·이름·수량 행 표시 |
-| `WorldInventoryPopupView.cs` | 선택 선박을 추적하거나 건물 위에 고정되는 재고 표시와 선박 호선 변경·선박 및 건물 파괴 요청 |
+| `WorldInventoryPopupView.cs` | 선택 선박을 추적하거나 건물 위에 고정되는 재고 표시와 선박 화물 비우기·호선 변경·선박 및 건물 파괴 요청 |
 | `VesselDestroyConfirmationView.cs` | 최초 선박 파괴의 비환불 경고와 확인·취소 요청 |
 | `VesselDestroyWarningState.cs` | 선박 파괴 경고 확인 여부의 PlayerPrefs 저장 |
 | `InventoryTooltipItemView.cs` | 월드 호버 툴팁의 아이템 아이콘·수량 셀 표시 |

@@ -86,7 +86,7 @@ inventory.Changed += RefreshInventory;
 | `ItemDefinition.cs` | 아이템 런타임 정의 |
 | `RecipeDefinition.cs` | 입력·출력과 생산 시간 정의 |
 | `ProductionBuildingDefinition.cs` | 생산 건물의 조합법 정의 |
-| `Inventory.cs` | 아이템별 수량, 총·품목별 용량과 실제 변경 알림 소유 |
+| `Inventory.cs` | 아이템별 수량, 총·품목별 용량, 전체 비우기와 실제 변경 알림 소유 |
 | `ProductionBuilding.cs` | 외부에서 받은 재고를 사용하는 단일 생산 사이클과 다음 사이클 시작 가능·유휴 상태 소유 |
 | `ProductionSystem.cs` | 등록된 생산 건물을 고정 tick 순서로 실행 |
 | `ItemDefinitionAsset.cs` | 아이템 저작 에셋 |

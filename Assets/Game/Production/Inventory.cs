@@ -73,6 +73,16 @@ namespace Canel.Game.Production
             return removed_amount;
         }
 
+        public void Clear()
+        {
+            if (Total == 0)
+                return;
+
+            quantities.Clear();
+            Total = 0;
+            Changed?.Invoke();
+        }
+
         public int GetAvailableCapacity(DefinitionId item_id)
         {
             var total_capacity = HasTotalCapacity

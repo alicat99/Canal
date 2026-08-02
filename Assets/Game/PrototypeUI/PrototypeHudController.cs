@@ -62,6 +62,7 @@ namespace Canel.Game.PrototypeUI
             vessel_route_modal.Initialize(world, world_view, state);
             vessel_destroy_confirmation.Initialize();
             inventory_popup.RouteChangeRequested += OpenVesselRouteModal;
+            inventory_popup.ClearCargoRequested += ClearVesselCargo;
             inventory_popup.DestroyRequested += DestroyVessel;
             inventory_popup.DestroyBuildingRequested += DestroyBuilding;
             vessel_route_modal.VesselAssigned += OnVesselAssigned;
@@ -167,6 +168,7 @@ namespace Canel.Game.PrototypeUI
             {
                 inventory_popup.RouteChangeRequested -=
                     OpenVesselRouteModal;
+                inventory_popup.ClearCargoRequested -= ClearVesselCargo;
                 inventory_popup.DestroyRequested -= DestroyVessel;
                 inventory_popup.DestroyBuildingRequested -= DestroyBuilding;
                 Destroy(inventory_popup.gameObject);
@@ -830,6 +832,16 @@ namespace Canel.Game.PrototypeUI
             }
 
             ExecuteDestroyVessel(vessel);
+        }
+
+        void ClearVesselCargo(VesselState vessel)
+        {
+            var result = world.Application.Execute(
+                new ClearVesselCargoCommand(vessel.InstanceId));
+            route_panel.SetStatus(result.Message);
+
+            if (result.Succeeded)
+                inventory_popup.RefreshNow();
         }
 
         void ExecuteDestroyVessel(VesselState vessel)

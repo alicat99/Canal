@@ -864,7 +864,7 @@ namespace Canel.Game.PrototypeUI.Editor
             AnchorTopLeft(
                 vessel_controls_rect,
                 new Vector2(12f, -74f),
-                new Vector2(196f, 58f));
+                new Vector2(196f, 94f));
 
             var vessel_route = CreateText(
                 "Route",
@@ -886,13 +886,20 @@ namespace Canel.Game.PrototypeUI.Editor
                 "호선 변경",
                 new Vector2(0f, -26f),
                 new Vector2(94f, 30f));
+            var clear_vessel_cargo = CreateButton(
+                button_prefab,
+                vessel_controls.transform,
+                "Clear Cargo",
+                "화물 비우기",
+                new Vector2(102f, -26f),
+                new Vector2(94f, 30f));
             var destroy_vessel = CreateButton(
                 button_prefab,
                 vessel_controls.transform,
                 "Destroy Vessel",
                 "선박 파괴",
-                new Vector2(102f, -26f),
-                new Vector2(94f, 30f));
+                new Vector2(0f, -62f),
+                new Vector2(196f, 30f));
 
             var building_controls = CreateUiObject(
                 "Building Controls",
@@ -941,6 +948,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 vessel_controls_rect);
             SetReference(view, "vessel_route", vessel_route);
             SetReference(view, "change_route_button", change_route);
+            SetReference(
+                view,
+                "clear_vessel_cargo_button",
+                clear_vessel_cargo);
             SetReference(
                 view,
                 "destroy_vessel_button",

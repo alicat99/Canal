@@ -46,6 +46,8 @@ EditMode에서 `Canel.Game.Commands.Tests`를 실행한다.
   검증한다. 여러 구매 정의가 등록된 경우 선택한 선박 종류·비용이 사용되는지,
   파괴한 선박의 비용은 환불되지 않으며 별도 대기 시간 없이 다음 선박을
   구매할 수 있는지도 함께 검증한다.
+- 선박 화물 비우기 Command가 선박은 유지하면서 모든 품목을 제거하고 재고
+  변경 이벤트를 통해 상세 UI를 즉시 갱신하는지 검증한다.
 - 선박 호선 변경은 현재 이동 구간을 보존한 뒤 연결된 일반 수로의 BFS 최단
   경로로 새 호선의 비점유 타일까지 이동하며, 접근 불가능하면 순간이동하지
   않고 정지 상태로 전환되는지 검증한다.
@@ -119,6 +121,7 @@ var result = application.Execute(
   연결한다. `VesselPurchaseCatalogAsset`의 배열 순서가 구매 패널 등록 순서다.
 - `DestroyVesselCommand`: 선박을 제거한다. 이미 사용한 구매 자원은 환불하지
   않는다.
+- `ClearVesselCargoCommand`: 선박은 유지하고 현재 적재된 모든 품목을 버린다.
 - `DestroyBuildingCommand`: 플레이어가 건설한 건물의 맵 점유, 생산 인스턴스,
   항구와 기존 호선 호출을 제거하고 정의된 건설 비용을 전액 환불한다. 환불을
   모두 수용할 인벤토리 공간이 없거나 수출항 같은 시스템 건물이면 거부한다.
@@ -162,6 +165,7 @@ var result = application.Execute(
 | `VesselPurchaseCatalogAsset.cs` | 구매 가능한 선박 에셋의 등록·표시 순서와 런타임 변환 |
 | `AddVesselCommand.cs` | 호선 타일 점유·가격을 검증하고 선박 추가 |
 | `DestroyVesselCommand.cs` | 환불 없이 선박 점유와 상태 제거 |
+| `ClearVesselCargoCommand.cs` | 선박을 유지한 채 적재된 모든 화물 폐기 |
 | `DestroyBuildingCommand.cs` | 플레이어 건물 상태 제거와 건설 비용 전액 환불 |
 | `DeleteRouteCommand.cs` | 배정 선박을 검증한 뒤 호선과 항구 호출 제거 |
 | `GameApplication.cs` | UI와 디버그 도구의 단일 Command 실행 API |

@@ -124,6 +124,30 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
+        public void ClearVesselCargo_RemovesEveryItemWithoutRemovingVessel()
+        {
+            var route = Route();
+            var vessel = new VesselState(
+                    "vessel",
+                    new VesselDefinition("barge", 1f, 10),
+                    route);
+            var state = new GameState(
+                WaterMap(),
+                new BuildingPlacementDefinition[0],
+                new[] { route },
+                new[] { vessel });
+            vessel.Cargo.Add(Copper, 4);
+            vessel.Cargo.Add(new DefinitionId("coal"), 3);
+
+            var result = new GameApplication(state).Execute(
+                new ClearVesselCargoCommand(vessel.InstanceId));
+
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(vessel.Cargo.Total, Is.Zero);
+            Assert.That(state.Vessels, Has.Count.EqualTo(1));
+        }
+
+        [Test]
         public void DeleteRoute_RejectsAssignedVesselsAndRemovesEmptyRoute()
         {
             var first = Route();
