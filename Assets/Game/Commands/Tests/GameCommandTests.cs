@@ -497,7 +497,7 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
-        public void DestroyBuilding_RejectsWhenFullRefundDoesNotFit()
+        public void DestroyBuilding_DiscardsRefundThatDoesNotFit()
         {
             var copper = new DefinitionId("copper_ore");
             var coal = new DefinitionId("coal");
@@ -531,13 +531,14 @@ namespace Canel.Game.Commands.Tests
             var result = application.Execute(
                 new DestroyBuildingCommand("warehouse-1"));
 
-            Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Message, Does.Contain("공간"));
-            Assert.That(state.Buildings, Has.Count.EqualTo(1));
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(result.Message, Does.Contain("버렸습니다"));
+            Assert.That(state.Buildings, Is.Empty);
             Assert.That(
                 map.GetBuilding(new GridPosition(0, 0)),
-                Is.EqualTo("warehouse-1"));
+                Is.Null);
             Assert.That(player_inventory.GetQuantity(copper), Is.Zero);
+            Assert.That(player_inventory.GetQuantity(coal), Is.EqualTo(10));
         }
 
         [Test]

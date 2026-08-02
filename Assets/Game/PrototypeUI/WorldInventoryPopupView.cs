@@ -135,7 +135,7 @@ namespace Canel.Game.PrototypeUI
                 out _);
             destroy_building_button.Button.interactable = can_destroy;
             building_status.text = can_destroy
-                ? "건설 비용 전액 환불"
+                ? "건설 비용 환불 · 초과분 폐기"
                 : "이 건물은 파괴할 수 없습니다";
             transform.position = anchor;
             gameObject.SetActive(true);

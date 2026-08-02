@@ -914,7 +914,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var building_status = CreateText(
                 "Status",
                 building_controls.transform,
-                "건설 비용 전액 환불",
+                "건설 비용 환불 · 초과분 폐기",
                 12,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
