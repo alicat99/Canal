@@ -68,6 +68,9 @@ namespace Canel.Game.Prototype
                 new MergeRoundRobin(),
                 CreateTrafficSettings());
             var exports = new ExportSystem(campaign, export_inventory);
+            var progression = new PrototypeCampaignProgression(
+                research,
+                exports);
             var systems = new ISimulationSystem[]
             {
                 production,
@@ -82,6 +85,7 @@ namespace Canel.Game.Prototype
                 traffic,
                 exports,
                 research,
+                progression,
                 game_state,
                 new GameApplication(game_state));
         }

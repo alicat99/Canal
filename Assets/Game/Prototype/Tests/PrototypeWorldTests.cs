@@ -42,6 +42,51 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(world.Items[2].DisplayName, Is.EqualTo("제련 구리"));
             Assert.That(world.GameState.BuildingDefinitions, Has.Count.EqualTo(3));
             Assert.That(world.Exports.Status, Is.EqualTo(ExportCampaignStatus.Running));
+            Assert.That(world.Exports.IsEnabled, Is.False);
+            Assert.That(
+                world.Campaign.Phase,
+                Is.EqualTo(PrototypeCampaignPhase.WarehouseResearch));
+        }
+
+        [Test]
+        public void ResearchGoals_GateExistingExportCampaignInOrder()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var initial_deadline = world.Exports.RemainingTicks;
+            var clock = new SimulationClock(1f, world.Systems);
+
+            clock.Advance(2f);
+
+            Assert.That(world.Exports.RemainingTicks, Is.EqualTo(initial_deadline));
+            Assert.That(
+                world.Campaign.CurrentResearch.Id,
+                Is.EqualTo(PrototypeCampaignProgression.WarehouseResearchId));
+
+            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 1000);
+            Assert.That(
+                world.Research.Research(
+                    PrototypeCampaignProgression.WarehouseResearchId).Succeeded,
+                Is.True);
+            Assert.That(
+                world.Campaign.Phase,
+                Is.EqualTo(PrototypeCampaignPhase.SmelterResearch));
+            Assert.That(world.Exports.IsEnabled, Is.False);
+
+            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 1000);
+            world.PlayerInventory.Add(new DefinitionId("coal"), 1000);
+            Assert.That(
+                world.Research.Research(
+                    PrototypeCampaignProgression.SmelterResearchId).Succeeded,
+                Is.True);
+            Assert.That(
+                world.Campaign.Phase,
+                Is.EqualTo(PrototypeCampaignPhase.Exports));
+            Assert.That(world.Campaign.CurrentResearch, Is.Null);
+            Assert.That(world.Exports.IsEnabled, Is.True);
+
+            clock.Advance(1f);
+
+            Assert.That(world.Exports.RemainingTicks, Is.EqualTo(initial_deadline - 1));
         }
 
         [Test]

@@ -41,6 +41,9 @@ Unity 저작 환경에서는 `Canel/Exports/Order` 에셋을 만든 뒤
 않는다. `CanExportCurrentOrder`가 참일 때 UI가 수출 버튼을 활성화하고
 `TryExportCurrentOrder()`를 호출한다. 요구량을 충족해도 이 호출 전에는 재고를
 소비하지 않으며, 제한 시간이 0이 되면 시스템이 같은 수출 처리를 자동 실행한다.
+연구 같은 상위 캠페인 목표를 먼저 진행해야 할 때는 `SetEnabled(false)`로
+제한시간과 수동·자동 수출을 함께 정지한다. 다시 활성화해도 남은 제한시간은
+정지 전 값에서 이어진다.
 
 Campaign 에셋의 `Initial Inventory`에는 아이템 에셋과 시작 수량을 지정한다.
 Prototype은 Play 시작 시 이 목록을 수출항과 플레이어가 공유하는 인벤토리에

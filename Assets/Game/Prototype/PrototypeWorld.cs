@@ -20,6 +20,7 @@ namespace Canel.Game.Prototype
             TrafficSystem traffic,
             ExportSystem exports,
             ResearchApplication research,
+            PrototypeCampaignProgression campaign,
             GameState game_state,
             GameApplication application)
         {
@@ -29,6 +30,7 @@ namespace Canel.Game.Prototype
             Traffic = traffic;
             Exports = exports;
             Research = research;
+            Campaign = campaign;
             GameState = game_state;
             Application = application;
         }
@@ -43,6 +45,7 @@ namespace Canel.Game.Prototype
         public TrafficSystem Traffic { get; }
         public ExportSystem Exports { get; }
         public ResearchApplication Research { get; }
+        public PrototypeCampaignProgression Campaign { get; }
         public GameState GameState { get; }
         public GameApplication Application { get; }
     }

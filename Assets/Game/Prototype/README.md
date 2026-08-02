@@ -190,6 +190,11 @@ Canvas 오버레이나 맵 선택 입력은 `PrototypeWorldView.GridToWorldPosit
 건물의 항구가 선점한 수로 타일을 향한 항구는 등록·표시하지 않는다. 겹친 타일은
 먼저 지은 건물의 항구가 계속 소유하며, 호선 호출은 활성 항구 중 실제 경로
 타일과 만나는 항구에만 생성된다.
+프로토타입 캠페인은 창고 연구, 제련소 연구, 기존 수출 주문 순으로 진행한다.
+연구 목표가 활성화된 동안 `PrototypeCampaignProgression`이 수출 제한시간과
+수동 수출을 비활성화하며, 현재 연구 비용과 플레이어 인벤토리가 목표 진행도의
+단일 원본이다. 제련소 연구를 완료하면 기존 수출 캠페인이 첫 주문과 온전한
+제한시간으로 시작한다.
 수출 요구량을 채운 재고도 `ExportSystem.TryExportCurrentOrder()`를 호출하기
 전까지 플레이어 인벤토리에 남는다. 제한시간이 0이 되면 충족된 주문은 자동
 수출하고, 부족한 주문은 실패한다. 프로토타입 주문 순서와 각 요구량·제한시간은
@@ -204,6 +209,8 @@ Campaign 에셋의 `Initial Inventory`는 Play 시작 시 수출항과 플레이
 | `PrototypeWorld.cs` | 통합 시뮬레이션의 공개 상태, 표시 정의·항구 호출과 시스템 묶음 |
 | `PrototypeMapFactory.cs` | 저작된 기본 맵 에셋을 런타임 맵과 수출항 배치 정보로 변환 |
 | `PrototypeWorldFactory.cs` | 저작 맵과 수출항만 가진 빈 시작 상태, Resources의 건설·선박 카탈로그와 시뮬레이션 시스템 연결 |
+| `PrototypeCampaignProgression.cs` | 창고·제련소 연구 목표를 기존 수출 캠페인보다 먼저 진행하고 수출 활성 상태를 전환 |
+| `PrototypeCampaignPhase.cs` | 프로토타입 캠페인의 현재 목표 단계 |
 | `PrototypeBootstrap.cs` | 순수 월드를 Unity Runner와 월드 표현에 연결 |
 | `PrototypeWorldView.cs` | 맵·자원·건물 Sprite와 동적으로 갱신되는 SortingGroup 단위 선박 이동 경로를 실제 GameObject로 표현 |
 | `TileVisuals/PrototypeTileVisualCatalog.cs` | 아이템·자원·건물 ID와 표시 Sprite의 데이터 기반 연결 |

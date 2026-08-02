@@ -23,8 +23,10 @@ namespace Canel.Game.Exports
         public int CompletedOrderCount { get; private set; }
         public int OrderCount => campaign.Orders.Count;
         public ExportOrderDefinition CurrentOrder => campaign.Orders[CurrentOrderIndex];
+        public bool IsEnabled { get; private set; } = true;
         public bool CanExportCurrentOrder =>
-            Status == ExportCampaignStatus.Running
+            IsEnabled
+            && Status == ExportCampaignStatus.Running
             && HasCurrentOrderRequirements();
 
         public int GetQuantity(DefinitionId item_id)
@@ -34,7 +36,8 @@ namespace Canel.Game.Exports
 
         public void Tick(long tick)
         {
-            if (Status != ExportCampaignStatus.Running)
+            if (!IsEnabled
+                || Status != ExportCampaignStatus.Running)
                 return;
 
             RemainingTicks--;
@@ -58,6 +61,11 @@ namespace Canel.Game.Exports
 
             FulfillCurrentOrder();
             return true;
+        }
+
+        public void SetEnabled(bool enabled)
+        {
+            IsEnabled = enabled;
         }
 
         bool HasCurrentOrderRequirements()

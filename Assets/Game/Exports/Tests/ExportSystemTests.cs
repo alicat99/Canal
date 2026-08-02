@@ -80,6 +80,25 @@ namespace Canel.Game.Exports.Tests
         }
 
         [Test]
+        public void DisabledCampaign_PreservesDeadlineAndRejectsManualExport()
+        {
+            var inventory = new Inventory(100);
+            inventory.Add(Copper, 10);
+            var exports = System(
+                inventory,
+                Order("copper", 5, new ItemAmount(Copper, 10)));
+
+            exports.SetEnabled(false);
+            exports.Tick(1);
+
+            Assert.That(exports.IsEnabled, Is.False);
+            Assert.That(exports.CanExportCurrentOrder, Is.False);
+            Assert.That(exports.TryExportCurrentOrder(), Is.False);
+            Assert.That(exports.RemainingTicks, Is.EqualTo(5));
+            Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(10));
+        }
+
+        [Test]
         public void TimeLimitExpires_FailsCampaign()
         {
             var inventory = new Inventory(100);
