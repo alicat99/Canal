@@ -58,6 +58,7 @@ namespace Canel.Game.PrototypeUI
         {
             world = prototype_world;
             state = ui_state;
+            EnsureSearchIcon();
             route_id_sequence = new RouteIdSequence(
                 world.GameState.Routes.Count + 1);
 
@@ -154,6 +155,12 @@ namespace Canel.Game.PrototypeUI
 
         void OnModeChanged(PrototypeUiMode mode)
         {
+            if (mode == PrototypeUiMode.Edit
+                && state.EditTab == PrototypeEditTab.Routes)
+            {
+                ClearSearch();
+            }
+
             if (mode != PrototypeUiMode.Edit
                 && creation_flow_active)
             {
@@ -163,6 +170,12 @@ namespace Canel.Game.PrototypeUI
 
         void OnEditTabChanged(PrototypeEditTab tab)
         {
+            if (tab == PrototypeEditTab.Routes
+                && state.Mode == PrototypeUiMode.Edit)
+            {
+                ClearSearch();
+            }
+
             if (tab != PrototypeEditTab.Routes
                 && creation_flow_active)
             {
@@ -173,6 +186,41 @@ namespace Canel.Game.PrototypeUI
         void OnRouteSelected(RouteDefinition route)
         {
             RebuildList();
+        }
+
+        void ClearSearch()
+        {
+            search_field.SetTextWithoutNotify(string.Empty);
+            RebuildList();
+        }
+
+        void EnsureSearchIcon()
+        {
+            var icon = search_field.transform.Find("Search Icon");
+
+            if (icon == null)
+            {
+                var icon_object = new GameObject(
+                    "Search Icon",
+                    typeof(RectTransform),
+                    typeof(CanvasRenderer),
+                    typeof(SearchIconGraphic));
+                icon = icon_object.transform;
+                icon.SetParent(search_field.transform, false);
+            }
+
+            var icon_rect = (RectTransform)icon;
+            icon_rect.anchorMin = new Vector2(0f, 0.5f);
+            icon_rect.anchorMax = new Vector2(0f, 0.5f);
+            icon_rect.pivot = new Vector2(0.5f, 0.5f);
+            icon_rect.anchoredPosition = new Vector2(18f, 0f);
+            icon_rect.sizeDelta = new Vector2(18f, 18f);
+            var graphic = icon.GetComponent<SearchIconGraphic>();
+            graphic.color = PrototypeUiPalette.MutedInk;
+            graphic.raycastTarget = false;
+            search_field.textViewport.offsetMin = new Vector2(
+                36f,
+                search_field.textViewport.offsetMin.y);
         }
 
         void RebuildList()

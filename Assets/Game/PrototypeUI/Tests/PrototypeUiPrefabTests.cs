@@ -1414,6 +1414,35 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void RouteSearch_ShowsIconAndClearsWheneverRoutePanelReopens()
+        {
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var route_content = hud.transform.Find("Edit Panel/Route Content");
+            var route_panel = route_content.GetComponent<RoutePanelView>();
+            var search = route_content.Find("Route Search")
+                .GetComponent<TMP_InputField>();
+            var state = new PrototypeUiState();
+            route_panel.Initialize(PrototypeWorldFactory.Create(), state);
+
+            Assert.That(
+                search.transform.Find("Search Icon")
+                    .GetComponent<SearchIconGraphic>(),
+                Is.Not.Null);
+            Assert.That(search.textViewport.offsetMin.x, Is.EqualTo(36f));
+
+            search.text = "첫 검색";
+            state.SetMode(PrototypeUiMode.Edit);
+            Assert.That(search.text, Is.Empty);
+
+            state.SetEditTab(PrototypeEditTab.Resource);
+            search.text = "두 번째 검색";
+            state.SetEditTab(PrototypeEditTab.Routes);
+            Assert.That(search.text, Is.Empty);
+
+            Object.DestroyImmediate(hud);
+        }
+
+        [Test]
         public void RouteDraftOverlay_ShowsStartLengthAndWorldErrorBubbles()
         {
             var world = PrototypeWorldFactory.Create();

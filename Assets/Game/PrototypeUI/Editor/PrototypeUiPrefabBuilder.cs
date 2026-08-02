@@ -2974,6 +2974,20 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(212f, 40f));
             var input_field = input.GetComponent<UiInputFieldView>().InputField;
             ((TMP_Text)input_field.placeholder).text = "호선 검색 또는 새 이름";
+            input_field.textViewport.offsetMin = new Vector2(36f, 2f);
+            var search_icon = CreateUiObject(
+                "Search Icon",
+                input.transform);
+            var search_icon_rect = (RectTransform)search_icon.transform;
+            search_icon_rect.anchorMin = new Vector2(0f, 0.5f);
+            search_icon_rect.anchorMax = new Vector2(0f, 0.5f);
+            search_icon_rect.pivot = new Vector2(0.5f, 0.5f);
+            search_icon_rect.anchoredPosition = new Vector2(18f, 0f);
+            search_icon_rect.sizeDelta = new Vector2(18f, 18f);
+            var search_icon_graphic =
+                search_icon.AddComponent<SearchIconGraphic>();
+            search_icon_graphic.color = PrototypeUiPalette.MutedInk;
+            search_icon_graphic.raycastTarget = false;
 
             var route_list = CreateUiObject(
                 "Route List",
