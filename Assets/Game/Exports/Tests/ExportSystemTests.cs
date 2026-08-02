@@ -42,7 +42,9 @@ namespace Canel.Game.Exports.Tests
             Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(9));
             Assert.That(exports.SuccessfulShipmentStreak, Is.EqualTo(1));
             Assert.That(exports.FailedShipmentCount, Is.Zero);
-            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Running));
+            Assert.That(
+                exports.Status,
+                Is.EqualTo(ExportCampaignStatus.Running));
         }
 
         [Test]
@@ -115,10 +117,18 @@ namespace Canel.Game.Exports.Tests
                 Order("copper", 1, 2, new ItemAmount(Copper, 6)));
 
             exports.Tick(1);
+
+            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Running));
+            Assert.That(exports.FailedShipmentCount, Is.EqualTo(1));
+            Assert.That(exports.IsNextShipmentFailureFatal, Is.True);
+
             exports.Tick(2);
 
-            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Failed));
+            Assert.That(
+                exports.Status,
+                Is.EqualTo(ExportCampaignStatus.Failed));
             Assert.That(exports.FailedShipmentCount, Is.EqualTo(2));
+            Assert.That(exports.IsNextShipmentFailureFatal, Is.False);
         }
 
         [Test]

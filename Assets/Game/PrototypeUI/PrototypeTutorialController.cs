@@ -274,7 +274,9 @@ namespace Canel.Game.PrototypeUI
                     }
 
                     overlay.ShowCallout(
-                        $"{world.Exports.CurrentOrder.MaximumFailedShipments}번 수출을 실패하면 게임오버",
+                        "수출 실패가 "
+                        + world.Exports.CurrentOrder.MaximumFailedShipments
+                        + "회 누적되면 게임오버됩니다.",
                         goal_card.RectTransform,
                         new Vector2(378f, -28f),
                         true,
@@ -288,7 +290,7 @@ namespace Canel.Game.PrototypeUI
                     }
 
                     overlay.ShowCallout(
-                        "3회 연속 수출을 성공하여 다음 라운드로 이동합니다.",
+                        "수출에 3회 연속 성공했습니다. 다음 목표가 시작됩니다.",
                         goal_card.RectTransform,
                         new Vector2(378f, -28f),
                         true,

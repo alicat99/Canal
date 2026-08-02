@@ -391,7 +391,7 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
-        public void ExportGoalCard_ShowsAutomaticShipmentStreakWithoutManualButton()
+        public void ExportGoalCard_ShowsShipmentStreakAndFatalFailureWarning()
         {
             var world = PrototypeWorldFactory.Create();
 
@@ -426,11 +426,59 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 shipment_status.Find("Status").GetComponent<TMP_Text>().text,
                 Does.Contain("연속 0회 성공"));
+            Assert.That(shipment_status.Find("Failure"), Is.Not.Null);
+
+            foreach (var row in card.GetComponentsInChildren<
+                         ExportRequirementRowView>())
+            {
+                Assert.That(
+                    row.transform.Find("Item Name")
+                        .GetComponent<TMP_Text>().text,
+                    Does.Not.Contain("분당"));
+            }
+
             var manual_export = card.transform.Find("Time Group/Export");
             Assert.That(
                 manual_export == null
                     || !manual_export.gameObject.activeSelf,
                 Is.True);
+
+            foreach (var requirement in
+                     world.Exports.CurrentOrder.RequirementsPerMinute)
+            {
+                world.PlayerInventory.Remove(
+                    requirement.ItemId,
+                    int.MaxValue);
+            }
+
+            var ticks = world.Exports.CurrentOrder.ShipmentIntervalTicks
+                * (world.Exports.CurrentOrder.MaximumFailedShipments - 1);
+
+            for (var tick = 1; tick <= ticks; tick++)
+                world.Exports.Tick(tick);
+
+            var refresh = typeof(ExportGoalCardView).GetMethod(
+                "Refresh",
+                System.Reflection.BindingFlags.Instance
+                    | System.Reflection.BindingFlags.NonPublic);
+            refresh.Invoke(card, null);
+            var failure = shipment_status.Find("Failure")
+                .GetComponent<TMP_Text>();
+            Assert.That(
+                failure.text,
+                Is.EqualTo(
+                    $"실패 {world.Exports.FailedShipmentCount}/"
+                    + world.Exports.CurrentOrder.MaximumFailedShipments));
+            var apply_warning = typeof(ExportGoalCardView).GetMethod(
+                "ApplyFailureWarningPulse",
+                System.Reflection.BindingFlags.Instance
+                    | System.Reflection.BindingFlags.NonPublic);
+            apply_warning.Invoke(card, new object[] { 0f });
+            var first_warning_color = failure.color;
+            apply_warning.Invoke(
+                card,
+                new object[] { Mathf.PI / 2f / 7f });
+            Assert.That(failure.color, Is.Not.EqualTo(first_warning_color));
 
             Object.DestroyImmediate(hud);
             Object.DestroyImmediate(runner_object);

@@ -29,6 +29,11 @@ namespace Canel.Game.Exports
         public int OrderCount => campaign.Orders.Count;
         public ExportOrderDefinition CurrentOrder => campaign.Orders[CurrentOrderIndex];
         public bool IsEnabled { get; private set; } = true;
+        public bool IsNextShipmentFailureFatal =>
+            Status == ExportCampaignStatus.Running
+            && FailedShipmentCount + 1
+                >= CurrentOrder.MaximumFailedShipments;
+
         public int GetQuantity(DefinitionId item_id)
         {
             return export_inventory.GetQuantity(item_id);

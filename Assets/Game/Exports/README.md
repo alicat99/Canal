@@ -40,8 +40,9 @@ var exports = new ExportSystem(campaign, export_port_inventory);
 도착하면 각 품목을 회당 요구량까지 제거한다. 하나라도 부족하면 그 방문은
 실패지만 있던 재고는 되돌리지 않는다.
 
-`SuccessfulShipmentStreak`, `FailedShipmentCount`, `RemainingTicks`와
-`GetShipmentRequirement(item_id)`를 UI 읽기 모델로 사용한다. 성공 3연속은
+`SuccessfulShipmentStreak`, `FailedShipmentCount`, `RemainingTicks`,
+`IsNextShipmentFailureFatal`과 `GetShipmentRequirement(item_id)`를 UI 읽기
+모델로 사용한다. 성공 3연속은
 `RequiredSuccessStreak`로 정의되며 주문 완료 시 두 카운터를 0으로 초기화한다.
 실패 횟수는 연속이 아닌 해당 주문의 누적값이다. 연구 같은 상위 목표 중에는
 `SetEnabled(false)`로 수출선 카운트다운을 정지한다.

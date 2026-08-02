@@ -16,6 +16,7 @@ namespace Canel.Game.PrototypeUI
         const float RequirementSpacing = 47f;
         const float LayoutDuration = 0.26f;
         const float GoalRevealDuration = 0.3f;
+        const float FailurePulseSpeed = 7f;
 
         [SerializeField] TMP_Text order_name;
         [SerializeField] TMP_Text order_index;
@@ -27,6 +28,7 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] TMP_Text remaining_time;
         [SerializeField] RectTransform shipment_status_root;
         [SerializeField] TMP_Text shipment_status;
+        [SerializeField] TMP_Text shipment_failure_status;
         [SerializeField] UiButtonView play_pause_button;
         [SerializeField] UiButtonView fast_button;
 
@@ -53,6 +55,7 @@ namespace Canel.Game.PrototypeUI
         string displayed_goal_key;
         bool goal_has_shipment_schedule = true;
         bool layout_initialized;
+        bool failure_warning_pulsing;
         string guidance_message;
 
         public bool IsExpanded { get; private set; }
@@ -105,6 +108,12 @@ namespace Canel.Game.PrototypeUI
         void OnTicked(long tick)
         {
             Refresh();
+        }
+
+        void Update()
+        {
+            if (failure_warning_pulsing)
+                ApplyFailureWarningPulse(Time.unscaledTime);
         }
 
         void Refresh()
@@ -209,13 +218,10 @@ namespace Canel.Game.PrototypeUI
             for (var i = 0; i < ordered_requirements.Count; i++)
             {
                 var requirement = ordered_requirements[i];
-                var per_minute = FindRequirement(
-                    requirements_per_minute,
-                    requirement.ItemId).Amount;
                 var entry = requirement_entries[requirement.ItemId];
                 entry.Row.Bind(
                     requirement.ItemId,
-                    $"{item_names[requirement.ItemId]} · 분당 {per_minute}",
+                    item_names[requirement.ItemId],
                     world.PlayerInventory.GetQuantity(requirement.ItemId),
                     requirement.Amount);
 
@@ -244,9 +250,17 @@ namespace Canel.Game.PrototypeUI
             }
 
             shipment_status.text =
-                $"연속 {exports.SuccessfulShipmentStreak}회 성공"
-                + $"  실패 {exports.FailedShipmentCount}/"
+                $"연속 {exports.SuccessfulShipmentStreak}회 성공";
+            shipment_failure_status.text =
+                $"실패 {exports.FailedShipmentCount}/"
                 + exports.CurrentOrder.MaximumFailedShipments;
+            failure_warning_pulsing =
+                exports.IsNextShipmentFailureFatal;
+
+            if (failure_warning_pulsing)
+                ApplyFailureWarningPulse(Time.unscaledTime);
+            else
+                shipment_failure_status.color = PrototypeUiPalette.MutedInk;
         }
 
         void EnsureShipmentStatus()
@@ -258,7 +272,12 @@ namespace Canel.Game.PrototypeUI
 
             if (shipment_status_root == null)
                 CreateShipmentStatus();
+            else if (shipment_failure_status == null)
+                CreateShipmentFailureStatus();
 
+            var status_rect = (RectTransform)shipment_status.transform;
+            status_rect.offsetMin = new Vector2(72f, 0f);
+            status_rect.offsetMax = new Vector2(-76f, 0f);
             success_circles = shipment_status_root
                 .GetComponentsInChildren<Image>(true);
         }
@@ -312,26 +331,46 @@ namespace Canel.Game.PrototypeUI
             text_rect.anchorMin = new Vector2(0f, 0f);
             text_rect.anchorMax = new Vector2(1f, 1f);
             text_rect.offsetMin = new Vector2(72f, 0f);
-            text_rect.offsetMax = Vector2.zero;
+            text_rect.offsetMax = new Vector2(-76f, 0f);
             shipment_status = text_object.GetComponent<TMP_Text>();
             shipment_status.fontSize = 11f;
             shipment_status.fontStyle = FontStyles.Bold;
             shipment_status.alignment = TextAlignmentOptions.MidlineLeft;
             shipment_status.color = PrototypeUiPalette.MutedInk;
             shipment_status.raycastTarget = false;
+
+            CreateShipmentFailureStatus();
         }
 
-        static ItemAmount FindRequirement(
-            IReadOnlyList<ItemAmount> requirements,
-            DefinitionId item_id)
+        void CreateShipmentFailureStatus()
         {
-            foreach (var requirement in requirements)
-            {
-                if (requirement.ItemId.Equals(item_id))
-                    return requirement;
-            }
+            var text_object = new GameObject(
+                "Failure",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(TextMeshProUGUI));
+            var text_rect = (RectTransform)text_object.transform;
+            text_rect.SetParent(shipment_status_root, false);
+            text_rect.anchorMin = Vector2.zero;
+            text_rect.anchorMax = Vector2.one;
+            text_rect.offsetMin = new Vector2(156f, 0f);
+            text_rect.offsetMax = Vector2.zero;
+            shipment_failure_status = text_object.GetComponent<TMP_Text>();
+            shipment_failure_status.fontSize = 11f;
+            shipment_failure_status.fontStyle = FontStyles.Bold;
+            shipment_failure_status.alignment =
+                TextAlignmentOptions.MidlineLeft;
+            shipment_failure_status.color = PrototypeUiPalette.MutedInk;
+            shipment_failure_status.raycastTarget = false;
+        }
 
-            throw new KeyNotFoundException(item_id.Value);
+        void ApplyFailureWarningPulse(float time)
+        {
+            var wave = (Mathf.Sin(time * FailurePulseSpeed) + 1f) * 0.5f;
+            shipment_failure_status.color = Color.Lerp(
+                PrototypeUiPalette.Coral,
+                PrototypeUiPalette.Danger,
+                wave);
         }
 
         void CollectGoalContent()

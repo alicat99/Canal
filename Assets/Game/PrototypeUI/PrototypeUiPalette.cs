@@ -6,6 +6,7 @@ namespace Canel.Game.PrototypeUI
     {
         public static Color Cream => Color32(0xFD, 0xF0, 0xD5);
         public static Color Coral => Color32(0xE7, 0x6F, 0x51);
+        public static Color Danger => Color32(0xC8, 0x46, 0x3D);
         public static Color Gold => Color32(0xE9, 0xC4, 0x6A);
         public static Color Teal => Color32(0x24, 0x9D, 0x8F);
         public static Color TealLight => Color32(0xD2, 0xEA, 0xE3);

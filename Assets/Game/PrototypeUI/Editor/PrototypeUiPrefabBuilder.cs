@@ -42,7 +42,8 @@ namespace Canel.Game.PrototypeUI.Editor
             + "모두 자동 "
             + "조건 추가 모든 아이템 선하적 활성 함께 사용할 수 없습니다 없음 "
             + "연구 기술 기초 취급 대형 관제 가능 선행 부족 드래그 휠 닫기 "
-            + "아이콘을 클릭해 연구하세요 완료 분당 다음 수출선 연속 회 게임오버 라운드 이동 "
+            + "아이콘을 클릭해 연구하세요 완료 분당 다음 수출선 연속 회 "
+            + "게임오버 라운드 이동 누적되면 "
             + "환불되지 않습니다 계속할까요 경고 "
             + "의 를 할 르 업";
 
@@ -1851,7 +1852,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var shipment_status_text = CreateText(
                 "Status",
                 shipment_status.transform,
-                "연속 0회 성공  실패 0/3",
+                "연속 0회 성공",
                 11,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
@@ -1862,6 +1863,23 @@ namespace Canel.Game.PrototypeUI.Editor
                 Vector2.one);
             shipment_status_text.rectTransform.offsetMin =
                 new Vector2(72f, 0f);
+            shipment_status_text.rectTransform.offsetMax =
+                new Vector2(-76f, 0f);
+
+            var shipment_failure_status = CreateText(
+                "Failure",
+                shipment_status.transform,
+                "실패 0/3",
+                11,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            Stretch(
+                shipment_failure_status.rectTransform,
+                Vector2.zero,
+                Vector2.one);
+            shipment_failure_status.rectTransform.offsetMin =
+                new Vector2(156f, 0f);
 
             var play_pause_button = CreateButton(
                 button_prefab,
@@ -1901,6 +1919,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 card_view,
                 "shipment_status",
                 shipment_status_text);
+            SetReference(
+                card_view,
+                "shipment_failure_status",
+                shipment_failure_status);
             SetReference(
                 card_view,
                 "play_pause_button",
