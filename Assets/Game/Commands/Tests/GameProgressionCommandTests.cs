@@ -70,9 +70,51 @@ namespace Canel.Game.Commands.Tests
             Assert.That(state.Vessels, Is.Empty);
         }
 
+        [Test]
+        public void CreateRoute_RejectsTravelLengthAboveProgressionLimit()
+        {
+            var map = new GridMapState(3, 2);
+
+            foreach (var position in map.Positions)
+                map.SetSurface(position, SurfaceType.Water);
+
+            var state = new GameState(
+                map,
+                System.Array.Empty<BuildingPlacementDefinition>(),
+                System.Array.Empty<RouteDefinition>(),
+                System.Array.Empty<VesselState>(),
+                System.Array.Empty<RoutePortCall>(),
+                new Inventory(0),
+                progression: new LockedProgression(5));
+            var result = new CreateRouteCommand(
+                "route",
+                "긴 호선",
+                new[]
+                {
+                    new GridPosition(0, 0),
+                    new GridPosition(1, 0),
+                    new GridPosition(2, 0),
+                    new GridPosition(2, 1),
+                    new GridPosition(1, 1),
+                    new GridPosition(0, 1)
+                },
+                System.Array.Empty<string>()).Execute(state);
+
+            Assert.That(result.Succeeded, Is.False);
+            Assert.That(result.Message, Does.Contain("최대 5칸"));
+            Assert.That(state.Routes, Is.Empty);
+        }
+
         sealed class LockedProgression : IGameProgression
         {
-            public int MaximumRouteLength => 9;
+            readonly int maximum_route_length;
+
+            public LockedProgression(int maximum_route_length = 9)
+            {
+                this.maximum_route_length = maximum_route_length;
+            }
+
+            public int MaximumRouteLength => maximum_route_length;
 
             public bool IsBuildingUnlocked(DefinitionId id)
             {

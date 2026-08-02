@@ -93,7 +93,7 @@ namespace Canel.Game.PrototypeUI
                 return;
             }
 
-            draft_panel.SetProgress(draft.Tiles.Count);
+            UpdateDraftProgress();
             DraftChanged?.Invoke(
                 draft.Tiles,
                 draft.EncounteredPorts,
@@ -117,7 +117,7 @@ namespace Canel.Game.PrototypeUI
             if (!IsCreating || !draft.Undo())
                 return;
 
-            draft_panel.SetProgress(draft.Tiles.Count);
+            UpdateDraftProgress();
             DraftChanged?.Invoke(
                 draft.Tiles,
                 draft.EncounteredPorts,
@@ -312,20 +312,29 @@ namespace Canel.Game.PrototypeUI
         {
             draft = new RouteDraftSession(
                 world.Map,
-                world.GameState.Ports);
+                world.GameState.Ports,
+                world.GameState.Progression.MaximumRouteLength);
             IsCreating = true;
 
             name_modal.Close();
 
             if (draft_purpose == DraftPurpose.Reset)
-                draft_panel.ShowReset();
+                draft_panel.ShowReset(draft.MaximumRouteLength);
             else
-                draft_panel.ShowCreate();
+                draft_panel.ShowCreate(draft.MaximumRouteLength);
 
             DraftStarted?.Invoke(draft_route_id);
             DraftChanged?.Invoke(
                 draft.Tiles,
                 draft.EncounteredPorts,
+                draft.IsClosed);
+        }
+
+        void UpdateDraftProgress()
+        {
+            draft_panel.SetProgress(
+                draft.TravelLength,
+                draft.MaximumRouteLength,
                 draft.IsClosed);
         }
 

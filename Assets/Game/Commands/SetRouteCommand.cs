@@ -23,7 +23,10 @@ namespace Canel.Game.Commands
 
         public CommandResult Execute(GameState state)
         {
-            var validation = ValidateTiles(state.Map, tiles);
+            var validation = ValidateTiles(
+                state.Map,
+                tiles,
+                state.Progression.MaximumRouteLength);
 
             if (!validation.Succeeded)
                 return validation;
@@ -58,6 +61,14 @@ namespace Canel.Game.Commands
             GridMapState map,
             IReadOnlyList<GridPosition> route_tiles)
         {
+            return ValidateTiles(map, route_tiles, int.MaxValue);
+        }
+
+        internal static CommandResult ValidateTiles(
+            GridMapState map,
+            IReadOnlyList<GridPosition> route_tiles,
+            int maximum_route_length)
+        {
             if (route_tiles.Count < 2)
                 return new CommandResult(false, "호선에는 두 타일 이상이 필요합니다.");
 
@@ -76,6 +87,15 @@ namespace Canel.Game.Commands
 
                 if (distance != 1)
                     return new CommandResult(false, "호선 타일은 인접한 폐쇄 경로여야 합니다.");
+            }
+
+            var route_length = RouteLength.Calculate(route_tiles, true);
+
+            if (route_length > maximum_route_length)
+            {
+                return new CommandResult(
+                    false,
+                    $"호선 왕복 길이는 최대 {maximum_route_length}칸입니다.");
             }
 
             return new CommandResult(true, string.Empty);

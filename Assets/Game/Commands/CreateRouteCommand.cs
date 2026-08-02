@@ -33,7 +33,10 @@ namespace Canel.Game.Commands
             if (state.TryGetRoute(route_id, out _))
                 return new CommandResult(false, "이미 사용 중인 호선 ID입니다.");
 
-            var validation = SetRouteCommand.ValidateTiles(state.Map, tiles);
+            var validation = SetRouteCommand.ValidateTiles(
+                state.Map,
+                tiles,
+                state.Progression.MaximumRouteLength);
 
             if (!validation.Succeeded)
                 return validation;

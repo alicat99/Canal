@@ -1122,6 +1122,10 @@ namespace Canel.Game.PrototypeUI.Tests
                 route_draft_panel.Find("Undo Hint")
                     .GetComponent<TMP_Text>().text,
                 Is.EqualTo("Z: 한 칸 되돌리기"));
+            Assert.That(
+                route_draft_panel.Find("Route Length")
+                    .GetComponent<TMP_Text>().text,
+                Does.StartWith("왕복"));
             Assert.That(hud.transform.Find("Route Stop Panel"), Is.Null);
             Assert.That(selected_actions, Is.Not.Null);
             Assert.That(

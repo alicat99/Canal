@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Canel.Game.GridMap;
 using Canel.Game.Logistics;
+using Canel.Game.Routes;
 
 namespace Canel.Game.PrototypeUI
 {
@@ -11,18 +12,23 @@ namespace Canel.Game.PrototypeUI
         readonly List<PortState> available_ports = new();
         readonly List<GridPosition> tiles = new();
         readonly List<PortState> encountered_ports = new();
+        readonly int maximum_route_length;
 
         public RouteDraftSession(
             GridMapState grid_map,
-            IEnumerable<PortState> ports)
+            IEnumerable<PortState> ports,
+            int route_length_limit = int.MaxValue)
         {
             map = grid_map;
             available_ports.AddRange(ports);
+            maximum_route_length = route_length_limit;
         }
 
         public IReadOnlyList<GridPosition> Tiles => tiles;
         public IReadOnlyList<PortState> EncounteredPorts => encountered_ports;
         public bool IsClosed { get; private set; }
+        public int MaximumRouteLength => maximum_route_length;
+        public int TravelLength => RouteLength.Calculate(tiles, IsClosed);
 
         public bool TryAdd(GridPosition tile, out string error)
         {
@@ -53,9 +59,21 @@ namespace Canel.Game.PrototypeUI
 
             if (tiles.Count > 1 && tile.Equals(tiles[0]))
             {
+                if (RouteLength.Calculate(tiles, true) > maximum_route_length)
+                {
+                    error = $"호선 왕복 길이는 최대 {maximum_route_length}칸입니다.";
+                    return false;
+                }
+
                 IsClosed = true;
                 error = string.Empty;
                 return true;
+            }
+
+            if (tiles.Count + 1 > maximum_route_length)
+            {
+                error = $"호선 왕복 길이는 최대 {maximum_route_length}칸입니다.";
+                return false;
             }
 
             tiles.Add(tile);

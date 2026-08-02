@@ -259,6 +259,47 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void RouteDraft_CountsReturnArrivalAndRejectsLengthOverflow()
+        {
+            var map = new GridMapState(5, 1);
+
+            foreach (var position in map.Positions)
+                map.SetSurface(position, SurfaceType.Water);
+
+            var draft = new RouteDraftSession(
+                map,
+                System.Array.Empty<PortState>(),
+                9);
+            var path = new[]
+            {
+                0, 1, 2, 3, 4, 3, 2, 1
+            };
+
+            foreach (var x in path)
+            {
+                Assert.That(
+                    draft.TryAdd(new GridPosition(x, 0), out var error),
+                    Is.True,
+                    error);
+            }
+
+            Assert.That(draft.TravelLength, Is.EqualTo(8));
+            Assert.That(
+                draft.TryAdd(new GridPosition(0, 0), out var close_error),
+                Is.True,
+                close_error);
+            Assert.That(draft.TravelLength, Is.EqualTo(9));
+            Assert.That(draft.Undo(), Is.True);
+            Assert.That(
+                draft.TryAdd(new GridPosition(2, 0), out _),
+                Is.True);
+            Assert.That(
+                draft.TryAdd(new GridPosition(3, 0), out var overflow_error),
+                Is.False);
+            Assert.That(overflow_error, Does.Contain("최대 9칸"));
+        }
+
+        [Test]
         public void RoutePathMesh_UsesApprovedCanalRatios()
         {
             Assert.That(RoutePathMeshBuilder.RouteWidthRatio, Is.EqualTo(0.3f));

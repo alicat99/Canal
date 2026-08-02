@@ -2351,6 +2351,19 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(22f, -48f),
                 new Vector2(260f, 24f));
 
+            var route_length = CreateText(
+                "Route Length",
+                panel.transform,
+                "왕복 0/9칸",
+                13,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.TealInk);
+            AnchorTopLeft(
+                route_length.rectTransform,
+                new Vector2(282f, -48f),
+                new Vector2(160f, 24f));
+
             var status = CreateText(
                 "Status",
                 panel.transform,
@@ -2383,6 +2396,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var visibility = AddVisibility(panel, UiEntrance.SlideUp);
             SetReference(view, "visibility", visibility);
             SetReference(view, "instruction", instruction);
+            SetReference(view, "route_length", route_length);
             SetReference(view, "status", status);
             SetReference(view, "create_button", create);
             SetReference(view, "cancel_button", cancel);

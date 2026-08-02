@@ -96,6 +96,8 @@ var result = application.Execute(
 지원 Command는 다음과 같다.
 
 - `SetRouteCommand`: 수로 위의 인접한 폐쇄 타일열을 생성하거나 갱신한다.
+  출발 타일과 복귀 도착을 포함하고 반복 타일도 각각 세는 왕복 길이가
+  `GameState.Progression.MaximumRouteLength`를 넘으면 거부한다.
   갱신된 호선의 기존 선박은 현재 위치에서 새 경로까지 접근 이동한다.
 - `CreateRouteCommand`: 새 폐쇄 호선과 경유 항구 호출을 원자적으로 등록하고
   항구 화물 정책에서 기본 규칙을 만든다.
@@ -159,7 +161,7 @@ var result = application.Execute(
 | `DestroyBuildingCommand.cs` | 플레이어 건물 상태 제거와 건설 비용 전액 환불 |
 | `DeleteRouteCommand.cs` | 배정 선박을 검증한 뒤 호선과 항구 호출 제거 |
 | `GameApplication.cs` | UI와 디버그 도구의 단일 Command 실행 API |
-| `SetRouteCommand.cs` | 호선 검증·생성·수정 |
+| `SetRouteCommand.cs` | 폐쇄·수로·연구 기반 왕복 길이 제한을 포함한 호선 검증·생성·수정 |
 | `CreateRouteCommand.cs` | 새 호선과 경유 항구 호출의 원자적 생성 |
 | `ResetRouteCommand.cs` | 기존 호선 경로 교체와 재포함 항구의 화물 규칙 보존 |
 | `VesselRoutePlanner.cs` | 새 호선의 비점유 타일까지 연결된 일반 수로 BFS 최단 경로 탐색 |

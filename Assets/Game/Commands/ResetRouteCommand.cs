@@ -30,7 +30,10 @@ namespace Canel.Game.Commands
             if (!state.TryGetRoute(route_id, out _))
                 return new CommandResult(false, $"호선 '{route_id}'을 찾을 수 없습니다.");
 
-            var validation = SetRouteCommand.ValidateTiles(state.Map, tiles);
+            var validation = SetRouteCommand.ValidateTiles(
+                state.Map,
+                tiles,
+                state.Progression.MaximumRouteLength);
 
             if (!validation.Succeeded)
                 return validation;
