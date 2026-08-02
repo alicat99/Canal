@@ -1879,6 +1879,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 research_node_prefab,
                 research_cost_prefab,
                 root.transform);
+            research_button.transform.SetAsLastSibling();
             research_screen.transform.SetAsLastSibling();
             var route_overlay = root.AddComponent<RouteOverlayView>();
             SetReference(

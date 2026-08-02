@@ -1190,6 +1190,9 @@ namespace Canel.Game.PrototypeUI.Tests
                 ((RectTransform)research_button).anchorMin,
                 Is.EqualTo(Vector2.one));
             Assert.That(
+                research_button.GetSiblingIndex(),
+                Is.GreaterThan(edit_panel.GetSiblingIndex()));
+            Assert.That(
                 research_screen.GetComponent<ResearchScreenView>(),
                 Is.Not.Null);
             Assert.That(
@@ -1244,6 +1247,7 @@ namespace Canel.Game.PrototypeUI.Tests
 
             Assert.That(visible_before, Is.EqualTo(1));
             Assert.That(root, Is.Not.Null);
+            Assert.That(root.transform.Find("Costs").gameObject.activeSelf, Is.True);
             var tooltip = screen.GetComponentInChildren<
                 ResearchNodeTooltipView>(true);
             root.OnPointerEnter(new PointerEventData(null)
@@ -1270,6 +1274,7 @@ namespace Canel.Game.PrototypeUI.Tests
                 world.Research.Progress.IsCompleted(
                     new DefinitionId("basic_logistics")),
                 Is.True);
+            Assert.That(root.transform.Find("Costs").gameObject.activeSelf, Is.False);
             var connections = screen.GetComponentInChildren<
                 ResearchConnectionGraphic>(true);
             Assert.That(connections.Segments, Has.Count.EqualTo(2));

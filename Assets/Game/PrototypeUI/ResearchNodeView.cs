@@ -113,6 +113,9 @@ namespace Canel.Game.PrototypeUI
 
         void ApplyState(ResearchNodeState node_state)
         {
+            costs_root.gameObject.SetActive(
+                node_state != ResearchNodeState.Completed);
+
             switch (node_state)
             {
                 case ResearchNodeState.Completed:
