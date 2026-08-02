@@ -299,7 +299,7 @@ namespace Canel.Game.PrototypeUI.Tests
             var card = hud.transform.Find("Export Goal Card")
                 .GetComponent<ExportGoalCardView>();
             card.Initialize(world, runner);
-            var requirement = world.Exports.CurrentOrder.Requirements[0];
+            var requirement = world.Campaign.CurrentResearch.Costs[0];
             var before = world.PlayerInventory.GetQuantity(requirement.ItemId);
 
             world.PlayerInventory.Add(requirement.ItemId, 1);
@@ -319,6 +319,15 @@ namespace Canel.Game.PrototypeUI.Tests
             }
 
             Assert.That(matching_row, Is.Not.Null);
+            Assert.That(
+                card.transform.Find("Order Name").GetComponent<TMP_Text>().text,
+                Is.EqualTo("창고 연구하기"));
+            Assert.That(
+                card.transform.Find("Time Group/Time Progress").gameObject.activeSelf,
+                Is.False);
+            Assert.That(
+                card.transform.Find("Time Group/Export").gameObject.activeSelf,
+                Is.False);
 
             Object.DestroyImmediate(hud);
             Object.DestroyImmediate(runner_object);
@@ -1644,6 +1653,16 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(collapsed.CanExpand, Is.True);
             Assert.That(expanded.CardHeight, Is.GreaterThan(collapsed.CardHeight));
             Assert.That(expanded.CardHeight, Is.GreaterThan(410f));
+        }
+
+        [Test]
+        public void ResearchGoalCardLayout_HidesDeadlineAndUsesCompactControls()
+        {
+            var export = ExportGoalCardLayout.Calculate(2, false, true);
+            var research = ExportGoalCardLayout.Calculate(2, false, false);
+
+            Assert.That(research.CardHeight, Is.LessThan(export.CardHeight));
+            Assert.That(research.TimeGroupTop, Is.EqualTo(export.TimeGroupTop));
         }
 
         [Test]

@@ -1,7 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using Canel.Game.Exports;
+using Canel.Game.Production;
 using Canel.Game.Prototype;
+using Canel.Game.Research;
 using Canel.Game.Simulation;
 using TMPro;
 using UnityEngine;
@@ -33,12 +35,23 @@ namespace Canel.Game.PrototypeUI
         SimulationRunner runner;
         RectTransform card_rect;
         RectTransform expansion_rect;
+        RectTransform control_label_rect;
+        RectTransform play_pause_rect;
+        RectTransform fast_rect;
+        GameObject time_label_object;
+        GameObject time_progress_object;
+        GameObject remaining_time_object;
+        GameObject control_separator_object;
         Coroutine requirement_transition;
         Coroutine card_transition;
-        int displayed_order_index = -1;
+        string displayed_goal_key;
+        bool goal_has_deadline = true;
         bool layout_initialized;
 
         public bool IsExpanded { get; private set; }
+        public RectTransform RectTransform => card_rect != null
+            ? card_rect
+            : (RectTransform)transform;
 
         public void Initialize(PrototypeWorld prototype_world, SimulationRunner simulation_runner)
         {
@@ -46,6 +59,13 @@ namespace Canel.Game.PrototypeUI
             runner = simulation_runner;
             card_rect = (RectTransform)transform;
             expansion_rect = (RectTransform)expansion_button.transform;
+            control_label_rect = (RectTransform)time_group.Find("Control Label");
+            play_pause_rect = (RectTransform)play_pause_button.transform;
+            fast_rect = (RectTransform)fast_button.transform;
+            time_label_object = time_group.Find("Time Label").gameObject;
+            time_progress_object = time_progress.gameObject;
+            remaining_time_object = remaining_time.gameObject;
+            control_separator_object = time_group.Find("Control Separator").gameObject;
 
             foreach (var item in world.Items)
                 item_names.Add(item.Id, item.DisplayName);
@@ -56,6 +76,7 @@ namespace Canel.Game.PrototypeUI
             export_button.Button.onClick.AddListener(ExportCurrentOrder);
             runner.Ticked += OnTicked;
             world.PlayerInventory.Changed += Refresh;
+            world.Campaign.Changed += Refresh;
 
             PrototypeUiFont.ApplyTo(gameObject);
             Refresh();
@@ -67,7 +88,10 @@ namespace Canel.Game.PrototypeUI
                 runner.Ticked -= OnTicked;
 
             if (world != null)
+            {
                 world.PlayerInventory.Changed -= Refresh;
+                world.Campaign.Changed -= Refresh;
+            }
         }
 
         void OnTicked(long tick)
@@ -77,19 +101,60 @@ namespace Canel.Game.PrototypeUI
 
         void Refresh()
         {
+            var research_goal = world.Campaign.CurrentResearch;
+
+            if (research_goal == null)
+                RefreshExportGoal();
+            else
+                RefreshResearchGoal(research_goal);
+
+            RefreshPlaybackControls();
+        }
+
+        void RefreshExportGoal()
+        {
             var exports = world.Exports;
-
-            if (displayed_order_index != exports.CurrentOrderIndex)
-                RebuildRequirements(exports.CurrentOrder);
-
             var order = exports.CurrentOrder;
+            var goal_key = $"export:{order.Id.Value}";
+
+            if (displayed_goal_key != goal_key)
+                RebuildRequirements(order.Requirements, goal_key, true);
+
             order_name.text = order.DisplayName;
             order_index.text =
                 $"수출 {exports.CurrentOrderIndex + 1} / {exports.OrderCount}";
 
+            RefreshRequirementRows(order.Requirements);
+
+            var is_fast = runner.Clock.Speed > 1f;
+            time_progress.SetProgress(
+                (float)exports.RemainingTicks / order.TimeLimitTicks,
+                !is_fast);
+            remaining_time.text = FormatRemainingTime(
+                exports.RemainingTicks,
+                runner.Clock.TickSeconds);
+            export_button.Button.interactable =
+                exports.CanExportCurrentOrder;
+            export_button.SetSelected(exports.CanExportCurrentOrder);
+        }
+
+        void RefreshResearchGoal(ResearchDefinition research_goal)
+        {
+            var goal_key = $"research:{research_goal.Id.Value}";
+
+            if (displayed_goal_key != goal_key)
+                RebuildRequirements(research_goal.Costs, goal_key, false);
+
+            order_name.text = $"{research_goal.DisplayName} 연구하기";
+            order_index.text = "연구 목표";
+            RefreshRequirementRows(research_goal.Costs);
+        }
+
+        void RefreshRequirementRows(IReadOnlyList<ItemAmount> requirements)
+        {
             var ordered_requirements = ExportRequirementOrdering.ByCompletion(
-                order.Requirements,
-                exports.GetQuantity);
+                requirements,
+                world.PlayerInventory.GetQuantity);
             var order_changed = false;
 
             for (var i = 0; i < ordered_requirements.Count; i++)
@@ -99,7 +164,7 @@ namespace Canel.Game.PrototypeUI
                 entry.Row.Bind(
                     requirement.ItemId,
                     item_names[requirement.ItemId],
-                    exports.GetQuantity(requirement.ItemId),
+                    world.PlayerInventory.GetQuantity(requirement.ItemId),
                     requirement.Amount);
 
                 if (ordered_entries[i] == entry)
@@ -112,25 +177,22 @@ namespace Canel.Game.PrototypeUI
 
             if (order_changed || !layout_initialized)
                 ApplyRequirementLayout(layout_initialized);
+        }
 
+        void RefreshPlaybackControls()
+        {
             var is_paused = runner.Clock.IsPaused;
             var is_fast = runner.Clock.Speed > 1f;
-            time_progress.SetProgress(
-                (float)exports.RemainingTicks / order.TimeLimitTicks,
-                !is_fast);
-            remaining_time.text = FormatRemainingTime(
-                exports.RemainingTicks,
-                runner.Clock.TickSeconds);
             play_pause_button.SetLabel(is_paused ? ">" : "II");
             play_pause_button.SetSelected(is_paused);
             fast_button.SetLabel(is_fast ? "x1" : "x4");
             fast_button.SetSelected(!is_paused && is_fast);
-            export_button.Button.interactable =
-                exports.CanExportCurrentOrder;
-            export_button.SetSelected(exports.CanExportCurrentOrder);
         }
 
-        void RebuildRequirements(ExportOrderDefinition order)
+        void RebuildRequirements(
+            IReadOnlyList<ItemAmount> requirements,
+            string goal_key,
+            bool has_deadline)
         {
             foreach (var entry in ordered_entries)
                 Destroy(entry.Row.gameObject);
@@ -138,7 +200,7 @@ namespace Canel.Game.PrototypeUI
             requirement_entries.Clear();
             ordered_entries.Clear();
 
-            foreach (var requirement in order.Requirements)
+            foreach (var requirement in requirements)
             {
                 var row = Instantiate(requirement_prefab, requirements_root);
                 var rect = (RectTransform)row.transform;
@@ -159,8 +221,26 @@ namespace Canel.Game.PrototypeUI
 
             IsExpanded = false;
             layout_initialized = false;
-            displayed_order_index = world.Exports.CurrentOrderIndex;
+            displayed_goal_key = goal_key;
+            goal_has_deadline = has_deadline;
+            ApplyGoalChrome();
+            RefreshRequirementRows(requirements);
             ApplyCardLayout(false);
+        }
+
+        void ApplyGoalChrome()
+        {
+            time_label_object.SetActive(goal_has_deadline);
+            time_progress_object.SetActive(goal_has_deadline);
+            remaining_time_object.SetActive(goal_has_deadline);
+            control_separator_object.SetActive(goal_has_deadline);
+            export_button.gameObject.SetActive(goal_has_deadline);
+            var control_y = goal_has_deadline ? -57f : -10f;
+            control_label_rect.anchoredPosition = new Vector2(
+                goal_has_deadline ? 150f : 16f,
+                control_y);
+            play_pause_rect.anchoredPosition = new Vector2(260f, control_y);
+            fast_rect.anchoredPosition = new Vector2(332f, control_y);
         }
 
         public void Collapse()
@@ -198,7 +278,8 @@ namespace Canel.Game.PrototypeUI
 
             var layout = ExportGoalCardLayout.Calculate(
                 ordered_entries.Count,
-                IsExpanded);
+                IsExpanded,
+                goal_has_deadline);
 
             foreach (var entry in ordered_entries)
                 entry.CaptureStart();
@@ -250,7 +331,8 @@ namespace Canel.Game.PrototypeUI
 
             var layout = ExportGoalCardLayout.Calculate(
                 ordered_entries.Count,
-                IsExpanded);
+                IsExpanded,
+                goal_has_deadline);
             expansion_button.gameObject.SetActive(layout.CanExpand);
             expansion_button.SetLabel(
                 IsExpanded ? "접기" : $"전체 {ordered_entries.Count}");
