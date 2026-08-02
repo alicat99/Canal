@@ -401,6 +401,14 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 overlay.transform.Find("Callout/Acknowledge").gameObject.activeSelf,
                 Is.True);
+            Assert.That(
+                overlay.transform.Find("Callout")
+                    .GetComponent<CanvasGroup>().blocksRaycasts,
+                Is.True);
+            Assert.That(
+                overlay.transform.Find("Callout")
+                    .GetComponent<CanvasGroup>().interactable,
+                Is.True);
 
             overlay.ShowCelebration((RectTransform)card, "연구 완료");
             var completion = overlay.transform.Find("Completion Overlay");

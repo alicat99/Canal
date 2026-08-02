@@ -164,8 +164,8 @@ namespace Canel.Game.PrototypeUI
                 new Color(0.18f, 0.2f, 0.2f, 0.91f));
             callout.GetComponent<Image>().raycastTarget = false;
             callout_group = callout.gameObject.AddComponent<CanvasGroup>();
-            callout_group.blocksRaycasts = false;
-            callout_group.interactable = false;
+            callout_group.blocksRaycasts = true;
+            callout_group.interactable = true;
             callout_text = CreateText(
                 "Message",
                 callout,
