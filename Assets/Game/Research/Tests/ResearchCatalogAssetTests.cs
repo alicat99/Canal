@@ -48,7 +48,8 @@ namespace Canel.Game.Research.Tests
             var warehouse = catalog.Get(new DefinitionId("unlock_warehouse"));
             var smelter = catalog.Get(new DefinitionId("unlock_smelter"));
             var route_15 = catalog.Get(new DefinitionId("route_length_15"));
-            var route_31 = catalog.Get(new DefinitionId("route_length_31"));
+            var unlimited_route = catalog.Get(
+                new DefinitionId("route_length_31"));
 
             AssertCost(warehouse, "copper_ore", 50);
             Assert.That(warehouse.PrerequisiteIds, Is.Empty);
@@ -70,7 +71,7 @@ namespace Canel.Game.Research.Tests
                 "smelter",
                 0);
 
-            AssertCost(route_15, "coal", 50);
+            AssertCost(route_15, "coal", 20);
             Assert.That(
                 route_15.PrerequisiteIds,
                 Is.EquivalentTo(new[] { new DefinitionId("unlock_warehouse") }));
@@ -80,15 +81,16 @@ namespace Canel.Game.Research.Tests
                 string.Empty,
                 15);
 
-            AssertCost(route_31, "refined_copper", 50);
+            Assert.That(unlimited_route.DisplayName, Does.Contain("무제한"));
+            AssertCost(unlimited_route, "copper_ore", 20);
             Assert.That(
-                route_31.PrerequisiteIds,
+                unlimited_route.PrerequisiteIds,
                 Is.EquivalentTo(new[] { new DefinitionId("route_length_15") }));
             AssertEffect(
-                route_31,
+                unlimited_route,
                 ResearchEffectType.SetMaximumRouteLength,
                 string.Empty,
-                31);
+                int.MaxValue);
         }
 
         static void AssertCost(

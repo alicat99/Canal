@@ -1161,6 +1161,11 @@ namespace Canel.Game.PrototypeUI.Tests
                 route_draft_panel.Find("Create Route")
                     .GetComponent<Button>().interactable,
                 Is.True);
+            draft_panel_view.SetProgress(32, int.MaxValue, false);
+            Assert.That(
+                route_draft_panel.Find("Route Length")
+                    .GetComponent<TMP_Text>().text,
+                Is.EqualTo("왕복 32칸 / 제한 없음"));
             Assert.That(hud.transform.Find("Route Stop Panel"), Is.Null);
             Assert.That(selected_actions, Is.Not.Null);
             Assert.That(
