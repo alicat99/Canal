@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -19,6 +20,9 @@ namespace Canel.Game.Prototype
         float pan_anchor_orthographic_size;
         int pan_anchor_pixel_height;
         bool is_panning;
+        bool pan_usage_reported;
+
+        public event Action<bool, bool> NavigationInputUsed;
 
         public void Initialize(
             Bounds bounds,
@@ -69,6 +73,7 @@ namespace Canel.Game.Prototype
                 if (!Mathf.Approximately(scroll, 0f))
                 {
                     Zoom(scroll);
+                    NavigationInputUsed?.Invoke(false, true);
                     zoomed = true;
                 }
             }
@@ -91,6 +96,7 @@ namespace Canel.Game.Prototype
             if (!mouse.rightButton.isPressed)
             {
                 is_panning = false;
+                pan_usage_reported = false;
                 return;
             }
 
@@ -103,7 +109,15 @@ namespace Canel.Game.Prototype
                 }
 
                 is_panning = true;
+                pan_usage_reported = false;
                 SetPanAnchor(pointer);
+            }
+
+            if (!pan_usage_reported
+                && IsPanGesture(pointer - pan_anchor_pointer))
+            {
+                pan_usage_reported = true;
+                NavigationInputUsed?.Invoke(true, false);
             }
 
             transform.position = CalculateAnchoredPanPosition(
@@ -157,6 +171,11 @@ namespace Canel.Game.Prototype
                 -pointer_delta.x * units_per_pixel,
                 -pointer_delta.y * units_per_pixel,
                 0f);
+        }
+
+        public static bool IsPanGesture(Vector2 pointer_delta)
+        {
+            return pointer_delta.sqrMagnitude >= 4f;
         }
 
         public static Vector3 CalculateAnchoredPanPosition(

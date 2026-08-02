@@ -15,6 +15,7 @@ namespace Canel.Game.PrototypeUI
         PrototypeUiState state;
         PrototypeWorldView world_view;
         Camera world_camera;
+        PrototypeMapCameraController map_camera;
         ExportGoalCardView goal_card;
         UiButtonView research_button;
         ResearchScreenView research_screen;
@@ -50,6 +51,7 @@ namespace Canel.Game.PrototypeUI
             state = ui_state;
             world_view = prototype_world_view;
             world_camera = camera;
+            map_camera = camera.GetComponent<PrototypeMapCameraController>();
             goal_card = export_goal_card;
             research_button = research_button_view;
             research_screen = research_screen_view;
@@ -81,6 +83,7 @@ namespace Canel.Game.PrototypeUI
                 OnWarehouseExplanationDismissed;
             research_screen.Closed += OnResearchScreenClosed;
             research_screen.Opened += OnResearchScreenOpened;
+            map_camera.NavigationInputUsed += OnNavigationInputUsed;
             OnStepChanged(flow.Step);
         }
 
@@ -105,6 +108,9 @@ namespace Canel.Game.PrototypeUI
                 research_screen.Closed -= OnResearchScreenClosed;
                 research_screen.Opened -= OnResearchScreenOpened;
             }
+
+            if (map_camera != null)
+                map_camera.NavigationInputUsed -= OnNavigationInputUsed;
 
         }
 
@@ -162,6 +168,16 @@ namespace Canel.Game.PrototypeUI
         {
             switch (flow.Step)
             {
+                case PrototypeTutorialStep.Welcome:
+                    overlay.ShowCenteredCallout(
+                        "Canel 세계에 오신 걸 환영합니다!",
+                        true);
+                    break;
+                case PrototypeTutorialStep.CameraControls:
+                    overlay.ShowCenteredCallout(
+                        "우클릭 드래그로 이동, 휠로 줌인&줌아웃할 수 있습니다.",
+                        flow.CanAcknowledgeCameraControls);
+                    break;
                 case PrototypeTutorialStep.GoalCardIntroduction:
                     overlay.ShowCallout(
                         "현재 목표와 진행도는 이 카드에서 확인할 수 있습니다.",
@@ -385,6 +401,11 @@ namespace Canel.Game.PrototypeUI
         void OnResearchScreenOpened()
         {
             overlay.HideCallout();
+        }
+
+        void OnNavigationInputUsed(bool panned, bool zoomed)
+        {
+            flow.NotifyCameraNavigationUsed(panned, zoomed);
         }
 
         void ShowGoalCelebration(string message)

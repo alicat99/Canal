@@ -756,6 +756,18 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(translation.z, Is.Zero);
         }
 
+        [Test]
+        public void CameraPanGesture_RequiresActualPointerMovement()
+        {
+            Assert.That(
+                PrototypeMapCameraController.IsPanGesture(Vector2.zero),
+                Is.False);
+            Assert.That(
+                PrototypeMapCameraController.IsPanGesture(
+                    new Vector2(2f, 0f)),
+                Is.True);
+        }
+
         [TestCase(4f)]
         [TestCase(5.25f)]
         [TestCase(6.5f)]

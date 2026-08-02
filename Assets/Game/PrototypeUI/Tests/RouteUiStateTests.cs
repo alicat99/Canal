@@ -13,13 +13,43 @@ namespace Canel.Game.PrototypeUI.Tests
     public sealed class RouteUiStateTests
     {
         [Test]
+        public void TutorialFlow_RequiresPanAndZoomBeforeGoalIntroduction()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var state = new PrototypeUiState();
+            using var tutorial = new PrototypeTutorialFlow(world, state);
+
+            Assert.That(tutorial.Step, Is.EqualTo(PrototypeTutorialStep.Welcome));
+            tutorial.Acknowledge();
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.CameraControls));
+
+            tutorial.Acknowledge();
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.CameraControls));
+            Assert.That(tutorial.CanAcknowledgeCameraControls, Is.False);
+
+            tutorial.NotifyCameraNavigationUsed(true, false);
+            Assert.That(tutorial.CanAcknowledgeCameraControls, Is.False);
+            tutorial.NotifyCameraNavigationUsed(false, true);
+            Assert.That(tutorial.CanAcknowledgeCameraControls, Is.True);
+
+            tutorial.Acknowledge();
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.GoalCardIntroduction));
+        }
+
+        [Test]
         public void TutorialFlow_SkipsEarlierActionsWhenResearchIsReady()
         {
             var world = PrototypeWorldFactory.Create();
             var state = new PrototypeUiState();
             using var tutorial = new PrototypeTutorialFlow(world, state);
 
-            tutorial.Acknowledge();
+            CompleteOpeningTutorial(tutorial);
 
             Assert.That(
                 tutorial.Step,
@@ -46,7 +76,7 @@ namespace Canel.Game.PrototypeUI.Tests
             var world = PrototypeWorldFactory.Create();
             var state = new PrototypeUiState();
             using var tutorial = new PrototypeTutorialFlow(world, state);
-            tutorial.Acknowledge();
+            CompleteOpeningTutorial(tutorial);
 
             foreach (var item in world.Items)
                 world.PlayerInventory.Add(item.Id, 1000);
@@ -86,7 +116,7 @@ namespace Canel.Game.PrototypeUI.Tests
             var state = new PrototypeUiState();
             using var tutorial = new PrototypeTutorialFlow(world, state);
 
-            tutorial.Acknowledge();
+            CompleteOpeningTutorial(tutorial);
             state.SetMode(PrototypeUiMode.Edit);
 
             Assert.That(
@@ -116,7 +146,7 @@ namespace Canel.Game.PrototypeUI.Tests
             var world = PrototypeWorldFactory.Create();
             var state = new PrototypeUiState();
             using var tutorial = new PrototypeTutorialFlow(world, state);
-            tutorial.Acknowledge();
+            CompleteOpeningTutorial(tutorial);
             state.SetMode(PrototypeUiMode.Edit);
             state.SetEditTab(PrototypeEditTab.Resource);
             var copper = new DefinitionId("copper_ore");
@@ -156,7 +186,7 @@ namespace Canel.Game.PrototypeUI.Tests
             var world = PrototypeWorldFactory.Create();
             var state = new PrototypeUiState();
             using var tutorial = new PrototypeTutorialFlow(world, state);
-            tutorial.Acknowledge();
+            CompleteOpeningTutorial(tutorial);
             state.SetMode(PrototypeUiMode.Edit);
             state.SetEditTab(PrototypeEditTab.Resource);
             var copper = new DefinitionId("copper_ore");
@@ -243,7 +273,7 @@ namespace Canel.Game.PrototypeUI.Tests
             var world = PrototypeWorldFactory.Create();
             var state = new PrototypeUiState();
             using var tutorial = new PrototypeTutorialFlow(world, state);
-            tutorial.Acknowledge();
+            CompleteOpeningTutorial(tutorial);
 
             foreach (var item in world.Items)
                 world.PlayerInventory.Add(item.Id, 1000);
@@ -1174,6 +1204,14 @@ namespace Canel.Game.PrototypeUI.Tests
                 origin);
             world.GameState.AddBuilding(building);
             return building;
+        }
+
+        static void CompleteOpeningTutorial(PrototypeTutorialFlow tutorial)
+        {
+            tutorial.Acknowledge();
+            tutorial.NotifyCameraNavigationUsed(true, true);
+            tutorial.Acknowledge();
+            tutorial.Acknowledge();
         }
 
         static RouteDefinition Route(string id, params GridPosition[] tiles)

@@ -45,6 +45,9 @@ Sprite는 투명 여백을 포함해 광석 일부가 드러나야 한다. 건�
 복구되어야 한다. UI 위에서는 패닝을 시작할 수 없지만, 맵에서 시작한 패닝은
 UI 위를 지나더라도 입력 프레임을 누락하지 않고 이어져야 한다. `EventSystem`이
 UI 위 포인터를 감지하는 동안에는 줌 입력을 처리하지 않는다.
+`PrototypeMapCameraController.NavigationInputUsed`는 맵에서 2px 이상 이동한
+우클릭 드래그와 유효한 휠 입력을 각각 보고하며 시작 튜토리얼의 조작 완료
+판정에 사용된다.
 초기 중심과 줌은 맵 에셋의 선택적 카메라 설정을 우선 사용하고, 설정이 꺼져
 있으면 기존처럼 월드 중심과 `PrototypeMapCameraController`의 기본 줌을 사용한다.
 
@@ -225,7 +228,7 @@ Campaign 에셋의 `Initial Inventory`는 Play 시작 시 수출항과 플레이
 | `VesselMotionPath.cs` | tick 이동량을 보간 버퍼가 있는 고정 시간 구간으로 소비하고 경로 자세 계산 |
 | `VesselAppearance.cs` | 흰색 둥근 선체 Sprite 생성, `0.1` 외곽선과 교행 점멸 색 결정 |
 | `VesselCargoIconView.cs` | 선박이 보유한 여러 화물 종류를 선체 안의 Sprite 아이콘으로 표시 |
-| `PrototypeMapCameraController.cs` | 카메라 뷰포트 픽셀과 드래그 앵커 기준 우클릭 패닝, 휠 줌과 맵 경계 제한 |
+| `PrototypeMapCameraController.cs` | 카메라 뷰포트 픽셀과 드래그 앵커 기준 우클릭 패닝, 휠 줌, 맵 경계 제한과 튜토리얼용 조작 입력 보고 |
 | `Water/WaterCornerRadiusPolicy.cs` | 3×3 단순 굴곡 판정과 볼록 모서리의 두 단계 반지름 결정 |
 | `Water/WaterSdfTileSet.cs` | 기본 512개와 볼록 굴곡 변형 4개를 패킹한 SDF Sprite 설정 소유 |
 | `Water/WaterSdfTile.cs` | 8방향 마스크와 단순 굴곡 중심을 문맥별 SDF Sprite로 변환 |

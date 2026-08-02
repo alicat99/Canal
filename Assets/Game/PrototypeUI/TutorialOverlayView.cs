@@ -76,6 +76,7 @@ namespace Canel.Game.PrototypeUI
             tracked_corner_radius = corner_radius;
             callout_text.text = message;
             acknowledge_button.gameObject.SetActive(can_acknowledge);
+            acknowledge_button.Button.interactable = true;
             callout.sizeDelta = new Vector2(330f, can_acknowledge ? 112f : 86f);
             callout_text.rectTransform.offsetMin = new Vector2(
                 18f,
@@ -86,6 +87,21 @@ namespace Canel.Game.PrototypeUI
             ShowAnimatedCallout(
                 $"{message}|{target?.GetInstanceID()}|{can_acknowledge}");
             SyncTrackedTarget();
+        }
+
+        public void ShowCenteredCallout(
+            string message,
+            bool acknowledge_interactable)
+        {
+            tracked_target = null;
+            callout_text.text = message;
+            acknowledge_button.gameObject.SetActive(true);
+            acknowledge_button.Button.interactable = acknowledge_interactable;
+            callout.sizeDelta = new Vector2(480f, 126f);
+            callout_text.rectTransform.offsetMin = new Vector2(22f, 52f);
+            focus.gameObject.SetActive(false);
+            ShowAnimatedCallout($"center|{message}");
+            callout.anchoredPosition = Vector2.zero;
         }
 
         public void ShowWorldCallout(

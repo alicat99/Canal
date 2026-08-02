@@ -410,6 +410,22 @@ namespace Canel.Game.PrototypeUI.Tests
                     .GetComponent<CanvasGroup>().interactable,
                 Is.True);
 
+            overlay.ShowCenteredCallout("카메라를 움직이세요.", false);
+            var centered_callout = overlay.transform.Find("Callout");
+            Assert.That(
+                ((RectTransform)centered_callout).anchoredPosition,
+                Is.EqualTo(Vector2.zero));
+            Assert.That(
+                centered_callout.Find("Acknowledge")
+                    .GetComponent<UiButtonView>().Button.interactable,
+                Is.False);
+
+            overlay.ShowCenteredCallout("카메라를 움직이세요.", true);
+            Assert.That(
+                centered_callout.Find("Acknowledge")
+                    .GetComponent<UiButtonView>().Button.interactable,
+                Is.True);
+
             overlay.HideCallout();
             Assert.That(
                 overlay.transform.Find("Callout").gameObject.activeSelf,

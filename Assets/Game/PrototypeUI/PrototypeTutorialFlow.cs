@@ -25,7 +25,11 @@ namespace Canel.Game.PrototypeUI
         readonly List<GridPosition> visible_copper_targets = new();
         readonly List<GridPosition> copper_route_guide_ports = new();
 
-        bool introduction_acknowledged;
+        bool welcome_acknowledged;
+        bool camera_controls_acknowledged;
+        bool camera_pan_used;
+        bool camera_zoom_used;
+        bool goal_card_introduction_acknowledged;
         bool warehouse_explanation_acknowledged;
         bool warehouse_research_screen_closed;
         bool final_research_screen_closed;
@@ -58,6 +62,8 @@ namespace Canel.Game.PrototypeUI
             copper_route_guide_ports;
         public RouteDefinition CopperRoute { get; private set; }
         public RoutePortCall TargetWarehousePort { get; private set; }
+        public bool CanAcknowledgeCameraControls =>
+            camera_pan_used && camera_zoom_used;
 
         public event Action<PrototypeTutorialStep> StepChanged;
         public event Action<string> GoalCelebrationRequested;
@@ -78,6 +84,18 @@ namespace Canel.Game.PrototypeUI
         public void Refresh()
         {
             RefreshVisibleCopperTargets();
+
+            if (!welcome_acknowledged)
+            {
+                SetStep(PrototypeTutorialStep.Welcome);
+                return;
+            }
+
+            if (!camera_controls_acknowledged)
+            {
+                SetStep(PrototypeTutorialStep.CameraControls);
+                return;
+            }
 
             if (world.Campaign.Phase == PrototypeCampaignPhase.Exports)
             {
@@ -100,7 +118,7 @@ namespace Canel.Game.PrototypeUI
                 return;
             }
 
-            if (!introduction_acknowledged)
+            if (!goal_card_introduction_acknowledged)
             {
                 SetStep(PrototypeTutorialStep.GoalCardIntroduction);
                 return;
@@ -158,9 +176,26 @@ namespace Canel.Game.PrototypeUI
 
         public void Acknowledge()
         {
+            if (Step == PrototypeTutorialStep.Welcome)
+            {
+                welcome_acknowledged = true;
+                Refresh();
+                return;
+            }
+
+            if (Step == PrototypeTutorialStep.CameraControls)
+            {
+                if (!CanAcknowledgeCameraControls)
+                    return;
+
+                camera_controls_acknowledged = true;
+                Refresh();
+                return;
+            }
+
             if (Step == PrototypeTutorialStep.GoalCardIntroduction)
             {
-                introduction_acknowledged = true;
+                goal_card_introduction_acknowledged = true;
                 Refresh();
                 return;
             }
@@ -176,6 +211,16 @@ namespace Canel.Game.PrototypeUI
                 return;
 
             warehouse_explanation_acknowledged = true;
+            Refresh();
+        }
+
+        public void NotifyCameraNavigationUsed(bool panned, bool zoomed)
+        {
+            if (Step != PrototypeTutorialStep.CameraControls)
+                return;
+
+            camera_pan_used |= panned;
+            camera_zoom_used |= zoomed;
             Refresh();
         }
 
