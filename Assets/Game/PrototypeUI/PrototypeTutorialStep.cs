@@ -15,6 +15,7 @@ namespace Canel.Game.PrototypeUI
         WaitingForResearchClose,
         SmelterGoal,
         EditWarehousePort,
+        FirstExportIntroduction,
         Finished
     }
 }

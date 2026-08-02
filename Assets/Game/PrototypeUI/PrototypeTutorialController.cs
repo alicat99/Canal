@@ -73,7 +73,6 @@ namespace Canel.Game.PrototypeUI
             overlay.WarehouseExplanationDismissed +=
                 OnWarehouseExplanationDismissed;
             research_screen.Closed += OnResearchScreenClosed;
-            cargo_rule_modal.Opened += flow.NotifyCargoRuleOpened;
             OnStepChanged(flow.Step);
         }
 
@@ -96,8 +95,6 @@ namespace Canel.Game.PrototypeUI
             if (research_screen != null)
                 research_screen.Closed -= OnResearchScreenClosed;
 
-            if (cargo_rule_modal != null && flow != null)
-                cargo_rule_modal.Opened -= flow.NotifyCargoRuleOpened;
         }
 
         void Update()
@@ -126,8 +123,6 @@ namespace Canel.Game.PrototypeUI
 
             if (step == PrototypeTutorialStep.ResearchWarehouse)
             {
-                goal_card.SetGuidanceMessage(
-                    "목표 달성! 오른쪽의 연구 버튼을 눌러 연구를 진행하세요!");
                 research_pulse.SetPulsing(true);
                 return;
             }
@@ -159,47 +154,77 @@ namespace Canel.Game.PrototypeUI
                         "현재 목표와 진행도는 이 카드에서 확인할 수 있습니다.",
                         goal_card.RectTransform,
                         new Vector2(370f, -24f),
-                        true);
+                        true,
+                        18f);
                     break;
                 case PrototypeTutorialStep.OpenEditMode:
                     overlay.ShowCallout(
                         "'편집'을 눌러 건물과 호선을 배치하세요.",
                         mode_rail.EditButtonRect,
-                        new Vector2(224f, 0f));
+                        new Vector2(224f, 0f),
+                        false,
+                        10f);
                     break;
                 case PrototypeTutorialStep.SelectResourceTab:
                     overlay.ShowCallout(
                         "'자원' 탭을 선택하세요.",
                         edit_panel.ResourceTabRect,
-                        new Vector2(-350f, 0f));
+                        new Vector2(-350f, 0f),
+                        false,
+                        9f);
                     break;
                 case PrototypeTutorialStep.SelectMine:
                     overlay.ShowCallout(
                         "채굴장을 선택하세요.",
                         build_panel.FindBuildingCard(MineId),
-                        new Vector2(-350f, 0f));
+                        new Vector2(-350f, 0f),
+                        false,
+                        14f);
                     break;
                 case PrototypeTutorialStep.BuildCopperMine:
                     world_highlight.Show(flow.CopperTargets);
                     overlay.ShowCallout(
                         "강조된 구리 타일에 채굴장을 건설하세요.",
                         build_panel.FindBuildingCard(MineId),
-                        new Vector2(-350f, -110f));
+                        new Vector2(-350f, -110f),
+                        false,
+                        14f);
                     break;
                 case PrototypeTutorialStep.CreateCopperRoute:
-                    overlay.ShowCallout(
-                        "'호선' 탭에서 구리 원석을 수출항으로 운송할 호선을 만드세요.",
-                        edit_panel.RoutesTabRect,
-                        new Vector2(-360f, 0f));
+                    ShowRouteCreationGuide();
                     break;
                 case PrototypeTutorialStep.AddVessel:
                     overlay.ShowCallout(
                         "하단의 '선박 추가'로 호선에 선박을 배치하세요.",
                         route_panel.AddVesselButtonRect,
-                        new Vector2(-360f, 0f));
+                        new Vector2(-360f, 0f),
+                        false,
+                        10f);
+                    break;
+                case PrototypeTutorialStep.ResearchWarehouse:
+                    overlay.ShowCallout(
+                        "창고 연구에 필요한 재료를 모았습니다. '연구'를 눌러 진행하세요.",
+                        (RectTransform)research_button.transform,
+                        new Vector2(-352f, -72f),
+                        false,
+                        10f);
                     break;
                 case PrototypeTutorialStep.EditWarehousePort:
                     ShowWarehousePortGuide();
+                    break;
+                case PrototypeTutorialStep.FirstExportIntroduction:
+                    if (research_screen.IsVisible || overlay.IsCelebrating)
+                    {
+                        overlay.HideCallout();
+                        break;
+                    }
+
+                    overlay.ShowCallout(
+                        "지금부터는 수출을 진행합니다. 목표 시간 안에 주어진 자원을 모아주세요!",
+                        goal_card.RectTransform,
+                        new Vector2(378f, -28f),
+                        true,
+                        18f);
                     break;
                 case PrototypeTutorialStep.GatherWarehouseResearch:
                 case PrototypeTutorialStep.WaitingForResearchClose:
@@ -220,10 +245,40 @@ namespace Canel.Game.PrototypeUI
             var world_position = world_view.GridToWorldPosition(
                 call.Port.DockingTile);
             var screen_point = world_camera.WorldToScreenPoint(world_position);
+            world_highlight.ShowCircle(call.Port.DockingTile);
             overlay.ShowWorldCallout(
                 "조건을 편집해 선박이 석탄을 하적하도록 설정하세요.",
                 screen_point,
-                new Vector2(0f, 112f));
+                new Vector2(0f, 112f),
+                false);
+        }
+
+        void ShowRouteCreationGuide()
+        {
+            if (route_panel.IsEditing)
+            {
+                overlay.HideCallout();
+                return;
+            }
+
+            if (state.Mode == PrototypeUiMode.Edit
+                && state.EditTab == PrototypeEditTab.Routes)
+            {
+                overlay.ShowCallout(
+                    "'호선 추가'를 눌러 구리 원석 운송 경로를 만드세요.",
+                    route_panel.AddRouteButtonRect,
+                    new Vector2(-360f, 0f),
+                    false,
+                    10f);
+                return;
+            }
+
+            overlay.ShowCallout(
+                "'호선' 탭을 선택하세요.",
+                edit_panel.RoutesTabRect,
+                new Vector2(-360f, 0f),
+                false,
+                9f);
         }
 
         void OnWarehouseExplanationDismissed()

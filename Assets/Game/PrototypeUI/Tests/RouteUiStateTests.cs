@@ -72,6 +72,74 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void TutorialFlow_AdvancesAfterOneMineAndOpeningRoutesTab()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var state = new PrototypeUiState();
+            using var tutorial = new PrototypeTutorialFlow(world, state);
+            tutorial.Acknowledge();
+            state.SetMode(PrototypeUiMode.Edit);
+            state.SetEditTab(PrototypeEditTab.Resource);
+            var copper = new DefinitionId("copper_ore");
+            var origin = tutorial.CopperTargets[0];
+            var mine = AddTutorialBuilding(
+                world,
+                "mine-one",
+                "mine",
+                origin,
+                copper,
+                false);
+            world.Map.SetResource(mine.Origin, copper);
+
+            tutorial.Refresh();
+
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.SelectMine));
+
+            state.SetEditTab(PrototypeEditTab.Routes);
+
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.CreateCopperRoute));
+        }
+
+        [Test]
+        public void TutorialFlow_AdvancesAfterTwoCopperMines()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var state = new PrototypeUiState();
+            using var tutorial = new PrototypeTutorialFlow(world, state);
+            tutorial.Acknowledge();
+            state.SetMode(PrototypeUiMode.Edit);
+            state.SetEditTab(PrototypeEditTab.Resource);
+            var copper = new DefinitionId("copper_ore");
+            var targets = new[]
+            {
+                tutorial.CopperTargets[0],
+                tutorial.CopperTargets[1]
+            };
+
+            for (var index = 0; index < targets.Length; index++)
+            {
+                var mine = AddTutorialBuilding(
+                    world,
+                    $"mine-{index + 1}",
+                    "mine",
+                    targets[index],
+                    copper,
+                    false);
+                world.Map.SetResource(mine.Origin, copper);
+            }
+
+            tutorial.Refresh();
+
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.CreateCopperRoute));
+        }
+
+        [Test]
         public void TutorialFlow_PromptsWarehouseUnloadAfterSecondCoalVisit()
         {
             var world = PrototypeWorldFactory.Create();
@@ -149,7 +217,17 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.EqualTo(PrototypeTutorialStep.EditWarehousePort));
             Assert.That(tutorial.TargetWarehousePort, Is.SameAs(warehouse_call));
 
-            tutorial.NotifyCargoRuleOpened(warehouse_call);
+            tutorial.Refresh();
+
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.EditWarehousePort));
+
+            warehouse_call.SetCargoRules(new[]
+            {
+                CargoRule.AllItems(CargoOperation.Unload, 50)
+            });
+            state.NotifyCargoRulesChanged();
 
             Assert.That(
                 tutorial.Step,

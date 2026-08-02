@@ -41,6 +41,8 @@ namespace Canel.Game.PrototypeUI
 
         public bool IsCreating { get; private set; }
         public bool IsEditing => creation_flow_active;
+        public RectTransform AddRouteButtonRect =>
+            (RectTransform)add_button.transform;
         public RectTransform AddVesselButtonRect =>
             (RectTransform)add_vessel_button.transform;
 

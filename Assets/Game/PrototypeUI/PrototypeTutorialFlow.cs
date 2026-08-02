@@ -20,11 +20,14 @@ namespace Canel.Game.PrototypeUI
         readonly PrototypeUiState state;
         readonly Dictionary<string, int> warehouse_visits = new();
         readonly List<GridPosition> copper_targets = new();
+        readonly List<GridPosition> visible_copper_targets = new();
 
         bool introduction_acknowledged;
         bool warehouse_explanation_acknowledged;
         bool warehouse_research_screen_closed;
+        bool final_research_screen_closed;
         bool condition_guidance_completed;
+        bool export_introduction_acknowledged;
 
         public PrototypeTutorialFlow(
             PrototypeWorld prototype_world,
@@ -46,7 +49,8 @@ namespace Canel.Game.PrototypeUI
         }
 
         public PrototypeTutorialStep Step { get; private set; }
-        public IReadOnlyList<GridPosition> CopperTargets => copper_targets;
+        public IReadOnlyList<GridPosition> CopperTargets =>
+            visible_copper_targets;
         public RouteDefinition CopperRoute { get; private set; }
         public RoutePortCall TargetWarehousePort { get; private set; }
 
@@ -68,14 +72,28 @@ namespace Canel.Game.PrototypeUI
 
         public void Refresh()
         {
+            RefreshVisibleCopperTargets();
+
             if (world.Campaign.Phase == PrototypeCampaignPhase.Exports)
             {
-                SetStep(PrototypeTutorialStep.Finished);
+                SetStep(
+                    export_introduction_acknowledged
+                        ? PrototypeTutorialStep.Finished
+                        : PrototypeTutorialStep.FirstExportIntroduction);
                 return;
             }
 
             if (Step == PrototypeTutorialStep.EditWarehousePort)
+            {
+                if (TargetWarehousePort != null
+                    && HasUnloadRule(TargetWarehousePort, CoalId))
+                {
+                    condition_guidance_completed = true;
+                    SetStep(PrototypeTutorialStep.Finished);
+                }
+
                 return;
+            }
 
             if (!introduction_acknowledged)
             {
@@ -97,15 +115,25 @@ namespace Canel.Game.PrototypeUI
                 return;
             }
 
-            var copper_mine = FindCopperMine();
+            var copper_mines = FindCopperMines();
 
-            if (copper_mine == null)
+            if (copper_mines.Count == 0)
             {
                 RefreshMineConstructionGuide();
                 return;
             }
 
-            CopperRoute = FindCopperRoute(copper_mine);
+            var can_advance_from_mines = copper_mines.Count >= 2
+                || state.Mode == PrototypeUiMode.Edit
+                && state.EditTab == PrototypeEditTab.Routes;
+
+            if (!can_advance_from_mines)
+            {
+                RefreshMineConstructionGuide();
+                return;
+            }
+
+            CopperRoute = FindCopperRoute(copper_mines);
 
             if (CopperRoute == null)
             {
@@ -131,6 +159,13 @@ namespace Canel.Game.PrototypeUI
                 return;
             }
 
+            if (Step == PrototypeTutorialStep.FirstExportIntroduction)
+            {
+                export_introduction_acknowledged = true;
+                Refresh();
+                return;
+            }
+
             if (Step != PrototypeTutorialStep.WarehouseExplanation)
                 return;
 
@@ -140,6 +175,17 @@ namespace Canel.Game.PrototypeUI
 
         public void NotifyResearchScreenClosed()
         {
+            if (world.Campaign.Phase == PrototypeCampaignPhase.Exports)
+            {
+                if (final_research_screen_closed)
+                    return;
+
+                final_research_screen_closed = true;
+                Refresh();
+                GoalCelebrationRequested?.Invoke("연구 완료");
+                return;
+            }
+
             if (!warehouse_explanation_acknowledged
                 || world.Campaign.Phase
                     != PrototypeCampaignPhase.SmelterResearch)
@@ -149,22 +195,7 @@ namespace Canel.Game.PrototypeUI
 
             warehouse_research_screen_closed = true;
             Refresh();
-            GoalCelebrationRequested?.Invoke("목표 달성");
-        }
-
-        public void NotifyCargoRuleOpened(RoutePortCall port_call)
-        {
-            if (Step != PrototypeTutorialStep.EditWarehousePort
-                || TargetWarehousePort == null
-                || !TargetWarehousePort.Route.Id.Equals(port_call.Route.Id)
-                || TargetWarehousePort.Port.InstanceId
-                    != port_call.Port.InstanceId)
-            {
-                return;
-            }
-
-            condition_guidance_completed = true;
-            SetStep(PrototypeTutorialStep.Finished);
+            GoalCelebrationRequested?.Invoke("연구 완료");
         }
 
         void RefreshAfterWarehouseResearch()
@@ -238,31 +269,39 @@ namespace Canel.Game.PrototypeUI
             SetStep(PrototypeTutorialStep.EditWarehousePort);
         }
 
-        PlacedBuilding FindCopperMine()
+        List<PlacedBuilding> FindCopperMines()
         {
+            var mines = new List<PlacedBuilding>();
+
             foreach (var building in world.GameState.Buildings)
             {
                 if (building.Definition.Id.Equals(MineId)
                     && world.Map.GetResource(building.Origin).HasValue
                     && world.Map.GetResource(building.Origin).Value.Equals(CopperId))
                 {
-                    return building;
+                    mines.Add(building);
                 }
             }
 
-            return null;
+            return mines;
         }
 
-        RouteDefinition FindCopperRoute(PlacedBuilding copper_mine)
+        RouteDefinition FindCopperRoute(
+            IReadOnlyList<PlacedBuilding> copper_mines)
         {
             foreach (var route in world.Routes)
             {
-                if (RouteContainsBuilding(route, copper_mine)
-                    && RouteContainsBuilding(
+                if (!RouteContainsBuilding(
                         route,
                         world.GameState.Buildings[0]))
                 {
-                    return route;
+                    continue;
+                }
+
+                foreach (var copper_mine in copper_mines)
+                {
+                    if (RouteContainsBuilding(route, copper_mine))
+                        return route;
                 }
             }
 
@@ -376,6 +415,19 @@ namespace Canel.Game.PrototypeUI
 
             if (copper_targets.Count > 2)
                 copper_targets.RemoveRange(2, copper_targets.Count - 2);
+
+            RefreshVisibleCopperTargets();
+        }
+
+        void RefreshVisibleCopperTargets()
+        {
+            visible_copper_targets.Clear();
+
+            foreach (var target in copper_targets)
+            {
+                if (world.Map.GetBuilding(target) == null)
+                    visible_copper_targets.Add(target);
+            }
         }
 
         void SetStep(PrototypeTutorialStep step)
