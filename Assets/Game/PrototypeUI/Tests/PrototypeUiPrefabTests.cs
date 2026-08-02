@@ -872,12 +872,19 @@ namespace Canel.Game.PrototypeUI.Tests
                 new BuildingPortDefinition[0],
                 costs);
 
-            card.Bind(definition, PrototypeUiPalette.Teal, true, _ => { });
+            card.Bind(definition, true, _ => { });
 
             Assert.That(card.Definition, Is.SameAs(definition));
             Assert.That(
                 instance.transform.Find("Building Name").GetComponent<TMP_Text>().text,
                 Is.EqualTo("창고"));
+            Assert.That(instance.transform.Find("Category Color"), Is.Null);
+            Assert.That(
+                instance.transform.Find("Building Icon")
+                    .GetComponent<Image>().sprite,
+                Is.SameAs(Resources.Load<PrototypeTileVisualCatalog>(
+                    PrototypeTileVisualCatalog.ResourcePath)
+                    .GetBuilding("warehouse")));
             var cost_root = instance.transform.Find("Construction Costs");
             var cost_views =
                 cost_root.GetComponentsInChildren<BuildingCostView>();
@@ -1143,6 +1150,7 @@ namespace Canel.Game.PrototypeUI.Tests
                 .Find("Vessel Purchase Panel/Vessel Grid")
                 .GetComponentInChildren<VesselPurchaseCardView>();
             Assert.That(card.Definition.DisplayName, Is.EqualTo("일반 선박"));
+            Assert.That(card.transform.Find("Category Color"), Is.Null);
             Assert.That(
                 panel.FindPurchaseCard(new DefinitionId("general_vessel")),
                 Is.SameAs((RectTransform)card.transform));

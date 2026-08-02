@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Canel.Game.Commands;
 using Canel.Game.GridMap;
+using Canel.Game.Prototype;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,7 +12,7 @@ namespace Canel.Game.PrototypeUI
     public sealed class BuildingCardView : MonoBehaviour
     {
         [SerializeField] UiButtonView button;
-        [SerializeField] Image category_color;
+        [SerializeField] Image building_icon;
         [SerializeField] TMP_Text building_name;
         [SerializeField] TMP_Text footprint;
         [SerializeField] RectTransform construction_costs;
@@ -23,12 +24,13 @@ namespace Canel.Game.PrototypeUI
 
         public void Bind(
             BuildingPlacementDefinition definition,
-            Color color,
             bool selected,
             Action<BuildingPlacementDefinition> select)
         {
             Definition = definition;
-            category_color.color = color;
+            var visuals = Resources.Load<PrototypeTileVisualCatalog>(
+                PrototypeTileVisualCatalog.ResourcePath);
+            building_icon.sprite = visuals.GetBuilding(definition.Id.Value);
             building_name.text = definition.DisplayName;
             footprint.text =
                 $"{definition.Width}x{definition.Height} / {SurfaceLabel(definition)}";

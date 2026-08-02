@@ -237,7 +237,6 @@ namespace Canel.Game.PrototypeUI
                 PrototypeUiFont.ApplyTo(card.gameObject);
                 card.Bind(
                     definition,
-                    CategoryColor(definition.Category),
                     state.SelectedBuilding != null
                         && state.SelectedBuilding.Id.Equals(definition.Id),
                     ToggleBuildingSelection);
@@ -270,17 +269,5 @@ namespace Canel.Game.PrototypeUI
             return instance_id;
         }
 
-        static Color CategoryColor(BuildingCategory building_category)
-        {
-            switch (building_category)
-            {
-                case BuildingCategory.Production:
-                    return PrototypeUiPalette.Coral;
-                case BuildingCategory.Logistics:
-                    return PrototypeUiPalette.Teal;
-                default:
-                    return PrototypeUiPalette.Gold;
-            }
-        }
     }
 }

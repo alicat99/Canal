@@ -1345,11 +1345,14 @@ namespace Canel.Game.PrototypeUI.Editor
             ApplyRounded(root.GetComponent<Image>(), 10f);
             root.transform.Find("Label").gameObject.SetActive(false);
 
-            var category = CreateUiObject("Category Color", root.transform);
-            var category_image = category.AddComponent<Image>();
-            category_image.color = PrototypeUiPalette.Gold;
-            category_image.raycastTarget = false;
-            SetRect(category, new Vector2(-66f, 0f), new Vector2(8f, 72f));
+            var icon_object = CreateUiObject("Building Icon", root.transform);
+            var icon = icon_object.AddComponent<Image>();
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            SetRect(
+                icon_object,
+                new Vector2(-44f, 22f),
+                new Vector2(42f, 42f));
 
             var building_name = CreateText(
                 "Building Name",
@@ -1361,8 +1364,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.Ink);
             SetRect(
                 building_name.gameObject,
-                new Vector2(8f, 24f),
-                new Vector2(108f, 24f));
+                new Vector2(29f, 26f),
+                new Vector2(78f, 24f));
 
             var footprint = CreateText(
                 "Footprint",
@@ -1374,8 +1377,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 PrototypeUiPalette.MutedInk);
             SetRect(
                 footprint.gameObject,
-                new Vector2(8f, 2f),
-                new Vector2(108f, 18f));
+                new Vector2(29f, 5f),
+                new Vector2(78f, 18f));
 
             var construction_costs = CreateUiObject(
                 "Construction Costs",
@@ -1395,7 +1398,7 @@ namespace Canel.Game.PrototypeUI.Editor
 
             var view = root.AddComponent<BuildingCardView>();
             SetReference(view, "button", root.GetComponent<UiButtonView>());
-            SetReference(view, "category_color", category_image);
+            SetReference(view, "building_icon", icon);
             SetReference(view, "building_name", building_name);
             SetReference(view, "footprint", footprint);
             SetReference(
@@ -1419,12 +1422,6 @@ namespace Canel.Game.PrototypeUI.Editor
             SetRect(root, Vector2.zero, new Vector2(144f, 106f));
             ApplyRounded(root.GetComponent<Image>(), 10f);
             root.transform.Find("Label").gameObject.SetActive(false);
-
-            var category = CreateUiObject("Category Color", root.transform);
-            var category_image = category.AddComponent<Image>();
-            category_image.color = PrototypeUiPalette.Teal;
-            category_image.raycastTarget = false;
-            SetRect(category, new Vector2(-66f, 0f), new Vector2(8f, 82f));
 
             var preview = CreateVesselPreview(
                 root.transform,
@@ -1473,7 +1470,6 @@ namespace Canel.Game.PrototypeUI.Editor
 
             var view = root.AddComponent<VesselPurchaseCardView>();
             SetReference(view, "button", root.GetComponent<UiButtonView>());
-            SetReference(view, "category_color", category_image);
             SetReference(view, "vessel_preview", preview);
             SetReference(view, "vessel_name", vessel_name);
             SetReference(view, "specifications", specifications);

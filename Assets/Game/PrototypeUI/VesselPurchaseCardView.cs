@@ -4,14 +4,12 @@ using Canel.Game.Commands;
 using Canel.Game.Production;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Canel.Game.PrototypeUI
 {
     public sealed class VesselPurchaseCardView : MonoBehaviour
     {
         [SerializeField] UiButtonView button;
-        [SerializeField] Image category_color;
         [SerializeField] VesselVisualPreviewView vessel_preview;
         [SerializeField] TMP_Text vessel_name;
         [SerializeField] TMP_Text specifications;
@@ -29,7 +27,6 @@ namespace Canel.Game.PrototypeUI
             Action<VesselPurchaseDefinition> select)
         {
             Definition = definition;
-            category_color.color = PrototypeUiPalette.Teal;
             vessel_preview.Bind();
             vessel_name.text = definition.DisplayName;
             specifications.text =
