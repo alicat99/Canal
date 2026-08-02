@@ -12,6 +12,8 @@ namespace Canel.Game.PrototypeUI
     public sealed class PrototypeTutorialFlow : IDisposable
     {
         static readonly DefinitionId MineId = new DefinitionId("mine");
+        static readonly DefinitionId ExportPortId =
+            new DefinitionId("export_port");
         static readonly DefinitionId WarehouseId = new DefinitionId("warehouse");
         static readonly DefinitionId CopperId = new DefinitionId("copper_ore");
         static readonly DefinitionId CoalId = new DefinitionId("coal");
@@ -21,6 +23,7 @@ namespace Canel.Game.PrototypeUI
         readonly Dictionary<string, int> warehouse_visits = new();
         readonly List<GridPosition> copper_targets = new();
         readonly List<GridPosition> visible_copper_targets = new();
+        readonly List<GridPosition> copper_route_guide_ports = new();
 
         bool introduction_acknowledged;
         bool warehouse_explanation_acknowledged;
@@ -51,6 +54,8 @@ namespace Canel.Game.PrototypeUI
         public PrototypeTutorialStep Step { get; private set; }
         public IReadOnlyList<GridPosition> CopperTargets =>
             visible_copper_targets;
+        public IReadOnlyList<GridPosition> CopperRouteGuidePorts =>
+            copper_route_guide_ports;
         public RouteDefinition CopperRoute { get; private set; }
         public RoutePortCall TargetWarehousePort { get; private set; }
 
@@ -133,6 +138,7 @@ namespace Canel.Game.PrototypeUI
                 return;
             }
 
+            RefreshCopperRouteGuidePorts(copper_mines);
             CopperRoute = FindCopperRoute(copper_mines);
 
             if (CopperRoute == null)
@@ -283,7 +289,40 @@ namespace Canel.Game.PrototypeUI
                 }
             }
 
+            var export_origin = FindBuilding(ExportPortId).Origin;
+            mines.Sort((left, right) =>
+                DistanceSquared(left.Origin, export_origin).CompareTo(
+                    DistanceSquared(right.Origin, export_origin)));
             return mines;
+        }
+
+        void RefreshCopperRouteGuidePorts(
+            IReadOnlyList<PlacedBuilding> copper_mines)
+        {
+            copper_route_guide_ports.Clear();
+            AddFirstPort(FindBuilding(ExportPortId));
+
+            var mine_count = Math.Min(2, copper_mines.Count);
+
+            for (var index = 0; index < mine_count; index++)
+                AddFirstPort(copper_mines[index]);
+        }
+
+        void AddFirstPort(PlacedBuilding building)
+        {
+            if (building.Ports.Count > 0)
+                copper_route_guide_ports.Add(building.Ports[0].DockingTile);
+        }
+
+        PlacedBuilding FindBuilding(DefinitionId definition_id)
+        {
+            foreach (var building in world.GameState.Buildings)
+            {
+                if (building.Definition.Id.Equals(definition_id))
+                    return building;
+            }
+
+            return null;
         }
 
         RouteDefinition FindCopperRoute(

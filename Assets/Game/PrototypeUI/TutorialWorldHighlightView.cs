@@ -15,6 +15,8 @@ namespace Canel.Game.PrototypeUI
             new Color32(0x22, 0x9D, 0x8F, 0xF2);
         static readonly Color PortColor =
             new Color32(0x22, 0x9D, 0x8F, 0xF2);
+        static readonly Color RouteGuidePortColor =
+            new Color32(0xFF, 0xFF, 0xFF, 0xF2);
 
         MeshFilter mesh_filter;
         MeshRenderer mesh_renderer;
@@ -65,6 +67,32 @@ namespace Canel.Game.PrototypeUI
                 radius,
                 Thickness);
             SetMesh(vertices, triangles, "Tutorial Port Highlight", PortColor);
+        }
+
+        public void ShowCircles(
+            IReadOnlyList<GridPosition> tiles,
+            float diameter = 0.78f)
+        {
+            var vertices = new List<Vector3>();
+            var triangles = new List<int>();
+            var radius = diameter * 0.5f;
+
+            foreach (var tile in tiles)
+            {
+                AddRoundedBorder(
+                    vertices,
+                    triangles,
+                    world_view.GridToWorldPosition(tile),
+                    Vector2.one * radius,
+                    radius,
+                    Thickness);
+            }
+
+            SetMesh(
+                vertices,
+                triangles,
+                "Tutorial Route Port Highlights",
+                RouteGuidePortColor);
         }
 
         public void Hide()

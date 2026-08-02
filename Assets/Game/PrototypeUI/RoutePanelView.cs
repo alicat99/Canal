@@ -45,6 +45,8 @@ namespace Canel.Game.PrototypeUI
             (RectTransform)add_button.transform;
         public RectTransform AddVesselButtonRect =>
             (RectTransform)add_vessel_button.transform;
+        public RectTransform DraftPanelRect =>
+            (RectTransform)draft_panel.transform;
 
         public event Action<RouteDefinition> AddVesselRequested;
         public event Action<RouteDefinition> ResetRouteRequested;

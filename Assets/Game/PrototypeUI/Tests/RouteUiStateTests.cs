@@ -141,6 +141,13 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 tutorial.Step,
                 Is.EqualTo(PrototypeTutorialStep.CreateCopperRoute));
+            Assert.That(tutorial.CopperRouteGuidePorts, Has.Count.EqualTo(2));
+            Assert.That(
+                tutorial.CopperRouteGuidePorts[0],
+                Is.EqualTo(world.GameState.Buildings[0].Ports[0].DockingTile));
+            Assert.That(
+                tutorial.CopperRouteGuidePorts[1],
+                Is.EqualTo(mine.Ports[0].DockingTile));
         }
 
         [Test]
@@ -158,6 +165,7 @@ namespace Canel.Game.PrototypeUI.Tests
                 tutorial.CopperTargets[0],
                 tutorial.CopperTargets[1]
             };
+            var mines = new PlacedBuilding[targets.Length];
 
             for (var index = 0; index < targets.Length; index++)
             {
@@ -169,6 +177,7 @@ namespace Canel.Game.PrototypeUI.Tests
                     copper,
                     false);
                 world.Map.SetResource(mine.Origin, copper);
+                mines[index] = mine;
             }
 
             tutorial.Refresh();
@@ -176,6 +185,44 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 tutorial.Step,
                 Is.EqualTo(PrototypeTutorialStep.CreateCopperRoute));
+            Assert.That(tutorial.CopperRouteGuidePorts, Has.Count.EqualTo(3));
+            Assert.That(
+                tutorial.CopperRouteGuidePorts,
+                Does.Contain(mines[0].Ports[0].DockingTile));
+            Assert.That(
+                tutorial.CopperRouteGuidePorts,
+                Does.Contain(mines[1].Ports[0].DockingTile));
+        }
+
+        [Test]
+        public void TutorialRouteGuide_DrawsWhiteCircleForEveryPort()
+        {
+            var world_object = new GameObject("Tutorial Route Guide World");
+            var world_view = world_object.AddComponent<PrototypeWorldView>();
+            world_view.Initialize(PrototypeWorldFactory.Create());
+            var highlight_object = new GameObject("Route Guide Highlights");
+            var highlight =
+                highlight_object.AddComponent<TutorialWorldHighlightView>();
+            highlight.Initialize(world_view);
+
+            highlight.ShowCircles(new[]
+            {
+                new GridPosition(1, 1),
+                new GridPosition(4, 1),
+                new GridPosition(7, 1)
+            });
+
+            var renderer = highlight_object.GetComponent<MeshRenderer>();
+            var mesh = highlight_object.GetComponent<MeshFilter>().sharedMesh;
+            Assert.That(highlight_object.activeSelf, Is.True);
+            Assert.That(mesh.name, Is.EqualTo("Tutorial Route Port Highlights"));
+            Assert.That(mesh.vertexCount, Is.GreaterThan(0));
+            Assert.That(renderer.sharedMaterial.color.r, Is.EqualTo(1f));
+            Assert.That(renderer.sharedMaterial.color.g, Is.EqualTo(1f));
+            Assert.That(renderer.sharedMaterial.color.b, Is.EqualTo(1f));
+
+            Object.DestroyImmediate(highlight_object);
+            Object.DestroyImmediate(world_object);
         }
 
         [Test]

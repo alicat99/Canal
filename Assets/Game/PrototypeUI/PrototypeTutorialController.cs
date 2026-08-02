@@ -312,6 +312,22 @@ namespace Canel.Game.PrototypeUI
 
         void ShowRouteCreationGuide()
         {
+            if (route_panel.IsCreating)
+            {
+                world_highlight.ShowCircles(flow.CopperRouteGuidePorts);
+                var screen_point = RectTransformUtility.WorldToScreenPoint(
+                    null,
+                    route_panel.DraftPanelRect.position);
+                overlay.ShowWorldCallout(
+                    "수출항과 광산을 잇는 호선 경로를 그리세요.",
+                    screen_point,
+                    new Vector2(0f, 124f),
+                    false);
+                return;
+            }
+
+            world_highlight.Hide();
+
             if (route_panel.IsEditing)
             {
                 overlay.HideCallout();
