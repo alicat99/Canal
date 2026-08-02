@@ -1,6 +1,4 @@
 using System;
-using Canel.Game.Prototype;
-using Canel.Game.Prototype.Water;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,7 +27,6 @@ namespace Canel.Game.PrototypeUI
         GameObject warehouse_backdrop;
         CanvasGroup warehouse_group;
         RectTransform warehouse_panel;
-        Image warehouse_cargo;
         RectTransform completion_overlay;
         CanvasGroup completion_group;
         TMP_Text completion_text;
@@ -274,45 +271,14 @@ namespace Canel.Game.PrototypeUI
 
         void BuildWarehouseDiagram(RectTransform diagram)
         {
-            const float tile_size = 64f;
-            var tile_set = Resources.Load<WaterSdfTileSet>("WaterSdfTileSet");
-            var water_sprite = tile_set == null
-                ? null
-                : tile_set.GetWaterSprite(byte.MaxValue);
-            var water_material = Resources.Load<Material>(
-                "WaterSurfaceMaterial");
-
-            for (var index = 0; index < 5; index++)
-            {
-                var water = CreateSpriteImage(
-                    $"Water {index + 1}",
-                    diagram,
-                    water_sprite,
-                    new Vector2(144f + index * tile_size, -102f),
-                    Vector2.one * tile_size,
-                    new Color32(0x3F, 0xB8, 0xD5, 0xFF));
-                water.material = water_material;
-            }
-
-            var catalog = Resources.Load<PrototypeTileVisualCatalog>(
-                PrototypeTileVisualCatalog.ResourcePath);
-            CreateSpriteImage(
-                "Warehouse",
-                diagram,
-                catalog?.GetBuilding("warehouse"),
-                new Vector2(272f, -48f),
-                Vector2.one * tile_size,
-                Color.white);
-            BuildVessel(diagram, new Vector2(144f, -102f));
-            BuildVessel(diagram, new Vector2(400f, -102f));
-            warehouse_cargo = CreateSpriteImage(
-                "Coal Transfer",
-                diagram,
-                catalog?.GetItem("coal"),
-                new Vector2(400f, -102f),
-                Vector2.one * 25f,
-                Color.white);
-            warehouse_cargo.raycastTarget = false;
+            var display_object = CreateObject("World Render", diagram);
+            var display_rect = (RectTransform)display_object.transform;
+            Stretch(display_rect);
+            var display = display_object.AddComponent<RawImage>();
+            display.raycastTarget = false;
+            display.color = Color.white;
+            display_object.AddComponent<TutorialWarehouseDiagramRenderer>()
+                .Initialize(display);
         }
 
         void BuildCompletionOverlay(Sprite rounded_sprite)
@@ -389,49 +355,6 @@ namespace Canel.Game.PrototypeUI
             warehouse_panel.localScale = Vector3.one
                 * Mathf.Lerp(0.92f, 1f, entrance_eased);
 
-            var phase = Mathf.Repeat(
-                (Time.unscaledTime - warehouse_started_at) / 4.6f,
-                1f);
-            var color = warehouse_cargo.color;
-
-            if (phase < 0.1f)
-            {
-                warehouse_cargo.rectTransform.anchoredPosition =
-                    new Vector2(400f, -102f);
-                color.a = 1f;
-            }
-            else if (phase < 0.32f)
-            {
-                var progress = Smooth((phase - 0.1f) / 0.22f);
-                warehouse_cargo.rectTransform.anchoredPosition = Vector2.Lerp(
-                    new Vector2(400f, -102f),
-                    new Vector2(272f, -48f),
-                    progress);
-                color.a = 1f;
-            }
-            else if (phase < 0.53f)
-            {
-                warehouse_cargo.rectTransform.anchoredPosition =
-                    new Vector2(272f, -48f);
-                color.a = 0f;
-            }
-            else if (phase < 0.75f)
-            {
-                var progress = Smooth((phase - 0.53f) / 0.22f);
-                warehouse_cargo.rectTransform.anchoredPosition = Vector2.Lerp(
-                    new Vector2(272f, -48f),
-                    new Vector2(144f, -102f),
-                    progress);
-                color.a = 1f;
-            }
-            else
-            {
-                warehouse_cargo.rectTransform.anchoredPosition =
-                    new Vector2(144f, -102f);
-                color.a = 0f;
-            }
-
-            warehouse_cargo.color = color;
         }
 
         void UpdateCompletion()
@@ -517,53 +440,6 @@ namespace Canel.Game.PrototypeUI
                     desired.y,
                     bounds.yMin + half.y + 12f,
                     bounds.yMax - half.y - 12f));
-        }
-
-        static void BuildVessel(Transform parent, Vector2 position)
-        {
-            var size = new Vector2(
-                64f * VesselAppearance.Width,
-                64f * VesselAppearance.Height);
-            CreateSpriteImage(
-                "Vessel Fill",
-                parent,
-                VesselAppearance.FillSprite,
-                position,
-                size,
-                Color.white);
-            CreateSpriteImage(
-                "Vessel Outline",
-                parent,
-                VesselAppearance.OutlineSprite,
-                position,
-                size,
-                Color.black);
-        }
-
-        static Image CreateSpriteImage(
-            string name,
-            Transform parent,
-            Sprite sprite,
-            Vector2 position,
-            Vector2 size,
-            Color color)
-        {
-            var rect = CreateImage(name, parent, sprite, color);
-            rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            var image = rect.GetComponent<Image>();
-            image.type = Image.Type.Simple;
-            image.preserveAspect = true;
-            image.raycastTarget = false;
-            return image;
-        }
-
-        static float Smooth(float value)
-        {
-            value = Mathf.Clamp01(value);
-            return value * value * (3f - 2f * value);
         }
 
         static float OutExpo(float value)

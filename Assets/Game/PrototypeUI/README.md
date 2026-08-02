@@ -449,8 +449,9 @@ application.Execute(
 | `PrototypeTutorialFlow.cs` | 현재 월드·UI 상태와 실제 항구 방문을 바탕으로 순서 독립적인 튜토리얼 단계 결정 |
 | `PrototypeTutorialStep.cs` | 목표 카드 소개부터 창고 조건 편집·첫 수출 안내까지의 튜토리얼 단계 |
 | `PrototypeTutorialController.cs` | 튜토리얼 흐름을 HUD 목표·버튼·탭·월드 항구와 완료 연출에 연결 |
-| `TutorialOverlayView.cs` | 애니메이션 안내, 목표 카드 완료 오버레이와 실제 에셋 기반 창고 사용 도식 |
+| `TutorialOverlayView.cs` | 애니메이션 안내, 목표 카드 완료 오버레이와 창고 설명 팝업 구성 |
 | `TutorialFocusGraphic.cs` | 대상 크기와 반지름을 따르는 청록색 둥근 UI 강조선 메시 |
+| `TutorialWarehouseDiagramRenderer.cs` | 실제 창고·선박·석탄 Sprite와 물 재질을 RenderTexture 도식으로 렌더링하고 순차 운송 애니메이션 적용 |
 | `TutorialWorldHighlightView.cs` | 구리 타일의 둥근 사각 강조와 창고 항구의 원형 월드 강조 메시 |
 | `UiAttentionPulse.cs` | 연구 버튼의 해상도 독립 맥동 강조 |
 | `ModeRailView.cs` | 기본·편집 모드 전환 |

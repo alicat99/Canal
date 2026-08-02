@@ -1,0 +1,245 @@
+using Canel.Game.Prototype;
+using Canel.Game.Prototype.Water;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Canel.Game.PrototypeUI
+{
+    public sealed class TutorialWarehouseDiagramRenderer : MonoBehaviour
+    {
+        const int TextureWidth = 1088;
+        const int TextureHeight = 308;
+
+        RawImage display;
+        RenderTexture render_texture;
+        Material water_material;
+        GameObject scene_root;
+        Camera render_camera;
+        SpriteRenderer cargo;
+        float animation_started_at;
+
+        public Sprite WarehouseSprite { get; private set; }
+        public Sprite CargoSprite { get; private set; }
+        public bool UsesWaterMaterial => water_material != null;
+
+        public void Initialize(RawImage raw_image)
+        {
+            display = raw_image;
+            var catalog = Resources.Load<PrototypeTileVisualCatalog>(
+                PrototypeTileVisualCatalog.ResourcePath);
+            WarehouseSprite = catalog.GetBuilding("warehouse");
+            CargoSprite = catalog.GetItem("coal");
+            render_texture = new RenderTexture(
+                TextureWidth,
+                TextureHeight,
+                16,
+                RenderTextureFormat.ARGB32)
+            {
+                name = "Tutorial Warehouse Diagram",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            render_texture.Create();
+            display.texture = render_texture;
+
+            BuildScene();
+        }
+
+        void OnEnable()
+        {
+            animation_started_at = Time.unscaledTime;
+        }
+
+        void LateUpdate()
+        {
+            if (render_camera == null)
+                return;
+
+            AnimateCargo();
+            water_material.SetFloat(
+                WaterSurfaceRenderer.SimulationTimePropertyName,
+                Time.unscaledTime);
+            render_camera.Render();
+        }
+
+        void OnDestroy()
+        {
+            display.texture = null;
+
+            if (render_texture != null)
+            {
+                render_texture.Release();
+                DestroyObject(render_texture);
+            }
+
+            if (water_material != null)
+                DestroyObject(water_material);
+
+            if (scene_root != null)
+                DestroyObject(scene_root);
+        }
+
+        void BuildScene()
+        {
+            scene_root = new GameObject("Tutorial Warehouse Render World")
+            {
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            scene_root.transform.position = new Vector3(10000f, 10000f, 0f);
+
+            var camera_object = new GameObject("Camera", typeof(Camera));
+            camera_object.transform.SetParent(scene_root.transform, false);
+            camera_object.transform.localPosition = new Vector3(0f, 0f, -10f);
+            render_camera = camera_object.GetComponent<Camera>();
+            render_camera.enabled = false;
+            render_camera.orthographic = true;
+            render_camera.orthographicSize = 1.18f;
+            render_camera.clearFlags = CameraClearFlags.SolidColor;
+            render_camera.backgroundColor =
+                new Color32(0x9C, 0xD7, 0x7E, 0xFF);
+            render_camera.nearClipPlane = 0.1f;
+            render_camera.farClipPlane = 20f;
+            render_camera.targetTexture = render_texture;
+
+            var tile_set = Resources.Load<WaterSdfTileSet>("WaterSdfTileSet");
+            water_material = new Material(
+                Resources.Load<Material>("WaterSurfaceMaterial"))
+            {
+                name = "Tutorial Water Surface Material",
+                hideFlags = HideFlags.HideAndDontSave
+            };
+
+            for (var index = 0; index < 5; index++)
+            {
+                CreateSprite(
+                    $"Water {index + 1}",
+                    tile_set.GetWaterSprite(byte.MaxValue),
+                    new Vector3(index - 2f, -0.52f, 0f),
+                    Vector3.one,
+                    Color.white,
+                    0,
+                    water_material);
+            }
+
+            CreateSprite(
+                "Warehouse",
+                WarehouseSprite,
+                new Vector3(0f, 0.31f, 0f),
+                Vector3.one,
+                Color.white,
+                3);
+            BuildVessel(new Vector3(-2f, -0.52f, 0f));
+            BuildVessel(new Vector3(2f, -0.52f, 0f));
+            cargo = CreateSprite(
+                "Coal Transfer",
+                CargoSprite,
+                new Vector3(2f, -0.52f, 0f),
+                Vector3.one * 0.38f,
+                Color.white,
+                8);
+        }
+
+        void BuildVessel(Vector3 position)
+        {
+            CreateSprite(
+                "Vessel Fill",
+                VesselAppearance.FillSprite,
+                position,
+                Vector3.one,
+                Color.white,
+                5);
+            CreateSprite(
+                "Vessel Outline",
+                VesselAppearance.OutlineSprite,
+                position,
+                Vector3.one,
+                Color.black,
+                7);
+        }
+
+        SpriteRenderer CreateSprite(
+            string object_name,
+            Sprite sprite,
+            Vector3 position,
+            Vector3 scale,
+            Color color,
+            int sorting_order,
+            Material material = null)
+        {
+            var visual = new GameObject(object_name, typeof(SpriteRenderer));
+            visual.transform.SetParent(scene_root.transform, false);
+            visual.transform.localPosition = position;
+            visual.transform.localScale = scale;
+            var renderer = visual.GetComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.color = color;
+            renderer.sortingOrder = sorting_order;
+
+            if (material != null)
+                renderer.sharedMaterial = material;
+
+            return renderer;
+        }
+
+        void AnimateCargo()
+        {
+            var phase = Mathf.Repeat(
+                (Time.unscaledTime - animation_started_at) / 4.6f,
+                1f);
+            var color = cargo.color;
+
+            if (phase < 0.1f)
+            {
+                cargo.transform.localPosition =
+                    new Vector3(2f, -0.52f, 0f);
+                color.a = 1f;
+            }
+            else if (phase < 0.32f)
+            {
+                var progress = Smooth((phase - 0.1f) / 0.22f);
+                cargo.transform.localPosition = Vector3.Lerp(
+                    new Vector3(2f, -0.52f, 0f),
+                    new Vector3(0f, 0.31f, 0f),
+                    progress);
+                color.a = 1f;
+            }
+            else if (phase < 0.53f)
+            {
+                cargo.transform.localPosition =
+                    new Vector3(0f, 0.31f, 0f);
+                color.a = 0f;
+            }
+            else if (phase < 0.75f)
+            {
+                var progress = Smooth((phase - 0.53f) / 0.22f);
+                cargo.transform.localPosition = Vector3.Lerp(
+                    new Vector3(0f, 0.31f, 0f),
+                    new Vector3(-2f, -0.52f, 0f),
+                    progress);
+                color.a = 1f;
+            }
+            else
+            {
+                cargo.transform.localPosition =
+                    new Vector3(-2f, -0.52f, 0f);
+                color.a = 0f;
+            }
+
+            cargo.color = color;
+        }
+
+        static float Smooth(float value)
+        {
+            value = Mathf.Clamp01(value);
+            return value * value * (3f - 2f * value);
+        }
+
+        static void DestroyObject(Object target)
+        {
+            if (Application.isPlaying)
+                Destroy(target);
+            else
+                DestroyImmediate(target);
+        }
+    }
+}

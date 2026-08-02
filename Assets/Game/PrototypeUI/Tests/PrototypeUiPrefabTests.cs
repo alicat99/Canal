@@ -407,36 +407,29 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 overlay.transform.Find("Warehouse Explanation").gameObject.activeSelf,
                 Is.True);
-            Assert.That(
-                overlay.transform.Find(
-                    "Warehouse Explanation/Panel/Diagram/Warehouse"),
-                Is.Not.Null);
+            var diagram = overlay.transform.Find(
+                "Warehouse Explanation/Panel/Diagram/World Render");
+            Assert.That(diagram, Is.Not.Null);
             var catalog = Resources.Load<PrototypeTileVisualCatalog>(
                 PrototypeTileVisualCatalog.ResourcePath);
+            var diagram_renderer = diagram.GetComponent<
+                TutorialWarehouseDiagramRenderer>();
             Assert.That(
-                overlay.transform.Find(
-                        "Warehouse Explanation/Panel/Diagram/Warehouse")
-                    .GetComponent<Image>().sprite,
+                diagram_renderer.WarehouseSprite,
                 Is.SameAs(catalog.GetBuilding("warehouse")));
             Assert.That(
-                overlay.transform.Find(
-                        "Warehouse Explanation/Panel/Diagram/Coal Transfer")
-                    .GetComponent<Image>().sprite,
+                diagram_renderer.CargoSprite,
                 Is.SameAs(catalog.GetItem("coal")));
             Assert.That(
-                overlay.transform.Find(
-                        "Warehouse Explanation/Panel/Diagram/Water 1")
-                    .GetComponent<Image>().material.name,
-                Does.Contain("WaterSurfaceMaterial"));
+                diagram_renderer.UsesWaterMaterial,
+                Is.True);
+            Assert.That(
+                diagram.GetComponent<RawImage>().texture,
+                Is.TypeOf<RenderTexture>());
             Assert.That(
                 overlay.transform.Find("Focus")
                     .GetComponent<TutorialFocusGraphic>(),
                 Is.Not.Null);
-            Assert.That(
-                overlay.transform.Find(
-                    "Warehouse Explanation/Panel/Diagram")
-                    .GetComponentsInChildren<RectTransform>(),
-                Has.Length.GreaterThan(5));
 
             Object.DestroyImmediate(hud);
         }
