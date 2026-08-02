@@ -300,6 +300,36 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void RouteDraft_ExplainsThatOpenPathMustReturnToStart()
+        {
+            var map = new GridMapState(2, 2);
+
+            foreach (var position in map.Positions)
+                map.SetSurface(position, SurfaceType.Water);
+
+            var draft = new RouteDraftSession(
+                map,
+                System.Array.Empty<PortState>(),
+                9);
+            draft.TryAdd(new GridPosition(0, 0), out _);
+            draft.TryAdd(new GridPosition(1, 0), out _);
+
+            Assert.That(
+                draft.TryValidateCompletion(out var open_error),
+                Is.False);
+            Assert.That(open_error, Does.Contain("시작점으로 되돌아가"));
+
+            draft.TryAdd(new GridPosition(1, 1), out _);
+            draft.TryAdd(new GridPosition(0, 1), out _);
+            draft.TryAdd(new GridPosition(0, 0), out _);
+
+            Assert.That(
+                draft.TryValidateCompletion(out var closed_error),
+                Is.True,
+                closed_error);
+        }
+
+        [Test]
         public void RoutePathMesh_UsesApprovedCanalRatios()
         {
             Assert.That(RoutePathMeshBuilder.RouteWidthRatio, Is.EqualTo(0.3f));

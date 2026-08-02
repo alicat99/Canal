@@ -51,6 +51,7 @@ namespace Canel.Game.PrototypeUI
             IReadOnlyList<GridPosition>,
             IReadOnlyList<PortState>,
             bool> DraftChanged;
+        public event Action<GridPosition, string> DraftError;
         public event Action DraftEnded;
 
         public void Initialize(PrototypeWorld prototype_world, PrototypeUiState ui_state)
@@ -90,6 +91,11 @@ namespace Canel.Game.PrototypeUI
             if (!draft.TryAdd(tile, out var error))
             {
                 draft_panel.SetError(error);
+                DraftError?.Invoke(
+                    draft.Tiles.Count > 0
+                        ? draft.Tiles[draft.Tiles.Count - 1]
+                        : tile,
+                    error);
                 return;
             }
 
@@ -340,6 +346,15 @@ namespace Canel.Game.PrototypeUI
 
         void FinishCreate()
         {
+            if (!draft.TryValidateCompletion(out var completion_error))
+            {
+                draft_panel.SetError(completion_error);
+                DraftError?.Invoke(
+                    draft.Tiles[draft.Tiles.Count - 1],
+                    completion_error);
+                return;
+            }
+
             var port_ids = new string[draft.EncounteredPorts.Count];
 
             for (var index = 0; index < port_ids.Length; index++)

@@ -62,7 +62,7 @@ namespace Canel.Game.PrototypeUI
                 ? $"왕복 {travel_length}칸 / 제한 없음"
                 : $"왕복 {travel_length}/{maximum_route_length}칸";
             status.text = string.Empty;
-            create_button.Button.interactable = is_closed
+            create_button.Button.interactable = travel_length >= 2
                 && travel_length <= maximum_route_length;
         }
 

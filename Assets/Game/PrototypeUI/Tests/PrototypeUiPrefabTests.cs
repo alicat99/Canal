@@ -36,6 +36,7 @@ namespace Canel.Game.PrototypeUI.Tests
             var cargo_badge = LoadPrefab("CargoRuleBadge");
             var research_cost = LoadPrefab("ResearchCost");
             var research_node = LoadPrefab("ResearchNode");
+            var route_draft_bubble = LoadPrefab("RouteDraftBubble");
 
             Assert.That(button.GetComponent<UiButtonView>(), Is.Not.Null);
             Assert.That(button.GetComponent<Button>(), Is.Not.Null);
@@ -89,6 +90,17 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 research_node.GetComponent<ResearchNodeView>(),
                 Is.Not.Null);
+            Assert.That(
+                route_draft_bubble.GetComponent<RouteDraftBubbleView>(),
+                Is.Not.Null);
+            Assert.That(
+                route_draft_bubble.transform.Find("Tail")
+                    .GetComponent<RouteDraftBubbleTailGraphic>(),
+                Is.Not.Null);
+            Assert.That(
+                route_draft_bubble.transform.Find("Border")
+                    .GetComponent<Image>().type,
+                Is.EqualTo(Image.Type.Sliced));
         }
 
         [Test]
@@ -1133,6 +1145,14 @@ namespace Canel.Game.PrototypeUI.Tests
                 route_draft_panel.Find("Route Length")
                     .GetComponent<TMP_Text>().text,
                 Does.StartWith("왕복"));
+            var draft_panel_view = route_draft_panel
+                .GetComponent<RouteDraftPanelView>();
+            draft_panel_view.Initialize();
+            draft_panel_view.SetProgress(2, 9, false);
+            Assert.That(
+                route_draft_panel.Find("Create Route")
+                    .GetComponent<Button>().interactable,
+                Is.True);
             Assert.That(hud.transform.Find("Route Stop Panel"), Is.Null);
             Assert.That(selected_actions, Is.Not.Null);
             Assert.That(
@@ -1362,6 +1382,58 @@ namespace Canel.Game.PrototypeUI.Tests
                 Is.EqualTo("구리 장거리선"));
 
             Object.DestroyImmediate(hud);
+        }
+
+        [Test]
+        public void RouteDraftOverlay_ShowsStartLengthAndWorldErrorBubbles()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var world_root = new GameObject("Draft Bubble World");
+            var world_view = world_root.AddComponent<PrototypeWorldView>();
+            world_view.Initialize(world);
+            var camera_object = new GameObject("Draft Bubble Camera");
+            camera_object.tag = "MainCamera";
+            camera_object.transform.position = new Vector3(0f, 0f, -10f);
+            var camera = camera_object.AddComponent<Camera>();
+            camera.orthographic = true;
+            var overlay = hud.GetComponent<RouteOverlayView>();
+            overlay.Initialize(world, world_view, new PrototypeUiState());
+            overlay.BeginDraft(new DefinitionId("bubble-test"));
+            var tiles = new[]
+            {
+                new GridPosition(0, 0),
+                new GridPosition(1, 0)
+            };
+
+            overlay.SetDraft(
+                tiles,
+                System.Array.Empty<PortState>(),
+                false);
+
+            var overlay_root = hud.transform.Find("Route Overlay");
+            var start = overlay_root.Find("Draft Start Bubble");
+            var length = overlay_root.Find("Draft Length Bubble");
+            Assert.That(start.gameObject.activeSelf, Is.True);
+            Assert.That(length.gameObject.activeSelf, Is.True);
+            Assert.That(
+                start.Find("Label").GetComponent<TMP_Text>().text,
+                Is.EqualTo("시작"));
+            Assert.That(
+                length.Find("Label").GetComponent<TMP_Text>().text,
+                Is.EqualTo("2/9"));
+
+            overlay.ShowDraftError(
+                tiles[1],
+                "시작점으로 되돌아가 경로를 닫으세요.");
+
+            var error_label = length.Find("Label").GetComponent<TMP_Text>();
+            Assert.That(error_label.text, Does.Contain("시작점"));
+            Assert.That(error_label.color, Is.EqualTo(PrototypeUiPalette.Coral));
+
+            Object.DestroyImmediate(hud);
+            Object.DestroyImmediate(world_root);
+            Object.DestroyImmediate(camera_object);
         }
 
         [Test]

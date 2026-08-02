@@ -83,6 +83,7 @@ namespace Canel.Game.PrototypeUI
             route_panel.CreationEnded += OnRouteCreationEnded;
             route_panel.DraftStarted += route_overlay.BeginDraft;
             route_panel.DraftChanged += route_overlay.SetDraft;
+            route_panel.DraftError += route_overlay.ShowDraftError;
             route_panel.DraftEnded += route_overlay.EndDraft;
             state.ModeChanged += OnModeChanged;
             state.EditTabChanged += OnEditTabChanged;
@@ -101,6 +102,7 @@ namespace Canel.Game.PrototypeUI
             {
                 route_panel.DraftStarted -= route_overlay.BeginDraft;
                 route_panel.DraftChanged -= route_overlay.SetDraft;
+                route_panel.DraftError -= route_overlay.ShowDraftError;
                 route_panel.DraftEnded -= route_overlay.EndDraft;
                 route_panel.CreationStarted -= OnRouteCreationStarted;
                 route_panel.CreationEnded -= OnRouteCreationEnded;

@@ -25,6 +25,7 @@ namespace Canel.Game.PrototypeUI
         static readonly int TintProperty = Shader.PropertyToID("_Color");
 
         [SerializeField] RectTransform overlay_root;
+        [SerializeField] RouteDraftBubbleView draft_bubble_prefab;
 
         readonly List<RouteVisual> route_visuals = new();
         readonly List<RouteDefinition> route_selection_order = new();
@@ -37,6 +38,7 @@ namespace Canel.Game.PrototypeUI
         PrototypeWorld world;
         PrototypeWorldView world_view;
         PrototypeUiState state;
+        Camera world_camera;
         Transform route_world_root;
         Transform draft_world_root;
         GameObject creation_grid_object;
@@ -50,6 +52,10 @@ namespace Canel.Game.PrototypeUI
         Coroutine draft_path_animation;
         DefinitionId draft_route_id;
         Color draft_color;
+        RouteDraftBubbleView draft_start_bubble;
+        RouteDraftBubbleView draft_length_bubble;
+        GridPosition draft_length_bubble_tile;
+        bool has_draft_length_bubble_tile;
         bool has_draft;
         bool draft_closed;
 
@@ -61,6 +67,7 @@ namespace Canel.Game.PrototypeUI
             world = prototype_world;
             world_view = prototype_world_view;
             state = ui_state;
+            world_camera = Camera.main;
             route_world_root = new GameObject("Route Paths").transform;
             route_world_root.SetParent(world_view.transform, false);
             route_material = new Material(Shader.Find("Sprites/Default"))
@@ -132,6 +139,16 @@ namespace Canel.Game.PrototypeUI
                 draft_color);
             draft_port_marker_mesh.name =
                 $"Draft Port Markers {route_id.Value}";
+            draft_start_bubble = Instantiate(
+                draft_bubble_prefab,
+                overlay_root);
+            draft_start_bubble.name = "Draft Start Bubble";
+            draft_start_bubble.Hide();
+            draft_length_bubble = Instantiate(
+                draft_bubble_prefab,
+                overlay_root);
+            draft_length_bubble.name = "Draft Length Bubble";
+            draft_length_bubble.Hide();
             OnRouteSelected(state.SelectedRoute);
         }
 
@@ -155,6 +172,7 @@ namespace Canel.Game.PrototypeUI
             draft_tiles.AddRange(tiles);
             draft_closed = closed;
             SyncDraftPortMarkers(ports);
+            RefreshDraftBubbles();
 
             if (IsAddedStep(previous_tiles, draft_tiles))
             {
@@ -182,6 +200,17 @@ namespace Canel.Game.PrototypeUI
                 OnRouteSelected(state.SelectedRoute);
         }
 
+        public void ShowDraftError(GridPosition tile, string message)
+        {
+            if (!has_draft)
+                return;
+
+            draft_length_bubble_tile = tile;
+            has_draft_length_bubble_tile = true;
+            draft_length_bubble.Show(message, true);
+            UpdateDraftBubblePositions();
+        }
+
         public void SetCreationGridVisible(bool visible)
         {
             creation_grid_object.SetActive(visible);
@@ -190,6 +219,11 @@ namespace Canel.Game.PrototypeUI
         public RouteDefinition SelectAt(GridPosition tile)
         {
             return tile_selection.SelectNext(route_selection_order, tile);
+        }
+
+        void LateUpdate()
+        {
+            UpdateDraftBubblePositions();
         }
 
         void OnDestroy()
@@ -638,6 +672,82 @@ namespace Canel.Game.PrototypeUI
             return progress * progress * (3f - 2f * progress);
         }
 
+        void RefreshDraftBubbles()
+        {
+            if (draft_tiles.Count == 0)
+            {
+                draft_start_bubble.Hide();
+                draft_length_bubble.Hide();
+                has_draft_length_bubble_tile = false;
+                return;
+            }
+
+            draft_start_bubble.Show("시작", false);
+            var travel_length = RouteLength.Calculate(
+                draft_tiles,
+                draft_closed);
+            var maximum = world.GameState.Progression.MaximumRouteLength;
+            draft_length_bubble.Show(
+                maximum == int.MaxValue
+                    ? $"{travel_length}칸"
+                    : $"{travel_length}/{maximum}",
+                false);
+            draft_length_bubble_tile = draft_tiles[draft_tiles.Count - 1];
+            has_draft_length_bubble_tile = true;
+            UpdateDraftBubblePositions();
+        }
+
+        void UpdateDraftBubblePositions()
+        {
+            if (!has_draft
+                || world_camera == null
+                || draft_start_bubble == null
+                || draft_length_bubble == null)
+            {
+                return;
+            }
+
+            if (draft_tiles.Count > 0)
+            {
+                var same_tile = has_draft_length_bubble_tile
+                    && draft_tiles[0].Equals(draft_length_bubble_tile);
+                PositionDraftBubble(
+                    draft_start_bubble,
+                    draft_tiles[0],
+                    same_tile
+                        ? -draft_start_bubble.Width * 0.45f
+                        : 0f);
+            }
+
+            if (has_draft_length_bubble_tile)
+            {
+                var same_tile = draft_tiles.Count > 0
+                    && draft_tiles[0].Equals(draft_length_bubble_tile);
+                PositionDraftBubble(
+                    draft_length_bubble,
+                    draft_length_bubble_tile,
+                    same_tile
+                        ? draft_length_bubble.Width * 0.45f
+                        : 0f);
+            }
+        }
+
+        void PositionDraftBubble(
+            RouteDraftBubbleView bubble,
+            GridPosition tile,
+            float horizontal_offset)
+        {
+            var screen_position = world_camera.WorldToScreenPoint(
+                world_view.GridToWorldPosition(tile));
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                overlay_root,
+                screen_position,
+                null,
+                out var local_position);
+            bubble.RectTransform.anchoredPosition = local_position
+                + new Vector2(horizontal_offset, 10f);
+        }
+
         void ClearRoutes()
         {
             foreach (var visual in route_visuals)
@@ -659,6 +769,16 @@ namespace Canel.Game.PrototypeUI
 
             draft_tiles.Clear();
             draft_closed = false;
+            has_draft_length_bubble_tile = false;
+
+            if (draft_start_bubble != null)
+                Destroy(draft_start_bubble.gameObject);
+
+            if (draft_length_bubble != null)
+                Destroy(draft_length_bubble.gameObject);
+
+            draft_start_bubble = null;
+            draft_length_bubble = null;
 
             foreach (var marker in draft_port_markers.Values)
             {

@@ -64,6 +64,7 @@ namespace Canel.Game.PrototypeUI.Editor
                 item_icon_prefab);
             var research_node_prefab = BuildResearchNodePrefab(
                 research_cost_prefab);
+            var route_draft_bubble_prefab = BuildRouteDraftBubblePrefab();
             var cargo_rule_badge_prefab =
                 BuildCargoRuleBadgePrefab(item_icon_prefab);
             var building_cost_prefab =
@@ -122,7 +123,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 inventory_tooltip_item_prefab,
                 world_inventory_popup_prefab,
                 research_node_prefab,
-                research_cost_prefab);
+                research_cost_prefab,
+                route_draft_bubble_prefab);
 
             InstallScene(hud_prefab);
             AssetDatabase.SaveAssets();
@@ -438,6 +440,69 @@ namespace Canel.Game.PrototypeUI.Editor
                 research_cost_prefab.GetComponent<ResearchCostView>());
             SetReference(view, "canvas_group", canvas_group);
             return SavePrefab(root, "ResearchNode.prefab");
+        }
+
+        static GameObject BuildRouteDraftBubblePrefab()
+        {
+            var root = CreateUiObject("Route Draft Bubble", null);
+            SetRect(root, Vector2.zero, new Vector2(80f, 50f));
+
+            var tail_object = CreateUiObject("Tail", root.transform);
+            var tail = tail_object.AddComponent<RouteDraftBubbleTailGraphic>();
+            tail.raycastTarget = false;
+            tail.SetColors(
+                new Color(0.48f, 0.5f, 0.48f),
+                PrototypeUiPalette.Surface);
+            var tail_rect = (RectTransform)tail_object.transform;
+            tail_rect.anchorMin = new Vector2(0.5f, 0f);
+            tail_rect.anchorMax = tail_rect.anchorMin;
+            tail_rect.pivot = new Vector2(0.5f, 0f);
+            tail_rect.anchoredPosition = Vector2.zero;
+            tail_rect.sizeDelta = new Vector2(22f, 15f);
+
+            var border_object = CreateUiObject("Border", root.transform);
+            var border = border_object.AddComponent<Image>();
+            border.color = new Color(0.48f, 0.5f, 0.48f);
+            border.raycastTarget = false;
+            ApplyRounded(border, 12f);
+            var border_rect = (RectTransform)border_object.transform;
+            border_rect.anchorMin = new Vector2(0f, 0f);
+            border_rect.anchorMax = new Vector2(1f, 0f);
+            border_rect.pivot = new Vector2(0.5f, 0f);
+            border_rect.anchoredPosition = new Vector2(0f, 12f);
+            border_rect.sizeDelta = new Vector2(0f, 38f);
+
+            var body_object = CreateUiObject("Body", root.transform);
+            var body = body_object.AddComponent<Image>();
+            body.color = PrototypeUiPalette.Surface;
+            body.raycastTarget = false;
+            ApplyRounded(body, 10f);
+            var body_rect = (RectTransform)body_object.transform;
+            body_rect.anchorMin = new Vector2(0f, 0f);
+            body_rect.anchorMax = new Vector2(1f, 0f);
+            body_rect.pivot = new Vector2(0.5f, 0f);
+            body_rect.anchoredPosition = new Vector2(0f, 14f);
+            body_rect.sizeDelta = new Vector2(-4f, 34f);
+
+            var label = CreateText(
+                "Label",
+                root.transform,
+                "5/9",
+                15,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                PrototypeUiPalette.Ink);
+            var label_rect = label.rectTransform;
+            label_rect.anchorMin = new Vector2(0f, 0f);
+            label_rect.anchorMax = new Vector2(1f, 0f);
+            label_rect.pivot = new Vector2(0.5f, 0f);
+            label_rect.anchoredPosition = new Vector2(0f, 14f);
+            label_rect.sizeDelta = new Vector2(-16f, 34f);
+            label.overflowMode = TextOverflowModes.Overflow;
+
+            var view = root.AddComponent<RouteDraftBubbleView>();
+            SetReference(view, "label", label);
+            return SavePrefab(root, "RouteDraftBubble.prefab");
         }
 
         static GameObject BuildCargoRuleBadgePrefab(GameObject item_icon_prefab)
@@ -1619,7 +1684,8 @@ namespace Canel.Game.PrototypeUI.Editor
             GameObject inventory_tooltip_item_prefab,
             GameObject world_inventory_popup_prefab,
             GameObject research_node_prefab,
-            GameObject research_cost_prefab)
+            GameObject research_cost_prefab,
+            GameObject route_draft_bubble_prefab)
         {
             var root = CreateUiObject("Prototype HUD", null);
             Stretch((RectTransform)root.transform, Vector2.zero, Vector2.one);
@@ -1890,6 +1956,10 @@ namespace Canel.Game.PrototypeUI.Editor
                 route_overlay,
                 "overlay_root",
                 (RectTransform)overlay_root.transform);
+            SetReference(
+                route_overlay,
+                "draft_bubble_prefab",
+                route_draft_bubble_prefab.GetComponent<RouteDraftBubbleView>());
 
             var controller = root.AddComponent<PrototypeHudController>();
             SetReference(controller, "export_goal_card", card_view);

@@ -98,6 +98,24 @@ namespace Canel.Game.PrototypeUI
             return true;
         }
 
+        public bool TryValidateCompletion(out string error)
+        {
+            if (tiles.Count < 2)
+            {
+                error = "경로에 두 타일 이상을 추가하세요.";
+                return false;
+            }
+
+            if (!IsClosed)
+            {
+                error = "시작점으로 되돌아가 경로를 닫으세요.";
+                return false;
+            }
+
+            error = string.Empty;
+            return true;
+        }
+
         void RebuildEncounteredPorts()
         {
             encountered_ports.Clear();
