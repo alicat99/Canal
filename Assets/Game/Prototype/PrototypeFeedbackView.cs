@@ -130,11 +130,11 @@ namespace Canel.Game.Prototype
                 return "수출 성공 — 모든 주문 완료";
 
             if (exports.Status == ExportCampaignStatus.Failed)
-                return "수출 실패 — 제한 시간 초과";
+                return "수출 실패 — 허용 실패 횟수 초과";
 
             var requirements = new StringBuilder();
 
-            foreach (var requirement in exports.CurrentOrder.Requirements)
+            foreach (var requirement in exports.CurrentOrder.RequirementsPerMinute)
             {
                 if (requirements.Length > 0)
                     requirements.Append(", ");
@@ -142,10 +142,16 @@ namespace Canel.Game.Prototype
                 requirements.Append(requirement.ItemId);
                 requirements.Append(' ');
                 requirements.Append(requirement.Amount);
+                requirements.Append("/분");
             }
 
-            return $"수출 {exports.CurrentOrderIndex + 1}/3 | {requirements}"
-                + $" | 남은 tick {exports.RemainingTicks}";
+            return $"수출 {exports.CurrentOrderIndex + 1}/{exports.OrderCount}"
+                + $" | {requirements}"
+                + $" | 연속 성공 {exports.SuccessfulShipmentStreak}/"
+                + ExportSystem.RequiredSuccessStreak
+                + $" | 실패 {exports.FailedShipmentCount}/"
+                + exports.CurrentOrder.MaximumFailedShipments
+                + $" | 다음 수출선 {exports.RemainingTicks} tick";
         }
 
         string BuildingLabel(GridPosition position)

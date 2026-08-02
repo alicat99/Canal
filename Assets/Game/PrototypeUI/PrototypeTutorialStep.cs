@@ -18,6 +18,7 @@ namespace Canel.Game.PrototypeUI
         SmelterGoal,
         EditWarehousePort,
         FirstExportIntroduction,
+        FirstExportRoundAdvance,
         Finished
     }
 }

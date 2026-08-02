@@ -1,4 +1,5 @@
 using Canel.Game.Commands;
+using Canel.Game.Exports;
 using Canel.Game.GridMap;
 using Canel.Game.Logistics;
 using Canel.Game.Production;
@@ -142,6 +143,45 @@ namespace Canel.Game.PrototypeUI.Tests
             tutorial.NotifyResearchScreenClosed();
 
             Assert.That(celebration_count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TutorialFlow_ExplainsFirstThreeShipmentStreakAdvance()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var state = new PrototypeUiState();
+            using var tutorial = new PrototypeTutorialFlow(world, state);
+            CompleteOpeningTutorial(tutorial);
+
+            foreach (var item in world.Items)
+                world.PlayerInventory.Add(item.Id, 1000);
+
+            world.Research.Research(
+                PrototypeCampaignProgression.WarehouseResearchId);
+            tutorial.Acknowledge();
+            tutorial.NotifyResearchScreenClosed();
+            world.Research.Research(
+                PrototypeCampaignProgression.SmelterResearchId);
+            tutorial.NotifyResearchScreenClosed();
+            tutorial.Acknowledge();
+
+            var shipment_ticks =
+                world.Exports.CurrentOrder.ShipmentIntervalTicks
+                * ExportSystem.RequiredSuccessStreak;
+
+            for (var tick = 1; tick <= shipment_ticks; tick++)
+                world.Exports.Tick(tick);
+
+            tutorial.Refresh();
+
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(
+                    PrototypeTutorialStep.FirstExportRoundAdvance));
+            tutorial.Acknowledge();
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.Finished));
         }
 
         [Test]

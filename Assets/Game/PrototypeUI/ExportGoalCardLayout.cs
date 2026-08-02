@@ -12,7 +12,7 @@ namespace Canel.Game.PrototypeUI
         const float ExpandHeight = 28f;
         const float TimeGap = 12f;
         const float TimeGapWithoutExpand = 24f;
-        const float DeadlineGroupHeight = 113f;
+        const float ShipmentGroupHeight = 113f;
         const float ResearchGroupHeight = 62f;
 
         ExportGoalCardLayout(
@@ -21,15 +21,15 @@ namespace Canel.Game.PrototypeUI
             float requirements_height,
             float expand_button_top,
             float time_group_top,
-            bool has_deadline)
+            bool has_shipment_schedule)
         {
             VisibleRequirementCount = visible_requirement_count;
             CanExpand = can_expand;
             RequirementsHeight = requirements_height;
             ExpandButtonTop = expand_button_top;
             TimeGroupTop = time_group_top;
-            CardHeight = time_group_top + (has_deadline
-                ? DeadlineGroupHeight
+            CardHeight = time_group_top + (has_shipment_schedule
+                ? ShipmentGroupHeight
                 : ResearchGroupHeight);
         }
 
@@ -50,7 +50,7 @@ namespace Canel.Game.PrototypeUI
         public static ExportGoalCardLayout Calculate(
             int requirement_count,
             bool expanded,
-            bool has_deadline)
+            bool has_shipment_schedule)
         {
             var visible_count = expanded
                 ? requirement_count
@@ -72,7 +72,7 @@ namespace Canel.Game.PrototypeUI
                 requirements_height,
                 expand_top,
                 time_top,
-                has_deadline);
+                has_shipment_schedule);
         }
     }
 }

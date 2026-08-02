@@ -6,8 +6,8 @@ namespace Canel.Game.Exports.Tests
 {
     public sealed class ExportSystemTests
     {
-        static readonly DefinitionId Copper = new DefinitionId("copper_ore");
-        static readonly DefinitionId RefinedCopper = new DefinitionId("refined_copper");
+        static readonly DefinitionId Copper = new("copper_ore");
+        static readonly DefinitionId RefinedCopper = new("refined_copper");
 
         [Test]
         public void Campaign_ExposesDataDrivenInitialInventory()
@@ -28,101 +28,128 @@ namespace Canel.Game.Exports.Tests
         }
 
         [Test]
-        public void ManualExport_ConsumesAllRequirementsAndSucceeds()
+        public void Shipment_ConsumesOneSixthOfPerMinuteRequirementRoundedUp()
         {
             var inventory = new Inventory(100);
-            inventory.Add(Copper, 10);
+            inventory.Add(Copper, 20);
             var exports = System(
                 inventory,
-                Order("copper", 5, new ItemAmount(Copper, 10)));
+                Order("copper", 1, 3, new ItemAmount(Copper, 61)));
 
-            var exported = exports.TryExportCurrentOrder();
+            exports.Tick(1);
 
-            Assert.That(exported, Is.True);
-            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Succeeded));
-            Assert.That(exports.CompletedOrderCount, Is.EqualTo(1));
-            Assert.That(inventory.GetQuantity(Copper), Is.Zero);
-        }
-
-        [Test]
-        public void ManualExport_RejectsPartialInventoryWithoutConsumption()
-        {
-            var inventory = new Inventory(100);
-            inventory.Add(Copper, 9);
-            var exports = System(
-                inventory,
-                Order("copper", 5, new ItemAmount(Copper, 10)));
-
-            var exported = exports.TryExportCurrentOrder();
-
-            Assert.That(exported, Is.False);
-            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Running));
+            Assert.That(exports.GetShipmentRequirement(Copper), Is.EqualTo(11));
             Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(9));
-            Assert.That(exports.RemainingTicks, Is.EqualTo(5));
-        }
-
-        [Test]
-        public void ReadyOrder_WaitsForManualExportWhileTimeRemains()
-        {
-            var inventory = new Inventory(100);
-            inventory.Add(Copper, 10);
-            var exports = System(
-                inventory,
-                Order("copper", 5, new ItemAmount(Copper, 10)));
-
-            exports.Tick(1);
-
-            Assert.That(exports.CanExportCurrentOrder, Is.True);
+            Assert.That(exports.SuccessfulShipmentStreak, Is.EqualTo(1));
+            Assert.That(exports.FailedShipmentCount, Is.Zero);
             Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Running));
-            Assert.That(exports.CompletedOrderCount, Is.Zero);
-            Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(10));
-            Assert.That(exports.RemainingTicks, Is.EqualTo(4));
         }
 
         [Test]
-        public void DisabledCampaign_PreservesDeadlineAndRejectsManualExport()
+        public void PartialShipment_ExportsAvailableCargoAndCountsFailure()
+        {
+            var inventory = new Inventory(100);
+            inventory.Add(Copper, 7);
+            var exports = System(
+                inventory,
+                Order("copper", 1, 3, new ItemAmount(Copper, 60)));
+
+            exports.Tick(1);
+
+            Assert.That(inventory.GetQuantity(Copper), Is.Zero);
+            Assert.That(exports.SuccessfulShipmentStreak, Is.Zero);
+            Assert.That(exports.FailedShipmentCount, Is.EqualTo(1));
+            Assert.That(exports.RemainingTicks, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ThreeConsecutiveSuccessfulShipments_AdvanceRound()
+        {
+            var inventory = new Inventory(100);
+            inventory.Add(Copper, 30);
+            var first = Order(
+                "raw",
+                1,
+                3,
+                new ItemAmount(Copper, 60));
+            var second = Order(
+                "refined",
+                1,
+                3,
+                new ItemAmount(RefinedCopper, 6));
+            var exports = System(inventory, first, second);
+
+            exports.Tick(1);
+            exports.Tick(2);
+            exports.Tick(3);
+
+            Assert.That(exports.CompletedOrderCount, Is.EqualTo(1));
+            Assert.That(exports.CurrentOrder, Is.SameAs(second));
+            Assert.That(exports.SuccessfulShipmentStreak, Is.Zero);
+            Assert.That(exports.FailedShipmentCount, Is.Zero);
+            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Running));
+        }
+
+        [Test]
+        public void FailedShipment_ResetsSuccessStreak()
         {
             var inventory = new Inventory(100);
             inventory.Add(Copper, 10);
             var exports = System(
                 inventory,
-                Order("copper", 5, new ItemAmount(Copper, 10)));
-
-            exports.SetEnabled(false);
+                Order("copper", 1, 3, new ItemAmount(Copper, 60)));
             exports.Tick(1);
+            inventory.Add(Copper, 9);
 
-            Assert.That(exports.IsEnabled, Is.False);
-            Assert.That(exports.CanExportCurrentOrder, Is.False);
-            Assert.That(exports.TryExportCurrentOrder(), Is.False);
-            Assert.That(exports.RemainingTicks, Is.EqualTo(5));
-            Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(10));
+            exports.Tick(2);
+
+            Assert.That(exports.SuccessfulShipmentStreak, Is.Zero);
+            Assert.That(exports.FailedShipmentCount, Is.EqualTo(1));
         }
 
         [Test]
-        public void TimeLimitExpires_FailsCampaign()
+        public void RoundFailsAfterConfiguredTotalFailedShipments()
         {
-            var inventory = new Inventory(100);
             var exports = System(
-                inventory,
-                Order("copper", 2, new ItemAmount(Copper, 1)));
+                new Inventory(100),
+                Order("copper", 1, 2, new ItemAmount(Copper, 6)));
 
             exports.Tick(1);
             exports.Tick(2);
 
             Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Failed));
+            Assert.That(exports.FailedShipmentCount, Is.EqualTo(2));
         }
 
         [Test]
-        public void TimeLimitExpires_AutomaticallyExportsReadyOrder()
+        public void DisabledCampaign_PreservesNextShipmentCountdown()
         {
             var inventory = new Inventory(100);
             inventory.Add(Copper, 10);
             var exports = System(
                 inventory,
-                Order("copper", 2, new ItemAmount(Copper, 10)));
+                Order("copper", 5, 3, new ItemAmount(Copper, 60)));
+
+            exports.SetEnabled(false);
+            exports.Tick(1);
+
+            Assert.That(exports.IsEnabled, Is.False);
+            Assert.That(exports.RemainingTicks, Is.EqualTo(5));
+            Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(10));
+        }
+
+        [Test]
+        public void FinalRoundSucceedsAfterThreeSuccessfulShipments()
+        {
+            var inventory = new Inventory(100);
+            inventory.Add(Copper, 30);
+            var exports = System(
+                inventory,
+                Order("copper", 1, 3, new ItemAmount(Copper, 60)));
 
             exports.Tick(1);
             exports.Tick(2);
+            exports.Tick(3);
 
             Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Succeeded));
             Assert.That(exports.CompletedOrderCount, Is.EqualTo(1));
@@ -130,41 +157,23 @@ namespace Canel.Game.Exports.Tests
         }
 
         [Test]
-        public void ManualExport_AdvancesToHigherDataDrivenDemand()
-        {
-            var inventory = new Inventory(100);
-            inventory.Add(Copper, 5);
-            var first = Order("raw", 5, new ItemAmount(Copper, 5));
-            var second = Order(
-                "refined",
-                10,
-                new ItemAmount(Copper, 10),
-                new ItemAmount(RefinedCopper, 4));
-            var exports = System(inventory, first, second);
-
-            exports.TryExportCurrentOrder();
-
-            Assert.That(exports.Status, Is.EqualTo(ExportCampaignStatus.Running));
-            Assert.That(exports.CurrentOrder, Is.SameAs(second));
-            Assert.That(exports.CurrentOrder.Requirements[0].Amount, Is.EqualTo(10));
-            Assert.That(exports.RemainingTicks, Is.EqualTo(10));
-        }
-
-        [Test]
-        public void ReadModel_ExposesDisplayProgressWithoutInventoryMutation()
+        public void ReadModel_ExposesDisplayAndShipmentProgressWithoutMutation()
         {
             var inventory = new Inventory(100);
             inventory.Add(Copper, 3);
             var order = new ExportOrderDefinition(
                 "raw",
                 "원료 구리",
-                5,
-                new[] { new ItemAmount(Copper, 10) });
+                100,
+                4,
+                new[] { new ItemAmount(Copper, 60) });
             var exports = System(inventory, order);
 
             Assert.That(exports.CurrentOrder.DisplayName, Is.EqualTo("원료 구리"));
+            Assert.That(exports.CurrentOrder.MaximumFailedShipments, Is.EqualTo(4));
             Assert.That(exports.OrderCount, Is.EqualTo(1));
             Assert.That(exports.GetQuantity(Copper), Is.EqualTo(3));
+            Assert.That(exports.GetShipmentRequirement(Copper), Is.EqualTo(10));
             Assert.That(inventory.GetQuantity(Copper), Is.EqualTo(3));
         }
 
@@ -179,10 +188,16 @@ namespace Canel.Game.Exports.Tests
 
         static ExportOrderDefinition Order(
             string id,
-            int time_limit,
-            params ItemAmount[] requirements)
+            int shipment_interval_ticks,
+            int maximum_failed_shipments,
+            params ItemAmount[] requirements_per_minute)
         {
-            return new ExportOrderDefinition(id, time_limit, requirements);
+            return new ExportOrderDefinition(
+                id,
+                id,
+                shipment_interval_ticks,
+                maximum_failed_shipments,
+                requirements_per_minute);
         }
     }
 }

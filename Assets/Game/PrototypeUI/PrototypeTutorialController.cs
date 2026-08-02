@@ -274,7 +274,21 @@ namespace Canel.Game.PrototypeUI
                     }
 
                     overlay.ShowCallout(
-                        "지금부터는 수출을 진행합니다. 목표 시간 안에 주어진 자원을 모아주세요!",
+                        $"{world.Exports.CurrentOrder.MaximumFailedShipments}번 수출을 실패하면 게임오버",
+                        goal_card.RectTransform,
+                        new Vector2(378f, -28f),
+                        true,
+                        18f);
+                    break;
+                case PrototypeTutorialStep.FirstExportRoundAdvance:
+                    if (overlay.IsCelebrating)
+                    {
+                        overlay.HideCallout();
+                        break;
+                    }
+
+                    overlay.ShowCallout(
+                        "3회 연속 수출을 성공하여 다음 라운드로 이동합니다.",
                         goal_card.RectTransform,
                         new Vector2(378f, -28f),
                         true,

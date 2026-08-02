@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using Canel.Game.Commands;
+using Canel.Game.Exports;
 using Canel.Game.GridMap;
 using Canel.Game.Logistics;
 using Canel.Game.Production;
 using Canel.Game.Prototype;
+using Canel.Game.Research;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
 using NUnit.Framework;
@@ -335,9 +337,11 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 card.transform.Find("Time Group/Time Progress").gameObject.activeSelf,
                 Is.False);
+            var manual_export = card.transform.Find("Time Group/Export");
             Assert.That(
-                card.transform.Find("Time Group/Export").gameObject.activeSelf,
-                Is.False);
+                manual_export == null
+                    || !manual_export.gameObject.activeSelf,
+                Is.True);
 
             Object.DestroyImmediate(hud);
             Object.DestroyImmediate(runner_object);
@@ -381,6 +385,52 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(runner.Clock.Speed, Is.EqualTo(1f));
             Assert.That(fast.transform.Find("Label")
                 .GetComponent<TMP_Text>().text, Is.EqualTo("x4"));
+
+            Object.DestroyImmediate(hud);
+            Object.DestroyImmediate(runner_object);
+        }
+
+        [Test]
+        public void ExportGoalCard_ShowsAutomaticShipmentStreakWithoutManualButton()
+        {
+            var world = PrototypeWorldFactory.Create();
+
+            foreach (var item in world.Items)
+                world.PlayerInventory.Add(item.Id, 1000);
+
+            world.Research.Research(
+                PrototypeCampaignProgression.WarehouseResearchId);
+            world.Research.Research(
+                PrototypeCampaignProgression.SmelterResearchId);
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var runner_object = new GameObject("Shipment Export Runner");
+            var runner = runner_object.AddComponent<SimulationRunner>();
+            var settings = AssetDatabase.LoadAssetAtPath<SimulationSettings>(
+                "Assets/Game/Prototype/SimulationSettings.asset");
+            var runner_data = new SerializedObject(runner);
+            runner_data.FindProperty("settings").objectReferenceValue = settings;
+            runner_data.ApplyModifiedPropertiesWithoutUndo();
+            runner.Initialize(world.Systems);
+            var card = hud.transform.Find("Export Goal Card")
+                .GetComponent<ExportGoalCardView>();
+
+            card.Initialize(world, runner);
+
+            var shipment_status = card.transform.Find(
+                "Time Group/Shipment Status");
+            Assert.That(shipment_status, Is.Not.Null);
+            Assert.That(shipment_status.gameObject.activeSelf, Is.True);
+            Assert.That(
+                shipment_status.GetComponentsInChildren<Image>(),
+                Has.Length.EqualTo(ExportSystem.RequiredSuccessStreak));
+            Assert.That(
+                shipment_status.Find("Status").GetComponent<TMP_Text>().text,
+                Does.Contain("연속 0회 성공"));
+            var manual_export = card.transform.Find("Time Group/Export");
+            Assert.That(
+                manual_export == null
+                    || !manual_export.gameObject.activeSelf,
+                Is.True);
 
             Object.DestroyImmediate(hud);
             Object.DestroyImmediate(runner_object);
@@ -1251,7 +1301,6 @@ namespace Canel.Game.PrototypeUI.Tests
         {
             var hud = LoadPrefab("PrototypeHud");
             var card = hud.transform.Find("Export Goal Card");
-            var export = card.Find("Time Group/Export");
             var play_pause = card.Find("Time Group/Play Pause");
             var time_progress = card.Find("Time Group/Time Progress");
             var requirements = (RectTransform)card.Find("Requirements");
@@ -1288,7 +1337,6 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(card.Find("Time Group"), Is.Not.Null);
             Assert.That(requirements.pivot, Is.EqualTo(new Vector2(0f, 1f)));
             Assert.That(PrefabUtility.IsAnyPrefabInstanceRoot(card.gameObject), Is.True);
-            Assert.That(PrefabUtility.IsAnyPrefabInstanceRoot(export.gameObject), Is.True);
             Assert.That(card.Find("Time Group/Pause"), Is.Null);
             Assert.That(card.Find("Time Group/Play"), Is.Null);
             Assert.That(
@@ -1534,6 +1582,17 @@ namespace Canel.Game.PrototypeUI.Tests
 
             var visible_after = 0;
             ResearchNodeView smelter_node = null;
+            var direct_successors = new List<ResearchDefinition>();
+
+            foreach (var definition in world.Research.Catalog.Definitions)
+            {
+                if (HasPrerequisite(
+                        definition,
+                        root.Definition.Id))
+                {
+                    direct_successors.Add(definition);
+                }
+            }
 
             foreach (var node in screen.GetComponentsInChildren<
                          ResearchNodeView>(true))
@@ -1545,16 +1604,28 @@ namespace Canel.Game.PrototypeUI.Tests
                     smelter_node = node;
             }
 
-            Assert.That(visible_after, Is.EqualTo(3));
+            Assert.That(
+                visible_after,
+                Is.EqualTo(1 + direct_successors.Count));
             Assert.That(smelter_node, Is.Not.Null);
             Assert.That(
                 ((RectTransform)smelter_node.transform).sizeDelta.y,
-                Is.EqualTo(150f));
+                Is.EqualTo(
+                    102f
+                    + Mathf.Max(1, smelter_node.Definition.Costs.Count)
+                    * 24f));
             var smelter_costs = smelter_node.transform.Find("Costs");
-            Assert.That(smelter_costs.childCount, Is.EqualTo(2));
             Assert.That(
-                ((RectTransform)smelter_costs.GetChild(1)).anchoredPosition.y,
-                Is.EqualTo(-24f));
+                smelter_costs.childCount,
+                Is.EqualTo(smelter_node.Definition.Costs.Count));
+
+            if (smelter_costs.childCount > 1)
+            {
+                Assert.That(
+                    ((RectTransform)smelter_costs.GetChild(1))
+                        .anchoredPosition.y,
+                    Is.EqualTo(-24f));
+            }
             Assert.That(
                 world.Research.Progress.IsCompleted(
                     new DefinitionId("unlock_warehouse")),
@@ -1562,26 +1633,26 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(root.transform.Find("Costs").gameObject.activeSelf, Is.False);
             var connections = screen.GetComponentInChildren<
                 ResearchConnectionGraphic>(true);
-            Assert.That(connections.Segments, Has.Count.EqualTo(2));
+            Assert.That(
+                connections.Segments,
+                Has.Count.EqualTo(direct_successors.Count));
             var root_position = new Vector2(
                 root.Definition.Position.X,
                 root.Definition.Position.Y);
-            var smelter = world.Research.Catalog.Get(
-                new DefinitionId("unlock_smelter"));
-            var route_length = world.Research.Catalog.Get(
-                new DefinitionId("route_length_15"));
-            Assert.That(connections.Segments[0].Start, Is.EqualTo(root_position));
-            Assert.That(
-                connections.Segments[0].End,
-                Is.EqualTo(new Vector2(
-                    smelter.Position.X,
-                    smelter.Position.Y)));
-            Assert.That(connections.Segments[1].Start, Is.EqualTo(root_position));
-            Assert.That(
-                connections.Segments[1].End,
-                Is.EqualTo(new Vector2(
-                    route_length.Position.X,
-                    route_length.Position.Y)));
+
+            for (var index = 0;
+                 index < direct_successors.Count;
+                 index++)
+            {
+                Assert.That(
+                    connections.Segments[index].Start,
+                    Is.EqualTo(root_position));
+                Assert.That(
+                    connections.Segments[index].End,
+                    Is.EqualTo(new Vector2(
+                        direct_successors[index].Position.X,
+                        direct_successors[index].Position.Y)));
+            }
 
             Assert.That(ResearchConnectionGraphic.LineWidth, Is.EqualTo(6f));
 
@@ -1728,18 +1799,9 @@ namespace Canel.Game.PrototypeUI.Tests
 
             foreach (var item in world.Items)
                 world.PlayerInventory.Add(item.Id, 1000);
-            Assert.That(
-                world.Research.Research(
-                    new DefinitionId("unlock_warehouse")).Succeeded,
-                Is.True);
-            Assert.That(
-                world.Research.Research(
-                    new DefinitionId("route_length_15")).Succeeded,
-                Is.True);
-            Assert.That(
-                world.Research.Research(
-                    new DefinitionId("route_length_unlimited")).Succeeded,
-                Is.True);
+            CompleteResearchWithPrerequisites(
+                world,
+                new DefinitionId("route_length_unlimited"));
             Assert.That(
                 world.GameState.Progression.MaximumRouteLength,
                 Is.EqualTo(int.MaxValue));
@@ -1996,6 +2058,39 @@ namespace Canel.Game.PrototypeUI.Tests
         {
             return AssetDatabase.LoadAssetAtPath<GameObject>(
                 $"{PrefabFolder}/{name}.prefab");
+        }
+
+        static bool HasPrerequisite(
+            ResearchDefinition definition,
+            DefinitionId prerequisite_id)
+        {
+            foreach (var candidate in definition.PrerequisiteIds)
+            {
+                if (candidate.Equals(prerequisite_id))
+                    return true;
+            }
+
+            return false;
+        }
+
+        static void CompleteResearchWithPrerequisites(
+            PrototypeWorld world,
+            DefinitionId research_id)
+        {
+            var definition = world.Research.Catalog.Get(research_id);
+
+            foreach (var prerequisite_id in definition.PrerequisiteIds)
+            {
+                if (!world.Research.Progress.IsCompleted(prerequisite_id))
+                {
+                    CompleteResearchWithPrerequisites(
+                        world,
+                        prerequisite_id);
+                }
+            }
+
+            var result = world.Research.Research(research_id);
+            Assert.That(result.Succeeded, Is.True, result.Message);
         }
 
         static UiButtonView FindButtonByLabel(

@@ -9,20 +9,23 @@ namespace Canel.Game.Exports
     {
         [SerializeField] string id;
         [SerializeField] string display_name;
-        [SerializeField, Min(1)] int time_limit_ticks = 600;
-        [SerializeField] Requirement[] requirements = Array.Empty<Requirement>();
+        [SerializeField, Min(1)] int shipment_interval_ticks = 100;
+        [SerializeField, Min(1)] int maximum_failed_shipments = 3;
+        [SerializeField] Requirement[] requirements_per_minute =
+            Array.Empty<Requirement>();
 
         public ExportOrderDefinition ToDefinition()
         {
-            var amounts = new ItemAmount[requirements.Length];
+            var amounts = new ItemAmount[requirements_per_minute.Length];
 
-            for (var i = 0; i < requirements.Length; i++)
-                amounts[i] = requirements[i].ToAmount();
+            for (var i = 0; i < requirements_per_minute.Length; i++)
+                amounts[i] = requirements_per_minute[i].ToAmount();
 
             return new ExportOrderDefinition(
                 id,
                 display_name,
-                time_limit_ticks,
+                shipment_interval_ticks,
+                maximum_failed_shipments,
                 amounts);
         }
 

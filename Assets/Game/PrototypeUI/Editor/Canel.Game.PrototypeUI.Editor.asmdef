@@ -3,6 +3,7 @@
   "rootNamespace": "Canel.Game.PrototypeUI.Editor",
   "references": [
     "Canel.Game.PrototypeUI",
+    "Canel.Game.Exports",
     "Unity.InputSystem",
     "Unity.TextMeshPro",
     "UnityEngine.UI"

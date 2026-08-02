@@ -35,6 +35,7 @@ namespace Canel.Game.PrototypeUI
         bool final_research_screen_closed;
         bool condition_guidance_completed;
         bool export_introduction_acknowledged;
+        bool first_export_round_advance_acknowledged;
 
         public PrototypeTutorialFlow(
             PrototypeWorld prototype_world,
@@ -99,10 +100,17 @@ namespace Canel.Game.PrototypeUI
 
             if (world.Campaign.Phase == PrototypeCampaignPhase.Exports)
             {
+                if (!export_introduction_acknowledged)
+                {
+                    SetStep(PrototypeTutorialStep.FirstExportIntroduction);
+                    return;
+                }
+
                 SetStep(
-                    export_introduction_acknowledged
-                        ? PrototypeTutorialStep.Finished
-                        : PrototypeTutorialStep.FirstExportIntroduction);
+                    world.Exports.CompletedOrderCount > 0
+                    && !first_export_round_advance_acknowledged
+                        ? PrototypeTutorialStep.FirstExportRoundAdvance
+                        : PrototypeTutorialStep.Finished);
                 return;
             }
 
@@ -193,6 +201,13 @@ namespace Canel.Game.PrototypeUI
             if (Step == PrototypeTutorialStep.FirstExportIntroduction)
             {
                 export_introduction_acknowledged = true;
+                Refresh();
+                return;
+            }
+
+            if (Step == PrototypeTutorialStep.FirstExportRoundAdvance)
+            {
+                first_export_round_advance_acknowledged = true;
                 Refresh();
                 return;
             }

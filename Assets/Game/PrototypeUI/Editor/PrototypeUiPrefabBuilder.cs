@@ -1,4 +1,5 @@
 using System.Text;
+using Canel.Game.Exports;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -41,7 +42,7 @@ namespace Canel.Game.PrototypeUI.Editor
             + "모두 자동 "
             + "조건 추가 모든 아이템 선하적 활성 함께 사용할 수 없습니다 없음 "
             + "연구 기술 기초 취급 대형 관제 가능 선행 부족 드래그 휠 닫기 "
-            + "아이콘을 클릭해 연구하세요 완료 "
+            + "아이콘을 클릭해 연구하세요 완료 분당 다음 수출선 연속 회 게임오버 라운드 이동 "
             + "환불되지 않습니다 계속할까요 경고 "
             + "의 를 할 르 업";
 
@@ -1761,7 +1762,7 @@ namespace Canel.Game.PrototypeUI.Editor
             var time_label = CreateText(
                 "Time Label",
                 time_group.transform,
-                "제한 시간",
+                "다음 수출선",
                 13,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
@@ -1817,13 +1818,50 @@ namespace Canel.Game.PrototypeUI.Editor
                 new Vector2(150f, -57f),
                 new Vector2(72f, 32f));
 
-            var export_button = CreateButton(
-                button_prefab,
-                time_group.transform,
-                "Export",
-                "수출하기",
-                new Vector2(16f, -57f),
-                new Vector2(118f, 34f));
+            var shipment_status = CreateUiObject(
+                "Shipment Status",
+                time_group.transform);
+            var shipment_status_rect =
+                (RectTransform)shipment_status.transform;
+            AnchorTopLeft(
+                shipment_status_rect,
+                new Vector2(16f, -55f),
+                new Vector2(230f, 34f));
+
+            for (var index = 0;
+                 index < ExportSystem.RequiredSuccessStreak;
+                 index++)
+            {
+                var circle = CreateUiObject(
+                    $"Success {index + 1}",
+                    shipment_status.transform);
+                var circle_image = circle.AddComponent<Image>();
+                circle_image.color = PrototypeUiPalette.Line;
+                circle_image.raycastTarget = false;
+                ApplyRounded(circle_image, 8f);
+                var circle_rect = (RectTransform)circle.transform;
+                circle_rect.anchorMin =
+                    circle_rect.anchorMax = new Vector2(0f, 0.5f);
+                circle_rect.pivot = new Vector2(0f, 0.5f);
+                circle_rect.anchoredPosition =
+                    new Vector2(index * 22f, 0f);
+                circle_rect.sizeDelta = Vector2.one * 16f;
+            }
+
+            var shipment_status_text = CreateText(
+                "Status",
+                shipment_status.transform,
+                "연속 0회 성공  실패 0/3",
+                11,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.MutedInk);
+            Stretch(
+                shipment_status_text.rectTransform,
+                Vector2.zero,
+                Vector2.one);
+            shipment_status_text.rectTransform.offsetMin =
+                new Vector2(72f, 0f);
 
             var play_pause_button = CreateButton(
                 button_prefab,
@@ -1857,11 +1895,17 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(card_view, "remaining_time", remaining_time);
             SetReference(
                 card_view,
+                "shipment_status_root",
+                shipment_status_rect);
+            SetReference(
+                card_view,
+                "shipment_status",
+                shipment_status_text);
+            SetReference(
+                card_view,
                 "play_pause_button",
                 play_pause_button);
             SetReference(card_view, "fast_button", fast_button);
-            SetReference(card_view, "export_button", export_button);
-
             var mode_rail = BuildModeRail(panel_prefab, button_prefab, root.transform);
             card.transform.SetSiblingIndex(mode_rail.transform.GetSiblingIndex() + 1);
             var research_button = CreateButton(

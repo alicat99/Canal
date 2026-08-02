@@ -8,27 +8,49 @@ namespace Canel.Game.Exports
     {
         public ExportOrderDefinition(
             string id,
-            int time_limit_ticks,
-            IReadOnlyList<ItemAmount> requirements)
-            : this(id, id, time_limit_ticks, requirements)
+            int shipment_interval_ticks,
+            IReadOnlyList<ItemAmount> requirements_per_minute)
+            : this(
+                id,
+                id,
+                shipment_interval_ticks,
+                3,
+                requirements_per_minute)
         {
         }
 
         public ExportOrderDefinition(
             string id,
             string display_name,
-            int time_limit_ticks,
-            IReadOnlyList<ItemAmount> requirements)
+            int shipment_interval_ticks,
+            IReadOnlyList<ItemAmount> requirements_per_minute)
+            : this(
+                id,
+                display_name,
+                shipment_interval_ticks,
+                3,
+                requirements_per_minute)
+        {
+        }
+
+        public ExportOrderDefinition(
+            string id,
+            string display_name,
+            int shipment_interval_ticks,
+            int maximum_failed_shipments,
+            IReadOnlyList<ItemAmount> requirements_per_minute)
         {
             Id = new DefinitionId(id);
             DisplayName = display_name;
-            TimeLimitTicks = time_limit_ticks;
-            Requirements = requirements;
+            ShipmentIntervalTicks = shipment_interval_ticks;
+            MaximumFailedShipments = maximum_failed_shipments;
+            RequirementsPerMinute = requirements_per_minute;
         }
 
         public DefinitionId Id { get; }
         public string DisplayName { get; }
-        public int TimeLimitTicks { get; }
-        public IReadOnlyList<ItemAmount> Requirements { get; }
+        public int ShipmentIntervalTicks { get; }
+        public int MaximumFailedShipments { get; }
+        public IReadOnlyList<ItemAmount> RequirementsPerMinute { get; }
     }
 }

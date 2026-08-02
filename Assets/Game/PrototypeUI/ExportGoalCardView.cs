@@ -7,6 +7,7 @@ using Canel.Game.Research;
 using Canel.Game.Simulation;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Canel.Game.PrototypeUI
 {
@@ -24,9 +25,10 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] RectTransform time_group;
         [SerializeField] UiProgressBar time_progress;
         [SerializeField] TMP_Text remaining_time;
+        [SerializeField] RectTransform shipment_status_root;
+        [SerializeField] TMP_Text shipment_status;
         [SerializeField] UiButtonView play_pause_button;
         [SerializeField] UiButtonView fast_button;
-        [SerializeField] UiButtonView export_button;
 
         readonly Dictionary<DefinitionId, RequirementEntry> requirement_entries = new();
         readonly List<RequirementEntry> ordered_entries = new();
@@ -44,11 +46,12 @@ namespace Canel.Game.PrototypeUI
         GameObject time_progress_object;
         GameObject remaining_time_object;
         GameObject control_separator_object;
+        Image[] success_circles;
         Coroutine requirement_transition;
         Coroutine card_transition;
         Coroutine goal_reveal_transition;
         string displayed_goal_key;
-        bool goal_has_deadline = true;
+        bool goal_has_shipment_schedule = true;
         bool layout_initialized;
         string guidance_message;
 
@@ -70,6 +73,7 @@ namespace Canel.Game.PrototypeUI
             time_progress_object = time_progress.gameObject;
             remaining_time_object = remaining_time.gameObject;
             control_separator_object = time_group.Find("Control Separator").gameObject;
+            EnsureShipmentStatus();
             CollectGoalContent();
 
             foreach (var item in world.Items)
@@ -78,7 +82,6 @@ namespace Canel.Game.PrototypeUI
             expansion_button.Button.onClick.AddListener(ToggleExpansion);
             play_pause_button.Button.onClick.AddListener(TogglePlayback);
             fast_button.Button.onClick.AddListener(ToggleFastMode);
-            export_button.Button.onClick.AddListener(ExportCurrentOrder);
             runner.Ticked += OnTicked;
             world.PlayerInventory.Changed += Refresh;
             world.Campaign.Changed += Refresh;
@@ -157,24 +160,178 @@ namespace Canel.Game.PrototypeUI
             var goal_key = $"export:{order.Id.Value}";
 
             if (displayed_goal_key != goal_key)
-                RebuildRequirements(order.Requirements, goal_key, true);
+            {
+                RebuildRequirements(
+                    order.RequirementsPerMinute,
+                    goal_key,
+                    true);
+            }
 
             order_name.text = order.DisplayName;
             order_index.text =
                 $"수출 {exports.CurrentOrderIndex + 1} / {exports.OrderCount}";
 
-            RefreshRequirementRows(order.Requirements);
+            RefreshExportRequirementRows(order.RequirementsPerMinute);
 
             var is_fast = runner.Clock.Speed > 1f;
             time_progress.SetProgress(
-                (float)exports.RemainingTicks / order.TimeLimitTicks,
+                (float)exports.RemainingTicks
+                    / order.ShipmentIntervalTicks,
                 !is_fast);
             remaining_time.text = FormatRemainingTime(
                 exports.RemainingTicks,
                 runner.Clock.TickSeconds);
-            export_button.Button.interactable =
-                exports.CanExportCurrentOrder;
-            export_button.SetSelected(exports.CanExportCurrentOrder);
+            RefreshShipmentStatus();
+        }
+
+        void RefreshExportRequirementRows(
+            IReadOnlyList<ItemAmount> requirements_per_minute)
+        {
+            var shipment_requirements = new ItemAmount[
+                requirements_per_minute.Count];
+
+            for (var index = 0;
+                 index < requirements_per_minute.Count;
+                 index++)
+            {
+                var requirement = requirements_per_minute[index];
+                shipment_requirements[index] = new ItemAmount(
+                    requirement.ItemId,
+                    world.Exports.GetShipmentRequirement(
+                        requirement.ItemId));
+            }
+
+            var ordered_requirements = ExportRequirementOrdering.ByCompletion(
+                shipment_requirements,
+                world.PlayerInventory.GetQuantity);
+            var order_changed = false;
+
+            for (var i = 0; i < ordered_requirements.Count; i++)
+            {
+                var requirement = ordered_requirements[i];
+                var per_minute = FindRequirement(
+                    requirements_per_minute,
+                    requirement.ItemId).Amount;
+                var entry = requirement_entries[requirement.ItemId];
+                entry.Row.Bind(
+                    requirement.ItemId,
+                    $"{item_names[requirement.ItemId]} · 분당 {per_minute}",
+                    world.PlayerInventory.GetQuantity(requirement.ItemId),
+                    requirement.Amount);
+
+                if (ordered_entries[i] == entry)
+                    continue;
+
+                ordered_entries.Remove(entry);
+                ordered_entries.Insert(i, entry);
+                order_changed = true;
+            }
+
+            if (order_changed || !layout_initialized)
+                ApplyRequirementLayout(layout_initialized);
+        }
+
+        void RefreshShipmentStatus()
+        {
+            var exports = world.Exports;
+
+            for (var index = 0; index < success_circles.Length; index++)
+            {
+                success_circles[index].color =
+                    index < exports.SuccessfulShipmentStreak
+                        ? PrototypeUiPalette.Teal
+                        : PrototypeUiPalette.Line;
+            }
+
+            shipment_status.text =
+                $"연속 {exports.SuccessfulShipmentStreak}회 성공"
+                + $"  실패 {exports.FailedShipmentCount}/"
+                + exports.CurrentOrder.MaximumFailedShipments;
+        }
+
+        void EnsureShipmentStatus()
+        {
+            var old_export = time_group.Find("Export");
+
+            if (old_export != null)
+                old_export.gameObject.SetActive(false);
+
+            if (shipment_status_root == null)
+                CreateShipmentStatus();
+
+            success_circles = shipment_status_root
+                .GetComponentsInChildren<Image>(true);
+        }
+
+        void CreateShipmentStatus()
+        {
+            var root = new GameObject(
+                "Shipment Status",
+                typeof(RectTransform));
+            shipment_status_root = (RectTransform)root.transform;
+            shipment_status_root.SetParent(time_group, false);
+            shipment_status_root.anchorMin =
+                shipment_status_root.anchorMax =
+                shipment_status_root.pivot = new Vector2(0f, 1f);
+            shipment_status_root.anchoredPosition =
+                new Vector2(16f, -55f);
+            shipment_status_root.sizeDelta = new Vector2(230f, 34f);
+
+            for (var index = 0;
+                 index < ExportSystem.RequiredSuccessStreak;
+                 index++)
+            {
+                var circle_object = new GameObject(
+                    $"Success {index + 1}",
+                    typeof(RectTransform),
+                    typeof(CanvasRenderer),
+                    typeof(Image));
+                var circle_rect =
+                    (RectTransform)circle_object.transform;
+                circle_rect.SetParent(shipment_status_root, false);
+                circle_rect.anchorMin =
+                    circle_rect.anchorMax = new Vector2(0f, 0.5f);
+                circle_rect.pivot = new Vector2(0f, 0.5f);
+                circle_rect.anchoredPosition =
+                    new Vector2(index * 22f, 0f);
+                circle_rect.sizeDelta = Vector2.one * 16f;
+                var image = circle_object.GetComponent<Image>();
+                image.sprite = GetComponent<Image>().sprite;
+                image.type = Image.Type.Sliced;
+                image.pixelsPerUnitMultiplier = 8f;
+                image.raycastTarget = false;
+            }
+
+            var text_object = new GameObject(
+                "Status",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(TextMeshProUGUI));
+            var text_rect = (RectTransform)text_object.transform;
+            text_rect.SetParent(shipment_status_root, false);
+            text_rect.anchorMin = new Vector2(0f, 0f);
+            text_rect.anchorMax = new Vector2(1f, 1f);
+            text_rect.offsetMin = new Vector2(72f, 0f);
+            text_rect.offsetMax = Vector2.zero;
+            shipment_status = text_object.GetComponent<TMP_Text>();
+            shipment_status.fontSize = 11f;
+            shipment_status.fontStyle = FontStyles.Bold;
+            shipment_status.alignment = TextAlignmentOptions.MidlineLeft;
+            shipment_status.color = PrototypeUiPalette.MutedInk;
+            shipment_status.raycastTarget = false;
+        }
+
+        static ItemAmount FindRequirement(
+            IReadOnlyList<ItemAmount> requirements,
+            DefinitionId item_id)
+        {
+            foreach (var requirement in requirements)
+            {
+                if (requirement.ItemId.Equals(item_id))
+                    return requirement;
+            }
+
+            throw new KeyNotFoundException(item_id.Value);
         }
 
         void CollectGoalContent()
@@ -266,7 +423,7 @@ namespace Canel.Game.PrototypeUI
         void RebuildRequirements(
             IReadOnlyList<ItemAmount> requirements,
             string goal_key,
-            bool has_deadline)
+            bool has_shipment_schedule)
         {
             foreach (var entry in ordered_entries)
                 Destroy(entry.Row.gameObject);
@@ -296,7 +453,7 @@ namespace Canel.Game.PrototypeUI
             IsExpanded = false;
             layout_initialized = false;
             displayed_goal_key = goal_key;
-            goal_has_deadline = has_deadline;
+            goal_has_shipment_schedule = has_shipment_schedule;
             ApplyGoalChrome();
             RefreshRequirementRows(requirements);
             ApplyCardLayout(false);
@@ -304,14 +461,15 @@ namespace Canel.Game.PrototypeUI
 
         void ApplyGoalChrome()
         {
-            time_label_object.SetActive(goal_has_deadline);
-            time_progress_object.SetActive(goal_has_deadline);
-            remaining_time_object.SetActive(goal_has_deadline);
-            control_separator_object.SetActive(goal_has_deadline);
-            export_button.gameObject.SetActive(goal_has_deadline);
-            var control_y = goal_has_deadline ? -57f : -10f;
+            time_label_object.SetActive(goal_has_shipment_schedule);
+            time_progress_object.SetActive(goal_has_shipment_schedule);
+            remaining_time_object.SetActive(goal_has_shipment_schedule);
+            control_separator_object.SetActive(goal_has_shipment_schedule);
+            shipment_status_root.gameObject.SetActive(goal_has_shipment_schedule);
+            var control_y = goal_has_shipment_schedule ? -57f : -10f;
+            control_label_rect.gameObject.SetActive(!goal_has_shipment_schedule);
             control_label_rect.anchoredPosition = new Vector2(
-                goal_has_deadline ? 150f : 16f,
+                goal_has_shipment_schedule ? 150f : 16f,
                 control_y);
             play_pause_rect.anchoredPosition = new Vector2(260f, control_y);
             fast_rect.anchoredPosition = new Vector2(332f, control_y);
@@ -353,7 +511,7 @@ namespace Canel.Game.PrototypeUI
             var layout = ExportGoalCardLayout.Calculate(
                 ordered_entries.Count,
                 IsExpanded,
-                goal_has_deadline);
+                goal_has_shipment_schedule);
 
             foreach (var entry in ordered_entries)
                 entry.CaptureStart();
@@ -406,7 +564,7 @@ namespace Canel.Game.PrototypeUI
             var layout = ExportGoalCardLayout.Calculate(
                 ordered_entries.Count,
                 IsExpanded,
-                goal_has_deadline);
+                goal_has_shipment_schedule);
             expansion_button.gameObject.SetActive(layout.CanExpand);
             expansion_button.SetLabel(
                 IsExpanded ? "접기" : $"전체 {ordered_entries.Count}");
@@ -480,12 +638,6 @@ namespace Canel.Game.PrototypeUI
         {
             runner.SetPaused(false);
             runner.SetFastMode(runner.Clock.Speed <= 1f);
-            Refresh();
-        }
-
-        void ExportCurrentOrder()
-        {
-            world.Exports.TryExportCurrentOrder();
             Refresh();
         }
 

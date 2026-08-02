@@ -5,6 +5,9 @@ namespace Canel.Game.Exports
 {
     public sealed class ExportSystem : ISimulationSystem
     {
+        public const int RequiredSuccessStreak = 3;
+        public const int ShipmentsPerMinute = 6;
+
         readonly ExportCampaignDefinition campaign;
         readonly Inventory export_inventory;
 
@@ -14,21 +17,18 @@ namespace Canel.Game.Exports
         {
             this.campaign = campaign;
             this.export_inventory = export_inventory;
-            RemainingTicks = CurrentOrder.TimeLimitTicks;
+            RemainingTicks = CurrentOrder.ShipmentIntervalTicks;
         }
 
         public ExportCampaignStatus Status { get; private set; }
         public int CurrentOrderIndex { get; private set; }
         public int RemainingTicks { get; private set; }
         public int CompletedOrderCount { get; private set; }
+        public int SuccessfulShipmentStreak { get; private set; }
+        public int FailedShipmentCount { get; private set; }
         public int OrderCount => campaign.Orders.Count;
         public ExportOrderDefinition CurrentOrder => campaign.Orders[CurrentOrderIndex];
         public bool IsEnabled { get; private set; } = true;
-        public bool CanExportCurrentOrder =>
-            IsEnabled
-            && Status == ExportCampaignStatus.Running
-            && HasCurrentOrderRequirements();
-
         public int GetQuantity(DefinitionId item_id)
         {
             return export_inventory.GetQuantity(item_id);
@@ -45,22 +45,7 @@ namespace Canel.Game.Exports
             if (RemainingTicks > 0)
                 return;
 
-            if (CanExportCurrentOrder)
-            {
-                FulfillCurrentOrder();
-                return;
-            }
-
-            Status = ExportCampaignStatus.Failed;
-        }
-
-        public bool TryExportCurrentOrder()
-        {
-            if (!CanExportCurrentOrder)
-                return false;
-
-            FulfillCurrentOrder();
-            return true;
+            ProcessShipment();
         }
 
         public void SetEnabled(bool enabled)
@@ -68,21 +53,52 @@ namespace Canel.Game.Exports
             IsEnabled = enabled;
         }
 
-        bool HasCurrentOrderRequirements()
+        public int GetShipmentRequirement(DefinitionId item_id)
         {
-            foreach (var requirement in CurrentOrder.Requirements)
+            foreach (var requirement in CurrentOrder.RequirementsPerMinute)
             {
-                if (export_inventory.GetQuantity(requirement.ItemId) < requirement.Amount)
-                    return false;
+                if (requirement.ItemId.Equals(item_id))
+                    return PerShipment(requirement.Amount);
             }
 
-            return true;
+            return 0;
         }
 
-        void FulfillCurrentOrder()
+        void ProcessShipment()
         {
-            foreach (var requirement in CurrentOrder.Requirements)
-                export_inventory.Remove(requirement.ItemId, requirement.Amount);
+            var succeeded = true;
+
+            foreach (var requirement in CurrentOrder.RequirementsPerMinute)
+            {
+                var requested = PerShipment(requirement.Amount);
+                var exported = export_inventory.Remove(
+                    requirement.ItemId,
+                    requested);
+                succeeded &= exported == requested;
+            }
+
+            if (succeeded)
+            {
+                SuccessfulShipmentStreak++;
+            }
+            else
+            {
+                SuccessfulShipmentStreak = 0;
+                FailedShipmentCount++;
+            }
+
+            if (FailedShipmentCount
+                >= CurrentOrder.MaximumFailedShipments)
+            {
+                Status = ExportCampaignStatus.Failed;
+                return;
+            }
+
+            if (SuccessfulShipmentStreak < RequiredSuccessStreak)
+            {
+                RemainingTicks = CurrentOrder.ShipmentIntervalTicks;
+                return;
+            }
 
             CompletedOrderCount++;
 
@@ -93,7 +109,17 @@ namespace Canel.Game.Exports
             }
 
             CurrentOrderIndex++;
-            RemainingTicks = CurrentOrder.TimeLimitTicks;
+            SuccessfulShipmentStreak = 0;
+            FailedShipmentCount = 0;
+            RemainingTicks = CurrentOrder.ShipmentIntervalTicks;
+        }
+
+        static int PerShipment(int per_minute)
+        {
+            return System.Math.Max(
+                1,
+                (per_minute + ShipmentsPerMinute - 1)
+                    / ShipmentsPerMinute);
         }
     }
 }

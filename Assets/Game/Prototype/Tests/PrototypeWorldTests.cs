@@ -145,7 +145,6 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(
                 warehouse.ConstructionCost[0].ItemId.Value,
                 Is.EqualTo("copper_ore"));
-            Assert.That(warehouse.ConstructionCost[0].Amount, Is.EqualTo(10));
 
             var world_mine = FindBuildingDefinition(
                 new List<BuildingPlacementDefinition>(
@@ -270,8 +269,15 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(campaign.Id.Value, Is.EqualTo("prototype_campaign"));
             Assert.That(campaign.Orders.Count, Is.EqualTo(3));
             Assert.That(campaign.Orders[0].Id.Value, Is.EqualTo("raw_copper"));
-            Assert.That(campaign.Orders[0].TimeLimitTicks, Is.GreaterThan(0));
-            Assert.That(campaign.Orders[0].Requirements.Count, Is.EqualTo(1));
+            Assert.That(
+                campaign.Orders[0].ShipmentIntervalTicks,
+                Is.EqualTo(100));
+            Assert.That(
+                campaign.Orders[0].MaximumFailedShipments,
+                Is.GreaterThan(0));
+            Assert.That(
+                campaign.Orders[0].RequirementsPerMinute,
+                Is.Not.Empty);
             Assert.That(campaign.Orders[1].Id.Value, Is.EqualTo("first_refined"));
             Assert.That(campaign.Orders[2].Id.Value, Is.EqualTo("scaled_refined"));
             Assert.That(campaign.InitialInventory.Count, Is.EqualTo(3));

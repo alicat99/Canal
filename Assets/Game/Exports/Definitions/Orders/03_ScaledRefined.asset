@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Canel.Game.Exports::Canel.Game.Exports.ExportOrderDefinitionAsset
   id: scaled_refined
   display_name: "\uD655\uB300 \uC81C\uB828 \uAD6C\uB9AC"
-  time_limit_ticks: 1200
-  requirements:
+  shipment_interval_ticks: 100
+  maximum_failed_shipments: 3
+  requirements_per_minute:
   - item: {fileID: 11400000, guid: b55d5d824c2837543afe7913e85beb09, type: 2}
-    amount: 400
+    amount: 300
   - item: {fileID: 11400000, guid: a840d51d869e7f24db5eb0b11633b65f, type: 2}
-    amount: 400
+    amount: 15
