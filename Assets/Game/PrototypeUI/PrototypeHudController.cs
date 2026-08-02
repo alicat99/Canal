@@ -16,6 +16,8 @@ namespace Canel.Game.PrototypeUI
         public const float VesselPlacementWorldAlpha = 0.5f;
 
         [SerializeField] ExportGoalCardView export_goal_card;
+        [SerializeField] UiButtonView research_button;
+        [SerializeField] ResearchScreenView research_screen;
         [SerializeField] ModeRailView mode_rail;
         [SerializeField] EditPanelView edit_panel;
         [SerializeField] RoutePanelView route_panel;
@@ -66,6 +68,8 @@ namespace Canel.Game.PrototypeUI
             vessel_placement_ghost.Initialize(world_view);
 
             export_goal_card.Initialize(world, runner);
+            research_screen.Initialize(world, runner);
+            research_button.Button.onClick.AddListener(OpenResearchScreen);
             mode_rail.Initialize(state);
             route_panel.Initialize(world, state);
             route_overlay.Initialize(world, world_view, state);
@@ -101,6 +105,9 @@ namespace Canel.Game.PrototypeUI
                 route_panel.CreationStarted -= OnRouteCreationStarted;
                 route_panel.CreationEnded -= OnRouteCreationEnded;
             }
+
+            if (research_button != null)
+                research_button.Button.onClick.RemoveListener(OpenResearchScreen);
 
             if (state != null)
             {
@@ -146,6 +153,17 @@ namespace Canel.Game.PrototypeUI
         void Update()
         {
             var keyboard = Keyboard.current;
+
+            if (research_screen.IsVisible)
+            {
+                if (keyboard != null
+                    && keyboard.escapeKey.wasPressedThisFrame)
+                {
+                    research_screen.Close();
+                }
+
+                return;
+            }
 
             if (keyboard != null
                 && keyboard.spaceKey.wasPressedThisFrame
@@ -525,6 +543,20 @@ namespace Canel.Game.PrototypeUI
             cargo_rule_modal.Close();
             route_port_tooltip.Hide();
             world_inventory_tooltip.Hide();
+        }
+
+        void OpenResearchScreen()
+        {
+            route_panel.CancelEditing();
+            CancelVesselPlacement();
+            build_panel.CancelSelection();
+            vessel_click_priority.Reset();
+            inventory_popup.Close();
+            vessel_route_modal.Close();
+            cargo_rule_modal.Close();
+            route_port_tooltip.Hide();
+            world_inventory_tooltip.Hide();
+            research_screen.Open();
         }
 
         void OnEditTabChanged(PrototypeEditTab tab)

@@ -4,6 +4,7 @@ using Canel.Game.Exports;
 using Canel.Game.GridMap;
 using Canel.Game.Logistics;
 using Canel.Game.Production;
+using Canel.Game.Research;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
 using Canel.Game.Traffic;
@@ -18,6 +19,7 @@ namespace Canel.Game.Prototype
             IReadOnlyList<ISimulationSystem> systems,
             TrafficSystem traffic,
             ExportSystem exports,
+            ResearchApplication research,
             GameState game_state,
             GameApplication application)
         {
@@ -26,6 +28,7 @@ namespace Canel.Game.Prototype
             Systems = systems;
             Traffic = traffic;
             Exports = exports;
+            Research = research;
             GameState = game_state;
             Application = application;
         }
@@ -39,6 +42,7 @@ namespace Canel.Game.Prototype
         public IReadOnlyList<ISimulationSystem> Systems { get; }
         public TrafficSystem Traffic { get; }
         public ExportSystem Exports { get; }
+        public ResearchApplication Research { get; }
         public GameState GameState { get; }
         public GameApplication Application { get; }
     }

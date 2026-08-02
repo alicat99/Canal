@@ -8,6 +8,7 @@
     "Canel.Game.Logistics",
     "Canel.Game.MapAuthoring",
     "Canel.Game.Production",
+    "Canel.Game.Research",
     "Canel.Game.Routes",
     "Canel.Game.Simulation",
     "Canel.Game.Traffic",

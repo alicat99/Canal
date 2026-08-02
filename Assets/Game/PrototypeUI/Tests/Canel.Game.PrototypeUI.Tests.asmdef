@@ -9,6 +9,7 @@
     "Canel.Game.Production",
     "Canel.Game.Prototype",
     "Canel.Game.PrototypeUI",
+    "Canel.Game.Research",
     "Canel.Game.Routes",
     "Canel.Game.Simulation",
     "Unity.TextMeshPro",

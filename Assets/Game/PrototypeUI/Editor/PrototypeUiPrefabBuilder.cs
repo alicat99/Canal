@@ -40,6 +40,8 @@ namespace Canel.Game.PrototypeUI.Editor
             + "구매 재료 화물칸 속력 "
             + "모두 자동 "
             + "조건 추가 모든 아이템 선하적 활성 함께 사용할 수 없습니다 없음 "
+            + "연구 기술 기초 취급 대형 관제 가능 선행 부족 드래그 휠 닫기 "
+            + "아이콘을 클릭해 연구하세요 완료 "
             + "의 를 할 르 업";
 
         static TMP_FontAsset font_asset;
@@ -58,6 +60,10 @@ namespace Canel.Game.PrototypeUI.Editor
             var progress_prefab = BuildProgressPrefab();
             var input_field_prefab = BuildInputFieldPrefab();
             var item_icon_prefab = BuildItemIconPrefab();
+            var research_cost_prefab = BuildResearchCostPrefab(
+                item_icon_prefab);
+            var research_node_prefab = BuildResearchNodePrefab(
+                research_cost_prefab);
             var cargo_rule_badge_prefab =
                 BuildCargoRuleBadgePrefab(item_icon_prefab);
             var building_cost_prefab =
@@ -114,7 +120,8 @@ namespace Canel.Game.PrototypeUI.Editor
                 vessel_card_prefab,
                 vessel_detail_panel_prefab,
                 inventory_tooltip_item_prefab,
-                world_inventory_popup_prefab);
+                world_inventory_popup_prefab,
+                research_node_prefab);
 
             InstallScene(hud_prefab);
             AssetDatabase.SaveAssets();
@@ -309,6 +316,123 @@ namespace Canel.Game.PrototypeUI.Editor
             SetReference(view, "icon", image);
 
             return SavePrefab(root, "ItemIcon.prefab");
+        }
+
+        static GameObject BuildResearchCostPrefab(GameObject item_icon_prefab)
+        {
+            var root = CreateUiObject("Research Cost", null);
+            SetRect(root, Vector2.zero, new Vector2(52f, 22f));
+
+            var icon = InstantiatePrefab(item_icon_prefab, root.transform);
+            icon.name = "Item Icon";
+            AnchorTopLeft(
+                (RectTransform)icon.transform,
+                Vector2.zero,
+                new Vector2(20f, 20f));
+
+            var quantity = CreateText(
+                "Quantity",
+                root.transform,
+                "0/0",
+                11,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Coral);
+            AnchorTopLeft(
+                quantity.rectTransform,
+                new Vector2(23f, 0f),
+                new Vector2(29f, 20f));
+
+            var view = root.AddComponent<ResearchCostView>();
+            SetReference(
+                view,
+                "item_icon",
+                icon.GetComponent<ItemIconView>());
+            SetReference(view, "quantity", quantity);
+            return SavePrefab(root, "ResearchCost.prefab");
+        }
+
+        static GameObject BuildResearchNodePrefab(GameObject research_cost_prefab)
+        {
+            var root = CreateUiObject("Research Node", null);
+            SetRect(root, Vector2.zero, new Vector2(150f, 126f));
+
+            var background = root.AddComponent<Image>();
+            background.color = PrototypeUiPalette.Surface;
+            ApplyRounded(background, 12f);
+
+            var outline = root.AddComponent<Outline>();
+            outline.effectColor = PrototypeUiPalette.Gold;
+            outline.effectDistance = new Vector2(3f, -3f);
+
+            var button = root.AddComponent<Button>();
+            button.targetGraphic = background;
+            button.transition = Selectable.Transition.ColorTint;
+            var colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1f, 0.95f, 0.8f);
+            colors.pressedColor = new Color(0.9f, 0.82f, 0.66f);
+            colors.disabledColor = Color.white;
+            button.colors = colors;
+            root.AddComponent<UiButtonMotion>();
+            var canvas_group = root.AddComponent<CanvasGroup>();
+
+            var icon_object = CreateUiObject("Research Icon", root.transform);
+            var icon = icon_object.AddComponent<Image>();
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            AnchorTopLeft(
+                (RectTransform)icon_object.transform,
+                new Vector2(49f, -7f),
+                new Vector2(52f, 52f));
+
+            var name = CreateText(
+                "Research Name",
+                root.transform,
+                "기초 물류",
+                14,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                PrototypeUiPalette.Ink);
+            AnchorTopLeft(
+                name.rectTransform,
+                new Vector2(8f, -61f),
+                new Vector2(134f, 19f));
+
+            var state = CreateText(
+                "State",
+                root.transform,
+                "연구 가능",
+                10,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                PrototypeUiPalette.TealInk);
+            AnchorTopLeft(
+                state.rectTransform,
+                new Vector2(8f, -80f),
+                new Vector2(134f, 16f));
+
+            var costs = CreateUiObject("Costs", root.transform);
+            var costs_rect = (RectTransform)costs.transform;
+            AnchorTopLeft(
+                costs_rect,
+                new Vector2(8f, -99f),
+                new Vector2(134f, 22f));
+
+            var view = root.AddComponent<ResearchNodeView>();
+            SetReference(view, "button", button);
+            SetReference(view, "background", background);
+            SetReference(view, "outline", outline);
+            SetReference(view, "icon", icon);
+            SetReference(view, "research_name", name);
+            SetReference(view, "state_label", state);
+            SetReference(view, "costs_root", costs_rect);
+            SetReference(
+                view,
+                "cost_prefab",
+                research_cost_prefab.GetComponent<ResearchCostView>());
+            SetReference(view, "canvas_group", canvas_group);
+            return SavePrefab(root, "ResearchNode.prefab");
         }
 
         static GameObject BuildCargoRuleBadgePrefab(GameObject item_icon_prefab)
@@ -1488,7 +1612,8 @@ namespace Canel.Game.PrototypeUI.Editor
             GameObject vessel_card_prefab,
             GameObject vessel_detail_panel_prefab,
             GameObject inventory_tooltip_item_prefab,
-            GameObject world_inventory_popup_prefab)
+            GameObject world_inventory_popup_prefab,
+            GameObject research_node_prefab)
         {
             var root = CreateUiObject("Prototype HUD", null);
             Stretch((RectTransform)root.transform, Vector2.zero, Vector2.one);
@@ -1689,6 +1814,17 @@ namespace Canel.Game.PrototypeUI.Editor
 
             var mode_rail = BuildModeRail(panel_prefab, button_prefab, root.transform);
             card.transform.SetSiblingIndex(mode_rail.transform.GetSiblingIndex() + 1);
+            var research_button = CreateButton(
+                button_prefab,
+                root.transform,
+                "Research Button",
+                "연구",
+                Vector2.zero,
+                new Vector2(104f, 42f));
+            AnchorTopRight(
+                (RectTransform)research_button.transform,
+                new Vector2(-18f, -18f),
+                new Vector2(104f, 42f));
             var route_name_modal = BuildRouteNameModal(
                 panel_prefab,
                 button_prefab,
@@ -1736,6 +1872,11 @@ namespace Canel.Game.PrototypeUI.Editor
             cargo_modal.transform.SetAsLastSibling();
             vessel_route_modal.transform.SetAsLastSibling();
             route_name_modal.transform.SetAsLastSibling();
+            var research_screen = BuildResearchScreen(
+                button_prefab,
+                research_node_prefab,
+                root.transform);
+            research_screen.transform.SetAsLastSibling();
             var route_overlay = root.AddComponent<RouteOverlayView>();
             SetReference(
                 route_overlay,
@@ -1744,6 +1885,8 @@ namespace Canel.Game.PrototypeUI.Editor
 
             var controller = root.AddComponent<PrototypeHudController>();
             SetReference(controller, "export_goal_card", card_view);
+            SetReference(controller, "research_button", research_button);
+            SetReference(controller, "research_screen", research_screen);
             SetReference(controller, "mode_rail", mode_rail);
             SetReference(controller, "edit_panel", edit_panel.View);
             SetReference(controller, "route_panel", edit_panel.RoutePanel);
@@ -1773,6 +1916,137 @@ namespace Canel.Game.PrototypeUI.Editor
                     .GetComponent<WorldInventoryPopupView>());
 
             return SavePrefab(root, "PrototypeHud.prefab");
+        }
+
+        static ResearchScreenView BuildResearchScreen(
+            GameObject button_prefab,
+            GameObject research_node_prefab,
+            Transform parent)
+        {
+            var screen = CreateUiObject("Research Screen", parent);
+            Stretch((RectTransform)screen.transform, Vector2.zero, Vector2.one);
+            var background = screen.AddComponent<Image>();
+            background.color = new Color(0.075f, 0.11f, 0.1f, 0.985f);
+            background.raycastTarget = true;
+
+            var title = CreateText(
+                "Title",
+                screen.transform,
+                "연구",
+                30,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                PrototypeUiPalette.Cream);
+            AnchorTopLeft(
+                title.rectTransform,
+                new Vector2(36f, -22f),
+                new Vector2(240f, 42f));
+
+            var subtitle = CreateText(
+                "Subtitle",
+                screen.transform,
+                "자원을 투자해 새로운 기술을 연구하세요",
+                13,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                new Color(1f, 1f, 1f, 0.58f));
+            AnchorTopLeft(
+                subtitle.rectTransform,
+                new Vector2(38f, -62f),
+                new Vector2(420f, 24f));
+
+            var close = CreateButton(
+                button_prefab,
+                screen.transform,
+                "Close",
+                "닫기  ESC",
+                Vector2.zero,
+                new Vector2(116f, 42f));
+            AnchorTopRight(
+                (RectTransform)close.transform,
+                new Vector2(-30f, -24f),
+                new Vector2(116f, 42f));
+
+            var viewport = CreateUiObject("Tree Viewport", screen.transform);
+            var viewport_rect = (RectTransform)viewport.transform;
+            Stretch(viewport_rect, Vector2.zero, Vector2.one);
+            viewport_rect.offsetMin = new Vector2(24f, 72f);
+            viewport_rect.offsetMax = new Vector2(-24f, -96f);
+            var viewport_input = viewport.AddComponent<Image>();
+            viewport_input.color = new Color(0f, 0f, 0f, 0f);
+            viewport_input.raycastTarget = true;
+            viewport.AddComponent<RectMask2D>();
+
+            var content = CreateUiObject("Tree Content", viewport.transform);
+            var content_rect = (RectTransform)content.transform;
+            content_rect.anchorMin = new Vector2(0.5f, 0.5f);
+            content_rect.anchorMax = content_rect.anchorMin;
+            content_rect.pivot = new Vector2(0.5f, 0.5f);
+            content_rect.anchoredPosition = Vector2.zero;
+            content_rect.sizeDelta = new Vector2(2200f, 1800f);
+
+            var connection_object = CreateUiObject(
+                "Connections",
+                content.transform);
+            Stretch(
+                (RectTransform)connection_object.transform,
+                Vector2.zero,
+                Vector2.one);
+            var connections = connection_object.AddComponent<
+                ResearchConnectionGraphic>();
+            connections.raycastTarget = false;
+
+            var pan_zoom = viewport.AddComponent<ResearchTreePanZoom>();
+            SetReference(pan_zoom, "viewport", viewport_rect);
+            SetReference(pan_zoom, "content", content_rect);
+
+            var tree = viewport.AddComponent<ResearchTreeView>();
+            SetReference(tree, "content", content_rect);
+            SetReference(tree, "connections", connections);
+            SetReference(
+                tree,
+                "node_prefab",
+                research_node_prefab.GetComponent<ResearchNodeView>());
+            SetReference(tree, "pan_zoom", pan_zoom);
+
+            var legend = CreateText(
+                "Legend",
+                screen.transform,
+                "드래그: 이동    휠: 확대/축소",
+                12,
+                FontStyles.Normal,
+                TextAlignmentOptions.MidlineLeft,
+                new Color(1f, 1f, 1f, 0.48f));
+            var legend_rect = legend.rectTransform;
+            legend_rect.anchorMin = new Vector2(0f, 0f);
+            legend_rect.anchorMax = new Vector2(0f, 0f);
+            legend_rect.pivot = new Vector2(0f, 0f);
+            legend_rect.anchoredPosition = new Vector2(36f, 24f);
+            legend_rect.sizeDelta = new Vector2(300f, 28f);
+
+            var status = CreateText(
+                "Status",
+                screen.transform,
+                "아이콘을 클릭해 연구하세요.",
+                14,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                PrototypeUiPalette.Cream);
+            var status_rect = status.rectTransform;
+            status_rect.anchorMin = new Vector2(0.5f, 0f);
+            status_rect.anchorMax = status_rect.anchorMin;
+            status_rect.pivot = new Vector2(0.5f, 0f);
+            status_rect.anchoredPosition = new Vector2(0f, 22f);
+            status_rect.sizeDelta = new Vector2(620f, 30f);
+
+            var visibility = AddVisibility(screen, UiEntrance.Fade);
+            var view = screen.AddComponent<ResearchScreenView>();
+            SetReference(view, "visibility", visibility);
+            SetReference(view, "close_button", close);
+            SetReference(view, "tree", tree);
+            SetReference(view, "status", status);
+            screen.SetActive(false);
+            return view;
         }
 
         static ModeRailView BuildModeRail(

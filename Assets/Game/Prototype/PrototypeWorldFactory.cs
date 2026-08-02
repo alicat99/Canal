@@ -4,6 +4,7 @@ using Canel.Game.Exports;
 using Canel.Game.GridMap;
 using Canel.Game.Logistics;
 using Canel.Game.Production;
+using Canel.Game.Research;
 using Canel.Game.Routes;
 using Canel.Game.Simulation;
 using Canel.Game.Traffic;
@@ -21,6 +22,8 @@ namespace Canel.Game.Prototype
             "PrototypeVesselPurchaseCatalog";
         public const string TrafficSettingsResourcePath =
             "PrototypeTrafficSettings";
+        public const string ResearchCatalogResourcePath =
+            "PrototypeResearchCatalog";
         public const int PlayerInventoryCapacityPerItem = 1000;
 
         static readonly DefinitionId Copper = new DefinitionId("copper_ore");
@@ -63,6 +66,7 @@ namespace Canel.Game.Prototype
                 new MergeRoundRobin(),
                 CreateTrafficSettings());
             var exports = new ExportSystem(campaign, export_inventory);
+            var research = CreateResearch(export_inventory);
             var systems = new ISimulationSystem[]
             {
                 production,
@@ -76,6 +80,7 @@ namespace Canel.Game.Prototype
                 systems,
                 traffic,
                 exports,
+                research,
                 game_state,
                 new GameApplication(game_state));
         }
@@ -90,6 +95,23 @@ namespace Canel.Game.Prototype
                 inventory.Add(item.ItemId, item.Amount);
 
             return inventory;
+        }
+
+        static ResearchApplication CreateResearch(Inventory inventory)
+        {
+            var asset = Resources.Load<ResearchCatalogAsset>(
+                ResearchCatalogResourcePath);
+
+            if (asset == null)
+            {
+                throw new System.InvalidOperationException(
+                    $"Resources/{ResearchCatalogResourcePath} 연구 카탈로그 에셋을 찾을 수 없습니다.");
+            }
+
+            return new ResearchApplication(
+                asset.ToCatalog(),
+                new ResearchProgress(),
+                inventory);
         }
 
         static PlacedBuilding CreateExportPort(Inventory inventory)

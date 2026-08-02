@@ -33,6 +33,8 @@ namespace Canel.Game.PrototypeUI.Tests
             var input = LoadPrefab("UiInputField");
             var item_icon = LoadPrefab("ItemIcon");
             var cargo_badge = LoadPrefab("CargoRuleBadge");
+            var research_cost = LoadPrefab("ResearchCost");
+            var research_node = LoadPrefab("ResearchNode");
 
             Assert.That(button.GetComponent<UiButtonView>(), Is.Not.Null);
             Assert.That(button.GetComponent<Button>(), Is.Not.Null);
@@ -72,6 +74,12 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 LoadPrefab("BuildingDetailPanel")
                     .GetComponent<BuildingDetailPanelView>(),
+                Is.Not.Null);
+            Assert.That(
+                research_cost.GetComponent<ResearchCostView>(),
+                Is.Not.Null);
+            Assert.That(
+                research_node.GetComponent<ResearchNodeView>(),
                 Is.Not.Null);
         }
 
@@ -1036,6 +1044,8 @@ namespace Canel.Game.PrototypeUI.Tests
                 hud.transform.Find("Vessel Purchase Panel");
             var vessel_detail =
                 vessel_purchase_panel.Find("Vessel Detail Panel");
+            var research_button = hud.transform.Find("Research Button");
+            var research_screen = hud.transform.Find("Research Screen");
             var card_rect = (RectTransform)card;
             var edit_rect = (RectTransform)edit_panel;
 
@@ -1172,6 +1182,85 @@ namespace Canel.Game.PrototypeUI.Tests
                 PrefabUtility.IsAnyPrefabInstanceRoot(
                     building_detail.gameObject),
                 Is.True);
+            Assert.That(
+                research_button.GetComponent<UiButtonView>(),
+                Is.Not.Null);
+            Assert.That(
+                ((RectTransform)research_button).anchorMin,
+                Is.EqualTo(Vector2.one));
+            Assert.That(
+                research_screen.GetComponent<ResearchScreenView>(),
+                Is.Not.Null);
+            Assert.That(
+                research_screen.Find("Tree Viewport")
+                    .GetComponent<ResearchTreeView>(),
+                Is.Not.Null);
+            Assert.That(
+                research_screen.Find("Tree Viewport")
+                    .GetComponent<ResearchTreePanZoom>(),
+                Is.Not.Null);
+            Assert.That(research_screen.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void ResearchScreen_PausesAndRevealsDirectSuccessors()
+        {
+            var world = PrototypeWorldFactory.Create();
+            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 20);
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var runner_object = new GameObject("Research Runner");
+            var runner = runner_object.AddComponent<SimulationRunner>();
+            var settings = AssetDatabase.LoadAssetAtPath<SimulationSettings>(
+                "Assets/Game/Prototype/SimulationSettings.asset");
+            var runner_data = new SerializedObject(runner);
+            runner_data.FindProperty("settings").objectReferenceValue = settings;
+            runner_data.ApplyModifiedPropertiesWithoutUndo();
+            runner.Initialize(world.Systems);
+            var screen = hud.transform.Find("Research Screen")
+                .GetComponent<ResearchScreenView>();
+            screen.Initialize(world, runner);
+
+            screen.Open();
+
+            Assert.That(screen.IsVisible, Is.True);
+            Assert.That(runner.Clock.IsPaused, Is.True);
+            var visible_before = 0;
+            ResearchNodeView root = null;
+
+            foreach (var node in screen.GetComponentsInChildren<
+                         ResearchNodeView>(true))
+            {
+                if (node.gameObject.activeSelf)
+                    visible_before++;
+
+                if (node.Definition.Id.Value == "basic_logistics")
+                    root = node;
+            }
+
+            Assert.That(visible_before, Is.EqualTo(1));
+            Assert.That(root, Is.Not.Null);
+            root.Button.onClick.Invoke();
+
+            var visible_after = 0;
+
+            foreach (var node in screen.GetComponentsInChildren<
+                         ResearchNodeView>(true))
+            {
+                if (node.gameObject.activeSelf)
+                    visible_after++;
+            }
+
+            Assert.That(visible_after, Is.EqualTo(3));
+            Assert.That(
+                world.Research.Progress.IsCompleted(
+                    new DefinitionId("basic_logistics")),
+                Is.True);
+
+            screen.Close();
+            Assert.That(runner.Clock.IsPaused, Is.False);
+
+            Object.DestroyImmediate(hud);
+            Object.DestroyImmediate(runner_object);
         }
 
         [Test]

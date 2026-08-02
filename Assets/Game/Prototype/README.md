@@ -136,6 +136,10 @@ Inkscape에서 SVG별로 `--export-width=256 --export-height=256` 옵션을 사�
 `ItemCopperOre`, `ItemRefinedCopper`, `ItemCoal`은 배경이 투명한 아이템 전용
 아이콘이며 타일 배경을 포함하는 자원 Sprite와 구분해 UI와 선박 화물 표시에
 사용한다.
+연구 진행은 플레이어 인벤토리를 공유하는 `ResearchApplication`이 소유한다.
+연구 정의와 그래프 위치·선행 관계·아이콘·비용은 Resources의
+`PrototypeResearchCatalog`에서 로드한다. 연구 화면에서 비용을 지불하면 완료
+상태가 기록되며, 완료 연구의 직접 후속까지만 공개된다.
 호선 생성처럼 월드 입력을 강조하는 동안에는
 `PrototypeWorldView.SetVesselAlpha(0.5f)`로 외곽선과 내부색을 함께 흐리게
 표시하고, 종료 시 `SetVesselAlpha(1f)`로 복원한다.

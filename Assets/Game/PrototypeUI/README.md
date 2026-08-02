@@ -2,6 +2,12 @@
 
 ## 1. 기능 검증 방법
 
+화면 오른쪽 위 `연구` 버튼을 누르면 전체 화면 연구 트리가 열려야 한다. 연구
+화면이 열린 동안 시뮬레이션은 일시정지되고, `ESC` 또는 `닫기`로 닫으면 기존
+정지 상태가 복원되어야 한다. 처음에는 루트 연구만 보이고, 비용을 보유한 상태로
+아이콘을 클릭하면 완료 색으로 바뀌며 직접 후속 연구가 확대 애니메이션과 함께
+공개되어야 한다. 휠로 확대·축소하고 트리 빈 공간을 드래그해 패닝한다.
+
 `Assets/Game/Prototype/Prototype.unity`를 열고
 `Canel > Prototype UI > Rebuild Prefabs and Scene`을 실행한다. Scene에 다음
 오브젝트가 생성되어야 한다.
@@ -348,6 +354,12 @@ application.Execute(
 | `VesselDetailPanelView.cs` | 선택 선박 설명, 성능과 실시간 보유량·필요량 표시 |
 | `VesselPurchasePanelView.cs` | 데이터 기반 대분류 탭, 선박 카드·상세 카드 선택 흐름 |
 | `UiAnimatedVisibility.cs` | 패널의 페이드·슬라이드·스케일 전환 |
+| `ResearchCostView.cs` | 연구 비용 아이콘과 현재 보유량·필요량 표시 |
+| `ResearchConnectionGraphic.cs` | 연구 노드 사이의 곡선 연결선 렌더링 |
+| `ResearchNodeView.cs` | 연구 상태별 노드 표현, 비용 표시와 공개 애니메이션 |
+| `ResearchTreePanZoom.cs` | 연구 그래프의 드래그 패닝·휠 줌과 전체 프레이밍 |
+| `ResearchTreeView.cs` | 공개 노드·연결선 구성과 연구 요청 연결 |
+| `ResearchScreenView.cs` | 전체 화면 연구 UI와 기존 일시정지 상태 복원 |
 | `ExportGoalCardLayout.cs` | 품목 수와 펼침 상태에 따른 카드 높이·그룹 위치 계산 |
 | `ExportRequirementOrdering.cs` | 수출 품목을 달성률과 ID로 안정적으로 정렬 |
 | `ExportRequirementRowView.cs` | 아이템별 현재량, 목표량과 진행률 표현 |
@@ -383,7 +395,7 @@ application.Execute(
 | `Tests/RouteUiStateTests.cs` | 모드 상태와 중첩 호선 순환 검증 |
 
 의존 방향은
-`PrototypeUI → Prototype/Commands/Exports/GridMap/Logistics/Production/Routes/Simulation`
+`PrototypeUI → Prototype/Commands/Exports/GridMap/Logistics/Production/Research/Routes/Simulation`
 이다.
 호선 색은 `Prototype.RouteColorProvider`를 사용해 월드의 선박 색과 일치시킨다.
 시뮬레이션 기능은 UI를 참조하지 않는다. 현재 구현 범위는 수출 카드, 기본·편집

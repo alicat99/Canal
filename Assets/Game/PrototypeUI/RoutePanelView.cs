@@ -124,6 +124,12 @@ namespace Canel.Game.PrototypeUI
                 draft.IsClosed);
         }
 
+        public void CancelEditing()
+        {
+            if (creation_flow_active)
+                CancelCreate();
+        }
+
         void OnDestroy()
         {
             if (state == null)
