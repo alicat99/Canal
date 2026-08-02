@@ -26,7 +26,9 @@ namespace Canel.Game.Commands
             bool use_production_recipe,
             IReadOnlyList<PortCargoPolicy> cargo_policies,
             bool discard_unload_overflow = false,
-            bool uses_all_items_default_rule = false)
+            bool uses_all_items_default_rule = false,
+            CargoOperation all_items_default_operation =
+                CargoOperation.Unload)
         {
             CellOffset = cell_offset;
             Direction = direction;
@@ -34,6 +36,7 @@ namespace Canel.Game.Commands
             CargoPolicies = cargo_policies;
             DiscardUnloadOverflow = discard_unload_overflow;
             UsesAllItemsDefaultRule = uses_all_items_default_rule;
+            AllItemsDefaultOperation = all_items_default_operation;
 
             if (UseProductionRecipe && CargoPolicies.Count > 0)
             {
@@ -61,6 +64,7 @@ namespace Canel.Game.Commands
         public IReadOnlyList<PortCargoPolicy> CargoPolicies { get; }
         public bool DiscardUnloadOverflow { get; }
         public bool UsesAllItemsDefaultRule { get; }
+        public CargoOperation AllItemsDefaultOperation { get; }
 
         public IReadOnlyList<PortCargoPolicy> ResolveCargoPolicies(
             ProductionBuildingDefinition production)

@@ -72,6 +72,8 @@ namespace Canel.Game.Commands
             [SerializeField] bool discard_unload_overflow;
             [FormerlySerializedAs("supports_all_items_rule")]
             [SerializeField] bool uses_all_items_default_rule;
+            [SerializeField] CargoOperation all_items_default_operation =
+                CargoOperation.Unload;
             [SerializeField] CargoOption[] cargo_options =
                 Array.Empty<CargoOption>();
 
@@ -83,7 +85,8 @@ namespace Canel.Game.Commands
                     use_production_recipe,
                     ToCargoPolicies(),
                     discard_unload_overflow,
-                    uses_all_items_default_rule);
+                    uses_all_items_default_rule,
+                    all_items_default_operation);
             }
 
             IReadOnlyList<PortCargoPolicy> ToCargoPolicies()

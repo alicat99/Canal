@@ -146,7 +146,7 @@ namespace Canel.Game.Commands.Tests
         }
 
         [Test]
-        public void WarehouseDefinition_DefaultsEveryPortToUnload()
+        public void WarehouseDefinition_DefaultsEveryPortToLoad()
         {
             var asset = AssetDatabase.LoadAssetAtPath<
                 BuildingPlacementDefinitionAsset>(WarehouseDefinitionPath);
@@ -157,12 +157,15 @@ namespace Canel.Game.Commands.Tests
             foreach (var port in definition.Ports)
             {
                 Assert.That(port.UsesAllItemsDefaultRule, Is.True);
+                Assert.That(
+                    port.AllItemsDefaultOperation,
+                    Is.EqualTo(CargoOperation.Load));
 
                 foreach (var policy in port.CargoPolicies)
                 {
                     Assert.That(
                         policy.DefaultOperation,
-                        Is.EqualTo(CargoOperation.Unload));
+                        Is.EqualTo(CargoOperation.Load));
                 }
             }
         }

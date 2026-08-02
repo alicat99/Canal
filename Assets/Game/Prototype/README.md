@@ -108,7 +108,7 @@ clock.Advance(frame_seconds);
 같은 에셋의 항구 `Use Production Recipe`와 `Cargo Options`가 취급 품목과
 선적·하적 방향의 단일 원본이다. 채굴장은 선택 자원 조합법의 출력만 선적하고,
 제련소는 구리 원석·석탄을 하적하고 제련 구리를 선적한다. 창고는 세 품목의
-선적·하적을 모두 허용하며 기본 작업은 하적이다. 수출항은 세 품목을 하적만
+선적·하적을 모두 허용하며 기본 작업은 선적이다. 수출항은 세 품목을 하적만
 할 수 있다.
 구매 가능한 선박은 `PrototypeVesselPurchaseCatalog`, 교행·선택적 등간격 수치는
 `PrototypeTrafficSettings` Resources 에셋에서 로드한다. 일반 선박의 실제

@@ -303,6 +303,9 @@ namespace Canel.Game.PrototypeUI
 
         CargoOperation GetAllItemsDefaultOperation()
         {
+            if (port_call.Port.UsesAllItemsDefaultRule)
+                return port_call.Port.AllItemsDefaultOperation;
+
             return port_call.Port.CargoPolicies.Count == 0
                 ? CargoOperation.Unload
                 : port_call.Port.CargoPolicies[0].DefaultOperation;
