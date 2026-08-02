@@ -4,6 +4,7 @@
   "references": [
     "Canel.Game.GridMap",
     "Canel.Game.MapAuthoring",
+    "Canel.Game.MapAuthoring.Editor",
     "Canel.Game.Simulation"
   ],
   "includePlatforms": [

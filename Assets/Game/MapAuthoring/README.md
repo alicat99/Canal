@@ -9,6 +9,11 @@
 기록되어야 한다. 수출항은 Inspector의 방향으로 검은 방향점이 나타나며, 그
 방향의 수로와 다른 인접면의 바다가 모두 칠해지면 유효 안내가 표시된다.
 
+Unity 상단 메뉴의 `Canel > Scenes > Open Map Editor Scene`과
+`Open Prototype Scene`을 각각 선택해 두 Scene이 전환되는지 확인한다. 수정된
+Scene이 있으면 저장 확인 창이 먼저 나타나며, 취소하면 Scene이 전환되지 않아야
+한다.
+
 에셋을 저장하고 `Assets/Game/Prototype/Prototype.unity`를 Play하면 새 표면,
 자원, 장애물, 수출항 위치와 방향이 그대로 사용되어야 한다. 자동 검증은
 EditMode의 `Canel.Game.MapAuthoring.Tests`와 `Canel.Game.Prototype.Tests`를
@@ -29,6 +34,8 @@ var docking_tile = definition.ExportPortDockingTile;
 ```
 
 Scene 편집 상세 절차는 `Docs/User/맵 편집과 적용.md`를 참고한다.
+Unity 상단의 `Canel > Scenes` 메뉴를 사용하면 프로젝트 창에서 Scene 에셋을
+찾지 않고도 맵 편집 Scene과 프로토타입 플레이 Scene을 전환할 수 있다.
 
 ## 3. 코드 구조와 책임
 
@@ -39,7 +46,8 @@ Scene 편집 상세 절차는 `Docs/User/맵 편집과 적용.md`를 참고한�
 | `MapAuthoringBrush.cs` | Scene 페인팅 도구 종류 |
 | `MapAuthoringCanvas.cs` | 편집 Scene의 브러시 적용과 맵 Gizmo 표시 |
 | `Editor/MapAuthoringCanvasEditor.cs` | Scene 뷰 마우스 드래그, Undo와 유효성 안내 |
-| `Tests/MapDefinitionAssetTests.cs` | 타일 변환, 크기 변경 보존과 수출항·바다 경계 검증 |
+| `Editor/CanalSceneMenu.cs` | 상단 `Canel` 메뉴의 맵 편집·프로토타입 Scene 전환 |
+| `Tests/MapDefinitionAssetTests.cs` | 타일 변환, 크기 변경 보존, 수출항·바다 경계와 메뉴 대상 Scene 검증 |
 
 의존 방향은 `MapAuthoring → GridMap/Simulation`, `Prototype → MapAuthoring`이다.
 Editor 어셈블리만 `UnityEditor`에 의존하며 런타임 변환에는 편집 API가 들어가지

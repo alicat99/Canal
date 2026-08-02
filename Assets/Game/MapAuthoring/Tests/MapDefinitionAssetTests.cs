@@ -1,5 +1,7 @@
+using Canel.Game.MapAuthoring.Editor;
 using Canel.Game.GridMap;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace Canel.Game.MapAuthoring.Tests
@@ -74,6 +76,19 @@ namespace Canel.Game.MapAuthoring.Tests
 
             Assert.That(definition.TryValidate(out message), Is.True, message);
             Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void SceneMenu_TargetScenesExist()
+        {
+            Assert.That(
+                AssetDatabase.LoadAssetAtPath<SceneAsset>(
+                    CanalSceneMenu.PrototypeScenePath),
+                Is.Not.Null);
+            Assert.That(
+                AssetDatabase.LoadAssetAtPath<SceneAsset>(
+                    CanalSceneMenu.MapEditorScenePath),
+                Is.Not.Null);
         }
     }
 }
