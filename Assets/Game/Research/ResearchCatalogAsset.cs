@@ -1,0 +1,121 @@
+using System;
+using System.Collections.Generic;
+using Canel.Game.Simulation;
+using UnityEngine;
+
+namespace Canel.Game.Research
+{
+    [CreateAssetMenu(
+        fileName = "ResearchCatalog",
+        menuName = "Canel/Research/Catalog")]
+    public sealed class ResearchCatalogAsset : ScriptableObject
+    {
+        [SerializeField] List<ResearchNodeAsset> nodes = new();
+
+        public IReadOnlyList<ResearchNodeAsset> Nodes => nodes;
+
+        public ResearchCatalog ToCatalog()
+        {
+            var definitions = new ResearchDefinition[nodes.Count];
+
+            for (var index = 0; index < nodes.Count; index++)
+                definitions[index] = nodes[index].ToDefinition();
+
+            return new ResearchCatalog(definitions);
+        }
+
+        public Sprite GetIcon(DefinitionId id)
+        {
+            foreach (var node in nodes)
+            {
+                if (node.Id == id.Value)
+                    return node.Icon;
+            }
+
+            return null;
+        }
+
+        public ResearchNodeAsset AddNode()
+        {
+            var node = new ResearchNodeAsset();
+            var suffix = 1;
+            var id = "new_research";
+
+            while (ContainsId(id))
+                id = $"new_research_{suffix++}";
+
+            node.SetId(id);
+            nodes.Add(node);
+            return node;
+        }
+
+        public void RemoveNode(ResearchNodeAsset node)
+        {
+            nodes.Remove(node);
+
+            foreach (var other in nodes)
+                other.RemovePrerequisite(node.Id);
+        }
+
+        public void RenameNode(ResearchNodeAsset node, string new_id)
+        {
+            var old_id = node.Id;
+            node.SetId(new_id);
+
+            foreach (var other in nodes)
+                other.ReplacePrerequisiteId(old_id, new_id);
+        }
+
+        public bool TryAddPrerequisite(
+            ResearchNodeAsset node,
+            ResearchNodeAsset prerequisite,
+            out string error)
+        {
+            if (ReferenceEquals(node, prerequisite))
+            {
+                error = "연구가 자신을 선행 조건으로 가질 수 없습니다.";
+                return false;
+            }
+
+            if (!node.AddPrerequisite(prerequisite.Id))
+            {
+                error = "이미 연결된 선행 연구입니다.";
+                return false;
+            }
+
+            if (!TryValidate(out error))
+            {
+                node.RemovePrerequisite(prerequisite.Id);
+                return false;
+            }
+
+            return true;
+        }
+
+        public bool TryValidate(out string error)
+        {
+            try
+            {
+                ToCatalog();
+                error = string.Empty;
+                return true;
+            }
+            catch (ArgumentException exception)
+            {
+                error = exception.Message;
+                return false;
+            }
+        }
+
+        bool ContainsId(string id)
+        {
+            foreach (var node in nodes)
+            {
+                if (node.Id == id)
+                    return true;
+            }
+
+            return false;
+        }
+    }
+}

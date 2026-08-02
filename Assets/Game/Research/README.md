@@ -1,0 +1,44 @@
+# 연구
+
+## 1. 기능 검증 방법
+
+EditMode에서 `Canel.Game.Research.Tests`를 실행한다. 루트 연구만 처음 표시되고,
+완료한 연구의 직접 후속만 공개되는지 확인한다. 여러 선행 연구가 합쳐지는 노드는
+일부 선행 연구 완료 시 보이되 모두 완료하기 전에는 잠겨야 한다. 요구 자원이
+충분하면 연구 비용이 플레이어 인벤토리에서 차감되고, 부족하면 완료 상태와
+인벤토리가 모두 유지되어야 한다. 순환 선후관계는 카탈로그 생성 시 거부되어야
+한다.
+
+## 2. 기능 사용법
+
+`ResearchDefinition`으로 연구 ID, 표시 이름, 설명, 그래프 위치, 비용과 선행
+연구를 정의한다. 정의 목록으로 `ResearchCatalog`을 만들고 플레이어 인벤토리와
+함께 `ResearchApplication`을 구성한다.
+
+```csharp
+var progress = new ResearchProgress();
+var research = new ResearchApplication(catalog, progress, player_inventory);
+var result = research.Research(new DefinitionId("basic_logistics"));
+```
+
+Unity 콘텐츠는 `ResearchCatalogAsset`에 저작한다. 각 노드는 아이콘과 위치를
+추가로 가지며 `ToCatalog()`으로 Scene에 의존하지 않는 런타임 정의를 만든다.
+`GetNodeState`는 `Hidden`, `Locked`, `Available`, `Completed` 중 하나를 반환한다.
+
+## 3. 코드 구조와 책임
+
+| 파일 | 책임 |
+|---|---|
+| `ResearchDefinition.cs` | 연구 비용·선행 관계·표시 데이터의 불변 정의 |
+| `ResearchNodePosition.cs` | Unity와 분리된 그래프 좌표 값 |
+| `ResearchCatalog.cs` | 연구 ID 조회와 선행 관계 무결성·순환 검증 |
+| `ResearchProgress.cs` | 완료 연구 상태와 변경 이벤트 |
+| `ResearchApplication.cs` | 공개 범위 판정, 선행 연구 검증, 비용 차감과 완료 처리 |
+| `ResearchNodeState.cs` | 연구 노드의 런타임 표시 상태 |
+| `ResearchResult.cs` | 연구 요청 결과와 사용자 메시지 |
+| `ResearchNodeAsset.cs` | Unity 아이콘·위치를 포함한 노드 저작 데이터 |
+| `ResearchCatalogAsset.cs` | 연구 트리 ScriptableObject와 저작용 변경 API |
+
+현재 연구 완료 상태는 콘텐츠 잠금 해제 효과를 직접 실행하지 않는다. 건물이나
+선박 해금이 필요해지면 별도 효과 정의를 추가하고 완료 이벤트를 통해 해당
+카탈로그의 공개 범위를 갱신한다.
