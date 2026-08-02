@@ -16,6 +16,11 @@ namespace Canel.Game.Production
         public ProductionBuildingDefinition Definition { get; }
         public Inventory Inventory { get; }
         public int RemainingTicks { get; private set; }
+        public bool CanStartCycle =>
+            Inventory.CanApply(
+                Definition.Recipe.Inputs,
+                Definition.Recipe.Outputs);
+        public bool IsIdle => RemainingTicks == 0 && !CanStartCycle;
 
         public void Tick()
         {
@@ -32,7 +37,7 @@ namespace Canel.Game.Production
         {
             var recipe = Definition.Recipe;
 
-            if (!Inventory.CanApply(recipe.Inputs, recipe.Outputs))
+            if (!CanStartCycle)
                 return false;
 
             foreach (var input in recipe.Inputs)

@@ -62,6 +62,7 @@ namespace Canel.Game.Production.Tests
             building.Tick();
 
             Assert.That(building.RemainingTicks, Is.Zero);
+            Assert.That(building.IsIdle, Is.True);
             Assert.That(building.Inventory.GetQuantity(Copper), Is.EqualTo(1));
             Assert.That(building.Inventory.GetQuantity(RefinedCopper), Is.Zero);
         }
@@ -86,6 +87,19 @@ namespace Canel.Game.Production.Tests
 
             Assert.That(building.Inventory.GetQuantity(Copper), Is.EqualTo(1));
             Assert.That(building.Inventory.GetQuantity(RefinedCopper), Is.EqualTo(1));
+            Assert.That(building.IsIdle, Is.True);
+        }
+
+        [Test]
+        public void AvailableRecipe_IsNotIdleBeforeCycleStarts()
+        {
+            var building = CreateBuilding(
+                Array.Empty<ItemAmount>(),
+                new[] { new ItemAmount(Copper, 1) },
+                duration_ticks: 2);
+
+            Assert.That(building.CanStartCycle, Is.True);
+            Assert.That(building.IsIdle, Is.False);
         }
 
         [Test]

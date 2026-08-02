@@ -11,7 +11,8 @@ EditMode에서 `Canel.Game.Production.Tests`를 실행한다.
 - 입력이 없는 채굴 조합법이 지정 tick 뒤 자원을 생산하는지 검증한다.
 - 제련 조합법이 구리 원석과 석탄을 소비하고 제련된 구리를 생산하는지 검증한다.
 - 재고가 부족하거나 결과물을 저장할 공간이 없을 때 입력을 소비하지 않고
-  대기하는지 검증한다.
+  대기하며 `IsIdle`이 참이 되는지 검증한다. 생산을 시작할 수 있는 건물은
+  아직 첫 tick 전이어도 유휴 상태로 판정하지 않는다.
 - 건설 Command와의 통합은 `Canel.Game.Commands.Tests`에서 시뮬레이션 시작
   후 추가된 생산 건물이 같은 `ProductionSystem`에 의해 다음 tick부터
   처리되는지 검증한다.
@@ -42,6 +43,9 @@ var production = new ProductionSystem(new[] { mine });
 런타임 건설을 지원할 때는 생성 시점부터 유지되는 읽기 전용 목록 뷰를
 `ProductionSystem`에 전달하고, 그 목록의 소유자가 새 `ProductionBuilding`을
 추가한다. 프로토타입에서는 `GameState.ProductionBuildings`가 이 목록이다.
+`ProductionBuilding.CanStartCycle`은 현재 재고로 다음 사이클을 시작할 수 있는지,
+`IsIdle`은 생산 중이 아니면서 다음 사이클도 시작할 수 없는지를 제공한다.
+표현 계층은 조합법을 다시 계산하지 않고 이 읽기 모델을 사용한다.
 
 Unity 에셋을 사용할 때는 `ItemDefinitionAsset`, `RecipeDefinitionAsset`,
 `ProductionBuildingDefinitionAsset` 순서로 참조를 구성하고
@@ -83,7 +87,7 @@ inventory.Changed += RefreshInventory;
 | `RecipeDefinition.cs` | 입력·출력과 생산 시간 정의 |
 | `ProductionBuildingDefinition.cs` | 생산 건물의 조합법 정의 |
 | `Inventory.cs` | 아이템별 수량, 총·품목별 용량과 실제 변경 알림 소유 |
-| `ProductionBuilding.cs` | 외부에서 받은 재고를 사용하는 단일 생산 사이클 상태 소유 |
+| `ProductionBuilding.cs` | 외부에서 받은 재고를 사용하는 단일 생산 사이클과 다음 사이클 시작 가능·유휴 상태 소유 |
 | `ProductionSystem.cs` | 등록된 생산 건물을 고정 tick 순서로 실행 |
 | `ItemDefinitionAsset.cs` | 아이템 저작 에셋 |
 | `RecipeDefinitionAsset.cs` | 조합법 저작 에셋 |

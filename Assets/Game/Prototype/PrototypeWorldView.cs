@@ -30,10 +30,13 @@ namespace Canel.Game.Prototype
 
         const float VesselCornerRadius = 0.28f;
         const int VesselInterpolationDelayTicks = 1;
+        const float IdleBuildingDarkening = 0.18f;
 
         static Sprite white_sprite;
 
         readonly Dictionary<string, VesselVisual> vessel_visuals = new();
+        readonly Dictionary<string, List<BuildingCellVisual>>
+            building_visuals = new();
 
         PrototypeWorld world;
         SimulationRunner runner;
@@ -132,6 +135,8 @@ namespace Canel.Game.Prototype
                 fill_color.a = vessel_alpha;
                 visual.Fill.color = fill_color;
             }
+
+            RefreshBuildingAppearance();
         }
 
         void OnTicked(long tick)
@@ -278,6 +283,7 @@ namespace Canel.Game.Prototype
             }
 
             building_root = CreateRoot("Buildings");
+            building_visuals.Clear();
             BuildingObjectCount = 0;
             var rendered_buildings = new HashSet<string>();
 
@@ -309,29 +315,70 @@ namespace Canel.Game.Prototype
             var rotation = placement == null
                 ? BuildingRotation.Degrees0
                 : placement.Rotation;
+            var cells = new List<BuildingCellVisual>();
 
             foreach (var position in world.Map.Positions)
             {
                 if (world.Map.GetBuilding(position) != instance_id)
                     continue;
 
+                var cell_color = sprite == null
+                    ? building_color
+                    : Color.white;
                 var cell = CreateSpriteObject(
                     $"Cell {position.X} {position.Y}",
                     instance_root,
                     GridToWorld(position),
                     Vector3.one * cell_size,
-                    sprite == null ? building_color : Color.white,
+                    cell_color,
                     BuildingSortingOrder,
                     sprite);
                 cell.localRotation = Quaternion.Euler(
                     0f,
                     0f,
                     BuildingAppearance.RotationAngle(rotation));
+                cells.Add(new BuildingCellVisual(
+                    cell.GetComponent<SpriteRenderer>(),
+                    cell_color));
                 BuildingObjectCount++;
             }
 
+            building_visuals.Add(instance_id, cells);
+
             if (placement != null)
                 CreateBuildingPortMarkers(instance_root, placement);
+        }
+
+        void RefreshBuildingAppearance()
+        {
+            foreach (var pair in building_visuals)
+            {
+                var idle = IsBuildingIdle(pair.Key);
+
+                foreach (var cell in pair.Value)
+                    cell.SetIdle(idle);
+            }
+        }
+
+        bool IsBuildingIdle(string instance_id)
+        {
+            foreach (var production in world.GameState.ProductionBuildings)
+            {
+                if (production.InstanceId == instance_id)
+                    return production.IsIdle;
+            }
+
+            if (!world.GameState.TryGetBuilding(
+                    instance_id,
+                    out var building)
+                || !world.GameState.TryGetBuildingDefinition(
+                    building.Definition.Id,
+                    out _))
+            {
+                return false;
+            }
+
+            return building.Inventory.Total == 0;
         }
 
         void CreateBuildingPortMarkers(
@@ -697,6 +744,30 @@ namespace Canel.Game.Prototype
                 NavigationRevision = navigation_revision;
                 Motion = motion;
                 Root.localPosition = motion.Position;
+            }
+        }
+
+        readonly struct BuildingCellVisual
+        {
+            readonly SpriteRenderer renderer;
+            readonly Color base_color;
+
+            public BuildingCellVisual(
+                SpriteRenderer renderer,
+                Color base_color)
+            {
+                this.renderer = renderer;
+                this.base_color = base_color;
+            }
+
+            public void SetIdle(bool idle)
+            {
+                renderer.color = idle
+                    ? Color.Lerp(
+                        base_color,
+                        Color.black,
+                        IdleBuildingDarkening)
+                    : base_color;
             }
         }
     }
