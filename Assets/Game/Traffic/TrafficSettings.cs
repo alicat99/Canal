@@ -14,7 +14,8 @@ namespace Canel.Game.Traffic
             float opposing_speed_multiplier,
             float spacing_response_per_tile,
             float minimum_spacing_speed_multiplier,
-            float maximum_spacing_speed_multiplier)
+            float maximum_spacing_speed_multiplier,
+            bool enable_route_spacing = true)
         {
             if (opposing_speed_multiplier <= 0f
                 || opposing_speed_multiplier > 1f)
@@ -46,8 +47,10 @@ namespace Canel.Game.Traffic
             SpacingResponsePerTile = spacing_response_per_tile;
             MinimumSpacingSpeedMultiplier = minimum_spacing_speed_multiplier;
             MaximumSpacingSpeedMultiplier = maximum_spacing_speed_multiplier;
+            EnableRouteSpacing = enable_route_spacing;
         }
 
+        public bool EnableRouteSpacing { get; }
         public float OpposingSpeedMultiplier { get; }
         public float SpacingResponsePerTile { get; }
         public float MinimumSpacingSpeedMultiplier { get; }

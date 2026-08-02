@@ -210,6 +210,8 @@ namespace Canel.Game.Prototype.Tests
             Assert.That(
                 world.Traffic.Settings.SpacingResponsePerTile,
                 Is.EqualTo(expected_traffic.SpacingResponsePerTile));
+            Assert.That(expected_traffic.EnableRouteSpacing, Is.False);
+            Assert.That(world.Traffic.Settings.EnableRouteSpacing, Is.False);
         }
 
         [Test]

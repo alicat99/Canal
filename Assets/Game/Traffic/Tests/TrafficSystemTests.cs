@@ -107,6 +107,35 @@ namespace Canel.Game.Traffic.Tests
         }
 
         [Test]
+        public void DisabledRouteSpacing_KeepsUnevenVesselsAtBaseSpeed()
+        {
+            var map = WaterMap(8, 1);
+            var route = HorizontalLoop(8);
+            var first = Vessel("first", 0.25f, route, route_index: 0);
+            var second = Vessel("second", 0.25f, route, route_index: 2);
+            var third = Vessel("third", 0.25f, route, route_index: 5);
+            var settings = new TrafficSettings(
+                0.1f,
+                0.025f,
+                0.92f,
+                1.08f,
+                false);
+            var traffic = new TrafficSystem(
+                map,
+                new[] { first, second, third },
+                new DockingRegistry(),
+                new MergeRoundRobin(),
+                settings);
+
+            traffic.Tick(1);
+
+            Assert.That(settings.EnableRouteSpacing, Is.False);
+            Assert.That(traffic.GetSpeedMultiplier(first.InstanceId), Is.EqualTo(1f));
+            Assert.That(traffic.GetSpeedMultiplier(second.InstanceId), Is.EqualTo(1f));
+            Assert.That(traffic.GetSpeedMultiplier(third.InstanceId), Is.EqualTo(1f));
+        }
+
+        [Test]
         public void OppositeDirections_UseReducedSpeed()
         {
             var map = WaterMap(2, 1);

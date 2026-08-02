@@ -7,6 +7,8 @@ namespace Canel.Game.Traffic
         menuName = "Canel/Traffic Settings")]
     public sealed class TrafficSettingsAsset : ScriptableObject
     {
+        [SerializeField]
+        bool enable_route_spacing;
         [SerializeField, Range(0.01f, 1f)]
         float opposing_speed_multiplier = 0.1f;
         [SerializeField, Min(0f)]
@@ -22,7 +24,8 @@ namespace Canel.Game.Traffic
                 opposing_speed_multiplier,
                 spacing_response_per_tile,
                 minimum_spacing_speed_multiplier,
-                maximum_spacing_speed_multiplier);
+                maximum_spacing_speed_multiplier,
+                enable_route_spacing);
         }
     }
 }

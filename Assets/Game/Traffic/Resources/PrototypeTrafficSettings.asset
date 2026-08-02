@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f383f20af70e0b478c65dad792ef919, type: 3}
   m_Name: PrototypeTrafficSettings
   m_EditorClassIdentifier: Canel.Game.Traffic::Canel.Game.Traffic.TrafficSettingsAsset
+  enable_route_spacing: 0
   opposing_speed_multiplier: 0.1
   spacing_response_per_tile: 0.025
   minimum_spacing_speed_multiplier: 0.92

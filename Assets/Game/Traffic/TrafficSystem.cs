@@ -70,7 +70,10 @@ namespace Canel.Game.Traffic
         public void Tick(long tick)
         {
             ResetDecisions();
-            ApplyRouteSpacing();
+
+            if (Settings.EnableRouteSpacing)
+                ApplyRouteSpacing();
+
             ApplyOpposingSlowdown();
             ApplyFollowingSpeed();
 
