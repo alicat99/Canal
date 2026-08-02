@@ -1153,19 +1153,22 @@ namespace Canel.Game.PrototypeUI.Tests
                 route_draft_panel.Find("Route Length")
                     .GetComponent<TMP_Text>().text,
                 Does.StartWith("왕복"));
-            var draft_panel_view = route_draft_panel
+            var draft_panel_instance = Object.Instantiate(
+                route_draft_panel.gameObject);
+            var draft_panel_view = draft_panel_instance
                 .GetComponent<RouteDraftPanelView>();
             draft_panel_view.Initialize();
             draft_panel_view.SetProgress(2, 9, false);
             Assert.That(
-                route_draft_panel.Find("Create Route")
+                draft_panel_instance.transform.Find("Create Route")
                     .GetComponent<Button>().interactable,
                 Is.True);
             draft_panel_view.SetProgress(32, int.MaxValue, false);
             Assert.That(
-                route_draft_panel.Find("Route Length")
+                draft_panel_instance.transform.Find("Route Length")
                     .GetComponent<TMP_Text>().text,
                 Is.EqualTo("왕복 32칸 / 제한 없음"));
+            Object.DestroyImmediate(draft_panel_instance);
             Assert.That(hud.transform.Find("Route Stop Panel"), Is.Null);
             Assert.That(selected_actions, Is.Not.Null);
             Assert.That(
