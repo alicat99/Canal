@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Canel.Game.GridMap;
 using Canel.Game.Routes;
@@ -22,6 +23,8 @@ namespace Canel.Game.Logistics
             this.port_calls = port_calls;
             this.docking = docking;
         }
+
+        public event Action<VesselState, RoutePortCall> PortVisited;
 
         public void Tick(long tick)
         {
@@ -85,6 +88,8 @@ namespace Canel.Game.Logistics
 
                     ServiceItem(port_call.Port, vessel, cargo_rule);
                 }
+
+                PortVisited?.Invoke(vessel, port_call);
 
                 return;
             }

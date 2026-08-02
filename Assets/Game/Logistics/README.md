@@ -52,6 +52,9 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 공급·선박 화물·목적지 저장 공간이 부족하면 가능한 수량만 옮기며 조건을
 맞출 때까지 기다리지 않는다. 정박은 한 tick만 유지되며, 선박이 항구 타일을
 떠났다가 다시 돌아와야 다음 서비스가 실행된다.
+`PortServiceSystem.PortVisited`는 화물 규칙 처리를 마친 물리적 방문마다 한 번만
+선박과 `RoutePortCall`을 전달한다. 튜토리얼이나 피드백처럼 방문 자체를 관찰하는
+표현 계층은 재고 전송을 다시 구현하지 않고 이 이벤트를 구독한다.
 전송 가능한 양은 목적지 `Inventory.GetAvailableCapacity(item_id)`를 사용하므로
 창고의 총용량 또는 일반 건물의 품목별 용량을 따른다.
 `PortState.DiscardUnloadOverflow`가 `true`인 항구는 하적 규칙이 허용한 수량을
@@ -90,7 +93,7 @@ var service = new PortServiceSystem(vessels, new[] { call }, docking);
 | `WarehouseDefinition.cs` | 창고 용량과 항구 오프셋 정의 |
 | `WarehouseState.cs` | 공유 재고와 다중 항구 상태 생성 |
 | `RoutePortCall.cs` | 호선별 항구와 교체 가능한 화물 규칙 연결 |
-| `PortServiceSystem.cs` | 정박 수명, 방문별 중복 정박 방지와 아이템별·전체 항구 화물 작업 실행 |
+| `PortServiceSystem.cs` | 정박 수명, 방문별 중복 정박 방지, 아이템별·전체 화물 작업과 방문 완료 이벤트 |
 | `WarehouseDefinitionAsset.cs` | 창고 종류 저작 에셋 |
 | `Tests/CargoTransferTests.cs` | 최대 이동량, 공급·화물·저장 공간 부족 조건 검증 |
 | `Tests/PortWarehouseTests.cs` | 공유 재고, 정박 수명과 방문별 단일 서비스 검증 |

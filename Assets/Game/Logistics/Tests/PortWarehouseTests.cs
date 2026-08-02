@@ -91,6 +91,53 @@ namespace Canel.Game.Logistics.Tests
         }
 
         [Test]
+        public void PortService_RaisesOneVisitEventPerPhysicalVisit()
+        {
+            var port_tile = new GridPosition(0, 0);
+            var other_tile = new GridPosition(1, 0);
+            var route = new RouteDefinition(
+                "route",
+                "Route",
+                new[] { port_tile, other_tile });
+            var vessel = new VesselState(
+                "vessel-1",
+                new VesselDefinition("barge", 1f, 50),
+                route);
+            var call = new RoutePortCall(
+                route,
+                new PortState("port-1", port_tile, new Inventory(100)),
+                new CargoRule[0]);
+            var service = new PortServiceSystem(
+                new[] { vessel },
+                new[] { call },
+                new DockingRegistry());
+            var visit_count = 0;
+            VesselState visited_vessel = null;
+            RoutePortCall visited_call = null;
+            service.PortVisited += (candidate_vessel, candidate_call) =>
+            {
+                visit_count++;
+                visited_vessel = candidate_vessel;
+                visited_call = candidate_call;
+            };
+
+            service.Tick(1);
+            service.Tick(2);
+            service.Tick(3);
+
+            Assert.That(visit_count, Is.EqualTo(1));
+            Assert.That(visited_vessel, Is.SameAs(vessel));
+            Assert.That(visited_call, Is.SameAs(call));
+
+            vessel.Advance();
+            service.Tick(4);
+            vessel.Advance();
+            service.Tick(5);
+
+            Assert.That(visit_count, Is.EqualTo(2));
+        }
+
+        [Test]
         public void PortService_DoesNotRedockUntilVesselLeavesAndReturns()
         {
             var port_tile = new GridPosition(0, 0);

@@ -17,6 +17,7 @@ namespace Canel.Game.Prototype
             GridMapState map,
             IReadOnlyList<ItemDefinition> items,
             IReadOnlyList<ISimulationSystem> systems,
+            PortServiceSystem port_service,
             TrafficSystem traffic,
             ExportSystem exports,
             ResearchApplication research,
@@ -27,6 +28,7 @@ namespace Canel.Game.Prototype
             Map = map;
             Items = items;
             Systems = systems;
+            PortService = port_service;
             Traffic = traffic;
             Exports = exports;
             Research = research;
@@ -42,6 +44,7 @@ namespace Canel.Game.Prototype
         public Inventory PlayerInventory => GameState.PlayerInventory;
         public IReadOnlyList<RoutePortCall> PortCalls => GameState.PortCalls;
         public IReadOnlyList<ISimulationSystem> Systems { get; }
+        public PortServiceSystem PortService { get; }
         public TrafficSystem Traffic { get; }
         public ExportSystem Exports { get; }
         public ResearchApplication Research { get; }

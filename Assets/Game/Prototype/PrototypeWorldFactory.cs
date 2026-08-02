@@ -82,6 +82,7 @@ namespace Canel.Game.Prototype
                 map,
                 items,
                 systems,
+                service,
                 traffic,
                 exports,
                 research,
