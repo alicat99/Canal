@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 
@@ -11,6 +12,8 @@ namespace Canel.Game.PrototypeUI
         [SerializeField] TMP_Text status;
         [SerializeField] UiButtonView confirm_button;
         [SerializeField] UiButtonView cancel_button;
+
+        Coroutine focus_routine;
 
         public bool IsOpen => visibility.IsVisible;
 
@@ -31,8 +34,11 @@ namespace Canel.Game.PrototypeUI
             status.text = string.Empty;
             transform.SetAsLastSibling();
             visibility.SetVisible(true);
-            name_field.Select();
-            name_field.ActivateInputField();
+
+            if (focus_routine != null)
+                StopCoroutine(focus_routine);
+
+            focus_routine = StartCoroutine(FocusNameField());
         }
 
         public void Close()
@@ -51,6 +57,24 @@ namespace Canel.Game.PrototypeUI
             }
 
             Confirmed?.Invoke(route_name);
+        }
+
+        IEnumerator FocusNameField()
+        {
+            while (IsOpen && !name_field.IsInteractable())
+                yield return null;
+
+            if (!IsOpen)
+            {
+                focus_routine = null;
+                yield break;
+            }
+
+            name_field.Select();
+            name_field.ActivateInputField();
+            name_field.selectionStringAnchorPosition = 0;
+            name_field.selectionStringFocusPosition = name_field.text.Length;
+            focus_routine = null;
         }
 
         void Cancel()
