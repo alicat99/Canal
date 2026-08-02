@@ -1,3 +1,4 @@
+using Canel.Game.GridMap;
 using Canel.Game.Prototype;
 using Canel.Game.Prototype.Water;
 using UnityEngine;
@@ -15,12 +16,16 @@ namespace Canel.Game.PrototypeUI
         Material water_material;
         GameObject scene_root;
         Camera render_camera;
+        WaterSurfaceRenderer water_surface;
         SpriteRenderer cargo;
         float animation_started_at;
 
         public Sprite WarehouseSprite { get; private set; }
         public Sprite CargoSprite { get; private set; }
         public bool UsesWaterMaterial => water_material != null;
+        public int WaterTileCount =>
+            water_surface == null ? 0 : water_surface.WaterTileCount;
+        public bool UsesSdfWaterRenderer => water_surface != null;
 
         public void Initialize(RawImage raw_image)
         {
@@ -56,9 +61,7 @@ namespace Canel.Game.PrototypeUI
                 return;
 
             AnimateCargo();
-            water_material.SetFloat(
-                WaterSurfaceRenderer.SimulationTimePropertyName,
-                Time.unscaledTime);
+            water_surface.SetSimulationTime(Time.unscaledTime);
             render_camera.Render();
         }
 
@@ -89,11 +92,11 @@ namespace Canel.Game.PrototypeUI
 
             var camera_object = new GameObject("Camera", typeof(Camera));
             camera_object.transform.SetParent(scene_root.transform, false);
-            camera_object.transform.localPosition = new Vector3(0f, 0f, -10f);
+            camera_object.transform.localPosition = new Vector3(3f, 1f, -10f);
             render_camera = camera_object.GetComponent<Camera>();
             render_camera.enabled = false;
             render_camera.orthographic = true;
-            render_camera.orthographicSize = 1.18f;
+            render_camera.orthographicSize = 1.35f;
             render_camera.clearFlags = CameraClearFlags.SolidColor;
             render_camera.backgroundColor =
                 new Color32(0x9C, 0xD7, 0x7E, 0xFF);
@@ -101,7 +104,6 @@ namespace Canel.Game.PrototypeUI
             render_camera.farClipPlane = 20f;
             render_camera.targetTexture = render_texture;
 
-            var tile_set = Resources.Load<WaterSdfTileSet>("WaterSdfTileSet");
             water_material = new Material(
                 Resources.Load<Material>("WaterSurfaceMaterial"))
             {
@@ -109,31 +111,35 @@ namespace Canel.Game.PrototypeUI
                 hideFlags = HideFlags.HideAndDontSave
             };
 
-            for (var index = 0; index < 5; index++)
+            var map = new GridMapState(7, 3);
+
+            for (var x = 0; x < map.Width; x++)
             {
-                CreateSprite(
-                    $"Water {index + 1}",
-                    tile_set.GetWaterSprite(byte.MaxValue),
-                    new Vector3(index - 2f, -0.52f, 0f),
-                    Vector3.one,
-                    Color.white,
-                    0,
-                    water_material);
+                if (x != 3)
+                    map.SetSurface(new GridPosition(x, 1), SurfaceType.Water);
             }
+
+            var water_object = new GameObject(
+                "Water Surface",
+                typeof(Grid),
+                typeof(WaterSurfaceRenderer));
+            water_object.transform.SetParent(scene_root.transform, false);
+            water_surface = water_object.GetComponent<WaterSurfaceRenderer>();
+            water_surface.Initialize(map, 1f, material: water_material);
 
             CreateSprite(
                 "Warehouse",
                 WarehouseSprite,
-                new Vector3(0f, 0.31f, 0f),
+                new Vector3(3f, 1f, 0f),
                 Vector3.one,
                 Color.white,
                 3);
-            BuildVessel(new Vector3(-2f, -0.52f, 0f));
-            BuildVessel(new Vector3(2f, -0.52f, 0f));
+            BuildVessel(new Vector3(2f, 1f, 0f));
+            BuildVessel(new Vector3(4f, 1f, 0f));
             cargo = CreateSprite(
                 "Coal Transfer",
                 CargoSprite,
-                new Vector3(2f, -0.52f, 0f),
+                new Vector3(4f, 1f, 0f),
                 Vector3.one * 0.38f,
                 Color.white,
                 8);
@@ -191,37 +197,37 @@ namespace Canel.Game.PrototypeUI
             if (phase < 0.1f)
             {
                 cargo.transform.localPosition =
-                    new Vector3(2f, -0.52f, 0f);
+                    new Vector3(4f, 1f, 0f);
                 color.a = 1f;
             }
             else if (phase < 0.32f)
             {
                 var progress = Smooth((phase - 0.1f) / 0.22f);
                 cargo.transform.localPosition = Vector3.Lerp(
-                    new Vector3(2f, -0.52f, 0f),
-                    new Vector3(0f, 0.31f, 0f),
+                    new Vector3(4f, 1f, 0f),
+                    new Vector3(3f, 1f, 0f),
                     progress);
                 color.a = 1f;
             }
             else if (phase < 0.53f)
             {
                 cargo.transform.localPosition =
-                    new Vector3(0f, 0.31f, 0f);
+                    new Vector3(3f, 1f, 0f);
                 color.a = 0f;
             }
             else if (phase < 0.75f)
             {
                 var progress = Smooth((phase - 0.53f) / 0.22f);
                 cargo.transform.localPosition = Vector3.Lerp(
-                    new Vector3(0f, 0.31f, 0f),
-                    new Vector3(-2f, -0.52f, 0f),
+                    new Vector3(3f, 1f, 0f),
+                    new Vector3(2f, 1f, 0f),
                     progress);
                 color.a = 1f;
             }
             else
             {
                 cargo.transform.localPosition =
-                    new Vector3(-2f, -0.52f, 0f);
+                    new Vector3(2f, 1f, 0f);
                 color.a = 0f;
             }
 

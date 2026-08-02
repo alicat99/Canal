@@ -448,6 +448,8 @@ namespace Canel.Game.PrototypeUI.Tests
             Assert.That(
                 diagram_renderer.UsesWaterMaterial,
                 Is.True);
+            Assert.That(diagram_renderer.UsesSdfWaterRenderer, Is.True);
+            Assert.That(diagram_renderer.WaterTileCount, Is.EqualTo(6));
             Assert.That(
                 diagram.GetComponent<RawImage>().texture,
                 Is.TypeOf<RenderTexture>());
