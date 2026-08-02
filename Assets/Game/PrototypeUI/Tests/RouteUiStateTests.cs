@@ -4,6 +4,7 @@ using Canel.Game.Logistics;
 using Canel.Game.Production;
 using Canel.Game.Prototype;
 using Canel.Game.Routes;
+using Canel.Game.Simulation;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -11,6 +12,64 @@ namespace Canel.Game.PrototypeUI.Tests
 {
     public sealed class RouteUiStateTests
     {
+        [Test]
+        public void TutorialFlow_SkipsEarlierActionsWhenResearchIsReady()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var state = new PrototypeUiState();
+            using var tutorial = new PrototypeTutorialFlow(world, state);
+
+            tutorial.Acknowledge();
+
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.OpenEditMode));
+            Assert.That(tutorial.CopperTargets, Has.Count.EqualTo(2));
+
+            world.PlayerInventory.Add(new DefinitionId("copper_ore"), 1000);
+
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.ResearchWarehouse));
+
+            world.Research.Research(
+                PrototypeCampaignProgression.WarehouseResearchId);
+
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.WarehouseExplanation));
+        }
+
+        [Test]
+        public void TutorialFlow_FollowsEditModeAndMineSelectionState()
+        {
+            var world = PrototypeWorldFactory.Create();
+            var state = new PrototypeUiState();
+            using var tutorial = new PrototypeTutorialFlow(world, state);
+
+            tutorial.Acknowledge();
+            state.SetMode(PrototypeUiMode.Edit);
+
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.SelectResourceTab));
+
+            state.SetEditTab(PrototypeEditTab.Resource);
+
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.SelectMine));
+
+            foreach (var definition in world.GameState.BuildingDefinitions)
+            {
+                if (definition.Id.Value == "mine")
+                    state.SelectBuilding(definition);
+            }
+
+            Assert.That(
+                tutorial.Step,
+                Is.EqualTo(PrototypeTutorialStep.BuildCopperMine));
+        }
         [Test]
         public void LeavingEditMode_ClearsSelectedRoute()
         {

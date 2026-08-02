@@ -1,0 +1,401 @@
+using System;
+using System.Collections.Generic;
+using Canel.Game.Commands;
+using Canel.Game.GridMap;
+using Canel.Game.Logistics;
+using Canel.Game.Prototype;
+using Canel.Game.Routes;
+using Canel.Game.Simulation;
+
+namespace Canel.Game.PrototypeUI
+{
+    public sealed class PrototypeTutorialFlow : IDisposable
+    {
+        static readonly DefinitionId MineId = new DefinitionId("mine");
+        static readonly DefinitionId WarehouseId = new DefinitionId("warehouse");
+        static readonly DefinitionId CopperId = new DefinitionId("copper_ore");
+        static readonly DefinitionId CoalId = new DefinitionId("coal");
+
+        readonly PrototypeWorld world;
+        readonly PrototypeUiState state;
+        readonly Dictionary<string, int> warehouse_visits = new();
+        readonly List<GridPosition> copper_targets = new();
+
+        bool introduction_acknowledged;
+        bool warehouse_explanation_acknowledged;
+        bool warehouse_research_screen_closed;
+
+        public PrototypeTutorialFlow(
+            PrototypeWorld prototype_world,
+            PrototypeUiState ui_state)
+        {
+            world = prototype_world;
+            state = ui_state;
+            FindCopperTargets();
+            world.PortService.PortVisited += OnPortVisited;
+            world.Research.Progress.Changed += Refresh;
+            world.PlayerInventory.Changed += Refresh;
+            state.ModeChanged += OnModeChanged;
+            state.EditTabChanged += OnEditTabChanged;
+            state.BuildingSelected += OnBuildingSelected;
+            state.RoutesChanged += Refresh;
+            state.VesselsChanged += Refresh;
+            state.CargoRulesChanged += Refresh;
+            Refresh();
+        }
+
+        public PrototypeTutorialStep Step { get; private set; }
+        public IReadOnlyList<GridPosition> CopperTargets => copper_targets;
+        public RouteDefinition CopperRoute { get; private set; }
+        public RoutePortCall TargetWarehousePort { get; private set; }
+
+        public event Action<PrototypeTutorialStep> StepChanged;
+        public event Action<string> GoalCelebrationRequested;
+
+        public void Dispose()
+        {
+            world.PortService.PortVisited -= OnPortVisited;
+            world.Research.Progress.Changed -= Refresh;
+            world.PlayerInventory.Changed -= Refresh;
+            state.ModeChanged -= OnModeChanged;
+            state.EditTabChanged -= OnEditTabChanged;
+            state.BuildingSelected -= OnBuildingSelected;
+            state.RoutesChanged -= Refresh;
+            state.VesselsChanged -= Refresh;
+            state.CargoRulesChanged -= Refresh;
+        }
+
+        public void Refresh()
+        {
+            if (world.Campaign.Phase == PrototypeCampaignPhase.Exports)
+            {
+                SetStep(PrototypeTutorialStep.Finished);
+                return;
+            }
+
+            if (!introduction_acknowledged)
+            {
+                SetStep(PrototypeTutorialStep.GoalCardIntroduction);
+                return;
+            }
+
+            if (world.Research.Progress.IsCompleted(
+                    PrototypeCampaignProgression.WarehouseResearchId))
+            {
+                RefreshAfterWarehouseResearch();
+                return;
+            }
+
+            if (world.Research.CanAfford(
+                    PrototypeCampaignProgression.WarehouseResearchId))
+            {
+                SetStep(PrototypeTutorialStep.ResearchWarehouse);
+                return;
+            }
+
+            var copper_mine = FindCopperMine();
+
+            if (copper_mine == null)
+            {
+                RefreshMineConstructionGuide();
+                return;
+            }
+
+            CopperRoute = FindCopperRoute(copper_mine);
+
+            if (CopperRoute == null)
+            {
+                SetStep(PrototypeTutorialStep.CreateCopperRoute);
+                return;
+            }
+
+            if (!HasVessel(CopperRoute))
+            {
+                SetStep(PrototypeTutorialStep.AddVessel);
+                return;
+            }
+
+            SetStep(PrototypeTutorialStep.GatherWarehouseResearch);
+        }
+
+        public void Acknowledge()
+        {
+            if (Step == PrototypeTutorialStep.GoalCardIntroduction)
+            {
+                introduction_acknowledged = true;
+                Refresh();
+                return;
+            }
+
+            if (Step != PrototypeTutorialStep.WarehouseExplanation)
+                return;
+
+            warehouse_explanation_acknowledged = true;
+            Refresh();
+        }
+
+        public void NotifyResearchScreenClosed()
+        {
+            if (!warehouse_explanation_acknowledged
+                || world.Campaign.Phase
+                    != PrototypeCampaignPhase.SmelterResearch)
+            {
+                return;
+            }
+
+            warehouse_research_screen_closed = true;
+            Refresh();
+            GoalCelebrationRequested?.Invoke("목표 달성");
+        }
+
+        public void NotifyCargoRuleOpened(RoutePortCall port_call)
+        {
+            if (Step != PrototypeTutorialStep.EditWarehousePort
+                || TargetWarehousePort == null
+                || !TargetWarehousePort.Route.Id.Equals(port_call.Route.Id)
+                || TargetWarehousePort.Port.InstanceId
+                    != port_call.Port.InstanceId)
+            {
+                return;
+            }
+
+            SetStep(PrototypeTutorialStep.Finished);
+        }
+
+        void RefreshAfterWarehouseResearch()
+        {
+            if (!warehouse_explanation_acknowledged)
+            {
+                SetStep(PrototypeTutorialStep.WarehouseExplanation);
+                return;
+            }
+
+            if (!warehouse_research_screen_closed)
+            {
+                SetStep(PrototypeTutorialStep.WaitingForResearchClose);
+                return;
+            }
+
+            SetStep(PrototypeTutorialStep.SmelterGoal);
+        }
+
+        void RefreshMineConstructionGuide()
+        {
+            if (state.Mode != PrototypeUiMode.Edit)
+            {
+                SetStep(PrototypeTutorialStep.OpenEditMode);
+                return;
+            }
+
+            if (state.EditTab != PrototypeEditTab.Resource)
+            {
+                SetStep(PrototypeTutorialStep.SelectResourceTab);
+                return;
+            }
+
+            if (state.SelectedBuilding == null
+                || !state.SelectedBuilding.Id.Equals(MineId))
+            {
+                SetStep(PrototypeTutorialStep.SelectMine);
+                return;
+            }
+
+            SetStep(PrototypeTutorialStep.BuildCopperMine);
+        }
+
+        void OnPortVisited(VesselState vessel, RoutePortCall port_call)
+        {
+            if (Step != PrototypeTutorialStep.SmelterGoal
+                || vessel.Cargo.GetQuantity(CoalId) == 0
+                || HasUnloadRule(port_call, CoalId)
+                || FindBuilding(port_call.Port, WarehouseId) == null
+                || !RouteHasMineForResource(port_call.Route, CoalId))
+            {
+                return;
+            }
+
+            warehouse_visits.TryGetValue(
+                port_call.Port.InstanceId,
+                out var visit_count);
+            visit_count++;
+            warehouse_visits[port_call.Port.InstanceId] = visit_count;
+
+            if (visit_count < 2)
+                return;
+
+            TargetWarehousePort = port_call;
+            SetStep(PrototypeTutorialStep.EditWarehousePort);
+        }
+
+        PlacedBuilding FindCopperMine()
+        {
+            foreach (var building in world.GameState.Buildings)
+            {
+                if (building.Definition.Id.Equals(MineId)
+                    && world.Map.GetResource(building.Origin).HasValue
+                    && world.Map.GetResource(building.Origin).Value.Equals(CopperId))
+                {
+                    return building;
+                }
+            }
+
+            return null;
+        }
+
+        RouteDefinition FindCopperRoute(PlacedBuilding copper_mine)
+        {
+            foreach (var route in world.Routes)
+            {
+                if (RouteContainsBuilding(route, copper_mine)
+                    && RouteContainsBuilding(
+                        route,
+                        world.GameState.Buildings[0]))
+                {
+                    return route;
+                }
+            }
+
+            return null;
+        }
+
+        bool RouteHasMineForResource(
+            RouteDefinition route,
+            DefinitionId resource_id)
+        {
+            foreach (var port_call in world.PortCalls)
+            {
+                if (!port_call.Route.Id.Equals(route.Id))
+                    continue;
+
+                var building = FindBuilding(port_call.Port, MineId);
+
+                if (building != null
+                    && world.Map.GetResource(building.Origin).HasValue
+                    && world.Map.GetResource(building.Origin).Value.Equals(
+                        resource_id))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        bool RouteContainsBuilding(
+            RouteDefinition route,
+            PlacedBuilding building)
+        {
+            foreach (var port_call in world.PortCalls)
+            {
+                if (!port_call.Route.Id.Equals(route.Id))
+                    continue;
+
+                foreach (var port in building.Ports)
+                {
+                    if (port.InstanceId == port_call.Port.InstanceId)
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
+        PlacedBuilding FindBuilding(
+            PortState port,
+            DefinitionId definition_id)
+        {
+            foreach (var building in world.GameState.Buildings)
+            {
+                if (!building.Definition.Id.Equals(definition_id))
+                    continue;
+
+                foreach (var building_port in building.Ports)
+                {
+                    if (building_port.InstanceId == port.InstanceId)
+                        return building;
+                }
+            }
+
+            return null;
+        }
+
+        static bool HasUnloadRule(
+            RoutePortCall port_call,
+            DefinitionId item_id)
+        {
+            foreach (var rule in port_call.CargoRules)
+            {
+                if (rule.Operation == CargoOperation.Unload
+                    && (rule.AppliesToAllItems
+                        || rule.ItemId.Equals(item_id)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        bool HasVessel(RouteDefinition route)
+        {
+            foreach (var vessel in world.Vessels)
+            {
+                if (vessel.Route.Id.Equals(route.Id))
+                    return true;
+            }
+
+            return false;
+        }
+
+        void FindCopperTargets()
+        {
+            var export_origin = world.GameState.Buildings[0].Origin;
+
+            foreach (var position in world.Map.Positions)
+            {
+                var resource = world.Map.GetResource(position);
+
+                if (resource.HasValue && resource.Value.Equals(CopperId))
+                    copper_targets.Add(position);
+            }
+
+            copper_targets.Sort((left, right) =>
+                DistanceSquared(left, export_origin).CompareTo(
+                    DistanceSquared(right, export_origin)));
+
+            if (copper_targets.Count > 2)
+                copper_targets.RemoveRange(2, copper_targets.Count - 2);
+        }
+
+        void SetStep(PrototypeTutorialStep step)
+        {
+            if (Step == step)
+                return;
+
+            Step = step;
+            StepChanged?.Invoke(step);
+        }
+
+        void OnModeChanged(PrototypeUiMode mode)
+        {
+            Refresh();
+        }
+
+        void OnEditTabChanged(PrototypeEditTab tab)
+        {
+            Refresh();
+        }
+
+        void OnBuildingSelected(BuildingPlacementDefinition definition)
+        {
+            Refresh();
+        }
+
+        static int DistanceSquared(GridPosition left, GridPosition right)
+        {
+            var x = left.X - right.X;
+            var y = left.Y - right.Y;
+            return x * x + y * y;
+        }
+    }
+}

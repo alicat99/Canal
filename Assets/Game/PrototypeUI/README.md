@@ -269,7 +269,10 @@ Game 뷰의 종횡비를 16:9, 16:10, 4:3으로 바꾸어도 카드는 왼쪽 �
 바뀔 때 0.25초 동안 보간되고 버튼은 호버·누름 상태에서 크기가 부드럽게
 변해야 한다.
 
-자동 검증은 EditMode의 `Canel.Game.PrototypeUI.Tests`를 실행한다. 공통 프리팹
+자동 검증은 EditMode의 `Canel.Game.PrototypeUI.Tests`를 실행한다.
+`PrototypeTutorialFlow` 테스트는 튜토리얼 순서보다 게임 상태가 앞서 있을 때
+이미 충족한 단계를 건너뛰는지, 편집 모드와 자원 탭·채굴장 선택을 현재 상태로
+추적하는지 검증한다. 공통 프리팹
 구성, 진행 막대 범위, HUD의 중첩 프리팹과 앵커, Scene의 Canvas 설정, 모드
 전환과 중첩 호선 선택 순환을 검증한다.
 
@@ -410,6 +413,8 @@ application.Execute(
 | `ExportRequirementRowView.cs` | 아이템별 현재량, 목표량과 진행률 표현 |
 | `ExportGoalCardView.cs` | 수출 상태, 인벤토리 즉시 갱신, 수동 수출 버튼, 접힘·펼침, 행 이동 애니메이션과 시간 제어 |
 | `PrototypeUiState.cs` | 기본·편집 모드, 편집 탭과 선택 호선·건물 상태 및 이벤트 |
+| `PrototypeTutorialFlow.cs` | 현재 월드·UI 상태와 실제 항구 방문을 바탕으로 순서 독립적인 튜토리얼 단계 결정 |
+| `PrototypeTutorialStep.cs` | 목표 카드 소개부터 창고 조건 편집까지의 튜토리얼 단계 |
 | `ModeRailView.cs` | 기본·편집 모드 전환 |
 | `EditPanelView.cs` | 오른쪽 편집 패널의 호선·건물 탭과 콘텐츠 전환·입력 차단 |
 | `RouteNameModalView.cs` | 새 호선 이름 입력과 빈 이름 검증 |
