@@ -1,4 +1,6 @@
 using System;
+using Canel.Game.Prototype;
+using Canel.Game.Prototype.Water;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,19 +9,40 @@ namespace Canel.Game.PrototypeUI
 {
     public sealed class TutorialOverlayView : MonoBehaviour
     {
+        const float CalloutAnimationDuration = 0.24f;
+        const float CompletionEnterDuration = 0.32f;
+        const float CompletionHoldDuration = 0.7f;
+        const float CompletionExitDuration = 0.32f;
+
+        static readonly Color FocusColor =
+            new Color32(0x22, 0x9D, 0x8F, 0xFF);
+        static readonly Color LandColor =
+            new Color32(0x9C, 0xD7, 0x7E, 0xFF);
+
         RectTransform root;
         RectTransform focus;
+        TutorialFocusGraphic focus_graphic;
         RectTransform callout;
+        CanvasGroup callout_group;
         TMP_Text callout_text;
         UiButtonView acknowledge_button;
         GameObject warehouse_backdrop;
-        RectTransform cargo_left;
-        RectTransform cargo_right;
-        TMP_Text celebration;
+        CanvasGroup warehouse_group;
+        RectTransform warehouse_panel;
+        Image warehouse_cargo;
+        RectTransform completion_overlay;
+        CanvasGroup completion_group;
+        TMP_Text completion_text;
         RectTransform tracked_target;
-        RectTransform celebration_target;
+        RectTransform completion_target;
         Vector2 tracked_offset;
-        float celebration_started_at = float.NegativeInfinity;
+        float tracked_corner_radius;
+        float callout_started_at = float.NegativeInfinity;
+        float warehouse_started_at = float.NegativeInfinity;
+        float completion_started_at = float.NegativeInfinity;
+        string callout_signature;
+
+        public bool IsCelebrating => completion_overlay.gameObject.activeSelf;
 
         public event Action Acknowledged;
         public event Action WarehouseExplanationDismissed;
@@ -42,34 +65,43 @@ namespace Canel.Game.PrototypeUI
             string message,
             RectTransform target,
             Vector2 offset,
-            bool can_acknowledge = false)
+            bool can_acknowledge = false,
+            float corner_radius = 10f)
         {
             tracked_target = target;
             tracked_offset = offset;
+            tracked_corner_radius = corner_radius;
             callout_text.text = message;
             acknowledge_button.gameObject.SetActive(can_acknowledge);
             callout.sizeDelta = new Vector2(330f, can_acknowledge ? 112f : 86f);
             callout_text.rectTransform.offsetMin = new Vector2(
                 18f,
                 can_acknowledge ? 50f : 18f);
-            callout.gameObject.SetActive(true);
+            focus_graphic.CornerRadius = corner_radius + 6f;
+            focus_graphic.color = FocusColor;
             focus.gameObject.SetActive(target != null);
+            ShowAnimatedCallout(
+                $"{message}|{target?.GetInstanceID()}|{can_acknowledge}");
             SyncTrackedTarget();
         }
 
         public void ShowWorldCallout(
             string message,
             Vector2 screen_point,
-            Vector2 offset)
+            Vector2 offset,
+            bool show_focus = true)
         {
             tracked_target = null;
             tracked_offset = offset;
+            tracked_corner_radius = 26f;
             callout_text.text = message;
             callout_text.rectTransform.offsetMin = new Vector2(18f, 18f);
             acknowledge_button.gameObject.SetActive(false);
             callout.sizeDelta = new Vector2(350f, 92f);
-            callout.gameObject.SetActive(true);
-            focus.gameObject.SetActive(true);
+            focus_graphic.CornerRadius = 26f;
+            focus_graphic.color = FocusColor;
+            focus.gameObject.SetActive(show_focus);
+            ShowAnimatedCallout($"world|{message}");
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 root,
                 screen_point,
@@ -83,6 +115,7 @@ namespace Canel.Game.PrototypeUI
         public void HideCallout()
         {
             tracked_target = null;
+            callout_signature = null;
             callout.gameObject.SetActive(false);
             focus.gameObject.SetActive(false);
         }
@@ -90,6 +123,14 @@ namespace Canel.Game.PrototypeUI
         public void ShowWarehouseExplanation()
         {
             HideCallout();
+
+            if (!warehouse_backdrop.activeSelf)
+            {
+                warehouse_started_at = Time.unscaledTime;
+                warehouse_group.alpha = 0f;
+                warehouse_panel.localScale = Vector3.one * 0.92f;
+            }
+
             warehouse_backdrop.SetActive(true);
             warehouse_backdrop.transform.SetAsLastSibling();
         }
@@ -101,19 +142,22 @@ namespace Canel.Game.PrototypeUI
 
         public void ShowCelebration(RectTransform target, string message)
         {
-            celebration_target = target;
-            celebration.text = message;
-            celebration_started_at = Time.unscaledTime;
-            celebration.gameObject.SetActive(true);
-            SyncCelebration();
+            completion_target = target;
+            completion_text.text = message;
+            completion_started_at = Time.unscaledTime;
+            completion_group.alpha = 0f;
+            completion_overlay.gameObject.SetActive(true);
+            completion_overlay.SetAsLastSibling();
+            SyncCompletion();
         }
 
         void Build(Sprite rounded_sprite, UiButtonView button_template)
         {
-            focus = (RectTransform)CreateObject(
-                "Focus",
-                transform).transform;
-            BuildFocusBorder(focus);
+            focus = (RectTransform)CreateObject("Focus", transform).transform;
+            focus_graphic = focus.gameObject.AddComponent<TutorialFocusGraphic>();
+            focus_graphic.color = FocusColor;
+            focus_graphic.Thickness = 4f;
+            focus_graphic.raycastTarget = false;
             focus.gameObject.SetActive(false);
 
             callout = CreateImage(
@@ -122,6 +166,9 @@ namespace Canel.Game.PrototypeUI
                 rounded_sprite,
                 new Color(0.18f, 0.2f, 0.2f, 0.91f));
             callout.GetComponent<Image>().raycastTarget = false;
+            callout_group = callout.gameObject.AddComponent<CanvasGroup>();
+            callout_group.blocksRaycasts = false;
+            callout_group.interactable = false;
             callout_text = CreateText(
                 "Message",
                 callout,
@@ -146,15 +193,7 @@ namespace Canel.Game.PrototypeUI
             callout.gameObject.SetActive(false);
 
             BuildWarehouseExplanation(rounded_sprite, button_template);
-            celebration = CreateText(
-                "Goal Celebration",
-                transform,
-                28f,
-                FontStyles.Bold,
-                TextAlignmentOptions.Center,
-                PrototypeUiPalette.TealInk);
-            celebration.rectTransform.sizeDelta = new Vector2(340f, 52f);
-            celebration.gameObject.SetActive(false);
+            BuildCompletionOverlay(rounded_sprite);
         }
 
         void BuildWarehouseExplanation(
@@ -169,48 +208,55 @@ namespace Canel.Game.PrototypeUI
             Stretch(backdrop);
             backdrop.GetComponent<Image>().raycastTarget = true;
             warehouse_backdrop = backdrop.gameObject;
+            warehouse_group = warehouse_backdrop.AddComponent<CanvasGroup>();
 
-            var panel = CreateImage(
+            warehouse_panel = CreateImage(
                 "Panel",
                 backdrop,
                 rounded_sprite,
                 PrototypeUiPalette.Surface);
-            panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0.5f, 0.5f);
-            panel.sizeDelta = new Vector2(600f, 350f);
+            warehouse_panel.anchorMin = warehouse_panel.anchorMax =
+                warehouse_panel.pivot = new Vector2(0.5f, 0.5f);
+            warehouse_panel.sizeDelta = new Vector2(600f, 370f);
 
             var title = CreateText(
                 "Title",
-                panel,
+                warehouse_panel,
                 25f,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
-            AnchorTopLeft(title.rectTransform, new Vector2(28f, -22f), new Vector2(500f, 34f));
+            AnchorTopLeft(
+                title.rectTransform,
+                new Vector2(28f, -22f),
+                new Vector2(500f, 34f));
             title.text = "창고 연구 완료";
 
             var body = CreateText(
                 "Body",
-                panel,
+                warehouse_panel,
                 17f,
                 FontStyles.Normal,
                 TextAlignmentOptions.MidlineLeft,
                 PrototypeUiPalette.Ink);
-            AnchorTopLeft(body.rectTransform, new Vector2(28f, -64f), new Vector2(544f, 52f));
+            AnchorTopLeft(
+                body.rectTransform,
+                new Vector2(28f, -64f),
+                new Vector2(544f, 52f));
             body.text = "창고를 통해 선박 간 아이템을 교환할 수 있습니다.";
 
             var diagram = CreateImage(
                 "Diagram",
-                panel,
+                warehouse_panel,
                 rounded_sprite,
-                new Color(0.88f, 0.87f, 0.8f, 0.58f));
-            AnchorTopLeft(diagram, new Vector2(28f, -126f), new Vector2(544f, 132f));
-            BuildDiagramNode(diagram, rounded_sprite, new Vector2(72f, -66f), "선박");
-            BuildDiagramNode(diagram, rounded_sprite, new Vector2(272f, -66f), "창고");
-            BuildDiagramNode(diagram, rounded_sprite, new Vector2(472f, -66f), "선박");
-            cargo_left = BuildCargo(diagram, rounded_sprite, new Vector2(132f, -66f));
-            cargo_right = BuildCargo(diagram, rounded_sprite, new Vector2(332f, -66f));
+                LandColor);
+            AnchorTopLeft(
+                diagram,
+                new Vector2(28f, -126f),
+                new Vector2(544f, 154f));
+            BuildWarehouseDiagram(diagram);
 
-            var close = Instantiate(button_template, panel);
+            var close = Instantiate(button_template, warehouse_panel);
             close.name = "Close";
             close.Button.onClick.RemoveAllListeners();
             close.Button.onClick.AddListener(() =>
@@ -221,22 +267,212 @@ namespace Canel.Game.PrototypeUI
             close.SetLabel("확인");
             AnchorTopLeft(
                 (RectTransform)close.transform,
-                new Vector2(458f, -286f),
+                new Vector2(458f, -306f),
                 new Vector2(114f, 42f));
             warehouse_backdrop.SetActive(false);
+        }
+
+        void BuildWarehouseDiagram(RectTransform diagram)
+        {
+            const float tile_size = 64f;
+            var tile_set = Resources.Load<WaterSdfTileSet>("WaterSdfTileSet");
+            var water_sprite = tile_set == null
+                ? null
+                : tile_set.GetWaterSprite(byte.MaxValue);
+            var water_material = Resources.Load<Material>(
+                "WaterSurfaceMaterial");
+
+            for (var index = 0; index < 5; index++)
+            {
+                var water = CreateSpriteImage(
+                    $"Water {index + 1}",
+                    diagram,
+                    water_sprite,
+                    new Vector2(144f + index * tile_size, -102f),
+                    Vector2.one * tile_size,
+                    new Color32(0x3F, 0xB8, 0xD5, 0xFF));
+                water.material = water_material;
+            }
+
+            var catalog = Resources.Load<PrototypeTileVisualCatalog>(
+                PrototypeTileVisualCatalog.ResourcePath);
+            CreateSpriteImage(
+                "Warehouse",
+                diagram,
+                catalog?.GetBuilding("warehouse"),
+                new Vector2(272f, -48f),
+                Vector2.one * tile_size,
+                Color.white);
+            BuildVessel(diagram, new Vector2(144f, -102f));
+            BuildVessel(diagram, new Vector2(400f, -102f));
+            warehouse_cargo = CreateSpriteImage(
+                "Coal Transfer",
+                diagram,
+                catalog?.GetItem("coal"),
+                new Vector2(400f, -102f),
+                Vector2.one * 25f,
+                Color.white);
+            warehouse_cargo.raycastTarget = false;
+        }
+
+        void BuildCompletionOverlay(Sprite rounded_sprite)
+        {
+            completion_overlay = CreateImage(
+                "Completion Overlay",
+                transform,
+                rounded_sprite,
+                new Color32(0x22, 0x9D, 0x8F, 0xD8));
+            completion_overlay.GetComponent<Image>().raycastTarget = false;
+            completion_group = completion_overlay.gameObject.AddComponent<
+                CanvasGroup>();
+            completion_group.blocksRaycasts = false;
+            completion_text = CreateText(
+                "Message",
+                completion_overlay,
+                27f,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                Color.white);
+            Stretch(completion_text.rectTransform);
+            completion_overlay.gameObject.SetActive(false);
         }
 
         void Update()
         {
             SyncTrackedTarget();
-            AnimateWarehouseDiagram();
-            UpdateCelebration();
+            UpdateCalloutAnimation();
+            UpdateWarehouseAnimation();
+            UpdateCompletion();
 
             if (focus.gameObject.activeSelf)
             {
                 var wave = (Mathf.Sin(Time.unscaledTime * 6f) + 1f) * 0.5f;
-                focus.localScale = Vector3.one * Mathf.Lerp(1f, 1.045f, wave);
+                focus.localScale = Vector3.one * Mathf.Lerp(1f, 1.035f, wave);
             }
+        }
+
+        void ShowAnimatedCallout(string signature)
+        {
+            if (!callout.gameObject.activeSelf || callout_signature != signature)
+            {
+                callout_signature = signature;
+                callout_started_at = Time.unscaledTime;
+                callout_group.alpha = 0f;
+                callout.localScale = Vector3.one * 0.94f;
+            }
+
+            callout.gameObject.SetActive(true);
+        }
+
+        void UpdateCalloutAnimation()
+        {
+            if (!callout.gameObject.activeSelf)
+                return;
+
+            var progress = Mathf.Clamp01(
+                (Time.unscaledTime - callout_started_at)
+                / CalloutAnimationDuration);
+            var eased = OutExpo(progress);
+            callout_group.alpha = eased;
+            callout.localScale = Vector3.one * Mathf.Lerp(0.94f, 1f, eased);
+        }
+
+        void UpdateWarehouseAnimation()
+        {
+            if (!warehouse_backdrop.activeSelf)
+                return;
+
+            var entrance = Mathf.Clamp01(
+                (Time.unscaledTime - warehouse_started_at) / 0.3f);
+            var entrance_eased = OutExpo(entrance);
+            warehouse_group.alpha = entrance_eased;
+            warehouse_panel.localScale = Vector3.one
+                * Mathf.Lerp(0.92f, 1f, entrance_eased);
+
+            var phase = Mathf.Repeat(
+                (Time.unscaledTime - warehouse_started_at) / 4.6f,
+                1f);
+            var color = warehouse_cargo.color;
+
+            if (phase < 0.1f)
+            {
+                warehouse_cargo.rectTransform.anchoredPosition =
+                    new Vector2(400f, -102f);
+                color.a = 1f;
+            }
+            else if (phase < 0.32f)
+            {
+                var progress = Smooth((phase - 0.1f) / 0.22f);
+                warehouse_cargo.rectTransform.anchoredPosition = Vector2.Lerp(
+                    new Vector2(400f, -102f),
+                    new Vector2(272f, -48f),
+                    progress);
+                color.a = 1f;
+            }
+            else if (phase < 0.53f)
+            {
+                warehouse_cargo.rectTransform.anchoredPosition =
+                    new Vector2(272f, -48f);
+                color.a = 0f;
+            }
+            else if (phase < 0.75f)
+            {
+                var progress = Smooth((phase - 0.53f) / 0.22f);
+                warehouse_cargo.rectTransform.anchoredPosition = Vector2.Lerp(
+                    new Vector2(272f, -48f),
+                    new Vector2(144f, -102f),
+                    progress);
+                color.a = 1f;
+            }
+            else
+            {
+                warehouse_cargo.rectTransform.anchoredPosition =
+                    new Vector2(144f, -102f);
+                color.a = 0f;
+            }
+
+            warehouse_cargo.color = color;
+        }
+
+        void UpdateCompletion()
+        {
+            if (!completion_overlay.gameObject.activeSelf)
+                return;
+
+            SyncCompletion();
+            var elapsed = Time.unscaledTime - completion_started_at;
+            var exit_start = CompletionEnterDuration + CompletionHoldDuration;
+            var end = exit_start + CompletionExitDuration;
+
+            if (elapsed >= end)
+            {
+                completion_overlay.gameObject.SetActive(false);
+                completion_target = null;
+                return;
+            }
+
+            if (elapsed < CompletionEnterDuration)
+            {
+                var eased = OutExpo(elapsed / CompletionEnterDuration);
+                completion_group.alpha = eased;
+                completion_text.rectTransform.localPosition =
+                    new Vector3(Mathf.Lerp(-34f, 0f, eased), 0f);
+                return;
+            }
+
+            if (elapsed < exit_start)
+            {
+                completion_group.alpha = 1f;
+                completion_text.rectTransform.localPosition = Vector3.zero;
+                return;
+            }
+
+            var exit = Mathf.Clamp01(
+                (elapsed - exit_start) / CompletionExitDuration);
+            var exit_eased = InExpo(exit);
+            completion_group.alpha = 1f - exit_eased;
+            completion_text.rectTransform.localPosition =
+                new Vector3(Mathf.Lerp(0f, 34f, exit_eased), 0f);
         }
 
         void SyncTrackedTarget()
@@ -251,7 +487,21 @@ namespace Canel.Game.PrototypeUI
             var center = (minimum + maximum) * 0.5f;
             focus.anchoredPosition = center;
             focus.sizeDelta = maximum - minimum + Vector2.one * 12f;
+            focus_graphic.CornerRadius = tracked_corner_radius + 6f;
             PositionCallout(center + tracked_offset);
+        }
+
+        void SyncCompletion()
+        {
+            if (completion_target == null)
+                return;
+
+            var corners = new Vector3[4];
+            completion_target.GetWorldCorners(corners);
+            var minimum = (Vector2)root.InverseTransformPoint(corners[0]);
+            var maximum = (Vector2)root.InverseTransformPoint(corners[2]);
+            completion_overlay.anchoredPosition = (minimum + maximum) * 0.5f;
+            completion_overlay.sizeDelta = maximum - minimum;
         }
 
         void PositionCallout(Vector2 desired)
@@ -259,136 +509,73 @@ namespace Canel.Game.PrototypeUI
             var half = callout.sizeDelta * 0.5f;
             var bounds = root.rect;
             callout.anchoredPosition = new Vector2(
-                Mathf.Clamp(desired.x, bounds.xMin + half.x + 12f, bounds.xMax - half.x - 12f),
-                Mathf.Clamp(desired.y, bounds.yMin + half.y + 12f, bounds.yMax - half.y - 12f));
+                Mathf.Clamp(
+                    desired.x,
+                    bounds.xMin + half.x + 12f,
+                    bounds.xMax - half.x - 12f),
+                Mathf.Clamp(
+                    desired.y,
+                    bounds.yMin + half.y + 12f,
+                    bounds.yMax - half.y - 12f));
         }
 
-        void AnimateWarehouseDiagram()
+        static void BuildVessel(Transform parent, Vector2 position)
         {
-            if (!warehouse_backdrop.activeSelf)
-                return;
-
-            var phase = Mathf.Repeat(Time.unscaledTime * 0.32f, 1f);
-            cargo_left.anchoredPosition = new Vector2(
-                Mathf.Lerp(132f, 260f, Smooth(phase)),
-                -66f);
-            cargo_right.anchoredPosition = new Vector2(
-                Mathf.Lerp(412f, 284f, Smooth(phase)),
-                -66f);
-        }
-
-        void UpdateCelebration()
-        {
-            if (!celebration.gameObject.activeSelf)
-                return;
-
-            var elapsed = Time.unscaledTime - celebration_started_at;
-
-            if (elapsed >= 1.8f)
-            {
-                celebration.gameObject.SetActive(false);
-                celebration_target = null;
-                return;
-            }
-
-            SyncCelebration();
-            var fade = elapsed < 0.2f
-                ? elapsed / 0.2f
-                : Mathf.Clamp01((1.8f - elapsed) / 0.4f);
-            celebration.alpha = fade;
-            celebration.rectTransform.localScale = Vector3.one
-                * Mathf.Lerp(0.82f, 1f, Smooth(Mathf.Clamp01(elapsed / 0.25f)));
-        }
-
-        void SyncCelebration()
-        {
-            if (celebration_target == null)
-                return;
-
-            var corners = new Vector3[4];
-            celebration_target.GetWorldCorners(corners);
-            var top = (Vector2)root.InverseTransformPoint(
-                (corners[1] + corners[2]) * 0.5f);
-            celebration.rectTransform.anchoredPosition = top + new Vector2(0f, -36f);
-        }
-
-        static RectTransform BuildCargo(
-            Transform parent,
-            Sprite rounded_sprite,
-            Vector2 position)
-        {
-            var cargo = CreateImage(
-                "Cargo",
+            var size = new Vector2(
+                64f * VesselAppearance.Width,
+                64f * VesselAppearance.Height);
+            CreateSpriteImage(
+                "Vessel Fill",
                 parent,
-                rounded_sprite,
-                PrototypeUiPalette.Coral);
-            cargo.anchorMin = cargo.anchorMax = new Vector2(0f, 1f);
-            cargo.pivot = new Vector2(0.5f, 0.5f);
-            cargo.anchoredPosition = position;
-            cargo.sizeDelta = Vector2.one * 24f;
-            cargo.GetComponent<Image>().raycastTarget = false;
-            return cargo;
+                VesselAppearance.FillSprite,
+                position,
+                size,
+                Color.white);
+            CreateSpriteImage(
+                "Vessel Outline",
+                parent,
+                VesselAppearance.OutlineSprite,
+                position,
+                size,
+                Color.black);
         }
 
-        static void BuildFocusBorder(Transform parent)
-        {
-            AddFocusEdge(parent, "Top", new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -3f));
-            AddFocusEdge(parent, "Bottom", Vector2.zero, new Vector2(1f, 0f), new Vector2(0f, 3f));
-            AddFocusEdge(parent, "Left", Vector2.zero, new Vector2(0f, 1f), new Vector2(3f, 0f));
-            AddFocusEdge(parent, "Right", new Vector2(1f, 0f), Vector2.one, new Vector2(-3f, 0f));
-        }
-
-        static void AddFocusEdge(
-            Transform parent,
+        static Image CreateSpriteImage(
             string name,
-            Vector2 anchor_min,
-            Vector2 anchor_max,
-            Vector2 anchored_position)
-        {
-            var edge = CreateImage(
-                name,
-                parent,
-                null,
-                new Color(1f, 1f, 1f, 0.9f));
-            edge.anchorMin = anchor_min;
-            edge.anchorMax = anchor_max;
-            edge.pivot = (anchor_min + anchor_max) * 0.5f;
-            edge.anchoredPosition = anchored_position;
-            edge.sizeDelta = anchor_min.x == anchor_max.x
-                ? new Vector2(6f, 0f)
-                : new Vector2(0f, 6f);
-            edge.GetComponent<Image>().raycastTarget = false;
-        }
-
-        static void BuildDiagramNode(
             Transform parent,
-            Sprite rounded_sprite,
+            Sprite sprite,
             Vector2 position,
-            string label)
+            Vector2 size,
+            Color color)
         {
-            var node = CreateImage(
-                label,
-                parent,
-                rounded_sprite,
-                label == "창고" ? PrototypeUiPalette.Teal : Color.white);
-            node.anchorMin = node.anchorMax = new Vector2(0f, 1f);
-            node.pivot = new Vector2(0.5f, 0.5f);
-            node.anchoredPosition = position;
-            node.sizeDelta = new Vector2(86f, 58f);
-            var text = CreateText(
-                "Label",
-                node,
-                16f,
-                FontStyles.Bold,
-                TextAlignmentOptions.Center,
-                label == "창고" ? Color.white : PrototypeUiPalette.Ink);
-            Stretch(text.rectTransform);
+            var rect = CreateImage(name, parent, sprite, color);
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            var image = rect.GetComponent<Image>();
+            image.type = Image.Type.Simple;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            return image;
         }
 
         static float Smooth(float value)
         {
             value = Mathf.Clamp01(value);
             return value * value * (3f - 2f * value);
+        }
+
+        static float OutExpo(float value)
+        {
+            value = Mathf.Clamp01(value);
+            return value >= 1f ? 1f : 1f - Mathf.Pow(2f, -10f * value);
+        }
+
+        static float InExpo(float value)
+        {
+            value = Mathf.Clamp01(value);
+            return value <= 0f ? 0f : Mathf.Pow(2f, 10f * value - 10f);
         }
 
         static GameObject CreateObject(string name, Transform parent)
