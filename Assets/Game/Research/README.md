@@ -25,6 +25,13 @@ Unity 콘텐츠는 `ResearchCatalogAsset`에 저작한다. 각 노드는 아이�
 추가로 가지며 `ToCatalog()`으로 Scene에 의존하지 않는 런타임 정의를 만든다.
 `GetNodeState`는 `Hidden`, `Locked`, `Available`, `Completed` 중 하나를 반환한다.
 
+`Canel > Research > Research Tree Editor`를 열고 `ResearchCatalogAsset`을
+선택하면 전용 그래프 도구가 열린다. 노드는 드래그해 배치하고 휠로 확대·축소,
+가운데 버튼 또는 `Alt + 좌클릭` 드래그로 패닝한다. 선행 노드를 선택하고
+`후속 연결`을 누른 뒤 후속 노드를 클릭하면 선후관계가 추가된다. 오른쪽
+Inspector에서 ID, 이름, 설명, 아이콘과 요구 자원을 수정하고 선행 관계를
+제거할 수 있다. `검증`은 중복 ID, 누락된 선행 연구와 순환을 확인한다.
+
 ## 3. 코드 구조와 책임
 
 | 파일 | 책임 |
@@ -38,6 +45,8 @@ Unity 콘텐츠는 `ResearchCatalogAsset`에 저작한다. 각 노드는 아이�
 | `ResearchResult.cs` | 연구 요청 결과와 사용자 메시지 |
 | `ResearchNodeAsset.cs` | Unity 아이콘·위치를 포함한 노드 저작 데이터 |
 | `ResearchCatalogAsset.cs` | 연구 트리 ScriptableObject와 저작용 변경 API |
+| `Editor/ResearchTreeEditorWindow.cs` | 노드 배치·연결·데이터 편집 그래프 창 |
+| `Editor/PrototypeResearchCatalogBuilder.cs` | 프로토타입 연구 트리 에셋 생성 메뉴 |
 
 현재 연구 완료 상태는 콘텐츠 잠금 해제 효과를 직접 실행하지 않는다. 건물이나
 선박 해금이 필요해지면 별도 효과 정의를 추가하고 완료 이벤트를 통해 해당

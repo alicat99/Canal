@@ -57,13 +57,43 @@ namespace Canel.Game.Research
                 other.RemovePrerequisite(node.Id);
         }
 
-        public void RenameNode(ResearchNodeAsset node, string new_id)
+        public bool TryRenameNode(
+            ResearchNodeAsset node,
+            string new_id,
+            out string error)
         {
+            if (string.IsNullOrWhiteSpace(new_id))
+            {
+                error = "연구 ID는 비어 있을 수 없습니다.";
+                return false;
+            }
+
+            foreach (var other in nodes)
+            {
+                if (!ReferenceEquals(other, node) && other.Id == new_id)
+                {
+                    error = $"이미 사용 중인 연구 ID입니다: {new_id}";
+                    return false;
+                }
+            }
+
             var old_id = node.Id;
             node.SetId(new_id);
 
             foreach (var other in nodes)
                 other.ReplacePrerequisiteId(old_id, new_id);
+
+            if (!TryValidate(out error))
+            {
+                node.SetId(old_id);
+
+                foreach (var other in nodes)
+                    other.ReplacePrerequisiteId(new_id, old_id);
+
+                return false;
+            }
+
+            return true;
         }
 
         public bool TryAddPrerequisite(
