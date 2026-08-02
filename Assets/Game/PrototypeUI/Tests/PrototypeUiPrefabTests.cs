@@ -402,6 +402,23 @@ namespace Canel.Game.PrototypeUI.Tests
                 overlay.transform.Find("Callout/Acknowledge").gameObject.activeSelf,
                 Is.True);
 
+            overlay.ShowCelebration((RectTransform)card, "연구 완료");
+            var completion = overlay.transform.Find("Completion Overlay");
+            var completion_image = completion.GetComponent<Image>();
+            Assert.That(completion.gameObject.activeSelf, Is.True);
+            Assert.That(
+                ((RectTransform)completion).sizeDelta,
+                Is.EqualTo(((RectTransform)card).rect.size));
+            Assert.That(
+                (Color32)completion_image.color,
+                Is.EqualTo(new Color32(0x22, 0x9D, 0x8F, 0xD8)));
+            Assert.That(
+                completion.Find("Message").GetComponent<TMP_Text>().text,
+                Is.EqualTo("연구 완료"));
+            Assert.That(
+                completion.Find("Message").GetComponent<TMP_Text>().color,
+                Is.EqualTo(Color.white));
+
             overlay.ShowWarehouseExplanation();
 
             Assert.That(
