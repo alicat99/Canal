@@ -41,6 +41,7 @@ namespace Canel.Game.PrototypeUI
         RouteDefinition vessel_placement_route;
         VesselPurchaseDefinition vessel_placement_purchase;
         PrototypeTutorialController tutorial_controller;
+        PlacementShortcutHintView placement_shortcut_hint;
         GridPosition vessel_placement_tile;
         readonly VesselClickPriority vessel_click_priority = new();
         GridPosition route_drag_tile;
@@ -73,6 +74,9 @@ namespace Canel.Game.PrototypeUI
                 world_view.transform,
                 false);
             vessel_placement_ghost.Initialize(world_view);
+            placement_shortcut_hint = PlacementShortcutHintView.Create(
+                transform,
+                export_goal_card.GetComponent<UnityEngine.UI.Image>().sprite);
 
             export_goal_card.Initialize(world, runner);
             research_screen.Initialize(world, runner);
@@ -369,6 +373,27 @@ namespace Canel.Game.PrototypeUI
             {
                 state.SelectRoute(null);
             }
+        }
+
+        void LateUpdate()
+        {
+            if (placement_shortcut_hint == null)
+                return;
+
+            if (build_panel.IsPlacementActive)
+            {
+                placement_shortcut_hint.ShowBuilding();
+                return;
+            }
+
+            if (vessel_placement_route != null
+                && vessel_placement_purchase != null)
+            {
+                placement_shortcut_hint.ShowVessel();
+                return;
+            }
+
+            placement_shortcut_hint.Hide();
         }
 
         void UpdatePortTooltip(

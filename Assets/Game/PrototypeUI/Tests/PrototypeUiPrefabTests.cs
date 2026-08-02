@@ -504,6 +504,42 @@ namespace Canel.Game.PrototypeUI.Tests
         }
 
         [Test]
+        public void PlacementShortcutHint_UsesContextSpecificBottomMessage()
+        {
+            var hud = Object.Instantiate(LoadPrefab("PrototypeHud"));
+            var rounded_sprite = hud.transform.Find("Export Goal Card")
+                .GetComponent<Image>().sprite;
+            var hint = PlacementShortcutHintView.Create(
+                hud.transform,
+                rounded_sprite);
+
+            hint.ShowBuilding();
+
+            var rect = (RectTransform)hint.transform;
+            Assert.That(hint.IsVisible, Is.True);
+            Assert.That(rect.anchorMin, Is.EqualTo(new Vector2(0.5f, 0f)));
+            Assert.That(
+                hint.transform.Find("Message").GetComponent<TMP_Text>().text,
+                Is.EqualTo("R키를 눌러 회전 | Esc로 건설 취소"));
+            Assert.That(rect.sizeDelta.x, Is.EqualTo(370f));
+
+            hint.ShowVessel();
+
+            Assert.That(
+                hint.transform.Find("Message").GetComponent<TMP_Text>().text,
+                Is.EqualTo("Esc로 배치 취소"));
+            Assert.That(rect.sizeDelta.x, Is.EqualTo(210f));
+            Assert.That(
+                hint.GetComponent<CanvasGroup>().blocksRaycasts,
+                Is.False);
+
+            hint.Hide(true);
+            Assert.That(hint.IsVisible, Is.False);
+            Assert.That(hint.gameObject.activeSelf, Is.False);
+            Object.DestroyImmediate(hud);
+        }
+
+        [Test]
         public void CommonPrefabs_UseSlicedRoundedSprite()
         {
             var rounded_sprite =
